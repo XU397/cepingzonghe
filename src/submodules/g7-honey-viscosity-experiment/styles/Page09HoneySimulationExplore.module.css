@@ -1,0 +1,499 @@
+/**
+ * Page10_Experiment 样式
+ * 参考7年级蒸馒头模块(Page_14_Simulation_Intro_Exploration)的样式
+ * 布局: 1:2 比例 (左侧说明, 右侧实验环境)
+ */
+
+/* 页面容器 */
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 16px 30px;
+  background: #f5f7fb;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 装饰背景 */
+.container::before {
+  content: '';
+  position: absolute;
+  top: -80px;
+  right: -60px;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(89, 193, 255, 0.08) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container::after {
+  content: '';
+  position: absolute;
+  bottom: -60px;
+  left: -40px;
+  width: 250px;
+  height: 250px;
+  background: radial-gradient(circle, rgba(103, 213, 181, 0.08) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Header Section */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 1;
+  animation: slideInDown 0.5s ease-out;
+}
+
+.badge {
+  width: 38px;
+  height: 38px;
+  background: linear-gradient(135deg, #67d5b5 0%, #4bc4a0 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  font-weight: 700;
+  color: white;
+  box-shadow:
+    0 4px 15px rgba(103, 213, 181, 0.4),
+    inset 0 2px 4px rgba(255, 255, 255, 0.3);
+  flex-shrink: 0;
+}
+
+.headerContent {
+  flex: 1;
+}
+
+/* 页面标题 */
+.pageTitle {
+  font-size: 22px;
+  font-weight: 700;
+  color: #2d5b8e;
+  margin: 0;
+  letter-spacing: 1px;
+}
+
+.contentLayout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 10px;
+  align-items: start;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ====================
+   左侧: 说明面板
+   ==================== */
+.instructionsPanel {
+  align-self: start;
+  background: #ffffff;
+  padding: 12px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: box-shadow 0.3s ease;
+  overflow-y: auto;
+}
+
+.instructionsPanel:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.instructionsTitle {
+  margin-top: 0;
+  color: #2c3e50;
+  border-bottom: 2px solid #f0f0f0;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.stepsList {
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: #555555;
+  margin-bottom: 0;
+}
+
+.stepsList li {
+  margin-bottom: 6px;
+}
+
+.divider {
+  margin: 8px 0;
+  border: none;
+  border-top: 2px solid #f0f0f0;
+}
+
+.instructionsSectionTitle {
+  color: #2c3e50;
+  margin-top: 8px;
+  margin-bottom: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.instructionsList {
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: #555555;
+  list-style-type: disc;
+}
+
+.instructionsList li {
+  margin-bottom: 6px;
+}
+
+/* 内联图片样式 */
+.inlineIcon {
+  height: 1.2em;
+  width: auto;
+  vertical-align: middle;
+  margin: 0 2px;
+  display: inline-block;
+}
+
+.inlineButton {
+  height: 1.8em;
+  width: auto;
+  vertical-align: middle;
+  margin: 0 4px;
+  display: inline-block;
+}
+
+/* 提示框 */
+.hintBox {
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px; /* 从16px 20px减少到12px 16px */
+  background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(253, 203, 110, 0.3);
+  margin-top: 16px; /* 从20px减少到16px */
+}
+
+.hintIcon {
+  font-size: 24px;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  border-radius: 50%;
+}
+
+.hintContent {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.8;
+  color: #2c3e50;
+}
+
+.hintContent strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 8px;
+}
+
+.hintContent p {
+  margin: 4px 0;
+  color: #2c3e50;
+}
+
+.simulationEnvironmentPanel {
+  align-self: start;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: box-shadow 0.3s ease;
+  overflow: hidden;
+}
+
+.simulationEnvironmentPanel:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.experimentContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+}
+
+/* 参数选择区 */
+.parameterSelectionArea {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  padding: 15px;
+  background-color: rgba(255, 255, 255, 0.6);
+  border-radius: 10px;
+}
+
+/* 实验显示区 */
+.experimentDisplayArea {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 10px;
+  width: 100%;
+}
+
+/* 控制按钮区 */
+.controlButtonsArea {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  width: 100%;
+  max-width: 500px;
+}
+
+.controlButton {
+  flex: 1;
+  padding: 14px 24px;
+  font-size: 16px;
+  font-weight: 600;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: inherit;
+}
+
+.startButton {
+  background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+  color: white;
+  box-shadow: 0 2px 8px rgba(24, 144, 255, 0.3);
+}
+
+.startButton:hover:not(:disabled) {
+  background: linear-gradient(135deg, #40a9ff 0%, #1890ff 100%);
+  box-shadow: 0 4px 12px rgba(24, 144, 255, 0.5);
+  transform: translateY(-2px);
+}
+
+.startButton:disabled {
+  background: #d9d9d9;
+  color: #8c8c8c;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.resetButton {
+  background: white;
+  color: #262626;
+  border: 2px solid #d9d9d9;
+}
+
+.resetButton:hover:not(:disabled) {
+  border-color: #ff4d4f;
+  color: #ff4d4f;
+  box-shadow: 0 2px 8px rgba(255, 77, 79, 0.2);
+}
+
+.resetButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 实验历史记录 */
+.historySection {
+  padding: 16px;
+  background: white;
+  border-radius: 8px;
+  border: 1px solid #e8e8e8;
+  width: 100%;
+}
+
+.historySectionTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #595959;
+  margin: 0 0 12px 0;
+}
+
+.historyList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.historyItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #fafafa;
+  border-radius: 4px;
+  border: 1px solid #e8e8e8;
+}
+
+.historyIndex {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1890ff;
+  min-width: 30px;
+}
+
+.historyDetails {
+  flex: 1;
+  font-size: 13px;
+  color: #595959;
+}
+
+.historyTime {
+  font-size: 16px;
+  font-weight: 700;
+  color: #52c41a;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ====================
+   底部导航（下一页按钮由 AssessmentPageFrame 提供，本页不渲染）
+   ==================== */
+
+/* ====================
+   动画关键帧
+   ==================== */
+
+@keyframes slideInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ====================
+   响应式设计
+   ==================== */
+
+/* 🎯 800p优化：针对1280×800分辨率的紧凑布局 */
+@media (max-height: 800px) {
+  .container {
+    padding: 12px 24px;
+  }
+
+  .badge {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+  }
+
+  .pageTitle {
+    font-size: 20px;
+  }
+
+  .header {
+    margin-bottom: 8px;
+  }
+
+  .contentLayout {
+    gap: 8px;
+  }
+
+  .instructionsPanel,
+  .simulationEnvironmentPanel {
+    padding: 8px;
+  }
+
+  .instructionsTitle {
+    font-size: 15px;
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+  }
+
+  .stepsList,
+  .instructionsList {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .stepsList li,
+  .instructionsList li {
+    margin-bottom: 4px;
+  }
+
+  .divider {
+    margin: 6px 0;
+  }
+
+  .instructionsSectionTitle {
+    margin-top: 6px;
+    margin-bottom: 4px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .contentLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .instructionsPanel {
+    margin-bottom: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 16px;
+  }
+
+  .pageTitle {
+    font-size: 22px;
+  }
+
+  .contentLayout {
+    gap: 16px;
+  }
+
+  .controlButtonsArea {
+    flex-direction: column;
+  }
+
+  .instructionsTitle {
+    font-size: 16px;
+  }
+
+  .stepsList,
+  .instructionsList {
+    font-size: 0.85em;
+  }
+}

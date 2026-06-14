@@ -1,20 +1,25 @@
 import React, { useState } from 'react';
 import { useG7HoneyViscosityContext } from '../context/G7HoneyViscosityContext';
 import type { PageId } from '../mapping';
-import styles from '../styles/SharedPage.module.css';
+import styles from '../styles/Page09HoneySimulationExplore.module.css';
 import { useTracePageStart } from '../trace/useTracePageStart';
 import { calculateFallTime } from '../components/physicsModel';
 import IntegratedExperimentPanel from '../components/IntegratedExperimentPanel';
+// Inline icons used in the instructions panel (same assets as legacy Page10_Experiment).
+import jianhaoImg from '@/assets/images/jianhao71.png';
+import jiahaoImg from '@/assets/images/jiahao71.png';
+import jishikaishiImg from '@/assets/images/jishikaishi71.png';
+import chongzhiImg from '@/assets/images/chongzhi71.png';
+import jishikuangImg from '@/assets/images/jishikuang71.png';
 
 const WATER_CONTENT_OPTIONS = [15, 17, 19, 21];
 const TEMPERATURE_OPTIONS = [25, 30, 35, 40, 45];
 
-// honey page_08 (D1_SIMULATION_ONLY). The experiment UI is delegated to
-// IntegratedExperimentPanel (ported from legacy grade-7-tracking), which owns the
-// beaker + falling-ball animation, temperature selector, and timing bar. The D1
-// "must execute at least 1 experiment" rule is enforced by Component.tsx validatePage
-// (requiredExperimentCount=1) reading EXECUTE_EXP events from the operations snapshot;
-// those events are emitted here via traceLogger.executeExp on each experiment completion.
+// honey page_08 (D1_SIMULATION_ONLY). Layout mirrors legacy Page10_Experiment: split into
+// a left instructions panel (steps + icon-annotated controls guide) and a right experiment
+// panel (IntegratedExperimentPanel with falling-ball animation). The D1 "must execute at
+// least 1 experiment" rule is enforced by Component.tsx validatePage (requiredExperimentCount=1)
+// counting EXECUTE_EXP events emitted here on each experiment completion.
 const Page09HoneySimulationExplore: React.FC = () => {
   const { getPagePrefix } = useG7HoneyViscosityContext();
   const traceLogger = useTracePageStart({
@@ -34,9 +39,6 @@ const Page09HoneySimulationExplore: React.FC = () => {
     return calculateFallTime(waterContent, temperature);
   };
 
-  // The panel reports the selected temperature changes via its internal selector; we
-  // mirror it so SET_EXP_PARAM fires on each change. The panel doesn't expose temp
-  // change directly, so we track it via onExperimentStart's temperature arg below.
   const handleTemperatureChange = (prevTemp: number, nextTemp: number) => {
     setCurrentTemperature(nextTemp);
     traceLogger?.setExpParam('exp_param_temperature', '温度', prevTemp, nextTemp, {});
@@ -61,26 +63,61 @@ const Page09HoneySimulationExplore: React.FC = () => {
   };
 
   return (
-    <div className={styles.pageContainer}>
-      <div className={styles.header}>
+    <div className={styles.container}>
+      <header className={styles.header}>
         <div className={styles.badge}>8</div>
-        <h1 className={styles.title}>模拟实验</h1>
+        <div className={styles.headerContent}>
+          <h1 className={styles.pageTitle}>蜂蜜变稀：模拟实验</h1>
+        </div>
+      </header>
+
+      <div className={styles.contentLayout}>
+        {/* 左侧：实验说明面板 */}
+        <div className={styles.instructionsPanel}>
+          <h2 className={styles.instructionsTitle}>模拟实验步骤如下：</h2>
+          <ol className={styles.stepsList}>
+            <li>取含水量为15%, 17%, 19%, 21%的蜂蜜各200ml，分别放入4个量筒中；</li>
+            <li>将量筒放入恒温箱中，恒温箱温度可设为25℃, 30℃, 35℃, 40℃, 45℃；</li>
+            <li>释放量筒上方的小钢球，记录小钢球下落至量筒底部的总用时；</li>
+          </ol>
+
+          <hr className={styles.divider} />
+
+          <h3 className={styles.instructionsSectionTitle}>【说明】右侧为实验互动界面:</h3>
+          <ul className={styles.instructionsList}>
+            <li>
+              单击
+              <img src={jianhaoImg} alt="-" className={styles.inlineIcon} />
+              <img src={jiahaoImg} alt="+" className={styles.inlineIcon} />
+              可调整温度；
+            </li>
+            <li>
+              设好温度后，单击
+              <img src={jishikaishiImg} alt="计时开始" className={styles.inlineButton} />
+              ，小钢球会下落至量筒底部，量筒下方时间框
+              <img src={jishikuangImg} alt="时间框" className={styles.inlineIcon} />
+              显示下落总用时；
+            </li>
+            <li>
+              单击
+              <img src={chongzhiImg} alt="重置" className={styles.inlineButton} />
+              可重新开始。
+            </li>
+          </ul>
+        </div>
+
+        {/* 右侧：集成实验面板 */}
+        <div className={styles.simulationEnvironmentPanel}>
+          <IntegratedExperimentPanel
+            waterContentOptions={WATER_CONTENT_OPTIONS}
+            temperatureOptions={TEMPERATURE_OPTIONS}
+            onExperimentStart={handleExperimentStart}
+            onExperimentComplete={handleExperimentComplete}
+            onReset={handleReset}
+            onTemperatureChange={handleTemperatureChange}
+          />
+        </div>
       </div>
-      <p className={styles.contentText} style={{ fontWeight: 600, marginBottom: 16 }}>
-        模拟实验步骤：
-      </p>
-      <p className={styles.contentText}>
-        调节温度（{TEMPERATURE_OPTIONS.join(' / ')}℃），点击「计时开始」，观察 4 个含水量量筒
-        （{WATER_CONTENT_OPTIONS.join(' / ')}%）中小球的下落时间。
-      </p>
-      <IntegratedExperimentPanel
-        waterContentOptions={WATER_CONTENT_OPTIONS}
-        temperatureOptions={TEMPERATURE_OPTIONS}
-        onExperimentStart={handleExperimentStart}
-        onExperimentComplete={handleExperimentComplete}
-        onReset={handleReset}
-        onTemperatureChange={handleTemperatureChange}
-      />
     </div>
   );
 };
