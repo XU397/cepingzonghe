@@ -47,13 +47,13 @@ page_confirmation:
     # 含水量 4 档（15/17/19/21%）为固定展示，不作为可调 param，进入 content/配置。
 
   variance_report:
-    level: V2
+    level: V2-closed
     items:
       - "主题内容替换：香蕉品种×温度 → 蜂蜜含水量(固定4档)×温度(可调5档)"
       - "实验变量语义：banana 单变量 days → honey 单变量 temperature。结构一致（学生调 1 个变量）"
       - "[V2 主因] 必填校验规则变化：legacy Page10_Experiment 要求 experimentHistory.length>0 才能下一页（至少完成 1 次实验，按钮 disabled 直到完成）；D1 契约明确'无必填字段，允许不做实验直接下一页'（D1_SIMULATION_ONLY.md:19,53；对应 banana acceptance case page08_direct_skip.json）。按 v2.2 §7'必填规则变化=V2'，此为结构差异"
-    impact: 单变量实验结构槽位与 banana D1 一致，但必填校验规则不同。V2 要求单页确认后才能实施，并需决策解法（见 decision_required）
-    requires_user_decision: true
+    impact: 单变量实验结构槽位与 banana D1 一致，但必填校验规则不同。V2 差异已由 KB v2.3 §15 required_experiment_count 参数闭环（honey page_08 声明 =1），不再阻断实施。
+    requires_user_decision: false
   decision_required:
     question_id: page_08_d1_required_experiment_rule
     question: page_08 的 D2 必填校验规则如何处理？

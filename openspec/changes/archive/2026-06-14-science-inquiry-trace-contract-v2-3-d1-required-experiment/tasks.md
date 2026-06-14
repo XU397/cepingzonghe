@@ -1,5 +1,9 @@
 # Implementation Tasks
 
+> **✅ APPLIED & ARCHIVED (2026-06-14)** — 全部任务已在 commit `204f069`（实施）+ `5aee4e5`（archive）完成。下方 `[ ]` checkbox 保留为 propose 阶段原始状态（未逐个翻 `[x]`，以保留任务文本的可读性）；实际完成证据见 commits + `repo-results/cp.md` + page_08.md `status: approved`。实施审查（code review）结论 APPROVE，无 Critical/Important，详见 design Decision 9。
+>
+> 测试说明：纯逻辑测试全绿（mapping 12/12、trace-acceptance 4/4）；render/e2e 测试受**预先存在的** vmThreads pool 环境问题（`act production build` / `node:` 解析）阻断，已在基线 b039186 验证非本 change 引入。环境修复属独立 change 范围。
+
 > **apply 前置条件状态（2026-06-14，方案审查后全部满足）**：
 > 1. ✅ KB canonical `science-inquiry-13page-trace-contract` v2.3 已合并（commit `3960c59`）。canonical anchor `d1-simulation-only`、content hash `sha256:df665a5c86458dec6bb982119902687812bfe9befd484a4ccbbfa470a63ca1e2`、section lines 289-314 / 2958 bytes。镜像策略 = 方案 A（整合镜像，非字节级），见 design Decision 6 + task 1.2。
 > 2. ✅ `00-requirement-brief.md` §12 五项待确认事项已全部决议。
