@@ -265,3 +265,15 @@
 .executeButton:hover {
   filter: brightness(1.05);
 }
+
+/* 背景动画页：让绝对定位的 HoneyBackground 锚定在本容器内 */
+.pageContainerWithBg {
+  position: relative;
+  overflow: hidden;
+}
+
+/* glassCard 浮在 HoneyBackground（zIndex:0）之上 */
+.glassCardAboveBg {
+  position: relative;
+  z-index: 1;
+}

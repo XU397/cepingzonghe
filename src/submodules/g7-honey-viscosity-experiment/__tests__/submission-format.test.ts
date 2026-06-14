@@ -11,6 +11,7 @@ import {
   TRACE_SCHEMA_VERSION,
   validateTraceMark,
 } from '@shared/services/submission/trace';
+import type { MarkObject } from '@shared/services/submission/schema.ts';
 import G7HoneyViscosityExperiment from '../Component';
 import { getTracePageConfigByLegacyPageId } from '../mapping';
 import type { PageId } from '../mapping';
