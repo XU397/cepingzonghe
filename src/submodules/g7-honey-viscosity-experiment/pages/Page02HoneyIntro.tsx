@@ -1,7 +1,7 @@
 import React from 'react';
 import { useG7HoneyViscosityContext } from '../context/G7HoneyViscosityContext';
 import type { PageId } from '../mapping';
-import styles from '../styles/SharedPage.module.css';
+import styles from '../styles/Page02HoneyIntro.module.css';
 import { useTracePageStart } from '../trace/useTracePageStart';
 import HoneyBackground from '../components/HoneyBackground';
 
@@ -17,12 +17,12 @@ const Page02HoneyIntro: React.FC = () => {
   });
 
   return (
-    <div className={`${styles.pageContainer} ${styles.pageContainerWithBg}`}>
+    <div className={styles.pageContainer}>
       <HoneyBackground />
-      <div className={`${styles.glassCard} ${styles.glassCardAboveBg}`}>
+      <div className={styles.glassCard}>
         <h1 className={styles.title}>
           蜂蜜的奥秘
-          <span style={{ marginLeft: 8 }}>🍯</span>
+          <span className={styles.titleIcon}>🍯</span>
         </h1>
         <p className={styles.contentText}>
           蜂蜜源自大自然的馈赠，富含多种有益成分。成都的中学生
