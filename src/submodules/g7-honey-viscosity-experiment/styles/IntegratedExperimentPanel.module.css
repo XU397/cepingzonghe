@@ -1,0 +1,670 @@
+/**
+ * IntegratedExperimentPanel 样式
+ * 完全模仿7年级蒸馒头实验的UI设计
+ */
+
+/* 主容器 */
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.beakersRow {
+  position: relative;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 10px;
+  height: fit-content;
+}
+
+/* 横向管子 - 贯穿所有量筒上方 */
+.horizontalBar {
+  position: absolute;
+  top: 8px; /* 向上移动到吊钩上方 */
+  left: 0;
+  right: 0;
+  height: 8px; /* 管子的粗细 */
+  background: linear-gradient(180deg, #546e7a 0%, #455a64 100%);
+  border-radius: 4px;
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.3),
+    inset 0 1px 2px rgba(255, 255, 255, 0.3);
+  z-index: 5; /* 确保在夹子下方 */
+}
+
+.beakerContainer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-top: 80px;
+}
+
+.beaker {
+  position: relative;
+  width: 80px;
+  height: 200px;
+  --ball-offset: 54px;
+  --ball-seat: 9px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 2px solid #78909c;
+  border-radius: 6px 6px 3px 3px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: visible;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* 刻度线 */
+.scales {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.scaleLine {
+  position: absolute;
+  right: 5px;
+  width: 15px;
+  height: 1px;
+  background: #90a4ae;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/* 刻度线位置：均匀分布，每50ml占22.5% */
+/* 200ml=10%, 150ml=32.5%, 100ml=55%, 50ml=77.5%, 0ml=100%(底部) */
+.scaleLine:nth-child(1) {
+  top: 10%;
+}
+.scaleLine:nth-child(2) {
+  top: 32.5%;
+}
+.scaleLine:nth-child(3) {
+  top: 55%;
+}
+.scaleLine:nth-child(4) {
+  top: 77.5%;
+}
+
+.scaleLabel {
+  font-size: 9px;
+  color: #607d8b;
+  margin-right: 2px;
+  font-family: monospace;
+}
+
+/* 蜂蜜液体 */
+.honeyLiquid {
+  width: 100%;
+  /* 液体从底部开始，高度由内联样式控制（200ml = 75%，顶部与200ml刻度线齐平在top:25%） */
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, #ffb74d 0%, #ffa726 100%);
+}
+
+/* 根据含水量切换不同深浅的黄色（含水量越高越浅） */
+.wc15 {
+  background: linear-gradient(180deg, #e09400 0%, #c97f00 100%);
+}
+.wc17 {
+  background: linear-gradient(180deg, #e9a61a 0%, #d18f0a 100%);
+}
+.wc19 {
+  background: linear-gradient(180deg, #f0b63a 0%, #e5a826 100%);
+}
+.wc21 {
+  background: linear-gradient(180deg, #f7cb61 0%, #f0bd45 100%);
+}
+
+/* 夹子 - 圆环形，挂在横管上，小球在圆环中间 */
+.clipper {
+  position: absolute;
+  top: -8px; /* 吊钩挂在横管上 */
+  left: 50%;
+  transform: translateX(-50%);
+  /* 提升层级到小球之上，形成“被圆环夹住”的视觉效果 */
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.clipperBody {
+  width: 38px;
+  height: 44px;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* 夹子的顶部连接钩 */
+.clipperBody::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 12px; /* 稍微加长吊钩 */
+  background: linear-gradient(180deg, #607d8b 0%, #546e7a 100%);
+  border-radius: 2px 2px 0 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  z-index: 1;
+}
+
+/* 夹子的圆环主体 - 完整圆环 */
+.clipperBody::after {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 32px;
+  height: 32px;
+  border: 6px solid #546e7a;
+  border-radius: 50%;
+  background: transparent; /* 透明背景，让小球可见 */
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.5),
+    inset 0 1px 2px rgba(255, 255, 255, 0.3),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* 小球 */
+.ball {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 18px;
+  background: radial-gradient(circle at 30% 30%, #bdbdbd, #616161);
+  border-radius: 50%;
+  box-shadow:
+    0 3px 6px rgba(0, 0, 0, 0.4),
+    inset -1px -1px 3px rgba(0, 0, 0, 0.3),
+    inset 1px 1px 2px rgba(255, 255, 255, 0.4);
+  /* 位于圆环之上，形成小球挡住圆环的效果 */
+  z-index: 8;
+}
+
+.concentrationLabel {
+  font-size: 15px;
+  font-weight: 700;
+  color: #424242;
+  padding: 5px 12px;
+  background: white;
+  border-radius: 4px;
+  border: 2px solid #81c784;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.timeBar {
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(135deg, #66bb6a 0%, #43a047 100%);
+  border-radius: 10px;
+  padding: 12px 18px;
+  box-shadow: 0 3px 10px rgba(67, 160, 71, 0.3);
+}
+
+.timeLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  text-align: center;
+  margin-bottom: 6px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.timeValues {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 10px;
+}
+
+.timeValue {
+  flex: 1;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1b5e20;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 8px;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.controlsRow {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 10px;
+}
+
+/* 重置按钮 (蓝色) */
+.resetButton {
+  padding: 14px 28px;
+  font-size: 16px;
+  font-weight: 600;
+  background: linear-gradient(135deg, #42a5f5 0%, #1e88e5 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(30, 136, 229, 0.3);
+  transition: all 0.3s ease;
+  font-family: inherit;
+  min-width: 110px;
+}
+
+.resetButton:hover:not(:disabled) {
+  background: linear-gradient(135deg, #64b5f6 0%, #42a5f5 100%);
+  box-shadow: 0 5px 12px rgba(30, 136, 229, 0.4);
+  transform: translateY(-2px);
+}
+
+.resetButton:disabled {
+  background: #b0bec5;
+  cursor: not-allowed;
+  box-shadow: none;
+  opacity: 0.6;
+}
+
+/* 计时开始按钮 (蓝色) */
+.startButton {
+  padding: 14px 28px;
+  font-size: 16px;
+  font-weight: 600;
+  background: linear-gradient(135deg, #29b6f6 0%, #0288d1 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(2, 136, 209, 0.3);
+  transition: all 0.3s ease;
+  font-family: inherit;
+  min-width: 130px;
+}
+
+.startButton:hover:not(:disabled) {
+  background: linear-gradient(135deg, #4fc3f7 0%, #29b6f6 100%);
+  box-shadow: 0 5px 12px rgba(2, 136, 209, 0.4);
+  transform: translateY(-2px);
+}
+
+.startButton:disabled {
+  background: #b0bec5;
+  cursor: not-allowed;
+  box-shadow: none;
+  opacity: 0.6;
+}
+
+.temperatureSelector {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.temperatureAdjustButton {
+  padding: 8px 12px;
+  font-size: 18px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #78909c 0%, #607d8b 100%);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(96, 125, 139, 0.3);
+  transition: all 0.3s ease;
+  font-family: inherit;
+  min-width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.temperatureAdjustButton:hover:not(:disabled) {
+  background: linear-gradient(135deg, #90a4ae 0%, #78909c 100%);
+  box-shadow: 0 4px 10px rgba(96, 125, 139, 0.4);
+  transform: translateY(-2px);
+}
+
+.temperatureAdjustButton:disabled {
+  background: #cfd8dc;
+  cursor: not-allowed;
+  box-shadow: none;
+  opacity: 0.5;
+}
+
+.temperatureDisplay {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: white;
+  border: 2px solid #607d8b;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #212121;
+  font-variant-numeric: tabular-nums;
+  min-width: 100px;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.thermometerIcon {
+  width: 20px;
+  height: 20px;
+  color: #f44336;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.thermometerIcon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ====================
+   响应式设计
+   ==================== */
+
+/* 🎯 800p优化：针对1280×800分辨率进一步压缩实验面板 */
+@media (max-height: 800px) {
+  .container {
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .beakersRow {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .beakerContainer {
+    gap: 4px;
+    padding-top: 65px;
+  }
+
+  .beaker {
+    width: 65px;
+    height: 165px;
+    border-width: 2px;
+    --ball-offset: 44px;
+    --ball-seat: 7px;
+  }
+
+  .horizontalBar {
+    height: 6px;
+    top: 12px;
+  }
+
+  .clipper {
+    top: -6px;
+  }
+
+  .clipperBody {
+    width: 30px;
+    height: 36px;
+  }
+
+  .clipperBody::before {
+    width: 4px;
+    height: 10px;
+  }
+
+  .clipperBody::after {
+    width: 24px;
+    height: 24px;
+    border-width: 4px;
+    top: 10px;
+  }
+
+  .ball {
+    width: 14px;
+    height: 14px;
+  }
+
+  .concentrationLabel {
+    font-size: 13px;
+    padding: 4px 10px;
+  }
+
+  .timeBar {
+    padding: 8px 12px;
+  }
+
+  .timeLabel {
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+
+  .timeValues {
+    gap: 8px;
+  }
+
+  .timeValue {
+    font-size: 14px;
+    padding: 6px;
+  }
+
+  .controlsRow {
+    gap: 10px;
+    padding: 8px;
+  }
+
+  .resetButton,
+  .startButton {
+    padding: 10px 18px;
+    font-size: 14px;
+    min-width: 95px;
+  }
+
+  .startButton {
+    min-width: 110px;
+  }
+
+  .scaleLabel {
+    font-size: 8px;
+  }
+
+  .temperatureAdjustButton {
+    padding: 6px 10px;
+    font-size: 16px;
+    min-width: 32px;
+    height: 32px;
+  }
+
+  .temperatureDisplay {
+    padding: 6px 12px;
+    font-size: 14px;
+    min-width: 90px;
+  }
+
+  .thermometerIcon {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .beakersRow {
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .beakerContainer {
+    padding-top: 48px; /* 增加顶部空间 */
+  }
+
+  .beaker {
+    width: 70px;
+    height: 220px; /* 降低15px */
+    /* 1024 宽度下圆环尺寸略小，偏移相应减少 */
+    --ball-offset: 42px;
+    --ball-seat: 12px;
+  }
+
+  .horizontalBar {
+    height: 7px;
+    top: 14px;
+  }
+
+  .clipper {
+    top: -6px;
+  }
+
+  .clipperBody {
+    width: 30px;
+    height: 34px;
+  }
+
+  .clipperBody::before {
+    width: 5px;
+    height: 11px;
+  }
+
+  .clipperBody::after {
+    width: 24px;
+    height: 24px;
+    border-width: 4px;
+    top: 7px;
+  }
+
+  .concentrationLabel {
+    font-size: 16px;
+    padding: 6px 12px;
+  }
+
+  .timeValue {
+    font-size: 16px;
+    padding: 8px;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 20px;
+    gap: 16px;
+  }
+
+  .beakersRow {
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .beakerContainer {
+    padding-top: 42px; /* 增加顶部空间 */
+  }
+
+  .beaker {
+    width: 60px;
+    height: 190px; /* 降低15px */
+    border-width: 2px;
+    /* 窄屏下整体缩放更小，偏移进一步减少 */
+    --ball-offset: 36px;
+    --ball-seat: 12px;
+  }
+
+  .horizontalBar {
+    height: 6px;
+    top: 12px;
+  }
+
+  .clipper {
+    top: -5px;
+  }
+
+  .clipperBody {
+    width: 26px;
+    height: 30px;
+  }
+
+  .clipperBody::before {
+    width: 4px;
+    height: 9px;
+  }
+
+  .clipperBody::after {
+    width: 20px;
+    height: 20px;
+    border-width: 4px;
+    top: 6px;
+  }
+
+  .ball {
+    width: 11px;
+    height: 11px;
+  }
+
+  .concentrationLabel {
+    font-size: 14px;
+    padding: 4px 10px;
+  }
+
+  .controlsRow {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .resetButton,
+  .startButton {
+    width: 100%;
+    min-width: auto;
+  }
+
+  .timeValue {
+    font-size: 14px;
+    padding: 6px;
+  }
+
+  .temperatureAdjustButton {
+    padding: 6px 10px;
+    font-size: 16px;
+    min-width: 32px;
+    height: 32px;
+  }
+
+  .temperatureDisplay {
+    padding: 6px 12px;
+    font-size: 15px;
+    min-width: 90px;
+  }
+
+  .thermometerIcon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .temperatureSelector {
+    gap: 8px;
+  }
+}
