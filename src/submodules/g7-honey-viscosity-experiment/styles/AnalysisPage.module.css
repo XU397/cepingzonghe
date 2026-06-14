@@ -1,0 +1,550 @@
+/**
+ * AnalysisPage 共享样式
+ * 用于Page11/12/13分析页面
+ */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 16px 30px;
+  background: #f5f7fb;
+  position: relative;
+  overflow: hidden;
+}
+
+.container::before {
+  content: '';
+  position: absolute;
+  top: -80px;
+  right: -60px;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(89, 193, 255, 0.08) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container::after {
+  content: '';
+  position: absolute;
+  bottom: -60px;
+  left: -40px;
+  width: 250px;
+  height: 250px;
+  background: radial-gradient(circle, rgba(103, 213, 181, 0.08) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  position: relative;
+  z-index: 1;
+  animation: slideInDown 0.5s ease-out;
+  flex-shrink: 0;
+}
+
+.badge {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, #67d5b5 0%, #4bc4a0 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: white;
+  box-shadow:
+    0 4px 15px rgba(103, 213, 181, 0.4),
+    inset 0 2px 4px rgba(255, 255, 255, 0.3);
+  flex-shrink: 0;
+}
+
+.headerContent {
+  flex: 1;
+}
+
+.pageTitle {
+  margin: 0;
+}
+
+.pageTitle h2 {
+  font-size: 20px;
+  font-weight: 700;
+  color: #2d5b8e;
+  margin: 0;
+  letter-spacing: 1px;
+}
+
+.contentLayout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 10px;
+  align-items: start;
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 1024px) {
+  .contentLayout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.leftPanel {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.leftPanel:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.experimentZone {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: transparent;
+  border-radius: 0;
+  border: none;
+}
+
+.zoneTitle {
+  font-size: 18px;
+  font-weight: 600;
+  color: #2c3e50;
+  margin: 0;
+}
+
+.zoneHint {
+  font-size: 14px;
+  color: #666666;
+  margin: 0;
+}
+
+/* 紧凑版组件容器 */
+.compactBeakerSelector,
+.compactTemperatureControl {
+  /* 这些组件自带样式,仅需容器 */
+}
+
+.experimentDisplay {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  padding: 16px;
+  background: white;
+  border-radius: 6px;
+}
+
+.experimentControls {
+  display: flex;
+  gap: 8px;
+}
+
+.startButton,
+.resetButton {
+  flex: 1;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: inherit;
+}
+
+.startButton {
+  background: #1890ff;
+  color: white;
+}
+
+.startButton:hover:not(:disabled) {
+  background: #40a9ff;
+}
+
+.startButton:disabled {
+  background: #d9d9d9;
+  color: #8c8c8c;
+  cursor: not-allowed;
+}
+
+.resetButton {
+  background: white;
+  color: #262626;
+  border: 1px solid #d9d9d9;
+}
+
+.resetButton:hover:not(:disabled) {
+  border-color: #ff4d4f;
+  color: #ff4d4f;
+}
+
+.resetButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 迷你历史记录 */
+.miniHistory {
+  padding: 12px;
+  background: white;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #595959;
+}
+
+.miniHistory strong {
+  display: block;
+  margin-bottom: 8px;
+  color: #262626;
+}
+
+.miniHistoryItem {
+  padding: 4px 0;
+  border-bottom: 1px dashed #e8e8e8;
+}
+
+.miniHistoryItem:last-child {
+  border-bottom: none;
+}
+
+.rightPanel {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.questionCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  height: auto;
+  overflow: hidden;
+}
+
+.questionCard:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.questionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.questionNumber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(24, 144, 255, 0.3);
+}
+
+.questionBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+}
+
+.questionText {
+  font-size: 15px;
+  line-height: 1.6;
+  color: #2c3e50;
+  margin: 0;
+  text-indent: 2em;
+}
+
+.questionText strong {
+  color: #e74c3c;
+  font-weight: 600;
+}
+
+.optionsGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.optionLabel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #f8f9fa;
+  border: 2px solid #e0e0e0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  user-select: none;
+}
+
+.optionLabel:hover {
+  border-color: #3498db;
+  background: #e8f4f8;
+}
+
+.optionLabel.selected {
+  border-color: #3498db;
+  border-width: 2px;
+  background: linear-gradient(135deg, #e8f4f8 0%, #d4ebf5 100%);
+  box-shadow: 0 3px 10px rgba(52, 152, 219, 0.25);
+}
+
+.optionInput {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.optionText {
+  font-size: 14px;
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.optionLabel.selected .optionText {
+  color: #2c3e50;
+}
+
+/* 答案提示 */
+.answerHint {
+  display: flex;
+  gap: 12px;
+  padding: 14px 18px; /* 从16px 20px减少到14px 18px */
+  background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(253, 203, 110, 0.3);
+  margin-top: 6px; /* 从8px减少到6px */
+}
+
+.hintIcon {
+  font-size: 20px;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  border-radius: 50%;
+}
+
+.hintText {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #2c3e50;
+}
+
+.navigationFooter {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-top: 10px;
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+.btnPrimary {
+  height: 36px;
+  padding: 0 28px;
+  background: linear-gradient(135deg, #59c1ff 0%, #3aadf0 100%);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow:
+    0 4px 0 #2d8fc9,
+    0 6px 16px rgba(45, 143, 201, 0.3);
+  transition: all 0.2s ease;
+  position: relative;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: inherit;
+}
+
+.btnPrimary:hover:not(:disabled) {
+  top: -2px;
+  box-shadow:
+    0 6px 0 #2d8fc9,
+    0 10px 24px rgba(45, 143, 201, 0.35);
+}
+
+.btnPrimary:active:not(:disabled) {
+  top: 4px;
+  box-shadow:
+    0 0px 0 #2d8fc9,
+    0 3px 10px rgba(45, 143, 201, 0.25);
+}
+
+.btnPrimary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btnPrimary svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* 动画关键帧 */
+
+@keyframes slideInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 🎯 800p优化：针对1280×800分辨率的紧凑布局 */
+@media (max-height: 800px) {
+  .container {
+    padding: 12px 24px;
+  }
+
+  .badge {
+    width: 30px;
+    height: 30px;
+    font-size: 15px;
+  }
+
+  .header {
+    margin-bottom: 8px;
+    gap: 10px;
+  }
+
+  .pageTitle h2 {
+    font-size: 18px;
+  }
+
+  .contentLayout {
+    gap: 8px;
+  }
+
+  .questionCard {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .questionNumber {
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+
+  .questionBody {
+    gap: 8px;
+  }
+
+  .questionText {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .optionsGroup {
+    gap: 5px;
+  }
+
+  .optionLabel {
+    padding: 10px 14px;
+    gap: 8px;
+  }
+
+  .optionInput {
+    width: 14px;
+    height: 14px;
+  }
+
+  .optionText {
+    font-size: 13px;
+  }
+
+  .navigationFooter {
+    padding-top: 8px;
+  }
+
+  .btnPrimary {
+    height: 32px;
+    padding: 0 22px;
+    font-size: 13px;
+  }
+
+  .btnPrimary svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 12px;
+  }
+
+  .pageTitle h2 {
+    font-size: 16px;
+  }
+
+  .questionCard {
+    padding: 10px;
+  }
+
+  .questionText {
+    font-size: 12px;
+  }
+
+  .optionLabel {
+    padding: 8px 12px;
+  }
+
+  .optionText {
+    font-size: 12px;
+  }
+}
