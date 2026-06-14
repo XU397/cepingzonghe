@@ -1,0 +1,230 @@
+{
+  "registry_type": "content_registry",
+  "registry_version": "science-inquiry-content-registry-honey-v2.2",
+  "registry_hash": "honey-local-contract-not-bound-to-runtime-validator",
+  "task_family": "science_inquiry_13page",
+  "task_module": "honey_viscosity",
+  "scope": "honey module local content contract document. Records honey content blocks (resource cards, dialogue bubbles, instructions). NOT consumed by the runtime validateTraceMark (bound to banana registry) — see openspec/changes/honey-viscosity-isomorphic-submodule/design.md Decision 4.",
+  "pages": {
+    "page_02_question_generation": {
+      "page_index": 2,
+      "content_blocks": {
+        "dialogue_bubble_02_01": {
+          "content_type": "chat_bubble",
+          "sequence_index": 1,
+          "speaker_role": "father",
+          "is_key_evidence": false,
+          "evidence_role": "context_opening",
+          "text_sample": "小明，你看这瓶蜂蜜，倒出来比刚买时快多了。",
+          "tagging_consumed": true
+        },
+        "dialogue_bubble_02_02": {
+          "content_type": "chat_bubble",
+          "sequence_index": 2,
+          "speaker_role": "xiaoming",
+          "is_key_evidence": true,
+          "evidence_role": "phenomenon_observation",
+          "text_sample": "对呀，是不是变稀了？",
+          "tagging_consumed": true
+        },
+        "dialogue_bubble_02_03": {
+          "content_type": "chat_bubble",
+          "sequence_index": 3,
+          "speaker_role": "father",
+          "is_key_evidence": true,
+          "evidence_role": "problem_trigger",
+          "text_sample": "蜂蜜变稀可能和很多东西有关，你想想看。",
+          "tagging_consumed": true
+        },
+        "dialogue_bubble_02_04": {
+          "content_type": "chat_bubble",
+          "sequence_index": 4,
+          "speaker_role": "xiaoming",
+          "is_key_evidence": true,
+          "evidence_role": "variable_hint",
+          "text_sample": "会不会是含水量变多了？",
+          "tagging_consumed": true
+        },
+        "dialogue_bubble_02_05": {
+          "content_type": "chat_bubble",
+          "sequence_index": 5,
+          "speaker_role": "father",
+          "is_key_evidence": true,
+          "evidence_role": "investigation_prompt",
+          "text_sample": "温度也可能有影响哦。",
+          "tagging_consumed": true
+        },
+        "dialogue_bubble_02_06": {
+          "content_type": "chat_bubble",
+          "sequence_index": 6,
+          "speaker_role": "xiaoming",
+          "is_key_evidence": true,
+          "evidence_role": "investigation_prompt",
+          "text_sample": "那我要好好研究一下蜂蜜的黏度。",
+          "tagging_consumed": true
+        },
+        "dialogue_bubble_02_07": {
+          "content_type": "chat_bubble",
+          "sequence_index": 7,
+          "speaker_role": "father",
+          "is_key_evidence": false,
+          "evidence_role": "context_opening",
+          "text_sample": "黏度就是流体稀稠的程度。",
+          "tagging_consumed": true
+        },
+        "dialogue_bubble_02_08": {
+          "content_type": "chat_bubble",
+          "sequence_index": 8,
+          "speaker_role": "xiaoming",
+          "is_key_evidence": false,
+          "evidence_role": "context_opening",
+          "text_sample": "可以用小球在蜂蜜里下落的时间来比较黏度吗？",
+          "tagging_consumed": true
+        },
+        "dialogue_bubble_02_09": {
+          "content_type": "chat_bubble",
+          "sequence_index": 9,
+          "speaker_role": "father",
+          "is_key_evidence": true,
+          "evidence_role": "method_hint",
+          "text_sample": "当然可以，这就是落球法。",
+          "tagging_consumed": true
+        },
+        "instruction_text_02_01": {
+          "content_type": "instruction_text",
+          "sequence_index": 10,
+          "is_key_evidence": true,
+          "evidence_role": "task_instruction",
+          "text_sample": "根据左侧对话，请写出接下来小明要探究的科学问题。",
+          "tagging_consumed": true
+        }
+      },
+      "rules": {
+        "register_all_bubbles": true,
+        "auto_reveal_is_passive": true,
+        "key_evidence_does_not_filter_frontend_collection": true
+      }
+    },
+    "page_03_factor_selection": {
+      "page_index": 3,
+      "content_blocks": {
+        "resource_card_brewing": {
+          "content_type": "factor_card",
+          "sequence_index": 1,
+          "is_key_evidence": true,
+          "evidence_role": "factor_mechanism_context",
+          "display_name_by_module": {
+            "honey_viscosity": "蜂蜜酿造流程"
+          },
+          "tagging_consumed": true
+        },
+        "resource_card_viscosity": {
+          "content_type": "factor_card",
+          "sequence_index": 2,
+          "is_key_evidence": true,
+          "evidence_role": "factor_viscosity_context",
+          "display_name_by_module": {
+            "honey_viscosity": "黏度原理揭秘"
+          },
+          "tagging_consumed": true
+        },
+        "resource_card_qa": {
+          "content_type": "factor_card",
+          "sequence_index": 3,
+          "is_key_evidence": true,
+          "evidence_role": "factor_qa_context",
+          "display_name_by_module": {
+            "honey_viscosity": "蜂蜜知识问答"
+          },
+          "tagging_consumed": true
+        },
+        "resource_card_storage": {
+          "content_type": "factor_card",
+          "sequence_index": 4,
+          "is_key_evidence": true,
+          "evidence_role": "factor_storage_context",
+          "display_name_by_module": {
+            "honey_viscosity": "蜂蜜储存说明"
+          },
+          "tagging_consumed": true
+        },
+        "resource_card_adulteration": {
+          "content_type": "factor_card",
+          "sequence_index": 5,
+          "is_key_evidence": true,
+          "evidence_role": "factor_adulteration_context",
+          "display_name_by_module": {
+            "honey_viscosity": "掺假蜂蜜探析"
+          },
+          "tagging_consumed": true
+        }
+      }
+    },
+    "page_05_plan_generation": {
+      "page_index": 5,
+      "content_blocks": {
+        "plan_generation_instruction": {
+          "content_type": "instruction_text",
+          "sequence_index": 1,
+          "is_key_evidence": true,
+          "evidence_role": "measurement_metric_guidance",
+          "tagging_consumed": true
+        }
+      }
+    },
+    "page_06_method_evaluation": {
+      "page_index": 6,
+      "content_blocks": {
+        "method_material_1": {
+          "content_type": "method_material",
+          "sequence_index": 1,
+          "is_key_evidence": true,
+          "evidence_role": "observation_method_context",
+          "display_name_by_module": {
+            "honey_viscosity": "观察法"
+          },
+          "tagging_consumed": true
+        },
+        "method_material_2": {
+          "content_type": "method_material",
+          "sequence_index": 2,
+          "is_key_evidence": true,
+          "evidence_role": "ball_fall_method_context",
+          "display_name_by_module": {
+            "honey_viscosity": "落球法"
+          },
+          "tagging_consumed": true
+        },
+        "method_material_3": {
+          "content_type": "method_material",
+          "sequence_index": 3,
+          "is_key_evidence": true,
+          "evidence_role": "flow_rate_method_context",
+          "display_name_by_module": {
+            "honey_viscosity": "流速法"
+          },
+          "tagging_consumed": true
+        }
+      }
+    },
+    "page_12_solution_selection": {
+      "page_index": 12,
+      "content_blocks": {
+        "chart_evidence_12_01": {
+          "content_type": "chart_note",
+          "sequence_index": 1,
+          "is_key_evidence": true,
+          "evidence_role": "chart_interpretation_hint",
+          "tagging_consumed": true
+        },
+        "solution_selection_instruction_12_01": {
+          "content_type": "instruction_text",
+          "sequence_index": 2,
+          "is_key_evidence": true,
+          "evidence_role": "solution_constraint_instruction",
+          "tagging_consumed": true
+        }
+      }
+    }
+  }
+}
