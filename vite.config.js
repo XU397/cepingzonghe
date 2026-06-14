@@ -237,6 +237,16 @@ export default defineConfig(({ mode }) => {
     // 构建基路径：默认使用绝对根路径 /，可通过 VITE_BASE 设置（需要以 / 开头）
     base: basePath,
     plugins: [react(), mockStuApi],
+    // 仅测试模式：编译期把 process.env.NODE_ENV 字面量替换为 'development'。
+    // 根因：pool:'vmThreads' 下 React 的 CJS 入口 (react/index.js) 在模块求值时读取
+    // process.env.NODE_ENV，而 Vitest 在 test 模式默认将其视为 'production'，导致加载
+    // react.production.min.js —— production build 里 act() 是 no-op，@testing-library/react
+    // 的 render() 因此抛 "act(...) is not supported in production builds of React"。
+    // 用 define 在编译期改写字面量，React 即加载 react.development.js，act() 恢复支持。
+    // 条件门控 mode==='test'，确保 npm run build（production）行为完全不受影响。
+    ...(mode === 'test'
+      ? { define: { 'process.env.NODE_ENV': JSON.stringify('development') } }
+      : {}),
     resolve: {
       alias: {
         '@': path.resolve(__dirname, 'src'),
@@ -252,6 +262,12 @@ export default defineConfig(({ mode }) => {
         '@pages': path.resolve(__dirname, 'src/pages'),
         '@services': path.resolve(__dirname, 'src/services'),
       },
+      // 仅测试模式启用 development 条件：让 react/react-dom 等包的 exports map
+      // 解析到 development 分支，配合下方 test-only define 强制 React 走 development 构建。
+      // 生产构建 (mode: 'production' | 'development') 不受影响，避免破坏 npm run build。
+      ...(mode === 'test'
+        ? { conditions: ['development', 'browser'] }
+        : {}),
     },
     build: {
       // Let Vite/Rollup decide chunks to avoid cyclic init issues
