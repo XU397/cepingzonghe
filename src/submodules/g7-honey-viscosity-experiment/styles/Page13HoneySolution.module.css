@@ -1,0 +1,731 @@
+/**
+ * Page14_Solution Styles
+ * 方案选择页面样式 - 参考Page07_Design样式重构
+ */
+
+.pageContainer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: 100%;
+  padding: 12px 24px;
+  background: #f5f7fb;
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.pageContainer::before {
+  content: '';
+  position: absolute;
+  top: -80px;
+  right: -60px;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(89, 193, 255, 0.08) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pageContainer::after {
+  content: '';
+  position: absolute;
+  bottom: -60px;
+  left: -40px;
+  width: 250px;
+  height: 250px;
+  background: radial-gradient(circle, rgba(103, 213, 181, 0.08) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============================================================================
+   Header Section
+   ============================================================================ */
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 8px;
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+.badge {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, #67d5b5 0%, #4bc4a0 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 700;
+  color: white;
+  box-shadow:
+    0 4px 15px rgba(103, 213, 181, 0.4),
+    inset 0 2px 4px rgba(255, 255, 255, 0.3);
+  flex-shrink: 0;
+}
+
+.headerContent {
+  flex: 1;
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #2d5b8e;
+  margin: 0 0 6px 0;
+  letter-spacing: 0.5px;
+}
+
+.subtitle {
+  font-size: 16px;
+  color: #333;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.subtitle strong {
+  color: #2d5b8e;
+  font-weight: 600;
+}
+
+/* ============================================================================
+   Instruction Card
+   ============================================================================ */
+
+.instructionCard {
+  background: white;
+  border: 2px solid #e3eaf3;
+  border-radius: 12px;
+  padding: 8px 16px;
+  margin-bottom: 8px;
+  box-shadow: 0 4px 20px rgba(45, 91, 142, 0.06);
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+.instructionText {
+  font-size: 14px;
+  color: #333;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.instructionText strong {
+  color: #2d5b8e;
+  font-weight: 600;
+}
+
+/* 左右分栏布局 */
+.contentLayout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 1200px) {
+  .contentLayout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 左侧面板(折线图) */
+.leftPanel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 右侧面板(表格+理由) */
+.rightPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* 表格卡片 */
+.tableCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  background: white;
+  border-radius: 10px;
+  border: 2px solid #e3eaf3;
+  box-shadow: 0 4px 20px rgba(45, 91, 142, 0.06);
+  flex-shrink: 0;
+}
+
+.tableTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: #262626;
+  margin: 0;
+}
+
+.tableHint {
+  font-size: 13px;
+  color: #8c8c8c;
+  margin: 0;
+}
+
+/* 动态表格 */
+.tableContainer {
+  overflow-x: auto;
+  border-radius: 6px;
+  border: 1px solid #e3eaf3;
+}
+
+.dynamicTable {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+.dynamicTable thead {
+  background: #fafafa;
+}
+
+.dynamicTable th {
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #595959;
+  text-align: left;
+  border-bottom: 2px solid #e8e8e8;
+}
+
+.iconColumn {
+  width: 80px;
+  text-align: center;
+}
+
+.selectColumn {
+  width: auto;
+}
+
+.bestColumn {
+  width: 100px;
+  text-align: center;
+}
+
+.actionColumn {
+  width: 100px;
+  text-align: center;
+}
+
+.tableRow {
+  transition: background 0.2s ease;
+}
+
+.tableRow:hover {
+  background: #f5f5f5;
+}
+
+.dynamicTable td {
+  padding: 4px 8px;
+  font-size: 12px;
+  color: #262626;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.iconCell {
+  text-align: center;
+}
+
+.sequenceNumber {
+  font-size: 11px;
+  font-weight: 600;
+  color: #1890ff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: #e6f7ff;
+  border: 1px solid #91d5ff;
+}
+
+/* 最佳方案单元格 */
+.bestCell {
+  text-align: center;
+}
+
+.starButton {
+  font-size: 20px;
+  padding: 1px 4px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  line-height: 1;
+  color: #d4d4d4;
+}
+
+.starButton:hover {
+  transform: scale(1.2);
+  color: #ffd700; /* hover时变为亮黄色 */
+  filter: drop-shadow(0 2px 4px rgba(255, 215, 0, 0.5));
+}
+
+.starButton:active {
+  transform: scale(0.95);
+}
+
+.starActive {
+  animation: starPulse 0.5s ease;
+  color: #ffd700 !important; /* 激活状态：亮黄色实心星 */
+  filter: drop-shadow(0 2px 6px rgba(255, 215, 0, 0.8));
+}
+
+@keyframes starPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.3);
+  }
+}
+
+/* 选择框单元格 */
+.selectCell {
+  /* 容器 */
+}
+
+.selectInput {
+  width: 100%;
+  padding: 3px 6px;
+  font-size: 12px;
+  color: #262626;
+  background: white;
+  border: 2px solid #d9d9d9;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: inherit;
+}
+
+.selectInput:hover {
+  border-color: #40a9ff;
+}
+
+.selectInput:focus {
+  outline: none;
+  border-color: #1890ff;
+  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+}
+
+/* 操作单元格 */
+.actionCell {
+  text-align: center;
+}
+
+.deleteButton {
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #ff4d4f;
+  background: white;
+  border: 1px solid #ffccc7;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: inherit;
+}
+
+.deleteButton:hover:not(:disabled) {
+  background: #fff1f0;
+  border-color: #ff4d4f;
+}
+
+.deleteButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  color: #d9d9d9;
+  border-color: #e8e8e8;
+}
+
+/* 表格操作按钮 */
+.tableActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.addButton {
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: white;
+  background: linear-gradient(135deg, #52c41a 0%, #389e0d 100%);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(82, 196, 26, 0.3);
+  transition: all 0.3s ease;
+  font-family: inherit;
+}
+
+.addButton:hover {
+  background: linear-gradient(135deg, #73d13d 0%, #52c41a 100%);
+  box-shadow: 0 4px 12px rgba(82, 196, 26, 0.5);
+  transform: translateY(-2px);
+}
+
+/* 理由卡片 */
+.reasonCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  background: white;
+  border-radius: 10px;
+  border: 2px solid #e3eaf3;
+  box-shadow: 0 4px 20px rgba(45, 91, 142, 0.06);
+  flex-shrink: 0;
+}
+
+.reasonTitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: #262626;
+  margin: 0;
+}
+
+.reasonHint {
+  font-size: 13px;
+  color: #8c8c8c;
+  margin: 0;
+}
+
+.reasonTextarea {
+  width: 100%;
+  padding: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #262626;
+  background: white;
+  border: 2px solid #d9d9d9;
+  border-radius: 6px;
+  resize: none;
+  min-height: 32px;
+  max-height: 45px;
+  transition: all 0.3s ease;
+  font-family: inherit;
+}
+
+.reasonTextarea:hover {
+  border-color: #40a9ff;
+}
+
+.reasonTextarea:focus {
+  outline: none;
+  border-color: #1890ff;
+  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+}
+
+.reasonTextarea::placeholder {
+  color: #bfbfbf;
+}
+
+/* 字符计数 */
+.characterCount {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.characterCount .valid {
+  color: #52c41a;
+  font-weight: 600;
+}
+
+.characterCount .invalid {
+  color: #ff4d4f;
+  font-weight: 600;
+}
+
+.countHint {
+  color: #8c8c8c;
+}
+
+/* ============================================================================
+   Footer Section
+   ============================================================================ */
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-top: 8px;
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+.btnPrimary {
+  height: 40px;
+  padding: 0 28px;
+  background: linear-gradient(135deg, #59c1ff 0%, #3aadf0 100%);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow:
+    0 4px 0 #2d8fc9,
+    0 8px 20px rgba(45, 143, 201, 0.3);
+  transition: all 0.2s ease;
+  position: relative;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btnPrimary:hover:not(:disabled) {
+  top: -2px;
+  box-shadow:
+    0 6px 0 #2d8fc9,
+    0 12px 28px rgba(45, 143, 201, 0.35);
+}
+
+.btnPrimary:active:not(:disabled) {
+  top: 4px;
+  box-shadow:
+    0 0 0 #2d8fc9,
+    0 4px 12px rgba(45, 143, 201, 0.25);
+}
+
+.btnPrimary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ============================================================================
+   动画关键帧
+   ============================================================================ */
+
+@keyframes slideInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ============================================================================
+   减少动画偏好
+   ============================================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .header,
+  .instructionCard,
+  .footer {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ============================================================================
+   响应式设计
+   ============================================================================ */
+
+@media (max-height: 800px) {
+  .pageContainer {
+    padding: 8px 20px;
+  }
+
+  .header {
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .badge {
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+  }
+
+  .title {
+    font-size: 18px;
+    margin-bottom: 2px;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .instructionCard {
+    padding: 6px 12px;
+    margin-bottom: 6px;
+  }
+
+  .instructionText {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .contentLayout {
+    gap: 10px;
+  }
+
+  .rightPanel {
+    gap: 6px;
+  }
+
+  .tableCard {
+    padding: 8px;
+    gap: 4px;
+  }
+
+  .tableTitle {
+    font-size: 13px;
+  }
+
+  .tableHint {
+    font-size: 12px;
+  }
+
+  .reasonCard {
+    padding: 8px;
+    gap: 3px;
+  }
+
+  .reasonTitle {
+    font-size: 13px;
+  }
+
+  .reasonHint {
+    font-size: 12px;
+  }
+
+  .dynamicTable th,
+  .dynamicTable td {
+    padding: 3px 6px;
+    font-size: 11px;
+  }
+
+  .sequenceNumber {
+    font-size: 10px;
+    padding: 1px 5px;
+  }
+
+  .starButton {
+    font-size: 18px;
+    padding: 1px 3px;
+  }
+
+  .selectInput {
+    padding: 2px 4px;
+    font-size: 11px;
+  }
+
+  .deleteButton {
+    padding: 1px 6px;
+    font-size: 10px;
+  }
+
+  .addButton {
+    padding: 3px 10px;
+    font-size: 11px;
+  }
+
+  .reasonTextarea {
+    padding: 4px;
+    font-size: 11px;
+    min-height: 28px;
+    max-height: 38px;
+  }
+
+  .footer {
+    padding-top: 6px;
+  }
+
+  .btnPrimary {
+    height: 36px;
+    padding: 0 24px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .contentLayout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .pageContainer {
+    padding: 16px 20px;
+  }
+
+  .header {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .tableCard,
+  .reasonCard {
+    padding: 14px;
+  }
+
+  .dynamicTable th,
+  .dynamicTable td {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .selectInput {
+    font-size: 13px;
+    padding: 6px 10px;
+  }
+
+  .reasonTextarea {
+    font-size: 13px;
+  }
+}

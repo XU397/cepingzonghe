@@ -322,13 +322,19 @@ const validatePage = (
       );
     }
     case 'honey_solution': {
-      return buildMissingResult(
-        collectMissingKeys(
-          ['Q8_方案表格', 'Q8_最优方案', 'Q8_理由'],
-          key => (key === 'Q8_理由' ? hasTextAnswer(answers[key]) : hasSelectionAnswer(answers[key]))
-        ),
-        '请完成当前页面必填项'
-      );
+      // E1 page_12 solution selection. Mirrors legacy Page14_Solution canSubmit: at least one
+      // valid table row (temperature + waterContent both selected) + reason text >= 4 chars.
+      // The best-solution star is NOT forced (legacy canSubmit did not require it; trace
+      // requiredFields is ['plan_table', 'reason_text'] — no best_solution field).
+      const reasonValue = String(answers['Q8_理由'] ?? '').trim();
+      const missing: string[] = [];
+      if (!hasSelectionAnswer(answers['Q8_方案表格'])) {
+        missing.push('Q8_方案表格');
+      }
+      if (reasonValue.length < 4) {
+        missing.push('Q8_理由');
+      }
+      return buildMissingResult(missing, '请完成当前页面必填项');
     }
     case 'honey_simulation_explore': {
       // D1 required_experiment_count (KB v2.3 §15, change science-inquiry-trace-contract-v2-3-d1-required-experiment).
