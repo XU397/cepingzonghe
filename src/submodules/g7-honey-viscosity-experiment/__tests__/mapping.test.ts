@@ -131,14 +131,16 @@ describe('g7-honey-viscosity-experiment mapping', () => {
     expect(result.errors).toHaveLength(0);
   });
 
-  it('TracePageConfig interface declares optional requiredExperimentCount field', () => {
-    // The D1 change prerequisite: the TracePageConfig interface must declare
-    // requiredExperimentCount?: number. Verify a config can carry the field type-wise.
+  it('page_08 TracePageConfig declares requiredExperimentCount=1 (D1 must-execute, KB v2.3 §15)', () => {
+    // D1 required_experiment_count (change science-inquiry-trace-contract-v2-3-d1-required-experiment):
+    // honey page_08 declares requiredExperimentCount=1 so the student must execute at least one
+    // experiment before next-page submit. The TracePageConfig interface must carry the field
+    // and page_08's config must set it to 1.
     const configWithField = TRACE_PAGE_CONFIGS.find(
       item => item.standardPageId === 'page_08_simulation_explore'
     );
     expect(configWithField).toBeDefined();
-    // SKELETON ONLY: page_08 must NOT set requiredExperimentCount (default 0 placeholder).
-    expect(configWithField?.requiredExperimentCount).toBeUndefined();
+    expect(configWithField?.requiredExperimentCount).toBe(1);
+    expect(configWithField?.pageType).toBe('D1_SIMULATION_ONLY');
   });
 });

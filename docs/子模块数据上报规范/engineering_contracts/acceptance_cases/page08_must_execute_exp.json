@@ -1,0 +1,128 @@
+{
+  "case_id": "page08_must_execute_exp_v2_3",
+  "purpose": "Validate Page08 must-execute-experiment lifecycle when D1 page declares required_experiment_count > 0 (honey parity). Covers the blocked-then-passed path: student attempts next without any experiment (blocked), then executes one experiment and submits (passed). Registry metadata uses banana v2.2 literals (runtime globally binds banana single registry; honey shares standardPageId page_08_simulation_explore).",
+  "input": {
+    "pageNumber": "1.09",
+    "pageDesc": "Simulation explore (honey, must-execute)",
+    "beginTime": "2026-06-14T10:08:00.000+08:00",
+    "endTime": "2026-06-14T10:08:20.000+08:00",
+    "answerList": [],
+    "imgList": [],
+    "operationList": [
+      {
+        "code": 1,
+        "targetElement": "P1.09_page",
+        "eventType": "START_PAGE",
+        "time": "2026-06-14T10:08:00.000+08:00",
+        "value": {
+          "trace_id": "p08-me-e001",
+          "page_id": "page_08_simulation_explore",
+          "page_type": "D1_SIMULATION_ONLY",
+          "target_id": "page",
+          "target_type": "page",
+          "metadata": {
+            "field_registry_version": "science-inquiry-field-registry-v2.2",
+            "field_registry_hash": "74dd8696b347e8c1f14fb8e8804492f588fa3a6431ad309a6c9563dffdbe64ce",
+            "content_registry_version": "science-inquiry-content-registry-banana-v2.2",
+            "content_registry_hash": "2460fbe2bfea3036543ed10377f795d494797eea0cdcc8f0767843951cc97d35",
+            "schema_version": "science-inquiry-trace-v2.2",
+            "rule_config_version": "rule-config-v2.2",
+            "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83"
+          }
+        }
+      },
+      {
+        "code": 2,
+        "targetElement": "P1.09_submit",
+        "eventType": "SUBMIT_ATTEMPT",
+        "time": "2026-06-14T10:08:05.000+08:00",
+        "value": {
+          "trace_id": "p08-me-e002",
+          "page_id": "page_08_simulation_explore",
+          "page_type": "D1_SIMULATION_ONLY",
+          "target_id": "next_button",
+          "target_type": "button",
+          "submit_attempt_id": "p08-me-submit-1",
+          "validation_status": "blocked",
+          "metadata": {
+            "missing_fields": [],
+            "submit_trigger": "next_button"
+          }
+        }
+      },
+      {
+        "code": 3,
+        "targetElement": "P1.09_exp_param",
+        "eventType": "SET_EXP_PARAM",
+        "time": "2026-06-14T10:08:08.000+08:00",
+        "value": {
+          "trace_id": "p08-me-e003",
+          "page_id": "page_08_simulation_explore",
+          "page_type": "D1_SIMULATION_ONLY",
+          "target_id": "temperature_control",
+          "target_type": "control",
+          "param_id": "exp_param_temperature",
+          "param_name": "温度",
+          "metadata": {}
+        }
+      },
+      {
+        "code": 4,
+        "targetElement": "P1.09_execute",
+        "eventType": "EXECUTE_EXP",
+        "time": "2026-06-14T10:08:12.000+08:00",
+        "value": {
+          "trace_id": "p08-me-e004",
+          "page_id": "page_08_simulation_explore",
+          "page_type": "D1_SIMULATION_ONLY",
+          "target_id": "execute_button",
+          "target_type": "button",
+          "exp_run_id": "35C_run",
+          "metadata": {}
+        }
+      },
+      {
+        "code": 5,
+        "targetElement": "P1.09_submit",
+        "eventType": "SUBMIT_ATTEMPT",
+        "time": "2026-06-14T10:08:20.000+08:00",
+        "value": {
+          "trace_id": "p08-me-e005",
+          "page_id": "page_08_simulation_explore",
+          "page_type": "D1_SIMULATION_ONLY",
+          "target_id": "next_button",
+          "target_type": "button",
+          "submit_attempt_id": "p08-me-submit-2",
+          "validation_status": "success",
+          "metadata": {
+            "missing_fields": [],
+            "submit_trigger": "next_button"
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "labels": [],
+    "forbidden_labels": [
+      "SUBMIT_PAGE",
+      "TASK_FINISH",
+      "ARGUMENTATION",
+      "FIELD_COMPLETENESS",
+      "SELECT_ANSWER",
+      "REVISE_ANSWER"
+    ],
+    "pageMetadata": {
+      "lifecycle": {
+        "startPage": true,
+        "submitSuccess": true,
+        "taskFinish": false
+      }
+    },
+    "dataQualityWarnings": [],
+    "l4Required": false,
+    "strategyFlags": [
+      "MUST_EXECUTE_EXP"
+    ]
+  }
+}

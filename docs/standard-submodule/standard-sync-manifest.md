@@ -97,6 +97,32 @@ mirrors:
       本行登记本轮（science-inquiry-trace-contract-v2-1）的 v2.2 runtime contract 文档化落点与 page_type_contract
       实现手册引用关系。KB canonical 同步（page_type/page_id 命名修订、page_type_contract 概念吸收）
       留待 KB 主 session 在 closeout 时决定。
+  - section_id: trace_contracts_v2_3_canonical
+    canonical_path: '标准/子模块构建标准/science-inquiry-13page-trace-contract-v2.3.md'
+    canonical_anchor: d1-simulation-only
+    canonical_heading: '### D1_SIMULATION_ONLY'
+    canonical_commit: 3960c59
+    canonical_content_hash: sha256:df665a5c86458dec6bb982119902687812bfe9befd484a4ccbbfa470a63ca1e2
+    canonical_hash_algorithm: heading-section-utf8-lf-v1
+    canonical_section_range: 'lines 289-314 (heading ### D1_SIMULATION_ONLY through end of D1 必采 L2 事件集 paragraph, before next ## heading; includes heading line and trailing LF)'
+    canonical_section_byte_length: 2958
+    local_path: 'docs/子模块数据上报规范/page_type_contracts/D1_SIMULATION_ONLY.md'
+    local_anchor: '可选参数v23-required_experiment_count'
+    local_content_hash: sha256:5eb07e9a6295f30c283d4e2035089864c12bec591c90fac3110d6d3b9df68a43
+    local_section_range: 'lines 30-49 (heading ## 可选参数（v2.3） through end of V2 闭环条款, before next ## heading; includes heading line and trailing LF)'
+    local_section_byte_length: 2998
+    mirror_policy: summary-with-version
+    last_verified_at: '2026-06-14T00:00:00+08:00'
+    verified_by_change_id: 2026-06-14-science-inquiry-trace-contract-v2-3-d1-required-experiment
+    notes: >
+      v2.3 相对 v2.2 的唯一契约层变化：D1_SIMULATION_ONLY page_type_contract 新增向后兼容可选参数
+      required_experiment_count（默认 0 = banana 现行"允许无实验直接下一页"语义）。canonical_content_hash
+      覆盖 KB v2.3 §15 下 ### D1_SIMULATION_ONLY 整段。cp 镜像采用**方案 A（整合镜像，非字节级）**：
+      cp D1_SIMULATION_ONLY.md 是独立 page_type_contract 七段文档，与 KB §15 扁平三块子节结构不同源，
+      故 mirror_policy=summary-with-version，local_anchor 指向 cp 文件新增的「可选参数（v2.3）」段，
+      local_content_hash 是 cp 该段的 hash（预期 ≠ canonical，记录 cp 侧实际值）。参数只影响提交前校验层，
+      不进 MarkObject payload / field_registry / rule_config，不改 L2 必采事件集，后端不感知
+      （confirmed-decisions D1/D5/D6）。既有 trace_contracts_v2_2_canonical 行保留不动（v2.2 contracts 文件未变）。
 standard_verification:
   kb_change_id: 2026-06-07-standard-submodule-construction-v1
   golden_reference_commit: 327e164f62d1e1fda76b34ac585e78ecf03f65af

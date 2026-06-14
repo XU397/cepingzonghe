@@ -348,11 +348,30 @@ const validatePage = (
         '请完成当前页面必填项'
       );
     }
-    // SKELETON ONLY: page_08 (honey_simulation_explore) deliberately falls through to the
-    // default branch and returns success (allows skipping the simulation, banana parity).
-    // The D1 change (science-inquiry-trace-contract-v2-3-d1-required-experiment) inserts an
-    // EXECUTE_EXP count branch here that reads `requiredExperimentCount` from the page's
-    // TracePageConfig. This skeleton must NOT add that branch.
+    case 'honey_simulation_explore': {
+      // D1 required_experiment_count (KB v2.3 §15, change science-inquiry-trace-contract-v2-3-d1-required-experiment).
+      // When requiredExperimentCount > 0, the student must execute at least that many experiments
+      // before the next-page submit is allowed. Count comes from the current operations snapshot
+      // (EXECUTE_EXP events), mirroring banana's hasSimulationExecute but generalized to a count.
+      const traceConfig = getTracePageConfigByLegacyPageId(pageId);
+      const requiredCount = traceConfig?.requiredExperimentCount ?? 0;
+      if (requiredCount > 0) {
+        const executeCount = operations.filter(
+          operation => operation.eventType === SIMULATION_EXECUTE_EVENT
+        ).length;
+        if (executeCount < requiredCount) {
+          // D1 page has no requiredFields (fieldIds empty), so missing array stays empty;
+          // mapBlockedMissingFieldsForL2 will return [] for this page. Do not push EXECUTE_EXP
+          // into missing (it is an event, not a field — would be semantic noise).
+          return buildValidationFailure(
+            VALIDATION_REASON,
+            '请先完成实验',
+            []
+          );
+        }
+      }
+      return buildValidationSuccess();
+    }
     default:
       return buildValidationSuccess();
   }

@@ -5,7 +5,7 @@ status: draft
 source: design
 last_verified: 2026-06-14
 standard_id: science-inquiry-13page-trace-contract
-contract_version: v2.2
+contract_version: v2.3
 canonical_source: cp-code
 ---
 
@@ -60,6 +60,7 @@ canonical_source: cp-code
 - **O² CONTENT_EXPOSE / CHAT_SCROLL on A1_FLOW**：仅当该过渡页含动态揭示内容或聊天/资料卡滚动区时可选；默认可见内容**不**重复生成主动 `CONTENT_EXPOSE`。
 - **R³ TEXT_* on E1_CHART_PLAN_DECISION**：仅 `reason_text` 字段触发 `TEXT_FOCUS`/`TEXT_CHANGE`/`TEXT_BLUR`；图表与方案表不触发文本事件。
 - **—⁴ SELECT_ANSWER on D1_SIMULATION_ONLY**：D1 页禁止 `SELECT_ANSWER`（draft §6；Page08 禁止）。若有选择题应归入 D2。
+- **D1 SUBMIT_ATTEMPT validation_status（v2.3）**：D1 页的 `SUBMIT_ATTEMPT` 全类型必采，`validation_status` 取值取决于 D1 可选参数 `required_experiment_count`（KB v2.3 §15，cp 镜像见 `page_type_contracts/D1_SIMULATION_ONLY.md`）：当 `required_experiment_count == 0` 或当前 operations 快照中 `EXECUTE_EXP` 计数 `>=` 该值时为 `success`；当 `required_experiment_count > 0` 且计数 `<` 该值时为 `blocked`（学生需先完成实验）。`blocked` 复用既有 `validation_status` 枚举，不引入新事件类型，不改本矩阵 D1 行的 R/O/— 取值。
 
 ## 全局通用事件说明
 

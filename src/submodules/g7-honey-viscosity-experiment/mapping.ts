@@ -434,9 +434,10 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     experimentParams: {
       temperature: 'exp_param_temperature',
     },
-    // SKELETON ONLY: requiredExperimentCount is intentionally NOT set here (default 0).
-    // The D1 change (science-inquiry-trace-contract-v2-3-d1-required-experiment) sets
-    // requiredExperimentCount: 1 and adds the EXECUTE_EXP count branch to validatePage.
+    // D1 required_experiment_count (KB v2.3 §15, change science-inquiry-trace-contract-v2-3-d1-required-experiment):
+    // honey page_08 requires at least 1 experiment execution before next-page submit.
+    // Default 0 (allow skipping) preserved for banana and other modules.
+    requiredExperimentCount: 1,
   },
   {
     legacyPageId: 'honey_analysis_1',

@@ -11,7 +11,6 @@ import {
   TRACE_SCHEMA_VERSION,
   validateTraceMark,
 } from '@shared/services/submission/trace';
-import type { MarkObject } from '@shared/services/submission/schema.ts';
 import G7HoneyViscosityExperiment from '../Component';
 import { getTracePageConfigByLegacyPageId } from '../mapping';
 import type { PageId } from '../mapping';
@@ -225,20 +224,23 @@ describe('g7 honey submission format', () => {
     });
   });
 
-  it('page_08 skeleton allows direct skip (validatePage default success)', () => {
-    // SKELETON: the honey D1 page must NOT block on EXECUTE_EXP count.
-    // The D1 change adds the count branch later.
+  it('page_08 declares requiredExperimentCount=1 (D1 must-execute, KB v2.3 §15)', () => {
+    // D1 required_experiment_count (change science-inquiry-trace-contract-v2-3-d1-required-experiment):
+    // honey page_08 declares requiredExperimentCount=1 so the student must execute at least one
+    // experiment before next-page submit. banana page_08 stays default 0 (allow skipping); that
+    // invariant is owned by banana's own submission-format test + page08_direct_skip.json, not here.
     const page08Config = getTracePageConfigByLegacyPageId('honey_simulation_explore');
     expect(page08Config?.requiredFields).toEqual([]);
-    expect(page08Config?.requiredExperimentCount).toBeUndefined();
+    expect(page08Config?.requiredExperimentCount).toBe(1);
+    expect(page08Config?.pageType).toBe('D1_SIMULATION_ONLY');
   });
 
-  it('handleFrameNext runs the L2 pipeline end-to-end on page_08 (default-success submit)', async () => {
-    // page_08 is D1_SIMULATION_ONLY with default-success validatePage, so clicking next must
-    // drive the full L2 pipeline: validatePage(ok) → frameTraceLogger emit START_PAGE +
-    // SUBMIT_ATTEMPT(success) → submit(markOverride) → validateTraceMark passes.
-    // drive the full L2 pipeline: validatePage(ok) → frameTraceLogger emit START_PAGE +
-    // SUBMIT_ATTEMPT(success) → submit(markOverride) → validateTraceMark passes.
+  it('handleFrameNext blocks page_08 when EXECUTE_EXP is missing (D1 requiredExperimentCount=1)', async () => {
+    // D1 required_experiment_count (change science-inquiry-trace-contract-v2-3-d1-required-experiment):
+    // honey page_08 declares requiredExperimentCount=1. With the page stubbed as a plain div (no
+    // execute button), clicking next must block via the L2 blocked path — validatePage returns
+    // failure (EXECUTE_EXP count 0 < 1), submitAttempt emits validation_status='blocked', and
+    // submitSpy is NOT called (navigation blocked).
     renderExperiment('honey_simulation_explore');
 
     await waitFor(() => {
@@ -247,29 +249,47 @@ describe('g7 honey submission format', () => {
 
     fireEvent.click(screen.getByTestId('frame-next-button'));
 
-    const submittedMark = await waitFor(() => {
-      expect(submitSpy).toHaveBeenCalledTimes(1);
-      return submitSpy.mock.calls[0][0]?.markOverride as MarkObject | undefined;
+    await waitFor(() => {
+      const submitAttempt = readFrameState().operations.find(
+        operation => operation.eventType === 'SUBMIT_ATTEMPT'
+      );
+      expect(submitAttempt).toBeDefined();
     });
 
-    // The submitted mark must pass the shared L2 validator (hash reuse contract).
-    expect(() => validateTraceMark(submittedMark)).not.toThrow();
-
-    const eventTypes = (submittedMark?.operationList || []).map(op => op.eventType);
-    expect(eventTypes).toContain('START_PAGE');
-    expect(eventTypes).toContain('SUBMIT_ATTEMPT');
-    // Codes must be sequential positive integers.
-    (submittedMark?.operationList || []).forEach((op, index) => {
-      expect(op.code).toBe(index + 1);
-    });
-    // page_08 direct-skip (skeleton): SUBMIT_ATTEMPT validation_status must be 'success',
-    // not 'blocked'. The D1 change will flip this to 'blocked' when requiredExperimentCount=1.
-    const submitAttempt = (submittedMark?.operationList || []).find(
-      op => op.eventType === 'SUBMIT_ATTEMPT'
+    const submitAttempt = readFrameState().operations.find(
+      operation => operation.eventType === 'SUBMIT_ATTEMPT'
     );
-    expect(
-      (submitAttempt?.value as Record<string, unknown>).validation_status
-    ).toBe('success');
+    const value = submitAttempt?.value as Record<string, any>;
+
+    expect(value.validation_status).toBe('blocked');
+    expect(value.metadata?.submit_trigger).toBe('next_button');
+    // D1 page has no requiredFields/fieldIds → mapBlockedMissingFieldsForL2 returns [] (all
+    // missing keys skipped because allowedFields set is empty). EXECUTE_EXP is an event, not a
+    // field, so it must NOT appear in missing_fields (semantic noise guard, design Decision 8).
+    expect(value.metadata?.missing_fields).toEqual([]);
+    expect(submitSpy).not.toHaveBeenCalled();
+    // The blocked path must surface a user-visible prompt (not a disabled button — new frame
+    // shows red validationError text and stops navigation).
+    expect(readFrameState().validationError).toBeTruthy();
+  });
+
+  it('page_08 D1 pageType stays D1_SIMULATION_ONLY and required L2 events are not reduced (D6)', () => {
+    // D6 guard (confirmed-decisions D6): the required_experiment_count parameter only changes
+    // submit-time validation; it must NOT change the D1 page_type, the required L2 event set,
+    // or any A1_FLOW transition-page contract. Assert the static config side of this invariant
+    // (the runtime operationList side is covered by the acceptance case page08_must_execute_exp.json).
+    const page08Config = getTracePageConfigByLegacyPageId('honey_simulation_explore');
+    expect(page08Config?.pageType).toBe('D1_SIMULATION_ONLY');
+    // The required_experiment_count parameter must NOT leak into field_registry / answerList /
+    // operationList payload (design Decision 1 + spec Scenario: 参数不进入 payload). Assert it lives
+    // only in TracePageConfig (a local mapping field), not in experimentParams or requiredFields.
+    expect(page08Config?.experimentParams).toEqual({ temperature: 'exp_param_temperature' });
+    expect(page08Config?.requiredFields).toEqual([]);
+    // Transition pages (A1_FLOW) are untouched by this change.
+    const introConfig = getTracePageConfigByLegacyPageId('honey_intro');
+    expect(introConfig?.pageType).toBe('A1_FLOW');
+    const taskFinishConfig = getTracePageConfigByLegacyPageId('honey_task_finish');
+    expect(taskFinishConfig?.pageType).toBe('A1_FLOW');
   });
 
   it('handleFrameNext blocks D2 analysis page when EXECUTE_EXP is missing (validatePage coverage)', async () => {

@@ -76,10 +76,16 @@ describe('honey V1 acceptance paths validate against the shared trace contract',
     });
   });
 
-  it('honey D1 page_08 logger emits a validator-compatible direct-skip mark', () => {
-    // SKELETON: page_08 must allow direct skip (validatePage default success). The runtime
-    // logger must still emit a START_PAGE + SUBMIT_ATTEMPT(success) mark that passes
-    // validateTraceMark. This is the D1 change's injection point.
+  it('honey D1 page_08 logger emits a validator-compatible mark (registry hash reuse)', () => {
+    // Note: this test directly drives the trace logger and feeds the mark to validateTraceMark.
+    // It verifies that honey reuses banana's standardPageId (page_08_simulation_explore) +
+    // banana registry hashes, so a START_PAGE + SUBMIT_ATTEMPT mark passes the shared L2
+    // validator. The 'success' status here is the logger's literal output, NOT honey's runtime
+    // validatePage behavior. honey's runtime page_08 now requires at least one EXECUTE_EXP
+    // (requiredExperimentCount=1, KB v2.3 §15) — the must-execute blocked/passed path is covered
+    // by submission-format.test.ts ('handleFrameNext blocks page_08 when EXECUTE_EXP is missing').
+    // banana's page_08 keeps the direct-skip path (requiredExperimentCount=0), covered by
+    // banana's own acceptance suite + page08_direct_skip.json.
     const page = getTracePageConfig('page_08_simulation_explore') as TracePageConfig;
     const operations: Array<{ value: Record<string, any> }> = [];
     const logger = createPageTraceLogger({
