@@ -293,10 +293,11 @@ describe('g7 honey submission format', () => {
     expect(taskFinishConfig?.pageType).toBe('A1_FLOW');
   });
 
-  it('handleFrameNext blocks D2 analysis page when EXECUTE_EXP is missing (validatePage coverage)', async () => {
-    // honey_analysis_1 (page_09 D2) requires BOTH EXECUTE_EXP and Q5 answer (Component.tsx
-    // validatePage collectMissingKeys([EXECUTE_EXP, Q5_...])). With the stubbed page rendering
-    // no execute button and no answer, clicking next must block via the L2 blocked path.
+  it('handleFrameNext blocks D2 analysis page when the answer is missing (validatePage coverage)', async () => {
+    // honey_analysis_1 (page_09 D2) requires only the Q5 answer selection (Component.tsx
+    // validatePage collectMissingKeys([Q5_...]) — EXECUTE_EXP is optional on analysis pages,
+    // students may proceed by just choosing). With the stubbed page rendering no answer,
+    // clicking next must block via the L2 blocked path.
     renderExperiment('honey_analysis_1');
 
     await waitFor(() => {

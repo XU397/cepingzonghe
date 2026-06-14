@@ -236,9 +236,6 @@ const validatePage = (
   const hasTextAnswer = (value: unknown) => String(value || '').trim().length > 0;
   const hasSelectionAnswer = (value: unknown) =>
     value !== undefined && value !== null && value !== '';
-  const hasSimulationExecute = operations.some(
-    operation => operation.eventType === SIMULATION_EXECUTE_EVENT
-  );
   const buildMissingResult = (
     missing: string[],
     message: string,
@@ -304,38 +301,23 @@ const validatePage = (
       );
     }
     case 'honey_analysis_1': {
+      // D2 analysis pages allow (but do not require) re-running the experiment to observe
+      // data before answering. validatePage only requires the answer selection; EXECUTE_EXP
+      // is optional (matches legacy Page11/12/13 which let students proceed by just choosing).
       return buildMissingResult(
-        collectMissingKeys(
-          [SIMULATION_EXECUTE_EVENT, 'Q5_含水量下落时间最长'],
-          key =>
-            key === SIMULATION_EXECUTE_EVENT
-              ? hasSimulationExecute
-              : hasSelectionAnswer(answers[key])
-        ),
+        collectMissingKeys(['Q5_含水量下落时间最长'], key => hasSelectionAnswer(answers[key])),
         '请完成当前页面必填项'
       );
     }
     case 'honey_analysis_2': {
       return buildMissingResult(
-        collectMissingKeys(
-          [SIMULATION_EXECUTE_EVENT, 'Q6_温度阈值'],
-          key =>
-            key === SIMULATION_EXECUTE_EVENT
-              ? hasSimulationExecute
-              : hasSelectionAnswer(answers[key])
-        ),
+        collectMissingKeys(['Q6_温度阈值'], key => hasSelectionAnswer(answers[key])),
         '请完成当前页面必填项'
       );
     }
     case 'honey_analysis_3': {
       return buildMissingResult(
-        collectMissingKeys(
-          [SIMULATION_EXECUTE_EVENT, 'Q7_变化速度较慢含水量'],
-          key =>
-            key === SIMULATION_EXECUTE_EVENT
-              ? hasSimulationExecute
-              : hasSelectionAnswer(answers[key])
-        ),
+        collectMissingKeys(['Q7_变化速度较慢含水量'], key => hasSelectionAnswer(answers[key])),
         '请完成当前页面必填项'
       );
     }
