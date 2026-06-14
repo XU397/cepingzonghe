@@ -98,77 +98,86 @@
    ==================== */
 .instructionsPanel {
   align-self: start;
-  background: #ffffff;
-  padding: 12px;
+  background: #fffdf7;
+  padding: 20px 22px;
   border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.1);
+  border: 1px solid #fde68a;
   transition: box-shadow 0.3s ease;
   overflow-y: auto;
 }
 
 .instructionsPanel:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.16);
 }
 
 .instructionsTitle {
   margin-top: 0;
-  color: #2c3e50;
-  border-bottom: 2px solid #f0f0f0;
-  padding-bottom: 6px;
-  margin-bottom: 8px;
-  font-size: 17px;
-  font-weight: 600;
+  color: #92400e;
+  border-bottom: 2px solid #fde68a;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  font-size: 18px;
+  font-weight: 700;
 }
 
 .stepsList {
-  padding-left: 20px;
+  padding-left: 22px;
   font-size: 15px;
-  line-height: 1.7;
-  color: #555555;
+  line-height: 1.85;
+  color: #44403c;
   margin-bottom: 0;
 }
 
 .stepsList li {
-  margin-bottom: 6px;
+  margin-bottom: 10px;
+}
+
+.stepsList li:last-child {
+  margin-bottom: 0;
 }
 
 .divider {
-  margin: 8px 0;
+  margin: 16px 0;
   border: none;
-  border-top: 2px solid #f0f0f0;
+  border-top: 1px dashed #f5deb3;
 }
 
 .instructionsSectionTitle {
-  color: #2c3e50;
-  margin-top: 8px;
-  margin-bottom: 6px;
+  color: #92400e;
+  margin-top: 0;
+  margin-bottom: 10px;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .instructionsList {
-  padding-left: 20px;
+  padding-left: 22px;
   font-size: 15px;
-  line-height: 1.7;
-  color: #555555;
+  line-height: 1.85;
+  color: #44403c;
   list-style-type: disc;
 }
 
 .instructionsList li {
-  margin-bottom: 6px;
+  margin-bottom: 10px;
+}
+
+.instructionsList li:last-child {
+  margin-bottom: 0;
 }
 
 /* 内联图片样式 */
 .inlineIcon {
-  height: 1.2em;
+  height: 1.3em;
   width: auto;
   vertical-align: middle;
-  margin: 0 2px;
+  margin: 0 3px;
   display: inline-block;
 }
 
 .inlineButton {
-  height: 1.8em;
+  height: 1.9em;
   width: auto;
   vertical-align: middle;
   margin: 0 4px;
