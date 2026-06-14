@@ -1,0 +1,554 @@
+.pageFrame {
+  width: 100%;
+  height: 100%;
+  background: #f5f7fb;
+  padding: 24px 40px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.pageFrame::before {
+  content: '';
+  position: absolute;
+  top: -80px;
+  right: -60px;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(89, 193, 255, 0.08) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pageFrame::after {
+  content: '';
+  position: absolute;
+  bottom: -60px;
+  left: -40px;
+  width: 250px;
+  height: 250px;
+  background: radial-gradient(circle, rgba(103, 213, 181, 0.08) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  animation: slideInDown 0.5s ease-out;
+}
+
+.badge {
+  width: 46px;
+  height: 46px;
+  background: linear-gradient(135deg, #67d5b5 0%, #4bc4a0 100%);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23px;
+  font-weight: 700;
+  flex-shrink: 0;
+  box-shadow:
+    0 4px 15px rgba(103, 213, 181, 0.4),
+    inset 0 2px 4px rgba(255, 255, 255, 0.3);
+}
+
+.headerContent {
+  flex: 1;
+}
+
+.title {
+  color: #2d5b8e;
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: 1px;
+}
+
+.description {
+  color: #333;
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 6px 0 0 0;
+}
+
+.cardsContainer {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+}
+
+.card {
+  background: #ffffff;
+  border: 2px solid #e3eaf3;
+  border-radius: 14px;
+  box-shadow: 0 2px 12px rgba(45, 91, 142, 0.04);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.25s ease;
+  animation: slideInUp 0.5s ease-out both;
+}
+
+.card:nth-child(1) {
+  animation-delay: 0.15s;
+}
+
+.card:nth-child(2) {
+  animation-delay: 0.25s;
+}
+
+.card:nth-child(3) {
+  animation-delay: 0.35s;
+}
+
+.card:hover {
+  border-color: rgba(89, 193, 255, 0.4);
+  box-shadow: 0 8px 28px rgba(89, 193, 255, 0.15);
+  transform: translateY(-4px);
+}
+
+.cardNumber {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.cardNumber .num {
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, #59c1ff 0%, #3aadf0 100%);
+  color: white;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(89, 193, 255, 0.35);
+}
+
+.cardNumber .methodName {
+  color: #2d5b8e;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.cardDescription {
+  color: #333;
+  font-size: 14px;
+  line-height: 1.65;
+  min-height: 2.8em;
+  margin-bottom: 14px;
+  flex-shrink: 0;
+}
+
+.imagePlaceholder {
+  background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+  border-radius: 10px;
+  height: 140px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #e3eaf3;
+}
+
+.imagePlaceholder svg {
+  width: 100%;
+  height: 100%;
+}
+
+.inputGroup {
+  margin-bottom: 10px;
+}
+
+.inputGroup:last-child {
+  margin-bottom: 0;
+}
+
+.inputLabel {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 5px;
+}
+
+.inputLabel.pros {
+  color: #2d9f8f;
+}
+
+.inputLabel.cons {
+  color: #d87878;
+}
+
+.textarea {
+  width: 100%;
+  height: 54px;
+  padding: 9px 12px;
+  border: 2px solid #e3eaf3;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: none;
+  background: #fafbfc;
+  color: #333;
+  transition: all 0.15s ease;
+}
+
+.textarea::placeholder {
+  color: #a0aec0;
+}
+
+.textarea:hover {
+  border-color: rgba(89, 193, 255, 0.5);
+  background: white;
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: #59c1ff;
+  box-shadow: 0 0 0 3px rgba(89, 193, 255, 0.25);
+  background: white;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-top: 16px;
+  position: relative;
+  z-index: 1;
+  animation: fadeIn 0.5s ease-out 0.5s both;
+}
+
+.btnNext {
+  height: 44px;
+  padding: 0 36px;
+  background: linear-gradient(135deg, #59c1ff 0%, #3aadf0 100%);
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow:
+    0 4px 0 #2d8fc9,
+    0 8px 20px rgba(45, 143, 201, 0.3);
+  transition: all 0.2s ease;
+  position: relative;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btnNext:hover:not(:disabled) {
+  top: -2px;
+  box-shadow:
+    0 6px 0 #2d8fc9,
+    0 12px 28px rgba(45, 143, 201, 0.35);
+}
+
+.btnNext:active:not(:disabled) {
+  top: 4px;
+  box-shadow:
+    0 0 0 #2d8fc9,
+    0 4px 12px rgba(45, 143, 201, 0.25);
+}
+
+.btnNext:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  top: 0;
+}
+
+.btnNext:focus {
+  outline: none;
+  box-shadow:
+    0 4px 0 #2d8fc9,
+    0 8px 20px rgba(45, 143, 201, 0.3),
+    0 0 0 3px rgba(89, 193, 255, 0.4);
+}
+
+.btnNext svg {
+  width: 16px;
+  height: 16px;
+}
+
+@keyframes slideInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .honeyDrop {
+    animation: honeyPulse 2s ease-in-out infinite;
+  }
+
+  .ballFallLeft {
+    animation: ballFallLeft 3.5s ease-in-out infinite;
+  }
+
+  .ballFallRight {
+    animation: ballFallRight 3.5s ease-in-out infinite;
+    animation-delay: 1.75s;
+  }
+
+  .honeyFlowLeft {
+    animation: honeyFlowLeft 2.8s linear infinite;
+  }
+
+  .honeyFlowRight {
+    animation: honeyFlowRight 2s linear infinite;
+  }
+}
+
+@keyframes honeyPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+@keyframes ballFallLeft {
+  0% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(75px);
+  }
+  35% {
+    transform: translateY(75px);
+  }
+  36% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes ballFallRight {
+  0% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(75px);
+  }
+  30% {
+    transform: translateY(75px);
+  }
+  31% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes honeyFlowLeft {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.8;
+  }
+  90% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(50px);
+    opacity: 0;
+  }
+}
+
+@keyframes honeyFlowRight {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.8;
+  }
+  90% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(60px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header,
+  .card,
+  .footer {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .honeyDrop,
+  .ballFallLeft,
+  .ballFallRight,
+  .honeyFlowLeft,
+  .honeyFlowRight {
+    animation: none;
+  }
+
+  .card:hover,
+  .btnNext:hover {
+    transform: none;
+  }
+}
+
+@media (max-height: 800px) {
+  .pageFrame {
+    padding: 16px 30px;
+  }
+
+  .badge {
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+  }
+
+  .title {
+    font-size: 22px;
+  }
+
+  .description {
+    font-size: 13px;
+  }
+
+  .cardsContainer {
+    gap: 14px;
+  }
+
+  .card {
+    padding: 14px;
+  }
+
+  .cardNumber .methodName {
+    font-size: 14px;
+  }
+
+  .cardDescription {
+    font-size: 13px;
+    margin-bottom: 10px;
+  }
+
+  .imagePlaceholder {
+    height: 110px;
+    margin-bottom: 10px;
+  }
+
+  .textarea {
+    height: 45px;
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+
+  .inputLabel {
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+
+  .footer {
+    padding-top: 12px;
+  }
+
+  .btnNext {
+    height: 40px;
+    padding: 0 30px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .pageFrame {
+    padding: 20px 24px;
+  }
+
+  .cardsContainer {
+    gap: 12px;
+  }
+
+  .card {
+    padding: 14px;
+  }
+}
+
+@media (max-width: 768px) {
+  .pageFrame {
+    padding: 16px 20px;
+  }
+
+  .header {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .cardsContainer {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .imagePlaceholder {
+    height: 120px;
+  }
+}
