@@ -53,6 +53,11 @@ class SubmoduleRegistry {
         await import('./g8-banana-browning-experiment');
       this.register(g8BananaBrowningExperimentSubmodule as unknown as SubmoduleDefinition);
 
+      // 7年级蜂蜜黏度科学探究（g7-honey-viscosity-experiment）
+      const { g7HoneyViscosityExperimentSubmodule } =
+        await import('./g7-honey-viscosity-experiment');
+      this.register(g7HoneyViscosityExperimentSubmodule as unknown as SubmoduleDefinition);
+
       // 4年级火车购票交互
       const { G4ExperimentSubmodule } = await import('./g4-experiment');
       this.register(G4ExperimentSubmodule as unknown as SubmoduleDefinition);
