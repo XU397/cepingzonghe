@@ -1,13 +1,28 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useG7HoneyViscosityContext } from '../context/G7HoneyViscosityContext';
 import type { PageId } from '../mapping';
-import styles from '../styles/SharedPage.module.css';
+import styles from '../styles/Page04HoneyFactorSelection.module.css';
 import { useTracePageStart } from '../trace/useTracePageStart';
 
-// honey page_03 (C1_INFO_SELECTION). Decision D2 (confirmed-decisions): honey registers 6
-// candidate factors (option_a~f) in field_registry.honey.v2.2.json. Runtime CHECKBOX_TOGGLE
-// emits option_a~d to stay compatible with the shared validator (bound to banana registry);
-// option_e/f full validation awaits the shared multi-module registry abstraction (D4 follow-up).
+import brewingImage from '@/assets/images/蜂蜜酿造流程.png';
+import viscosityImage from '@/assets/images/黏度原理揭秘.png';
+import qaImage from '@/assets/images/蜂蜜知识问答.png';
+import storageImage from '@/assets/images/蜂蜜存储说明.png';
+import adulterationImage from '@/assets/images/掺假蜂蜜探析.png';
+
+// honey page_03 (C1_INFO_SELECTION). Layout mirrors legacy Page04_Resource: splitLayout with
+// leftPanel (5 resource info buttons that open a Modal with PNG image) + rightPanel (task
+// description + 6 checkbox options). Answer key Q2_影响因素 stores comma-separated optionIds.
+const RESOURCE_DATA: Record<string, { title: string; image: string; icon: string }> = {
+  brewing: { title: '蜂蜜酿造流程', image: brewingImage, icon: '🐝' },
+  viscosity: { title: '黏度原理揭秘', image: viscosityImage, icon: '🔬' },
+  qa: { title: '蜂蜜知识问答', image: qaImage, icon: '💬' },
+  storage: { title: '蜂蜜储存说明', image: storageImage, icon: '📦' },
+  adulteration: { title: '掺假蜂蜜探析', image: adulterationImage, icon: '🔍' },
+};
+
+const RESOURCE_ORDER = ['brewing', 'qa', 'viscosity', 'storage', 'adulteration'] as const;
+
 const FACTOR_OPTIONS = [
   { optionId: 'option_a', label: '含水量' },
   { optionId: 'option_b', label: '环境湿度' },
@@ -15,14 +30,6 @@ const FACTOR_OPTIONS = [
   { optionId: 'option_d', label: '微生物发酵' },
   { optionId: 'option_e', label: '倾倒速度' },
   { optionId: 'option_f', label: '掺入杂质' },
-];
-
-const RESOURCE_CARDS = [
-  { id: 'resource_card_brewing', title: '蜂蜜酿造流程' },
-  { id: 'resource_card_viscosity', title: '黏度原理揭秘' },
-  { id: 'resource_card_qa', title: '蜂蜜知识问答' },
-  { id: 'resource_card_storage', title: '蜂蜜储存说明' },
-  { id: 'resource_card_adulteration', title: '掺假蜂蜜探析' },
 ];
 
 const Page04HoneyFactorSelection: React.FC = () => {
@@ -35,6 +42,8 @@ const Page04HoneyFactorSelection: React.FC = () => {
       initial_state: {},
     },
   });
+
+  const [currentModal, setCurrentModal] = useState<string | null>(null);
 
   const selectedRaw = (answers.Q2_影响因素 as string) || '';
   const selectedSet = new Set(
@@ -56,35 +65,80 @@ const Page04HoneyFactorSelection: React.FC = () => {
 
   return (
     <div className={styles.pageContainer}>
-      <div className={styles.header}>
+      <header className={styles.header}>
         <div className={styles.badge}>3</div>
-        <h1 className={styles.title}>资料阅读</h1>
+        <div className={styles.headerContent}>
+          <h1 className={styles.title}>蜂蜜变稀：资料阅读</h1>
+        </div>
+      </header>
+
+      <div className={styles.instructionCard}>
+        <p className={styles.instructionText}>
+          为探究影响蜂蜜黏度的因素，小明搜集了左侧的五条资料。请点击并查看资料，思考蜂蜜黏度可能与以下哪些因素有关？单击选择你认为可能的选项，再次点击可取消选择（可多选）。
+        </p>
       </div>
-      <div className={styles.glassCard}>
-        <p className={styles.guideText}>点击卡片查看资料，然后选择你认为可能影响蜂蜜黏度的因素：</p>
-        <div className={styles.methodGrid} style={{ marginBottom: 16 }}>
-          {RESOURCE_CARDS.map(card => (
-            <div key={card.id} className={styles.methodCard}>
-              <p className={styles.methodTitle}>{card.title}</p>
-              <p className={styles.contentText} style={{ fontSize: 13, color: '#888' }}>
-                （资料卡片）
-              </p>
+
+      <div className={styles.content}>
+        <div className={styles.leftPanel}>
+          <div className={styles.infoCenter}>
+            {RESOURCE_ORDER.map(key => {
+              const resource = RESOURCE_DATA[key];
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setCurrentModal(key)}
+                  className={styles.infoButton}
+                >
+                  <span className={styles.buttonIcon}>{resource.icon}</span>
+                  <span className={styles.buttonText}>{resource.title}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className={styles.rightPanel}>
+          <div className={styles.taskSection}>
+            <p className={styles.taskDescription}>
+              为探究影响蜂蜜黏度的因素，小明搜集了左侧的五条资料。请点击并查看资料，思考蜂蜜黏度可能与以下哪些因素有关？单击选择你认为可能的选项，再次点击可取消选择（可多选）。
+            </p>
+            <div className={styles.checkboxGroup}>
+              {FACTOR_OPTIONS.map(option => (
+                <div key={option.optionId} className={styles.checkboxOption}>
+                  <input
+                    type="checkbox"
+                    id={option.optionId}
+                    checked={selectedSet.has(option.optionId)}
+                    onChange={() => handleToggle(option.optionId)}
+                  />
+                  <label htmlFor={option.optionId}>{option.label}</label>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-        <div className={styles.checkboxRow}>
-          {FACTOR_OPTIONS.map(option => (
-            <label key={option.optionId} className={styles.optionLabel}>
-              <input
-                type="checkbox"
-                checked={selectedSet.has(option.optionId)}
-                onChange={() => handleToggle(option.optionId)}
-              />
-              <span>{option.label}</span>
-            </label>
-          ))}
+          </div>
         </div>
       </div>
+
+      {currentModal && RESOURCE_DATA[currentModal] && (
+        <div className={styles.modalOverlay} onClick={() => setCurrentModal(null)}>
+          <div className={styles.modalContent} onClick={e => e.stopPropagation()}>
+            <div className={styles.modalHeader}>
+              <h3 className={styles.modalTitle}>{RESOURCE_DATA[currentModal].title}</h3>
+              <button type="button" onClick={() => setCurrentModal(null)} className={styles.closeButton}>
+                ×
+              </button>
+            </div>
+            <div className={styles.modalBody}>
+              <img
+                src={RESOURCE_DATA[currentModal].image}
+                alt={RESOURCE_DATA[currentModal].title}
+                className={styles.modalImage}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
