@@ -20,6 +20,8 @@ revision_history:
 > **本文件是模块级迁移工程契约**，不是 page_type_contract（类型级，已有 8 份），也不是 page_instance_confirmation（页面级，已有 13 份）。它约束"如何把 legacy 页面转换成标准页面组件"，防止双框架冲突。
 >
 > **适用范围**：`g7-honey-viscosity-experiment` 全部 13 trace 页 + intro_notice。每页迁移时必须逐项核对本文的剥离清单。
+>
+> **⚠️ 已通用化为 KB canonical 标准**：本文 §2 的 12 项剥离清单已被 KB canonical `submodule-implementation-process-v1.0` §5 通用化为标准条目（适用于所有迁移场景，不再仅限 honey）。本文保留为 honey 实例。新迁移项目应直接参照 KB canonical §5，本文仅作参考。
 
 ## 1. 问题根源：两套架构的框架职责划分根本不同
 

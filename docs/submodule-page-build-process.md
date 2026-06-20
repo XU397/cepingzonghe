@@ -6,7 +6,9 @@
 >
 > 本文档定义“如何组织并拆分子模块页面构建任务”，以确保：页面内容交付、轨迹数据采集、答案收集、统一提交流程与 CI 守卫一次做对。
 >
-> **数据提交与格式规范以** `docs/submission-spec.md` **为唯一口径**；本文只补充“构建流程/拆分策略/验收方式”。
+> **数据提交与格式规范以** `docs/submission-spec.md` **为唯一口径**；本文只补充”构建流程/拆分策略/验收方式”。
+>
+> **⚠️ 视觉/行为/资产维度**：本文的 Phase 0-5 原本只覆盖契约层（mapping/trace/submission）。KB canonical `submodule-implementation-process-v1.0`（cp mirror：`docs/standard-submodule/implementation-process-handbook.md`）为每个 Phase 补充了**视觉保真度、资产迁移、行为对齐、运行时冒烟**维度。**实施时必须同时参照两份文档**——本文管”契约层怎么做对”，实施流程标准管”视觉/行为/资产怎么不遗漏”。
 
 ---
 

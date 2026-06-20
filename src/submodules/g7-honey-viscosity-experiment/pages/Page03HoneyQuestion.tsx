@@ -3,9 +3,9 @@ import { useG7HoneyViscosityContext } from '../context/G7HoneyViscosityContext';
 import type { PageId } from '../mapping';
 import styles from '../styles/Page03HoneyQuestion.module.css';
 import { useTracePageStart } from '../trace/useTracePageStart';
-// DialogueChat is a shared JS component without TS types; declare a loose interface.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const DialogueChat: React.FC<any> = require('@components/DialogueChat').default;
+// DialogueChat is a shared JS component without TS type declarations.
+// @ts-ignore -- no type declarations for shared DialogueChat jsx
+import DialogueChat from '@components/DialogueChat';
 
 // honey page_02 (B1_TEXT_SINGLE). Layout mirrors legacy Page03_Question: splitLayout with
 // leftPanel (DialogueChat animated conversation between 小明 and 爸爸) + rightPanel (task
