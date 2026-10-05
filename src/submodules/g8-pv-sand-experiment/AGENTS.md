@@ -1,18 +1,5 @@
 # G8 PV SAND SUBMODULE KNOWLEDGE BASE
 
-## OVERVIEW
-
-Flow-oriented TypeScript submodule with explicit mapping and submission format coverage.
-
-## WHERE TO LOOK
-
-| Task                   | Location                                           | Notes                                    |
-| ---------------------- | -------------------------------------------------- | ---------------------------------------- |
-| Submodule definition   | src/submodules/g8-pv-sand-experiment/index.ts      | registry-facing contract                 |
-| Main runtime component | src/submodules/g8-pv-sand-experiment/Component.tsx | page orchestration and interaction state |
-| Mapping logic          | src/submodules/g8-pv-sand-experiment/mapping.ts    | canonical page/step translation          |
-| Submission tests       | src/submodules/g8-pv-sand-experiment/**tests**/\*  | snapshot + format assertions             |
-
 ## CONVENTIONS
 
 - Keep submission payload shape aligned with shared submission schema.

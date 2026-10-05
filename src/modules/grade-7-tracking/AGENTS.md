@@ -1,18 +1,5 @@
 # G7 TRACKING MODULE KNOWLEDGE BASE
 
-## OVERVIEW
-
-Legacy-style module with rich interaction pages; partially modernized by shared submission/timer primitives.
-
-## WHERE TO LOOK
-
-| Task                   | Location                                            | Notes                                 |
-| ---------------------- | --------------------------------------------------- | ------------------------------------- |
-| Module entry           | src/modules/grade-7-tracking/index.jsx              | module definition + exports           |
-| Page mapping           | src/modules/grade-7-tracking/utils/pageMapping.js   | page ID/page number mapping           |
-| Submission integration | src/modules/grade-7-tracking/hooks/useDataLogger.js | hooks into shared submission pipeline |
-| Context state          | src/modules/grade-7-tracking/context/\*             | module-local state and transitions    |
-
 ## CONVENTIONS
 
 - Prefer shared submission contracts (`usePageSubmission`) over local fetch wiring.

@@ -1,18 +1,5 @@
 # G4 EXPERIMENT SUBMODULE KNOWLEDGE BASE
 
-## OVERVIEW
-
-Large interactive submodule (map/timeline/ticket flow) used in modern flow runtime while preserving legacy domain behavior.
-
-## WHERE TO LOOK
-
-| Task                     | Location                                                   | Notes                         |
-| ------------------------ | ---------------------------------------------------------- | ----------------------------- |
-| Definition entry         | src/submodules/g4-experiment/index.ts                      | registration contract         |
-| Navigation + submit hook | src/submodules/g4-experiment/hooks/useG4Navigation.js      | unified submission wiring     |
-| Page map and constants   | src/submodules/g4-experiment/constants/\*, mapping helpers | route/page semantics          |
-| Complex interactions     | src/submodules/g4-experiment/components/\*                 | drag/drop and map UI behavior |
-
 ## CONVENTIONS
 
 - Keep sequencing rules in hooks/constants, not duplicated across pages.

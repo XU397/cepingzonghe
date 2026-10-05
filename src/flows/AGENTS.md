@@ -1,18 +1,5 @@
 # FLOWS KNOWLEDGE BASE
 
-## OVERVIEW
-
-Flow runtime composes submodules into multi-step assessments with progress restore, transition/completion handling, and timer/session coordination.
-
-## WHERE TO LOOK
-
-| Task                 | Location                                   | Notes                                              |
-| -------------------- | ------------------------------------------ | -------------------------------------------------- |
-| Flow entry component | src/flows/FlowModule.jsx                   | state machine, navigation guards, completion logic |
-| Orchestrator         | src/flows/orchestrator/FlowOrchestrator.ts | definition/progress load, normalize, cache         |
-| Context bridge       | src/flows/FlowAppContextBridge.jsx         | AppContext interop and beforeNavigate hooks        |
-| Provider             | src/flows/context/FlowProvider.jsx         | flow runtime context                               |
-
 ## CONVENTIONS
 
 - Route contract: `/flow/:flowId`.

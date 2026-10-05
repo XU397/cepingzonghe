@@ -1,18 +1,5 @@
 # MODULES KNOWLEDGE BASE
 
-## OVERVIEW
-
-`src/modules` is the legacy module system. It still drives non-flow routes and wraps older grade implementations.
-
-## WHERE TO LOOK
-
-| Task                  | Location                                                      | Notes                             |
-| --------------------- | ------------------------------------------------------------- | --------------------------------- |
-| Module registration   | src/modules/ModuleRegistry.js                                 | dynamic imports + URL mapping     |
-| Runtime module render | src/modules/ModuleRouter.jsx                                  | initialization and fallback logic |
-| Error fallback        | src/modules/ErrorBoundary.jsx, src/modules/ModuleFallback.jsx | runtime resilience                |
-| Perf tuning           | src/modules/config/performance.js                             | legacy router performance knobs   |
-
 ## CONVENTIONS
 
 - Module definitions must provide: `moduleId`, `displayName`, `url`, `version`, `ModuleComponent`, `getInitialPage`.

@@ -1,18 +1,5 @@
 # G8 MIKANIA SUBMODULE KNOWLEDGE BASE
 
-## OVERVIEW
-
-JS/TS mixed submodule with dedicated mapping and strong integration to shared frame/submission behavior.
-
-## WHERE TO LOOK
-
-| Task                     | Location                                                   | Notes                                 |
-| ------------------------ | ---------------------------------------------------------- | ------------------------------------- |
-| Submodule entry          | src/submodules/g8-mikania-experiment/index.js              | exported definition and wiring        |
-| Mapping                  | src/submodules/g8-mikania-experiment/mapping.ts            | page map, timers, page-number helpers |
-| Runtime pages/components | src/submodules/g8-mikania-experiment/pages/_, components/_ | user interaction flow                 |
-| Regression tests         | src/submodules/g8-mikania-experiment/**tests**/\*          | submit and flow invariants            |
-
 ## CONVENTIONS
 
 - Keep page-number transformation in mapping helpers.

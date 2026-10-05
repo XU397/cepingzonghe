@@ -1,19 +1,5 @@
 # SHARED LAYER KNOWLEDGE BASE
 
-## OVERVIEW
-
-`src/shared` is the integration spine: APIs, submission normalization, timers, storage keys, and reusable UI/types.
-
-## WHERE TO LOOK
-
-| Task                   | Location                                            | Notes                                               |
-| ---------------------- | --------------------------------------------------- | --------------------------------------------------- |
-| API clients/endpoints  | src/shared/services/api/\*                          | `/stu/*` conventions and flow APIs                  |
-| Submission hook        | src/shared/services/submission/usePageSubmission.js | normalization, retries, flow_context, lifecycle ops |
-| Submission schema      | src/shared/services/submission/schema.ts            | payload invariants enforced in tests and CI         |
-| Timer behavior         | src/shared/services/timers/\*                       | scoped timer lifecycle                              |
-| Page frame integration | src/shared/ui/PageFrame/AssessmentPageFrame.jsx     | submission context + page lifecycle events          |
-
 ## CONVENTIONS
 
 - Shared services define canonical behavior; feature code should compose, not fork, these implementations.
