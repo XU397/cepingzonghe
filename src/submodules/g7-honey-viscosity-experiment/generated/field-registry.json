@@ -1,9 +1,9 @@
 {
   "registry_type": "field_registry",
-  "registry_version": "g7-honey-viscosity-experiment-field-registry-1.2.0",
+  "registry_version": "g7-honey-viscosity-experiment-field-registry-1.3.0",
   "task_family": "science_inquiry_13page",
   "module_id": "g7-honey-viscosity-experiment",
-  "declaration_version": "1.2.0",
+  "declaration_version": "1.3.0",
   "source": {
     "repo": "cp",
     "path": "src/submodules/g7-honey-viscosity-experiment/declaration.ts"
@@ -431,7 +431,7 @@
           "instance_id": "question_2",
           "component_id": "hci.choice.single",
           "component_version": "1.0.0",
-          "question_text": "问题2：含水量15%时，温度至少达到多少度才能使下落时间小于5秒？",
+          "question_text": "问题2：模拟实验表明，当蜂蜜的含水量为15%时，温度至少需要达到多少度，才能使小钢球的下落时间小于5秒？",
           "options": {
             "option_a": {
               "option_index": 1,
@@ -479,7 +479,7 @@
           "instance_id": "question_3",
           "component_id": "hci.choice.single",
           "component_version": "1.0.0",
-          "question_text": "问题3：含水量为多少时下落时间随温度升高缩短但变化速度较慢？",
+          "question_text": "问题3：模拟实验表明，蜂蜜的含水量为多少时，小钢球的下落时间随温度升高而缩短，变化速度较慢？",
           "options": {
             "option_a": {
               "option_index": 1,
@@ -563,5 +563,5 @@
       }
     }
   },
-  "registry_hash": "d974422e0baa775645f6d8b0c808cca10a2ccaea36e10aead7a127d80ff30301"
+  "registry_hash": "b84a962c2ffad2371f2cd60a2070752103494faac6adca5a728a6190882bad39"
 }

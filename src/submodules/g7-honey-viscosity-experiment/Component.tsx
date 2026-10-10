@@ -613,6 +613,9 @@ function G7HoneyViscosityFrame(
             ),
             targetId: 'next_button',
             submitTrigger: 'next_button',
+            // 任务级校验器（合同 actor_convention）：用户发起的提交尝试
+            // （success/blocked）actor 必须为 student
+            metadata: { actor: 'student' },
           });
         } else {
           logOperation({
@@ -650,7 +653,10 @@ function G7HoneyViscosityFrame(
         const submitAttemptOperation = frameTraceLogger.emit(
           'SUBMIT_ATTEMPT',
           {
-            submit_attempt_id: createSubmitAttemptId(),
+            // fixture 捕获缝隙（CP-05 先例）：success 的 submit_attempt_id
+            // 本地生成不可注入，经 harness 注入后字节可复现
+            submit_attempt_id:
+              traceCaptureHarness?.idFactory?.submitAttemptId?.() ?? createSubmitAttemptId(),
             validation_status: 'success',
           },
           {
@@ -659,6 +665,9 @@ function G7HoneyViscosityFrame(
             metadata: {
               missing_fields: [],
               submit_trigger: 'next_button',
+              // 任务级校验器（合同 actor_convention）：用户发起的提交
+              // 尝试（success/blocked）actor 必须为 student
+              actor: 'student',
             },
             emit: false,
           }

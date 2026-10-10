@@ -33,7 +33,7 @@ const HONEY_TASK_DECLARATION_SOURCE = {
 export const G7_HONEY_TASK_DECLARATION: TaskDeclaration = {
   moduleId: 'g7-honey-viscosity-experiment',
   moduleName: '7年级蜂蜜黏度科学探究',
-  declarationVersion: '1.2.0',
+  declarationVersion: '1.3.0',
   taskFamily: 'science_inquiry_13page',
   pages: [
     // 逻辑页 1：注意事项（legacy 计时器/复选框页，无 L2 trace 配置）
@@ -554,7 +554,7 @@ export const G7_HONEY_TASK_DECLARATION: TaskDeclaration = {
           instanceId: 'question_2',
           componentId: 'hci.choice.single',
           fieldId: 'question_2',
-          questionText: '问题2：含水量15%时，温度至少达到多少度才能使下落时间小于5秒？',
+          questionText: '问题2：模拟实验表明，当蜂蜜的含水量为15%时，温度至少需要达到多少度，才能使小钢球的下落时间小于5秒？',
           required: true,
           options: [
             { optionId: 'option_a', label: '25℃' },
@@ -595,7 +595,7 @@ export const G7_HONEY_TASK_DECLARATION: TaskDeclaration = {
           instanceId: 'question_3',
           componentId: 'hci.choice.single',
           fieldId: 'question_3',
-          questionText: '问题3：含水量为多少时下落时间随温度升高缩短但变化速度较慢？',
+          questionText: '问题3：模拟实验表明，蜂蜜的含水量为多少时，小钢球的下落时间随温度升高而缩短，变化速度较慢？',
           required: true,
           options: [
             { optionId: 'option_a', label: '15%' },
