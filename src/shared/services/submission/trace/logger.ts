@@ -62,6 +62,8 @@ export interface SelectAnswerOptions {
   targetId: string;
   questionIndex?: number;
   totalQuestionCount?: number;
+  /** 可选附加元数据（如 actor 约定），与既有字段合并 */
+  metadata?: Record<string, unknown>;
 }
 
 export interface SubmitAttemptOptions {
@@ -192,7 +194,7 @@ export function createPageTraceLogger(options: TraceLoggerOptions) {
         }
       );
     },
-    textFocus(fieldId: string, valueBefore: unknown) {
+    textFocus(fieldId: string, valueBefore: unknown, metadata: Record<string, unknown> = {}) {
       const before = toTraceText(valueBefore);
       return emit(
         'TEXT_FOCUS',
@@ -203,7 +205,7 @@ export function createPageTraceLogger(options: TraceLoggerOptions) {
         {
           targetId: fieldId,
           targetType: 'text',
-          metadata: { char_count_before: before.length },
+          metadata: { char_count_before: before.length, ...metadata },
         }
       );
     },
@@ -312,6 +314,7 @@ export function createPageTraceLogger(options: TraceLoggerOptions) {
             option_text: options.optionText,
             question_index: options.questionIndex,
             total_question_count: options.totalQuestionCount,
+            ...(options.metadata || {}),
           },
         }
       );
@@ -431,3 +434,5 @@ export function createPageTraceLogger(options: TraceLoggerOptions) {
     },
   };
 }
+
+export type PageTraceLogger = ReturnType<typeof createPageTraceLogger>;
