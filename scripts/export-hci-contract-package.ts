@@ -85,7 +85,7 @@ for (const meta of artifactEntries) {
 // 合同文件随包发布（字节与 runtime 源一致）
 await writeFile(resolve(distDir, CONTRACT_FILE), contractText, 'utf8');
 
-// 运行时元数据副本（提交进仓，供 trace logger 字面量使用）
+// 运行时元数据副本（提交进仓，供 trace logger 字面量与任务校验器使用）
 const runtimeArtifacts = {
   generatedBy: {
     repo: 'cp',
@@ -112,6 +112,17 @@ await mkdir(dirname(runtimeArtifactsPath), { recursive: true });
 await writeFile(
   runtimeArtifactsPath,
   `${JSON.stringify(runtimeArtifacts, null, 2)}\n`,
+  'utf8'
+);
+// 运行时 registry 副本（浏览器侧任务校验器直接消费，同源导出）
+await writeFile(
+  resolve(runtimeArtifactsPath, '..', 'field-registry.json'),
+  `${JSON.stringify(build.files['field-registry.json'], null, 2)}\n`,
+  'utf8'
+);
+await writeFile(
+  resolve(runtimeArtifactsPath, '..', 'content-registry.json'),
+  `${JSON.stringify(build.files['content-registry.json'], null, 2)}\n`,
   'utf8'
 );
 

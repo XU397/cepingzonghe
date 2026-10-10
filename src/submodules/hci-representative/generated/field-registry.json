@@ -1,0 +1,96 @@
+{
+  "registry_type": "field_registry",
+  "registry_version": "hci-representative-page-field-registry-1.0.0",
+  "task_family": "hci-representative",
+  "module_id": "hci-representative-page",
+  "declaration_version": "1.0.0",
+  "source": {
+    "repo": "cp",
+    "path": "src/submodules/hci-representative/declaration.ts"
+  },
+  "pages": {
+    "hci_rep_interactive_page": {
+      "page_index": 1,
+      "page_type": "HCI_REPRESENTATIVE_INTERACTIVE",
+      "title": "基础交互代表页",
+      "required_fields": [
+        "field_single",
+        "field_reason_1"
+      ],
+      "fields": {
+        "intro_content": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_intro_content",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "field_single": {
+          "field_role": "radio_group",
+          "required": true,
+          "instance_id": "inst_single",
+          "component_id": "hci.choice.single",
+          "component_version": "1.0.0",
+          "question_text": "问题1：你认为最合适的整理方式是哪一种？",
+          "options": {
+            "option_a": {
+              "option_index": 1,
+              "label": "按时间顺序整理"
+            },
+            "option_b": {
+              "option_index": 2,
+              "label": "按类别整理"
+            },
+            "option_c": {
+              "option_index": 3,
+              "label": "按重要程度整理"
+            }
+          }
+        },
+        "field_multi": {
+          "field_role": "checkbox_group",
+          "required": false,
+          "instance_id": "inst_multi",
+          "component_id": "hci.choice.multi",
+          "component_version": "1.0.0",
+          "question_text": "问题2：整理时需要考虑哪些因素？（多选）",
+          "options": {
+            "option_a": {
+              "option_index": 1,
+              "label": "样本数量"
+            },
+            "option_b": {
+              "option_index": 2,
+              "label": "采集时间"
+            },
+            "option_c": {
+              "option_index": 3,
+              "label": "来源地区"
+            },
+            "option_d": {
+              "option_index": 4,
+              "label": "保存条件"
+            }
+          }
+        },
+        "field_reason_1": {
+          "field_role": "text_input",
+          "required": true,
+          "instance_id": "inst_text_1",
+          "component_id": "hci.text.input",
+          "component_version": "1.0.0",
+          "question_text": "问题3：请说明你的理由（要点一）"
+        },
+        "field_reason_2": {
+          "field_role": "text_input",
+          "required": false,
+          "instance_id": "inst_text_2",
+          "component_id": "hci.text.input",
+          "component_version": "1.0.0",
+          "question_text": "问题3：请说明你的理由（要点二）"
+        }
+      }
+    }
+  },
+  "registry_hash": "2301ac92c315aa093adb834c90c6e3a0cb440e834bd8063989647bd98b1b794b"
+}

@@ -1,0 +1,26 @@
+{
+  "registry_type": "content_registry",
+  "registry_version": "hci-representative-page-content-registry-1.0.0",
+  "task_family": "hci-representative",
+  "module_id": "hci-representative-page",
+  "declaration_version": "1.0.0",
+  "source": {
+    "repo": "cp",
+    "path": "src/submodules/hci-representative/declaration.ts"
+  },
+  "pages": {
+    "hci_rep_interactive_page": {
+      "content_blocks": {
+        "intro_content": {
+          "instance_id": "inst_intro_content",
+          "title": "任务情景",
+          "body": "小明需要整理一份测评样本清单。请阅读材料，完成本页的三个问题：先选择一个整理方式，再勾选需要考虑的因素，最后分两点说明你的理由。",
+          "materials": [
+            "rep_scenario.png"
+          ]
+        }
+      }
+    }
+  },
+  "registry_hash": "f449fe22af01feb7f298921032a32f5e1069f4bb81056afa6f6e8355ed2b590c"
+}

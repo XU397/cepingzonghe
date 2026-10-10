@@ -14,6 +14,8 @@ import { encodeCompositePageNum } from '@shared/utils/pageMapping';
 import { HCI_REPRESENTATIVE_TASK } from '@submodules/hci-representative/declaration';
 import { PAGE_CONFIGS } from '@submodules/hci-representative/mapping';
 import runtimeArtifacts from '@submodules/hci-representative/generated/task-contract-artifacts.json';
+import committedFieldRegistry from '@submodules/hci-representative/generated/field-registry.json';
+import committedContentRegistry from '@submodules/hci-representative/generated/content-registry.json';
 
 /**
  * AC05/AC07：声明 → 合同包的受控同步与导出/重导入闭环。
@@ -88,6 +90,10 @@ describe('hci representative contract package sync (declaration = artifacts)', (
     expect(runtimeArtifacts.contentRegistryVersion).toBe(contentRegistry.registry_version);
     expect(runtimeArtifacts.contentRegistryHash).toBe(contentRegistry.registry_hash);
     expect(runtimeArtifacts.schemaVersionLiteral).toBe('hci-common-l2-contract-1.0.0');
+
+    // 提交进仓的运行时 registry 副本与内存重建一致（防第二套注册副本漂移）
+    expect(committedFieldRegistry).toEqual(fieldRegistry);
+    expect(committedContentRegistry).toEqual(contentRegistry);
   });
 
   it('fails when declaration content drifts without regeneration (negative guard)', async () => {
