@@ -9,7 +9,7 @@ import DeclarativeTimelinePlanBoard from '@shared/components/interactive/Declara
 import type { InstanceDeclaration, PageDeclaration } from '@shared/assembly/types';
 
 /**
- * HCI-CP-03 S2：共享时间线方案编排板（hci.timeline.plan-board）。
+ * HCI-CP-03 S2：共享时间线方案编排板（hci.timeline.plan_board）。
  *
  * 公共几何契约（组件坐标系，px；jsdom 下容器 rect 为 0，client 坐标即板坐标）：
  * - 每分钟 40px，分钟 0 起点 x=40；活动条高 48；
@@ -48,7 +48,7 @@ const buildInstance = (
   fieldId = 'field_plan_one'
 ): InstanceDeclaration => ({
   instanceId,
-  componentId: 'hci.timeline.plan-board',
+  componentId: 'hci.timeline.plan_board',
   fieldId,
   questionText: '方案一：请拖动活动条安排时间',
   timeline: TIMELINE,

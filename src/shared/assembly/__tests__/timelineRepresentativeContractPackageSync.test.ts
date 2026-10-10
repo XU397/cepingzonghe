@@ -79,7 +79,7 @@ describe('hci timeline representative contract package sync (declaration = artif
       components: Array<{ componentId: string; usage: { instanceCount: number } }>;
     };
     const timelineComponent = catalog.components.find(
-      component => component.componentId === 'hci.timeline.plan-board'
+      component => component.componentId === 'hci.timeline.plan_board'
     );
     expect(timelineComponent).toBeDefined();
     expect(timelineComponent!.usage.instanceCount).toBe(2);
@@ -88,7 +88,7 @@ describe('hci timeline representative contract package sync (declaration = artif
       pages: Array<{ instances: Array<Record<string, unknown>> }>;
     };
     const timelineInstances = manifest.pages[0].instances.filter(
-      instance => instance.component_id === 'hci.timeline.plan-board'
+      instance => instance.component_id === 'hci.timeline.plan_board'
     );
     expect(timelineInstances).toHaveLength(2);
     // AC01：五项活动时长与任务规则来自配置（g4 既有规则原样发布）

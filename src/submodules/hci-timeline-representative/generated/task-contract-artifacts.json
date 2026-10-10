@@ -6,13 +6,13 @@
     "regeneratedByCommand": "npm run export:hci-contract-package"
   },
   "moduleId": "hci-timeline-representative",
-  "declarationVersion": "1.0.0",
+  "declarationVersion": "1.1.0",
   "schemaVersionLiteral": "hci-common-l2-contract-1.1.0",
-  "fieldRegistryVersion": "hci-timeline-representative-field-registry-1.0.0",
-  "fieldRegistryHash": "92a2f9546dcd8b522f0b1640a1549cee0464b1606910fadef0c46a88dacb0c38",
-  "contentRegistryVersion": "hci-timeline-representative-content-registry-1.0.0",
-  "contentRegistryHash": "1ef42be904010c0882d8edd0c02d4422c59039680177cdd369598c143ee9ef29",
-  "bundleHash": "d89722d40ebf24162ad4b7b772a0ac59c6bb8256de30049cf2d3df66c5af85a0",
+  "fieldRegistryVersion": "hci-timeline-representative-field-registry-1.1.0",
+  "fieldRegistryHash": "8517e6dec9b3aad9c25bd08af32dcd5eed6c00dd84b8b0b46b6470a3989e238b",
+  "contentRegistryVersion": "hci-timeline-representative-content-registry-1.1.0",
+  "contentRegistryHash": "965bd52e3b38b3ea9c71ea9893e3ee9eaa8ed229382e9bf5589acf23da00bb19",
+  "bundleHash": "e592e32a9600a122a7d7d542547a02d37cbf1fb8455b2b2f0afa8770d1069fbd",
   "contractCopies": {
     "hci_common_l2_contract.v1.1.0.json": "e70b13bb7bb49ca7ebba6ad537b141f76118eb2619c85a6b3aa7b78d15b5ff75"
   },

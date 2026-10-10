@@ -1,9 +1,9 @@
 {
   "registry_type": "field_registry",
-  "registry_version": "hci-timeline-representative-field-registry-1.0.0",
+  "registry_version": "hci-timeline-representative-field-registry-1.1.0",
   "task_family": "hci-timeline-representative",
   "module_id": "hci-timeline-representative",
-  "declaration_version": "1.0.0",
+  "declaration_version": "1.1.0",
   "source": {
     "repo": "cp",
     "path": "src/submodules/hci-timeline-representative/declaration.ts"
@@ -26,7 +26,7 @@
           "field_role": "timeline_plan_board",
           "required": false,
           "instance_id": "inst_plan_one",
-          "component_id": "hci.timeline.plan-board",
+          "component_id": "hci.timeline.plan_board",
           "component_version": "1.0.0",
           "question_text": "方案一：请拖动活动条安排出发前的准备"
         },
@@ -34,12 +34,12 @@
           "field_role": "timeline_plan_board",
           "required": false,
           "instance_id": "inst_plan_two",
-          "component_id": "hci.timeline.plan-board",
+          "component_id": "hci.timeline.plan_board",
           "component_version": "1.0.0",
           "question_text": "方案二：请拖动活动条安排另一套出发准备"
         }
       }
     }
   },
-  "registry_hash": "92a2f9546dcd8b522f0b1640a1549cee0464b1606910fadef0c46a88dacb0c38"
+  "registry_hash": "8517e6dec9b3aad9c25bd08af32dcd5eed6c00dd84b8b0b46b6470a3989e238b"
 }

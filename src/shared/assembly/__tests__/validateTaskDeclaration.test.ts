@@ -238,7 +238,7 @@ describe('validateTaskDeclaration', () => {
 });
 
 describe('builtin component declarations', () => {
-  it('exposes the HCI-CP-01 base interactive components plus the HCI-CP-02 experiment component', () => {
+  it('exposes the HCI-CP-01 base interactive components plus the HCI-CP-02 experiment and HCI-CP-03 timeline components', () => {
     const ids = BUILTIN_COMPONENT_DECLARATIONS.map(c => c.componentKind).sort();
     expect(ids).toEqual([
       'content',
@@ -246,6 +246,7 @@ describe('builtin component declarations', () => {
       'multi_choice',
       'single_choice',
       'text_input',
+      'timeline_plan',
     ]);
   });
 

@@ -160,7 +160,7 @@ export const BUILTIN_COMPONENT_DECLARATIONS: ComponentDeclaration[] = [
       '相同参数在 expRunDebounceMs 抑制窗口内的重复运行不产生新 EXECUTE_EXP（已确认的防双击抑制）；重置把重置前参数状态保留在 param_snapshot_before_reset；系统呈现（初始状态/结果画面）不产生实验事件，不冒充学生操作；禁止逐帧记录。',
   },
   {
-    componentId: 'hci.timeline.plan-board',
+    componentId: 'hci.timeline.plan_board',
     componentKind: 'timeline_plan',
     version: '1.0.0',
     displayName: '共享时间线方案编排板',

@@ -198,7 +198,7 @@ function HCITimelineRepresentativePage({
     (values: Record<string, unknown>) => {
       const answers: Array<{ targetElement: string; value: string }> = [];
       pageDeclaration.instances.forEach(instance => {
-        if (instance.componentId !== 'hci.timeline.plan-board') {
+        if (instance.componentId !== 'hci.timeline.plan_board') {
           return;
         }
         const value = values[instance.instanceId];

@@ -1,7 +1,7 @@
 {
   "module_id": "hci-timeline-representative",
-  "declaration_version": "1.0.0",
-  "bundle_hash": "d89722d40ebf24162ad4b7b772a0ac59c6bb8256de30049cf2d3df66c5af85a0",
+  "declaration_version": "1.1.0",
+  "bundle_hash": "e592e32a9600a122a7d7d542547a02d37cbf1fb8455b2b2f0afa8770d1069fbd",
   "contract": {
     "file": "hci_common_l2_contract.v1.1.0.json",
     "sha256": "e70b13bb7bb49ca7ebba6ad537b141f76118eb2619c85a6b3aa7b78d15b5ff75"
@@ -13,7 +13,7 @@
   "fixtures": [
     {
       "file": "timeline-page-operation-fixture.json",
-      "sha256": "192150f12f924771169b0244b54eec9d42ead60b285da952e52db896cfac7ef3",
+      "sha256": "b9bcfb48b287500d518725005f8236927a27212c867913d50271025f88ece271",
       "component_test_source": [
         "src/submodules/hci-timeline-representative/__tests__/operationFixtures.test.tsx",
         "src/shared/components/interactive/__tests__/declarativeTimelinePlanBoard.test.tsx",

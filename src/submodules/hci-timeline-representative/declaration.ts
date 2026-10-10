@@ -20,7 +20,7 @@ import type { TaskDeclaration } from '../../shared/assembly/types.ts';
 export const HCI_TIMELINE_REPRESENTATIVE_TASK: TaskDeclaration = {
   moduleId: 'hci-timeline-representative',
   moduleName: 'HCI 时间线方案代表页',
-  declarationVersion: '1.0.0',
+  declarationVersion: '1.1.0',
   taskFamily: 'hci-timeline-representative',
   pages: [
     {
@@ -41,7 +41,7 @@ export const HCI_TIMELINE_REPRESENTATIVE_TASK: TaskDeclaration = {
         },
         {
           instanceId: 'inst_plan_one',
-          componentId: 'hci.timeline.plan-board',
+          componentId: 'hci.timeline.plan_board',
           fieldId: 'field_plan_one',
           questionText: '方案一：请拖动活动条安排出发前的准备',
           timeline: {
@@ -85,7 +85,7 @@ export const HCI_TIMELINE_REPRESENTATIVE_TASK: TaskDeclaration = {
         },
         {
           instanceId: 'inst_plan_two',
-          componentId: 'hci.timeline.plan-board',
+          componentId: 'hci.timeline.plan_board',
           fieldId: 'field_plan_two',
           questionText: '方案二：请拖动活动条安排另一套出发准备',
           timeline: {

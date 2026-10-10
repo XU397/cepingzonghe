@@ -7,7 +7,7 @@ import type {
 import styles from './declarative.module.css';
 
 /**
- * 声明式共享时间线方案编排板（hci.timeline.plan-board，HCI-CP-03）。
+ * 声明式共享时间线方案编排板（hci.timeline.plan_board，HCI-CP-03）。
  *
  * 一个实例 = 一套独立时间安排（方案）：任务通过声明携带活动集合（含
  * 任务规则时长）与并行轨道集合，本组件只负责拖放编排、结构与采集，
@@ -161,7 +161,7 @@ export default function DeclarativeTimelinePlanBoard({
   instance: InstanceDeclaration;
 }) {
   const { pageDeclaration } = useAssemblyPage();
-  const scopeKey = `${pageDeclaration.pageId}::${instance.instanceId}::hci.timeline.plan-board@1.0.0`;
+  const scopeKey = `${pageDeclaration.pageId}::${instance.instanceId}::hci.timeline.plan_board@1.0.0`;
   return <TimelinePlanBoardScope key={scopeKey} instance={instance} />;
 }
 

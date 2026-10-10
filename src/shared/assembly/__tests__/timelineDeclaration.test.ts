@@ -12,7 +12,7 @@ import type { TaskDeclaration } from '../types';
 /**
  * HCI-CP-03 S1：assembly 模型扩展 timeline_plan 组件种类。
  *
- * - 内置白盒目录登记 hci.timeline.plan-board（共享时间线方案编排板）；
+ * - 内置白盒目录登记 hci.timeline.plan_board（共享时间线方案编排板）；
  * - 声明校验：timeline_plan 实例必须携带 timeline 配置
  *   （活动项/轨道来自任务配置，组件不重新设计测评），
  *   非 timeline_plan 实例不得携带；
@@ -59,7 +59,7 @@ const buildTimelineTask = (
       instances: [
         {
           instanceId: 'inst_plan_a',
-          componentId: 'hci.timeline.plan-board',
+          componentId: 'hci.timeline.plan_board',
           fieldId: 'field_plan_a',
           questionText: '方案一：请拖动活动条安排时间',
           timeline: G4_LEGACY_TIMELINE,
@@ -76,8 +76,8 @@ const buildTimelineTask = (
 });
 
 describe('builtin timeline component declaration (HCI-CP-03)', () => {
-  it('registers hci.timeline.plan-board in the builtin white-box catalog', () => {
-    const declaration = getBuiltinComponentDeclaration('hci.timeline.plan-board');
+  it('registers hci.timeline.plan_board in the builtin white-box catalog', () => {
+    const declaration = getBuiltinComponentDeclaration('hci.timeline.plan_board');
     expect(declaration).toBeDefined();
     expect(declaration!.componentKind).toBe('timeline_plan');
     expect(declaration!.events.map(event => event.eventType)).toEqual([
@@ -189,7 +189,7 @@ describe('field registry timeline role (HCI-CP-03)', () => {
     );
     const entry = registry.pages.hci_timeline_test_page.fields.field_plan_a;
     expect(entry.field_role).toBe('timeline_plan_board');
-    expect(entry.component_id).toBe('hci.timeline.plan-board');
+    expect(entry.component_id).toBe('hci.timeline.plan_board');
   });
 });
 

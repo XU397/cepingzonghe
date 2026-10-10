@@ -18,7 +18,7 @@ export default function TimelineRepresentativeBody() {
     if (instance.componentId === 'hci.content.block') {
       return <DeclarativeContent key={instance.instanceId} instance={instance} />;
     }
-    if (instance.componentId === 'hci.timeline.plan-board') {
+    if (instance.componentId === 'hci.timeline.plan_board') {
       return <DeclarativeTimelinePlanBoard key={instance.instanceId} instance={instance} />;
     }
     return null;
