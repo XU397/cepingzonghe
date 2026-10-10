@@ -50,10 +50,24 @@ const BunLineChart: React.FC<BunLineChartProps> = ({ onFocusPoint }) => {
         温度、时间与面团体积关系图
       </text>
       {/* 网格与坐标 */}
-      {[65, 80, 95, 110, 125].map(volume => (
+      {[65, 80, 95, 105, 120, 130].map(volume => (
         <g key={volume}>
-          <line x1={PADDING.left} y1={yOf(volume)} x2={WIDTH - PADDING.right} y2={yOf(volume)} stroke="#e0e0e0" />
-          <text x={PADDING.left - 6} y={yOf(volume) + 3} textAnchor="end" fontSize="10" fill="#666">
+          <line
+            x1={PADDING.left}
+            y1={yOf(volume)}
+            x2={WIDTH - PADDING.right}
+            y2={yOf(volume)}
+            stroke={volume === 105 ? '#81c784' : '#e0e0e0'}
+            strokeWidth={volume === 105 ? 1.5 : 1}
+          />
+          <text
+            x={PADDING.left - 6}
+            y={yOf(volume) + 3}
+            textAnchor="end"
+            fontSize="10"
+            fill={volume === 105 ? '#2e7d32' : '#666'}
+            fontWeight={volume === 105 ? 'bold' : 'normal'}
+          >
             {volume}
           </text>
         </g>
@@ -75,19 +89,29 @@ const BunLineChart: React.FC<BunLineChartProps> = ({ onFocusPoint }) => {
         return (
           <g key={temp}>
             <polyline points={points} fill="none" stroke={SERIES_COLORS[temp]} strokeWidth="2" />
-            {times.map(time => (
-              <circle
-                key={time}
-                cx={xOf(time)}
-                cy={yOf(VOLUME_DATA[time]?.[temp] ?? 70)}
-                r="3.5"
-                fill={SERIES_COLORS[temp]}
-                tabIndex={0}
-                data-testid={`chart-point-${temp}-${time}`}
-                onFocus={() => onFocusPoint?.(`temp_${temp}_time_${time}`, { temperature: temp, time, volume: VOLUME_DATA[time]?.[temp] ?? 70 })}
-                onMouseOver={() => onFocusPoint?.(`temp_${temp}_time_${time}`, { temperature: temp, time, volume: VOLUME_DATA[time]?.[temp] ?? 70 })}
-              />
-            ))}
+            {times.map(time => {
+              const volume = VOLUME_DATA[time]?.[temp] ?? 70;
+              const reading = `${temp}°C ${time}h: ${volume} ml`;
+              return (
+                <circle
+                  key={time}
+                  cx={xOf(time)}
+                  cy={yOf(volume)}
+                  r="3.5"
+                  fill={SERIES_COLORS[temp]}
+                  tabIndex={0}
+                  data-testid={`chart-point-${temp}-${time}`}
+                  role="img"
+                  aria-label={reading}
+                  onFocus={() => onFocusPoint?.(`temp_${temp}_time_${time}`, { temperature: temp, time, volume })}
+                  onMouseOver={() => onFocusPoint?.(`temp_${temp}_time_${time}`, { temperature: temp, time, volume })}
+                >
+                  {/* C7R7：SVG 原生 tooltip——hover/键盘 focus 显示精确读数
+                      （70×1.5=105ml 是解题条件，读数必须可达） */}
+                  <title>{reading}</title>
+                </circle>
+              );
+            })}
           </g>
         );
       })}

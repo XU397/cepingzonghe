@@ -4,9 +4,11 @@ import type { PageId } from '../mapping';
 import { useTracePageStart } from '../trace/useTracePageStart';
 import {
   DeclarativeSlot,
-  DeclarationInstructionText,
   BunAssemblyProvider,
 } from '../declarative/BunAssemblyPage';
+import { getDeclarationPageByStandardPageId } from '../declaration';
+import doughBeforeImage from '@/assets/images/05-1.png';
+import doughAfterImage from '@/assets/images/05-2.png';
 import styles from '../styles/SharedPage.module.css';
 
 /**
@@ -17,6 +19,29 @@ import styles from '../styles/SharedPage.module.css';
  */
 const IDEA_INSTANCE_IDS = ['inst_input_idea_1', 'inst_input_idea_2', 'inst_input_idea_3'] as const;
 const IDEA_LABELS = ['想法 1', '想法 2', '想法 3'] as const;
+
+/** 指令正文按 '|' 分节渲染（分节符不外显；素材图沿用原 05-1/05-2） */
+const DESIGN_INSTRUCTION_SECTIONS = (() => {
+  const body = getDeclarationPageByStandardPageId('page_05_plan_generation')
+    ?.instances.find(inst => inst.fieldId === 'design_instruction_bun')
+    ?.content?.body || '';
+  return body.split('|');
+})();
+
+/** 第二段高亮渲染（正文唯一源=声明分节；高亮词为呈现标记） */
+const DESIGN_HIGHLIGHT_TERMS = ['测量面团发酵后体积', '三个'];
+const escapeRegExp = (term: string) =>
+  term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const renderDesignSectionHighlighted = (text: string) => {
+  const pattern = new RegExp(`(${DESIGN_HIGHLIGHT_TERMS.map(escapeRegExp).join('|')})`);
+  return text.split(pattern).map((part, index) =>
+    DESIGN_HIGHLIGHT_TERMS.includes(part) ? (
+      <span key={index} className={styles.highlight}>{part}</span>
+    ) : (
+      part
+    )
+  );
+};
 
 const Page06DesignIdeas: React.FC = () => {
   const { getPagePrefix, collectAnswer, answers } = useG7BunContext();
@@ -40,15 +65,31 @@ const Page06DesignIdeas: React.FC = () => {
         <h1 className={styles.pageTitle}>蒸馒头：方案设计</h1>
 
         <div className={styles.instructionCard}>
-          <DeclarationInstructionText
-            standardPageId="page_05_plan_generation"
-            fieldId="design_instruction_bun"
-            highlightTerms={['测量面团发酵后体积', '三个']}
-            highlightClassName={styles.highlight}
-          />
-          <p style={{ margin: '6px 0 0', fontSize: '0.9em', color: '#666' }}>
-            （发酵前→发酵后体积对比图沿用原素材呈现）
-          </p>
+          <p style={{ margin: 0 }}>{DESIGN_INSTRUCTION_SECTIONS[0]}</p>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 18, margin: '12px 0' }}>
+          <figure style={{ margin: 0, textAlign: 'center' }}>
+            <img
+              src={doughBeforeImage}
+              alt="发酵前面团"
+              style={{ height: 120, borderRadius: 8, border: '1px solid #e0e0e0' }}
+              data-testid="design-material-before"
+            />
+            <figcaption style={{ fontSize: '0.85em', color: '#666' }}>发酵前</figcaption>
+          </figure>
+          <span style={{ fontSize: '1.6em', color: '#fb923c' }}>→</span>
+          <figure style={{ margin: 0, textAlign: 'center' }}>
+            <img
+              src={doughAfterImage}
+              alt="发酵后面团"
+              style={{ height: 120, borderRadius: 8, border: '1px solid #e0e0e0' }}
+              data-testid="design-material-after"
+            />
+            <figcaption style={{ fontSize: '0.85em', color: '#666' }}>发酵后</figcaption>
+          </figure>
+        </div>
+        <div className={styles.instructionCard}>
+          <p style={{ margin: 0 }}>{renderDesignSectionHighlighted(DESIGN_INSTRUCTION_SECTIONS[1] || '')}</p>
         </div>
 
         <div className={styles.textFieldsColumn}>

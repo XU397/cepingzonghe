@@ -313,7 +313,7 @@ describe('bun migration operation fixtures (declarative assembly, HCI-CP-07)', (
       fixture_ids: [operationFixture.fixture_id, boundaryFixture.fixture_id],
       declaration: {
         moduleId: 'g7-experiment',
-        declarationVersion: '1.0.0',
+        declarationVersion: '1.1.0',
       },
       files: {
         [OPERATION_FIXTURE_FILE]: sha256(operationText),

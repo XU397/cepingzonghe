@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import type { ExperimentModel } from '@shared/experiment/types';
 import panelStyles from '../styles/ExperimentPanel.module.css';
 
@@ -69,12 +69,38 @@ interface CylinderVisual {
   volume: number;
 }
 
-const MeasuringCylinder: React.FC<CylinderVisual & { animating: boolean }> = ({
-  temperature,
-  volume,
-  animating,
-}) => {
-  const heightPercent = Math.min(100, (Math.max(0, volume) / CYLINDER_MAX_VOLUME_ML) * 100);
+/**
+ * 单量筒（C7R8：动画从起始高度真实过渡到目标高度）。
+ *
+ * key 重挂（runKey=expRunId，C6R3 先例）后组件是全新实例：首渲染
+ * height=startHeightPercent（上一运行或初始 70ml 的高度），下一帧
+ * （rAF）切换到目标高度——CSS transition（1.5s）从起始态开始播放，
+ * 面团"膨胀"可观察（此前 key 重挂直接渲染最终高度，transition 无
+ * 起始态不发生）。
+ */
+const MeasuringCylinder: React.FC<
+  CylinderVisual & { animating: boolean; startHeightPercent: number }
+> = ({ temperature, volume, animating, startHeightPercent }) => {
+  // 取整：70/250*100 的浮点尾差（28.000000000000004）会让高度值不稳定
+  const targetHeightPercent = Math.round(
+    Math.min(100, (Math.max(0, volume) / CYLINDER_MAX_VOLUME_ML) * 100)
+  );
+  const [heightPercent, setHeightPercent] = useState(startHeightPercent);
+
+  useEffect(() => {
+    if (!animating) {
+      setHeightPercent(targetHeightPercent);
+      return;
+    }
+    // 起始态先上屏，下一帧切目标高度触发 transition（渐变动画）
+    setHeightPercent(startHeightPercent);
+    const raf = requestAnimationFrame(() => {
+      setHeightPercent(targetHeightPercent);
+    });
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [targetHeightPercent, startHeightPercent]);
+
   return (
     <div className={panelStyles.cylinderContainer}>
       <div className={panelStyles.temperatureLabel}>{temperature}°C</div>
@@ -107,7 +133,9 @@ const BunFermentationModelResult: React.FC<{
   animating: boolean;
   /** 运行身份（expRunId；零态 idle）：变化即呈现子树重挂（动画重播） */
   runKey: string;
-}> = ({ cylinders, animating, runKey }) => (
+  /** 动画起始高度（上一运行的各温度体积；无上一运行=初始 70ml） */
+  startVolumes: Record<string, number>;
+}> = ({ cylinders, animating, runKey, startVolumes }) => (
   <div key={runKey} className={panelStyles.cylindersArea} data-testid="bun-fermentation-result">
     {cylinders.map(cylinder => (
       <MeasuringCylinder
@@ -115,6 +143,14 @@ const BunFermentationModelResult: React.FC<{
         temperature={cylinder.temperature}
         volume={cylinder.volume}
         animating={animating}
+        startHeightPercent={Math.round(
+          Math.min(
+            100,
+            (Math.max(0, startVolumes[String(cylinder.temperature)] ?? INITIAL_VOLUME_ML) /
+              CYLINDER_MAX_VOLUME_ML) *
+              100
+          )
+        )}
       />
     ))}
   </div>
@@ -137,7 +173,7 @@ const bunFermentationModel: ExperimentModel = {
     const hours = Number(values['发酵时长']);
     return buildRunResult(Number.isFinite(hours) ? hours : TIME_MIN_HOURS);
   },
-  renderResult: ({ params, current }) => {
+  renderResult: ({ params, current, previous }) => {
     // 未运行（含重置后）只呈现零态：五量筒均为初始 70ml；
     // 运行后呈现该次运行快照（不按当前参数即时推算——CP-05 F2 纪律）。
     void params;
@@ -147,6 +183,7 @@ const bunFermentationModel: ExperimentModel = {
           cylinders={TEMPERATURES.map(temp => ({ temperature: temp, volume: INITIAL_VOLUME_ML }))}
           animating={false}
           runKey="idle"
+          startVolumes={{}}
         />
       );
     }
@@ -156,8 +193,23 @@ const bunFermentationModel: ExperimentModel = {
       temperature: temp,
       volume: result.volumes[String(temp)] ?? INITIAL_VOLUME_ML,
     }));
+    // C7R8：起始高度=上一运行快照（无上一运行=初始 70ml）——动画从
+    // 旧高度过渡到新高度（重挂首渲染起始态，rAF 后切目标高度）
+    const previousResult = previous?.result as BunRunResult | undefined;
+    const startVolumes: Record<string, number> = {};
+    TEMPERATURES.forEach(temp => {
+      startVolumes[String(temp)] =
+        previousResult?.volumes?.[String(temp)] ?? INITIAL_VOLUME_ML;
+    });
 
-    return <BunFermentationModelResult cylinders={cylinders} animating runKey={current.expRunId} />;
+    return (
+      <BunFermentationModelResult
+        cylinders={cylinders}
+        animating
+        runKey={current.expRunId}
+        startVolumes={startVolumes}
+      />
+    );
   },
 };
 

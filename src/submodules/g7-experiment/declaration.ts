@@ -36,7 +36,7 @@ const G7_BUN_TASK_DECLARATION_SOURCE = {
 export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
   moduleId: 'g7-experiment',
   moduleName: '7年级蒸馒头科学探究',
-  declarationVersion: '1.0.0',
+  declarationVersion: '1.1.0',
   taskFamily: 'science_inquiry_13page',
   pages: [
     // 逻辑页 1：注意事项（legacy 计时器/复选框页，无 L2 trace 配置）
@@ -322,6 +322,7 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           fieldId: 'design_instruction_bun',
           content: {
             body: '为验证小明的猜想，首先要确定评估面团发酵程度的方法。通过查阅资料，小明发现可以通过测量发酵后的面团体积来进行评估。|请你帮小明想一想，有哪些可以测量面团发酵后体积的方法。请提出三个可能的想法，将其简要陈述在下方方框内。',
+            materials: ['assets/images/05-1.png', 'assets/images/05-2.png'],
           },
         },
         {

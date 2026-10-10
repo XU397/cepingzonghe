@@ -214,7 +214,7 @@ const METHOD_ANSWER_KEYS = [
 const validatePage = (
   pageId: PageId,
   answers: Record<string, unknown>,
-  validationContext: { operations: OperationLog[]; noticeCountdownDone?: boolean } = { operations: [] }
+  validationContext: { operations: OperationLog[] } = { operations: [] }
 ): PageValidationResult => {
   const operations = validationContext.operations ?? [];
   const hasTextAnswer = (value: unknown) => String(value ?? '').trim().length > 0;
@@ -222,7 +222,10 @@ const validatePage = (
   switch (pageId) {
     case 'Page_01_Precautions': {
       const missing: string[] = [];
-      if (validationContext.noticeCountdownDone !== true) {
+      // C7R1：倒计时完成状态接线真实答案（页面倒计时结束时
+      // collectAnswer timer_completed=true——单一来源，不再要求调用方
+      // 额外传 noticeCountdownDone（恒 undefined 导致永不满足））
+      if (answers['timer_completed'] !== 'true') {
         missing.push('timer_completed');
       }
       if (answers['确认：已阅读并同意注意事项？'] !== 'A. 已阅读并同意') {
@@ -401,8 +404,10 @@ function G7BunFrame(
   const currentStep = pageConfig?.stepIndex ?? 0;
   const totalSteps = PAGE_CONFIGS.filter(config => config.stepIndex > 0).length;
   const subPageNum = getSubPageNumByPageId(currentPageId as PageId);
-  const submissionStepIndex =
-    typeof flowContext?.stepIndex === 'number' ? flowContext.stepIndex : (pageConfig?.stepIndex ?? 0);
+  // C7R4：无 Flow 时 stepIndex 兜底 0（旧 Grade7Wrapper 的 meta.stepIndex
+  // 恒 undefined → 0——第一段恒 1：1.01..1.13）。不得用页序兜底（会让
+  // Page_02 提交 2.02 且与页面事件前缀 P1.02 分叉）
+  const submissionStepIndex = typeof flowContext?.stepIndex === 'number' ? flowContext.stepIndex : 0;
   const pageNumber = encodeCompositePageNum(
     typeof submissionStepIndex === 'number' ? submissionStepIndex + 1 : 1,
     subPageNum
@@ -600,7 +605,6 @@ function G7BunFrame(
       const currentOperationsForSubmission = getOperationsForSubmission();
       const validation = validatePage(currentPageId as PageId, answers, {
         operations: currentOperationsForSubmission,
-        noticeCountdownDone: undefined,
       });
 
       if (!validation.ok) {

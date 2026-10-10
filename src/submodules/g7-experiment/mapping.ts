@@ -37,6 +37,12 @@ export const PAGE_MAPPING: PageMapping = {
  * 根据子页码获取初始页面 ID
  */
 export function getInitialPage(subPageNum: string): string {
+  // C7R3：'14' 为旧链路兼容旧进度条目（旧 pageNumToPageId '14' →
+  // Page_18_Solution_Selection，回落到内容页而非结束视图）——恢复语义
+  // 与旧实际行为一致
+  if (subPageNum === '14') {
+    return 'Page_18_Solution_Selection';
+  }
   return getTargetPageIdFromPageNum(subPageNum, PAGE_MAPPING);
 }
 

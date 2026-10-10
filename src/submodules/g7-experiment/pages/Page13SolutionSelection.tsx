@@ -6,6 +6,7 @@ import {
   DeclarativeSlot,
   DeclarationInstructionText,
   BunAssemblyProvider,
+  useBunDeclarationInstance,
 } from '../declarative/BunAssemblyPage';
 import BunLineChart from '../components/BunLineChart';
 import { TEMPERATURES } from '../models';
@@ -48,6 +49,12 @@ const makeRow = (): PlanRow => {
     time: TIME_OPTIONS[0].value,
     isBest: false,
   };
+};
+
+/** 理由输入 label 唯一源自声明实例 questionText（C7R2） */
+const ReasonLabelFromDeclaration: React.FC = () => {
+  const instance = useBunDeclarationInstance('page_12_solution_selection', 'inst_reason_text');
+  return <>{instance?.questionText}</>;
 };
 
 const Page13SolutionSelection: React.FC = () => {
@@ -256,7 +263,9 @@ const Page13SolutionSelection: React.FC = () => {
             </div>
 
             <div>
-              <label className={styles.reasonLabel} htmlFor="inst_reason_text">请说明理由:</label>
+              <label className={styles.reasonLabel} htmlFor="inst_reason_text" data-testid="reason-label-from-declaration">
+                <ReasonLabelFromDeclaration />
+              </label>
               <DeclarativeSlot
                 standardPageId="page_12_solution_selection"
                 instanceId="inst_reason_text"

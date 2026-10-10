@@ -6,13 +6,13 @@
     "regeneratedByCommand": "npm run export:hci-contract-package"
   },
   "moduleId": "g7-experiment",
-  "declarationVersion": "1.0.0",
+  "declarationVersion": "1.1.0",
   "schemaVersionLiteral": "hci-common-l2-contract-1.1.0",
-  "fieldRegistryVersion": "g7-experiment-field-registry-1.0.0",
-  "fieldRegistryHash": "88540ab7d4d02cb15c3cba601e4fc6dbf3252371349c4a55502cf94218f74ca1",
-  "contentRegistryVersion": "g7-experiment-content-registry-1.0.0",
-  "contentRegistryHash": "ed78548ab4c071872d205c734075138049745dc5953f26ca907aaff47eab21b3",
-  "bundleHash": "12f56d53fd146cca283e7792250834c228450349c051cbb57896aff50d04f616",
+  "fieldRegistryVersion": "g7-experiment-field-registry-1.1.0",
+  "fieldRegistryHash": "8215c5a4ab500c5b00ad1509c9dc492160e0df7296a9ecfc2cd0b862def7bffe",
+  "contentRegistryVersion": "g7-experiment-content-registry-1.1.0",
+  "contentRegistryHash": "a9986aedf69e503bbfeaf30cb4476f7feb974b4c08c09eff6562ef956bc80e4e",
+  "bundleHash": "36795a957bb745b55b60539315a1226b1052d4936c1a1803094bc7359756971d",
   "contractCopies": {
     "hci_common_l2_contract.v1.1.0.json": "e70b13bb7bb49ca7ebba6ad537b141f76118eb2619c85a6b3aa7b78d15b5ff75"
   },

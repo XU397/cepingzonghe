@@ -33,8 +33,9 @@ const Page01Notice: React.FC = () => {
     taskDurationMinutes,
     navigateToPage,
     getPagePrefix,
+    getOperationsSnapshot,
   } = useG7BunContext();
-  const { submitPage } = usePageSubmissionContext();
+  const { submitOnTimeout } = usePageSubmissionContext();
   const targetPrefix = getPagePrefix();
   void useBunDeclarationInstance('intro_notice', 'inst_notice_item_1');
 
@@ -113,29 +114,35 @@ const Page01Notice: React.FC = () => {
     }
     hasSubmittedRef.current = true;
 
-    logOperation({
-      targetElement: `${targetPrefix}超时自动提交`,
-      eventType: EventTypes.AUTO_SUBMIT,
-      value: {
-        reason: '超时自动提交',
+    // C7R5：超时走 submitOnTimeout（旧 PrecautionsPage handleTimeoutSubmit
+    // 的等价通道）：timeout 管线补齐 page_enter/auto_submit/page_exit 生命
+    // 周期事件，占位答案与计时操作随 markOverride 提交（answerList 保
+    // 旧超时形态：原键+P 前缀；timer_start/timer_complete 已在页面
+    // logOperation 通道入账）
+    const success = await submitOnTimeout({
+      missingAnswerTargets: [
+        { targetElement: '确认：已阅读并同意注意事项？', value: '超时未确认' },
+      ],
+      autoSubmitReason: '超时自动提交',
+      autoSubmitMeta: {
         timeout: NOTICE_TIMEOUT_SECONDS,
         readingDuration: READING_TIME_SECONDS,
       },
-      time: new Date().toISOString(),
-      pageId: 'Page_01_Precautions',
-    });
-
-    const success = await submitPage({
-      answers: [
-        { targetElement: '确认：已阅读并同意注意事项？', value: '超时未确认' },
-        { targetElement: 'reading_duration', value: String(READING_TIME_SECONDS) },
-      ],
-      operations: [],
+      pageExitReason: 'timeout_auto_submit',
+      timeoutSeconds: NOTICE_TIMEOUT_SECONDS,
+      placeholderValue: '超时未确认',
+      markOverride: {
+        // 页面已入账的计时操作（timer_start/timer_complete）随 mark 提交；
+        // page_enter/auto_submit/page_exit 由 timeout 管线补齐（Base 5 事件集）
+        operationList: getOperationsSnapshot(),
+        answerList: [
+          { targetElement: '确认：已阅读并同意注意事项？', value: '超时未确认' },
+          { targetElement: '阅读时长', value: String(READING_TIME_SECONDS) },
+        ],
+      },
     });
 
     if (success) {
-      collectAnswer({ targetElement: '确认：已阅读并同意注意事项？', value: '超时未确认' });
-      collectAnswer({ targetElement: 'reading_duration', value: String(READING_TIME_SECONDS) });
       navigateToPage('Page_02_Introduction');
     }
   };

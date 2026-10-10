@@ -8,6 +8,7 @@ import { useTracePageStart } from '../trace/useTracePageStart';
 import {
   DeclarativeSlot,
   BunAssemblyProvider,
+  useBunDeclarationInstance,
 } from '../declarative/BunAssemblyPage';
 import { getDeclarationPageByStandardPageId } from '../declaration';
 import styles from '../styles/SharedPage.module.css';
@@ -26,6 +27,13 @@ const ROLE_NAMES: Record<string, string> = {
   xiaoming: '小明',
   dad: '爸爸',
   mom: '妈妈',
+};
+void ROLE_NAMES;
+
+/** 题干段落唯一源自声明实例 questionText（C7R2：页面不维护副本） */
+const QuestionTextFromDeclaration: React.FC = () => {
+  const instance = useBunDeclarationInstance('page_02_question_generation', 'inst_input_question_1');
+  return <>{instance?.questionText}</>;
 };
 
 const Page03DialogueQuestion: React.FC = () => {
@@ -81,8 +89,8 @@ const Page03DialogueQuestion: React.FC = () => {
             <h2 style={{ textAlign: 'center', color: '#fb923c', letterSpacing: 2, margin: '0 0 16px' }}>
               蒸馒头
             </h2>
-            <p className={styles.questionText}>
-              根据左侧对话，请写出接下来小明要探究的科学问题？
+            <p className={styles.questionText} data-testid="question-text-from-declaration">
+              <QuestionTextFromDeclaration />
             </p>
             <DeclarativeSlot
               standardPageId="page_02_question_generation"
