@@ -33,7 +33,7 @@ const HONEY_TASK_DECLARATION_SOURCE = {
 export const G7_HONEY_TASK_DECLARATION: TaskDeclaration = {
   moduleId: 'g7-honey-viscosity-experiment',
   moduleName: '7年级蜂蜜黏度科学探究',
-  declarationVersion: '1.0.0',
+  declarationVersion: '1.1.0',
   taskFamily: 'science_inquiry_13page',
   pages: [
     // 逻辑页 1：注意事项（legacy 计时器/复选框页，无 L2 trace 配置）
@@ -472,6 +472,9 @@ export const G7_HONEY_TASK_DECLARATION: TaskDeclaration = {
           componentId: 'hci.experiment.simulation',
           fieldId: 'honey_viscosity_experiment',
           questionText: '蜂蜜黏度模拟实验：单击 -/+ 按钮可调整温度，设好温度后单击计时开始，四个量筒中的小钢球下落至底部，量筒下方时间框显示下落总用时；单击重置可重新开始。',
+          // 蜂蜜原面板运行按钮文案"计时开始"（共享默认"开始实验"）——
+          // 呈现层任务内容进声明，变更须升 declarationVersion
+          presentation: { runLabel: '计时开始' },
           experimentModel: { modelId: 'model.honey-viscosity', modelVersion: '1.0.0' },
         },
       ],
@@ -502,6 +505,9 @@ export const G7_HONEY_TASK_DECLARATION: TaskDeclaration = {
           componentId: 'hci.experiment.simulation',
           fieldId: 'honey_viscosity_experiment',
           questionText: '蜂蜜黏度模拟实验：单击 -/+ 按钮可调整温度，设好温度后单击计时开始，四个量筒中的小钢球下落至底部，量筒下方时间框显示下落总用时；单击重置可重新开始。',
+          // 蜂蜜原面板运行按钮文案"计时开始"（共享默认"开始实验"）——
+          // 呈现层任务内容进声明，变更须升 declarationVersion
+          presentation: { runLabel: '计时开始' },
           experimentModel: { modelId: 'model.honey-viscosity', modelVersion: '1.0.0' },
         },
         {
@@ -539,6 +545,9 @@ export const G7_HONEY_TASK_DECLARATION: TaskDeclaration = {
           componentId: 'hci.experiment.simulation',
           fieldId: 'honey_viscosity_experiment',
           questionText: '蜂蜜黏度模拟实验：单击 -/+ 按钮可调整温度，设好温度后单击计时开始，四个量筒中的小钢球下落至底部，量筒下方时间框显示下落总用时；单击重置可重新开始。',
+          // 蜂蜜原面板运行按钮文案"计时开始"（共享默认"开始实验"）——
+          // 呈现层任务内容进声明，变更须升 declarationVersion
+          presentation: { runLabel: '计时开始' },
           experimentModel: { modelId: 'model.honey-viscosity', modelVersion: '1.0.0' },
         },
         {
@@ -577,6 +586,9 @@ export const G7_HONEY_TASK_DECLARATION: TaskDeclaration = {
           componentId: 'hci.experiment.simulation',
           fieldId: 'honey_viscosity_experiment',
           questionText: '蜂蜜黏度模拟实验：单击 -/+ 按钮可调整温度，设好温度后单击计时开始，四个量筒中的小钢球下落至底部，量筒下方时间框显示下落总用时；单击重置可重新开始。',
+          // 蜂蜜原面板运行按钮文案"计时开始"（共享默认"开始实验"）——
+          // 呈现层任务内容进声明，变更须升 declarationVersion
+          presentation: { runLabel: '计时开始' },
           experimentModel: { modelId: 'model.honey-viscosity', modelVersion: '1.0.0' },
         },
         {

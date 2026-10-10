@@ -1,9 +1,9 @@
 {
   "registry_type": "content_registry",
-  "registry_version": "g7-honey-viscosity-experiment-content-registry-1.0.0",
+  "registry_version": "g7-honey-viscosity-experiment-content-registry-1.1.0",
   "task_family": "science_inquiry_13page",
   "module_id": "g7-honey-viscosity-experiment",
-  "declaration_version": "1.0.0",
+  "declaration_version": "1.1.0",
   "source": {
     "repo": "cp",
     "path": "src/submodules/g7-honey-viscosity-experiment/declaration.ts"
@@ -205,5 +205,5 @@
       }
     }
   },
-  "registry_hash": "acc5300452d672fb2a0774378ffdcc34bcb3118683ada75030522904566e9ef3"
+  "registry_hash": "508a4c0069b5cd705f4d5de40bbaf99768addd14dafd88207bae439d96583bff"
 }

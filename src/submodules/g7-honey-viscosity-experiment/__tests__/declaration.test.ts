@@ -57,7 +57,7 @@ describe('蜂蜜任务声明结构（S1）', () => {
   it('moduleId/任务族与合同引用', () => {
     expect(G7_HONEY_TASK_DECLARATION.moduleId).toBe('g7-honey-viscosity-experiment');
     expect(G7_HONEY_TASK_DECLARATION.moduleName).toBe('7年级蜂蜜黏度科学探究');
-    expect(G7_HONEY_TASK_DECLARATION.declarationVersion).toBe('1.0.0');
+    expect(G7_HONEY_TASK_DECLARATION.declarationVersion).toBe('1.1.0');
     expect(G7_HONEY_TASK_DECLARATION.taskFamily).toBe('science_inquiry_13page');
     expect(G7_HONEY_TASK_DECLARATION.contractRefs).toEqual([
       { contractId: 'hci-common-l2-contract', version: '1.1.0', relationship: 'inherits' },
@@ -195,6 +195,8 @@ describe('蜂蜜声明交互实例与选项保真（AC01/AC02）', () => {
         modelId: 'model.honey-viscosity',
         modelVersion: '1.0.0',
       });
+      // 蜂蜜原运行按钮文案进声明（呈现层任务内容，变更须升版）
+      expect(experimentInstance!.presentation).toEqual({ runLabel: '计时开始' });
     }
   });
 

@@ -34,28 +34,47 @@ import styles from './declarative.module.css';
  * 组件（R2a）。keyed 重挂是唯一的状态重建机制——不使用渲染期 ref 改写
  * （该方案在 StrictMode 二渲与并发挂起切页下会丢弃渲染/跳过 state 重建，
  * 导致显示与记录失配）。身份变化 = 全新实验会话。
+ *
+ * 呈现层可选 props（HCI-CP-06，承接 CP-05 multiline/maxLength 先例）：
+ * runLabel/resetLabel 只影响运行/重置按钮文案，不改变采集语义、值结构
+ * 与组件声明（configKeys/版本不变，任务包身份不受影响）；调用方按任务
+ * 原有按钮文字提供（如蜂蜜原面板"计时开始"），任务侧经声明
+ * presentation.runLabel 同源覆盖（变更升 declarationVersion 被 sync 捕获）。
  */
+export interface DeclarativeExperimentPanelProps {
+  instance: InstanceDeclaration;
+  experiment: ExperimentModel;
+  /** 运行按钮文案（默认"开始实验"） */
+  runLabel?: string;
+  /** 重置按钮文案（默认"重置"） */
+  resetLabel?: string;
+}
+
 export default function DeclarativeExperimentPanel({
   instance,
   experiment,
-}: {
-  instance: InstanceDeclaration;
-  experiment: ExperimentModel;
-}) {
+  runLabel = '开始实验',
+  resetLabel = '重置',
+}: DeclarativeExperimentPanelProps) {
   const { pageDeclaration } = useAssemblyPage();
   const scopeKey = `${pageDeclaration.pageId}::${instance.instanceId}::${experiment.modelId}@${experiment.modelVersion}`;
   return (
-    <ExperimentPanelScope key={scopeKey} instance={instance} experiment={experiment} />
+    <ExperimentPanelScope
+      key={scopeKey}
+      instance={instance}
+      experiment={experiment}
+      runLabel={runLabel}
+      resetLabel={resetLabel}
+    />
   );
 }
 
 function ExperimentPanelScope({
   instance,
   experiment,
-}: {
-  instance: InstanceDeclaration;
-  experiment: ExperimentModel;
-}) {
+  runLabel,
+  resetLabel,
+}: DeclarativeExperimentPanelProps) {
   const { pageDeclaration, traceLogger, updateInstanceValue } = useAssemblyPage();
   const instanceId = instance.instanceId;
 
@@ -264,10 +283,10 @@ function ExperimentPanelScope({
           </div>
         ))}
         <button type="button" onClick={handleRun}>
-          开始实验
+          {runLabel}
         </button>
         <button type="button" onClick={handleReset}>
-          重置
+          {resetLabel}
         </button>
       </div>
       <div data-experiment-result>

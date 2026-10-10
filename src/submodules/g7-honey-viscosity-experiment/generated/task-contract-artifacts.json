@@ -6,13 +6,13 @@
     "regeneratedByCommand": "npm run export:hci-contract-package"
   },
   "moduleId": "g7-honey-viscosity-experiment",
-  "declarationVersion": "1.0.0",
+  "declarationVersion": "1.1.0",
   "schemaVersionLiteral": "hci-common-l2-contract-1.1.0",
-  "fieldRegistryVersion": "g7-honey-viscosity-experiment-field-registry-1.0.0",
-  "fieldRegistryHash": "097cc9c50d2527d62247bdd4d98ef63d71129d6f62aef7c4dd3cc5ea2dd04f84",
-  "contentRegistryVersion": "g7-honey-viscosity-experiment-content-registry-1.0.0",
-  "contentRegistryHash": "acc5300452d672fb2a0774378ffdcc34bcb3118683ada75030522904566e9ef3",
-  "bundleHash": "1edd8a05c7a0ecb8e14804649024d5ad9412b216a0f0245f94d1311c57571bff",
+  "fieldRegistryVersion": "g7-honey-viscosity-experiment-field-registry-1.1.0",
+  "fieldRegistryHash": "5dc410cc029eb1622f7b26fdc8c1f0165086dd0b437a064be6144eb5e199afa9",
+  "contentRegistryVersion": "g7-honey-viscosity-experiment-content-registry-1.1.0",
+  "contentRegistryHash": "508a4c0069b5cd705f4d5de40bbaf99768addd14dafd88207bae439d96583bff",
+  "bundleHash": "3f2c92b04c348ee40c53f0303dde7701cc3cfb85c4458ee89dda602e4228db28",
   "contractCopies": {
     "hci_common_l2_contract.v1.1.0.json": "e70b13bb7bb49ca7ebba6ad537b141f76118eb2619c85a6b3aa7b78d15b5ff75"
   },

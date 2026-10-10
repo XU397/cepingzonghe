@@ -102,6 +102,7 @@ interface TaskManifestInstanceEntry {
     multiline?: boolean;
     rows?: number;
     max_length?: number;
+    run_label?: string;
   };
   timeline?: {
     items: Array<Record<string, unknown>>;
@@ -408,6 +409,9 @@ export function buildContractPackage(
                     : {}),
                   ...(instance.presentation.maxLength !== undefined
                     ? { max_length: instance.presentation.maxLength }
+                    : {}),
+                  ...(instance.presentation.runLabel !== undefined
+                    ? { run_label: instance.presentation.runLabel }
                     : {}),
                 },
               }
