@@ -26,3 +26,7 @@ npm run export:hci-contract-package
 声明变更后必须重跑该命令，否则
 `src/shared/assembly/__tests__/representativeContractPackageSync.test.ts`
 会以同版本漂移失败。
+
+注意：`npm run build`（vite）会清空 `dist/`，因此合同包导出需要在
+build 之后重跑；导出是确定性输出（相同声明得到相同 bundleHash），
+重跑即恢复。`generated/` 运行时副本不受 build 影响。
