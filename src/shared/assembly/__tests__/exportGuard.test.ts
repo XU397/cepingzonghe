@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assertExportAllowed } from '../export/exportGuard';
+import { assertExportAllowed, BASELINE_ABSENT } from '../export/exportGuard';
 import type { ContractPackageManifest } from '../export/contractPackage';
 
 /**
@@ -31,9 +31,21 @@ const buildManifest = (overrides: Partial<ContractPackageManifest> = {}): Contra
   }) as ContractPackageManifest;
 
 describe('assertExportAllowed (unit)', () => {
-  it('allows first export without existing identity', () => {
-    expect(() => assertExportAllowed(null, buildManifest())).not.toThrow();
-    expect(() => assertExportAllowed(undefined, buildManifest())).not.toThrow();
+  it('allows first export only via the explicit BASELINE_ABSENT sentinel (R3-1)', () => {
+    expect(() => assertExportAllowed(BASELINE_ABSENT, buildManifest())).not.toThrow();
+    // JSON null / undefined / 数组 / 非对象不得冒充无基线
+    expect(() => assertExportAllowed(null as never, buildManifest())).toThrow(
+      /不是合法对象|损坏基线/
+    );
+    expect(() => assertExportAllowed(undefined as never, buildManifest())).toThrow(
+      /不是合法对象|损坏基线/
+    );
+    expect(() => assertExportAllowed([] as never, buildManifest())).toThrow(
+      /不是合法对象|损坏基线/
+    );
+    expect(() => assertExportAllowed('baseline' as never, buildManifest())).toThrow(
+      /不是合法对象|损坏基线/
+    );
   });
 
   it('allows identical bundle hash at the same version', () => {
@@ -86,8 +98,7 @@ describe('assertExportAllowed (unit)', () => {
         buildManifest()
       )
     ).toThrow(/不完整|损坏基线/);
-    // 对照：仅 null/undefined 才是无基线（首次导出）
-    expect(() => assertExportAllowed(null, buildManifest())).not.toThrow();
-    expect(() => assertExportAllowed(undefined, buildManifest())).not.toThrow();
+    // 对照：显式哨兵表示首次导出
+    expect(() => assertExportAllowed(BASELINE_ABSENT, buildManifest())).not.toThrow();
   });
 });

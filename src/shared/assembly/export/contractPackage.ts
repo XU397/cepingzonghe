@@ -539,6 +539,10 @@ export function validateContractPackageManifest(
     }
   });
 
+  // R3-2：身份匹配只能消费 contractCopies 登记且字节校验通过的正文；
+  // 未登记的额外合同文件显式拒绝（不得静默忽略，也不得参与身份匹配）。
+  const registeredContractTexts: Record<string, string> = {};
+  const registeredFiles = new Set(Object.keys(manifest.contractCopies || {}));
   Object.entries(manifest.contractCopies || {}).forEach(([fileName, expectedHash]) => {
     const text = contractFileContents[fileName];
     if (typeof text !== 'string') {
@@ -550,12 +554,21 @@ export function validateContractPackageManifest(
       errors.push(
         `合同文件 ${fileName} 字节 hash 不一致：期望 ${expectedHash}，实际 ${actualHash}`
       );
+      return;
+    }
+    registeredContractTexts[fileName] = text;
+  });
+  Object.keys(contractFileContents || {}).forEach(fileName => {
+    if (!registeredFiles.has(fileName)) {
+      errors.push(
+        `未登记的合同文件 ${fileName} 被随包提供：重导入只接受 contractCopies 登记的合同正文，额外文件一律拒绝`
+      );
     }
   });
 
-  // R2-1：引用身份与随包合同正文一致（引用版本必须存在且匹配）
+  // R2-1：引用身份与随包合同正文一致（仅消费已验证的登记正文）
   try {
-    assertContractRefsMatchContents(manifest.contractRefs, contractFileContents);
+    assertContractRefsMatchContents(manifest.contractRefs, registeredContractTexts);
   } catch (error) {
     errors.push(String((error as Error).message || error));
   }

@@ -8,7 +8,7 @@ import {
   buildContractPackage,
   HCI_CONTRACT_GENERATOR_ID,
 } from '../src/shared/assembly/export/contractPackage.ts';
-import { assertExportAllowed } from '../src/shared/assembly/export/exportGuard.ts';
+import { assertExportAllowed, BASELINE_ABSENT } from '../src/shared/assembly/export/exportGuard.ts';
 import { encodeCompositePageNum } from '../src/shared/utils/pageMapping.ts';
 import { HCI_REPRESENTATIVE_TASK } from '../src/submodules/hci-representative/declaration.ts';
 import { PAGE_CONFIGS } from '../src/submodules/hci-representative/mapping.ts';
@@ -72,12 +72,20 @@ const build = buildContractPackage({
   generatorVersion: GENERATOR_VERSION,
 });
 
-// F1/R2-4：同版本漂移守卫——对照已提交的发布身份（fail-closed）。
-// 仅当身份文件确定不存在（ENOENT）才视为首次导出；存在但损坏/读取失败/
-// 身份字段不完整 → 非零退出且不覆盖任何产物。
-let existingArtifacts: unknown = null;
+// F1/R2-4/R3-1：同版本漂移守卫——对照已提交的发布身份（fail-closed）。
+// 「首次导出」只能由确定不存在（ENOENT）表示；读取/解析失败、解析结果
+// 为 null/数组/非对象、身份字段不完整 → 非零退出且不覆盖任何产物。
+let existingBaseline: unknown = BASELINE_ABSENT;
 try {
-  existingArtifacts = JSON.parse(await readFile(RUNTIME_ARTIFACTS_PATH, 'utf8'));
+  const baselineText = await readFile(RUNTIME_ARTIFACTS_PATH, 'utf8');
+  const parsed: unknown = JSON.parse(baselineText);
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    console.error(
+      `[export-hci-contract-package] 已提交的发布身份不是合法对象（R3-1：JSON null/数组/非对象视为损坏基线，fail-closed 不覆盖任何产物）：${RUNTIME_ARTIFACTS_PATH}`
+    );
+    process.exit(1);
+  }
+  existingBaseline = parsed;
 } catch (error) {
   const code = (error as { code?: string })?.code;
   if (code !== 'ENOENT') {
@@ -88,10 +96,10 @@ try {
     );
     process.exit(1);
   }
-  existingArtifacts = null; // 确定不存在 → 首次导出
+  existingBaseline = BASELINE_ABSENT; // 确定不存在 → 首次导出
 }
 try {
-  assertExportAllowed(existingArtifacts, build.manifest);
+  assertExportAllowed(existingBaseline as never, build.manifest);
 } catch (error) {
   console.error(String(error instanceof Error ? error.message : error));
   process.exit(1);

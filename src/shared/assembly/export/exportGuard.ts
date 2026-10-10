@@ -1,16 +1,21 @@
 import type { ContractPackageManifest } from './contractPackage.ts';
 
 /**
- * 导出漂移守卫（F1/R2-4）：合同包发布身份不可变约束，fail-closed。
+ * 导出漂移守卫（F1/R2-4/R3-1）：合同包发布身份不可变约束，fail-closed。
  *
  * generated/task-contract-artifacts.json 是已提交的发布身份（不可变基线）：
  * - 同 moduleId + 同 declarationVersion 下 bundleHash 发生任何变化，
  *   都意味着同版本内容漂移——必须升版 declarationVersion（必要时连同合同
  *   版本）后才允许导出，否则导出命令以非零退出拒绝；
- * - 仅当基线为 null/undefined（身份文件确定不存在，由调用方以 ENOENT
- *   判定）才视为首次导出；基线存在但身份字段不完整（bundleHash 不是
- *   非空字符串等）视为损坏基线，同样拒绝（不得当作无基线放行）。
+ * - 「首次导出」只能由调用方在身份文件确定不存在（ENOENT）时传入
+ *   BASELINE_ABSENT 表示；JSON null / undefined / 数组 / 非对象一律视为
+ *   损坏基线拒绝（R3-1：解析结果为 null 不得冒充无基线）；
+ * - 基线存在但身份字段不完整（bundleHash/moduleId/declarationVersion
+ *   非非空字符串）同样拒绝。
  */
+
+/** 唯一表示「身份文件确定不存在」（首次导出）的哨兵值 */
+export const BASELINE_ABSENT: unique symbol = Symbol('hci-baseline-absent');
 
 export interface ExistingRuntimeArtifactsIdentity {
   moduleId?: unknown;
@@ -18,16 +23,22 @@ export interface ExistingRuntimeArtifactsIdentity {
   bundleHash?: unknown;
 }
 
-const isBaselineAbsent = (
-  existing: ExistingRuntimeArtifactsIdentity | null | undefined
-): boolean => existing === null || existing === undefined;
+const isPlainObjectLike = (value: unknown): value is Record<string, unknown> =>
+  Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
 export function assertExportAllowed(
-  existing: ExistingRuntimeArtifactsIdentity | null | undefined,
+  existing: ExistingRuntimeArtifactsIdentity | typeof BASELINE_ABSENT,
   next: ContractPackageManifest
 ): void {
-  if (isBaselineAbsent(existing)) {
+  if (existing === BASELINE_ABSENT) {
     return; // 首次导出（调用方已确认身份文件 ENOENT）
+  }
+  if (!isPlainObjectLike(existing)) {
+    throw new Error(
+      `[export-hci-contract-package] 已提交的发布身份不是合法对象（null/数组/非对象均视为损坏基线，fail-closed 拒绝导出）：${JSON.stringify(
+        existing
+      ) ?? String(existing)}`
+    );
   }
   if (
     typeof existing.bundleHash !== 'string' ||

@@ -270,6 +270,45 @@ describe('contract file byte verification (F5)', () => {
       )
     ).toBe(true);
   });
+
+  it('rejects unregistered contract content smuggled alongside the package (R3-2 bypass)', () => {
+    const build = buildContractPackage(buildOptions());
+    const staleRefManifest: typeof build.manifest = {
+      ...build.manifest,
+      contractRefs: [
+        { contractId: 'hci-common-l2-contract', version: '1.0.0', relationship: 'inherits' },
+      ],
+    };
+    // 重建自洽 bundleHash（复现审查变异的前提条件）
+    const { bundleHash: _omit, ...preImage } = staleRefManifest;
+    staleRefManifest.bundleHash = digest(canonicalJsonStringify(preImage));
+
+    // 额外塞入未登记的"1.0.0 正文"，试图喂饱引用匹配
+    const smuggled = JSON.stringify({
+      contract_id: 'hci-common-l2-contract',
+      contract_version: '1.0.0',
+    });
+    const validation = validateContractPackageManifest(
+      staleRefManifest,
+      build.files,
+      digest,
+      {
+        [CONTRACT_FILE_NAME]: readContractFileText(),
+        'hci_common_l2_contract.v1.0.0.json': smuggled,
+      }
+    );
+    expect(validation.ok).toBe(false);
+    // 未登记文件被显式拒绝（不静默忽略）
+    expect(
+      validation.errors.some(
+        e => e.includes('未登记的合同文件') && e.includes('hci_common_l2_contract.v1.0.0.json')
+      )
+    ).toBe(true);
+    // 且引用 1.0.0 仍无法通过身份匹配（登记正文只有 1.1.0）
+    expect(
+      validation.errors.some(e => e.includes('合同引用不匹配'))
+    ).toBe(true);
+  });
 });
 
 describe('build input validation (F6)', () => {

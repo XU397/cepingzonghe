@@ -47,6 +47,15 @@ const IDENTITY_FIELDS = new Set<string>(
 );
 const STATE_FIELDS = new Set<string>(asStringArray(contractFieldKinds?.state_fields));
 
+// 合同两表一致性自检：同一字段不得同时声明为身份与状态（P3-b 接入点）
+for (const field of IDENTITY_FIELDS) {
+  if (STATE_FIELDS.has(field)) {
+    throw new Error(
+      `[createTaskTraceValidator] 合同 validation_field_kinds 冲突：字段 "${field}" 同时出现在 identity_fields 与 state_fields`
+    );
+  }
+}
+
 const DRAG_OUTCOME_SET = new Set<string>(
   asStringArray(contractDrag?.drag_outcome_enum)
 );
@@ -136,9 +145,10 @@ const hasOwnValue = (value: Record<string, unknown>, key: string): boolean =>
 /**
  * 类型感知的必填校验（R2-2，从合同 validation_field_kinds 同源消费）：
  * - identity_fields（drag_id/item_id/param_id/param_name/exp_run_id/
- *   target_instance_id/drop_zone_id 等）：必须为非空字符串，null 即身份缺失；
+ *   target_instance_id/drop_zone_id）：必须为非空字符串，null 即身份缺失；
  * - state_fields（value_before/value_after）：只要求存在，值可为 null；
- * - 未列入两表的必填字段按 identity 口径处理（从严）。
+ * - 未列入两表的必填字段按 identity 口径处理（从严，合同扩展新字段时
+ *   默认不会被弱化为可空）。
  */
 const requirePresentValueFields = (
   value: Record<string, any>,
@@ -148,18 +158,18 @@ const requirePresentValueFields = (
 ) => {
   for (const field of fields) {
     const fieldValue = value[field];
-    if (STATE_FIELDS.has(field)) {
+    const isIdentityField = IDENTITY_FIELDS.has(field) || !STATE_FIELDS.has(field);
+    if (isIdentityField) {
+      assertCondition(
+        typeof fieldValue === 'string' && fieldValue.length > 0,
+        `operationList[${index}].value.${field} must be a non-empty string for ${context}`
+      );
+    } else {
       assertCondition(
         hasOwnValue(value, field),
         `operationList[${index}].value.${field} is required for ${context}`
       );
-      continue;
     }
-    // identity 口径（含未列入 state_fields 的一切必填字段）
-    assertCondition(
-      typeof fieldValue === 'string' && fieldValue.length > 0,
-      `operationList[${index}].value.${field} must be a non-empty string for ${context}`
-    );
   }
 };
 

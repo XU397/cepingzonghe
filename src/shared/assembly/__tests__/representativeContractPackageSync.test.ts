@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it, beforeAll, afterAll } from 'vitest';
@@ -62,7 +62,7 @@ const runExportCommand = () => {
   }
 };
 
-describe('real export command path (F1)', () => {
+describe('real export command path (F1/R3-1)', () => {
   it('exits non-zero and refuses to overwrite when same-version drift is injected', async () => {
     const original = readFileSync(RUNTIME_ARTIFACTS_PATH, 'utf8');
     try {
@@ -83,49 +83,75 @@ describe('real export command path (F1)', () => {
     }
   });
 
-  it('exits non-zero and refuses to overwrite when same-version drift is injected', async () => {
-    const original = readFileSync(RUNTIME_ARTIFACTS_PATH, 'utf8');
-    try {
-      // 注入漂移：把已提交发布身份的 bundleHash 改成与当前构建必然不同的值
-      const tampered = JSON.parse(original);
-      tampered.bundleHash = 'f'.repeat(64);
-      await writeFile(RUNTIME_ARTIFACTS_PATH, JSON.stringify(tampered, null, 2), 'utf8');
-
-      const result = runExportCommand();
-      expect(result.status).not.toBe(0);
-      expect(result.stderr).toContain('同版本内容漂移');
-
-      // 拒绝导出时不得覆盖发布身份
-      const after = JSON.parse(readFileSync(RUNTIME_ARTIFACTS_PATH, 'utf8'));
-      expect(after.bundleHash).toBe('f'.repeat(64));
-    } finally {
-      await writeFile(RUNTIME_ARTIFACTS_PATH, original, 'utf8');
-    }
+  /**
+   * 拒绝路径的全输出不变性（P3-a）：为所有导出输出预置互不相同的 sentinel，
+   * 断言损坏/非法基线下 dist manifest、两份 registry 副本、runtime 基线
+   * 全部字节不变（不依赖 dist 预先存在）。
+   */
+  const OUTPUT_PATHS = () => ({
+    runtime: RUNTIME_ARTIFACTS_PATH,
+    fieldRegistry: path.join(path.dirname(RUNTIME_ARTIFACTS_PATH), 'field-registry.json'),
+    contentRegistry: path.join(path.dirname(RUNTIME_ARTIFACTS_PATH), 'content-registry.json'),
+    distManifest: path.join(DIST_DIR, 'package-manifest.json'),
   });
 
-  it('fails closed on a corrupted baseline without overwriting dist or runtime (R2-4)', async () => {
-    const original = readFileSync(RUNTIME_ARTIFACTS_PATH, 'utf8');
-    const distManifestPath = path.join(DIST_DIR, 'package-manifest.json');
-    const distBefore = existsSync(distManifestPath)
-      ? readFileSync(distManifestPath, 'utf8')
-      : null;
+  const withSentinelOutputs = async (
+    baselineText: string,
+    run: () => { status: number; stdout: string; stderr: string },
+    expectStderr: RegExp
+  ) => {
+    const paths = OUTPUT_PATHS();
+    const originals = new Map<string, string | null>();
+    const sentinels = new Map<string, string>();
     try {
-      // 写入损坏的身份基线（非法 JSON）
-      await writeFile(RUNTIME_ARTIFACTS_PATH, '{corrupted baseline', 'utf8');
+      // 预置互不相同的 sentinel（缺失的输出文件也创建，便于断言"未被写入"）
+      await mkdir(path.dirname(paths.distManifest), { recursive: true });
+      for (const [name, filePath] of Object.entries(paths)) {
+        originals.set(filePath, existsSync(filePath) ? readFileSync(filePath, 'utf8') : null);
+        const sentinel = `SENTINEL-${name}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        sentinels.set(filePath, sentinel);
+        await writeFile(filePath, sentinel, 'utf8');
+      }
+      // 基线文件本身写入给定的损坏内容
+      await writeFile(paths.runtime, baselineText, 'utf8');
 
-      const result = runExportCommand();
+      const result = run();
       expect(result.status).not.toBe(0);
-      expect(result.stderr).toContain('fail-closed');
+      expect(result.stderr).toMatch(expectStderr);
 
-      // 不覆盖 runtime 基线
-      expect(readFileSync(RUNTIME_ARTIFACTS_PATH, 'utf8')).toBe('{corrupted baseline');
-      // 不覆盖 dist（若存在）
-      if (distBefore !== null) {
-        expect(readFileSync(distManifestPath, 'utf8')).toBe(distBefore);
+      // 全部输出保持 sentinel（runtime 保持给定基线文本），未被覆盖
+      expect(readFileSync(paths.runtime, 'utf8')).toBe(baselineText);
+      for (const [name, filePath] of Object.entries(paths)) {
+        if (name === 'runtime') {
+          continue;
+        }
+        expect(readFileSync(filePath, 'utf8')).toBe(sentinels.get(filePath));
       }
     } finally {
-      await writeFile(RUNTIME_ARTIFACTS_PATH, original, 'utf8');
+      for (const [filePath, original] of originals) {
+        if (original === null) {
+          await rm(filePath, { force: true });
+        } else {
+          await writeFile(filePath, original, 'utf8');
+        }
+      }
     }
+  };
+
+  it('fails closed on a corrupted (non-JSON) baseline without overwriting any output (R2-4/P3-a)', async () => {
+    await withSentinelOutputs(
+      '{corrupted baseline',
+      runExportCommand,
+      /fail-closed/
+    );
+  });
+
+  it('fails closed on a JSON null baseline without overwriting any output (R3-1)', async () => {
+    await withSentinelOutputs(
+      'null',
+      runExportCommand,
+      /不是合法对象|损坏基线/
+    );
   });
 
   it('exits zero and keeps identity when no drift exists', async () => {
