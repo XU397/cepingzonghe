@@ -1,15 +1,23 @@
 import React from 'react';
 import { useG8BananaBrowningContext } from '../context/G8BananaBrowningContext';
 import type { PageId } from '../mapping';
-import SimulationPanel from '../components/SimulationPanel';
 import styles from '../styles/Page09BananaBrowningSimulationMain.module.css';
 import { useTracePageStart } from '../trace/useTracePageStart';
+import { BananaAssemblyProvider, DeclarativeSlot } from '../declarative/BananaAssemblyPage';
 
+/**
+ * HCI-CP-05 迁移：模拟实验主界面（D1 自由探索页）。
+ * 实验位 = 共享实验流程（DeclarativeExperimentPanel + banana 专属模型
+ * model.banana-browning：天数 0-15 档位、原 RESULT_TABLE 结果、六恒温箱
+ * 香蕉画面）；左侧步骤说明为系统呈现材料，保留 banana 原布局。
+ * 无必做次数、无正确性门槛（不新增规则）。
+ */
 const Page09BananaBrowningSimulationMain: React.FC = () => {
-  const { getPagePrefix } = useG8BananaBrowningContext();
+  const { answers, getPagePrefix } = useG8BananaBrowningContext();
+  const pageNumber = getPagePrefix().replace(/^P/, '').replace(/_$/, '');
   const traceLogger = useTracePageStart({
     pageId: 'banana_browning_simulation_main' as PageId,
-    pageNumber: getPagePrefix().replace(/^P/, '').replace(/_$/, ''),
+    pageNumber,
     flowContext: undefined,
     metadata: {
       initial_state: { days: 0 },
@@ -17,52 +25,65 @@ const Page09BananaBrowningSimulationMain: React.FC = () => {
   });
 
   return (
-    <div className={styles.container}>
-      <header className={styles.header}>
-        <div className={styles.badge}>9</div>
-        <div className={styles.headerContent}>
-          <h1 className={styles.pageTitle}>香蕉变黑：模拟实验</h1>
-        </div>
-      </header>
+    <BananaAssemblyProvider
+      standardPageId="page_08_simulation_explore"
+      pageNumber={pageNumber}
+      traceLogger={traceLogger}
+      answers={answers}
+      onCollectAnswer={() => {
+        // D1 页无答案字段；实验快照不进入答案路径
+      }}
+    >
+      <div className={styles.container}>
+        <header className={styles.header}>
+          <div className={styles.badge}>9</div>
+          <div className={styles.headerContent}>
+            <h1 className={styles.pageTitle}>香蕉变黑：模拟实验</h1>
+          </div>
+        </header>
 
-      <div className={styles.contentLayout}>
-        {/* 左侧：说明面板 */}
-        <div className={styles.instructionsPanel}>
-          <h2 className={styles.instructionsTitle}>模拟实验步骤如下：</h2>
-          <ol className={styles.stepsList}>
-            <li>
-              准备产自菲律宾和海南的香蕉各3根，确保成熟度相近、表皮完好，分别放入6个恒温箱中；
-            </li>
-            <li>
-              将恒温箱分为三组，温度分别设为2℃、10℃、18℃，每组各放一根菲律宾香蕉和一根海南香蕉；
-            </li>
-            <li>每隔三天为香蕉拍照，用软件计算并记录香蕉黑变比例。</li>
-          </ol>
+        <div className={styles.contentLayout}>
+          {/* 左侧：说明面板（系统呈现材料） */}
+          <div className={styles.instructionsPanel}>
+            <h2 className={styles.instructionsTitle}>模拟实验步骤如下：</h2>
+            <ol className={styles.stepsList}>
+              <li>
+                准备产自菲律宾和海南的香蕉各3根，确保成熟度相近、表皮完好，分别放入6个恒温箱中；
+              </li>
+              <li>
+                将恒温箱分为三组，温度分别设为2℃、10℃、18℃，每组各放一根菲律宾香蕉和一根海南香蕉；
+              </li>
+              <li>每隔三天为香蕉拍照，用软件计算并记录香蕉黑变比例。</li>
+            </ol>
 
-          <hr className={styles.divider} />
+            <hr className={styles.divider} />
 
-          <h3 className={styles.instructionsSectionTitle}>【说明】右侧为实验互动界面：</h3>
-          <ul className={styles.instructionsList}>
-            <li>
-              单击<span className={styles.inlineBtnDayAdjust}>+</span>
-              <span className={styles.inlineBtnDayAdjust}>−</span>按钮可调整香蕉储存天数。
-            </li>
-            <li>
-              设好天数后，单击<span className={styles.inlineBtnStart}>开始实验</span>
-              ，恒温箱下方框内显示黑变百分比。
-            </li>
-            <li>
-              单击<span className={styles.inlineBtnReset}>重置</span>可重新开始。
-            </li>
-          </ul>
-        </div>
+            <h3 className={styles.instructionsSectionTitle}>【说明】右侧为实验互动界面：</h3>
+            <ul className={styles.instructionsList}>
+              <li>
+                单击<span className={styles.inlineBtnDayAdjust}>+</span>
+                <span className={styles.inlineBtnDayAdjust}>−</span>按钮可调整香蕉储存天数。
+              </li>
+              <li>
+                设好天数后，单击<span className={styles.inlineBtnStart}>开始实验</span>
+                ，恒温箱下方框内显示黑变百分比。
+              </li>
+              <li>
+                单击<span className={styles.inlineBtnReset}>重置</span>可重新开始。
+              </li>
+            </ul>
+          </div>
 
-        {/* 右侧：模拟实验面板 */}
-        <div className={styles.simulationPanel}>
-          <SimulationPanel traceLogger={traceLogger} />
+          {/* 右侧：模拟实验面板（共享实验流程 + banana 专属模型） */}
+          <div className={styles.simulationPanel}>
+            <DeclarativeSlot
+              standardPageId="page_08_simulation_explore"
+              instanceId="banana_browning"
+            />
+          </div>
         </div>
       </div>
-    </div>
+    </BananaAssemblyProvider>
   );
 };
 
