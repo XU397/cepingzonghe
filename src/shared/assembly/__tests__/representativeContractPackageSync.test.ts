@@ -188,6 +188,7 @@ describe('real export command path (F1/R3-1)', () => {
           'src/submodules/hci-representative',
           'src/submodules/hci-experiment-representative',
           'src/submodules/hci-timeline-representative',
+          'src/submodules/hci-ticketing-representative',
         ],
         { cwd: REPO_ROOT }
       );
@@ -217,6 +218,9 @@ describe('real export command path (F1/R3-1)', () => {
         'src/submodules/hci-timeline-representative/generated/task-contract-artifacts.json',
         'src/submodules/hci-timeline-representative/generated/field-registry.json',
         'src/submodules/hci-timeline-representative/generated/content-registry.json',
+        'src/submodules/hci-ticketing-representative/generated/task-contract-artifacts.json',
+        'src/submodules/hci-ticketing-representative/generated/field-registry.json',
+        'src/submodules/hci-ticketing-representative/generated/content-registry.json',
       ].map(rel => path.join(tmp, rel));
       const runtimeOriginals = new Map(
         runtimeFiles.map(filePath => [filePath, readFileSync(filePath, 'utf8')])
@@ -228,6 +232,7 @@ describe('real export command path (F1/R3-1)', () => {
         'hci-representative-page',
         'hci-experiment-representative',
         'hci-timeline-representative',
+        'hci-ticketing-representative',
       ]) {
         const distDir = path.join(tmp, 'dist/hci-contract-package', moduleId);
         await mkdir(distDir, { recursive: true });
