@@ -28,6 +28,22 @@ export interface TraceLoggerOptions {
   logOperation: (_operation: TraceOperationDraft) => void;
   now?: () => Date;
   idFactory?: Partial<TraceIdFactory>;
+  /**
+   * 任务级 registry 元数据覆盖（HCI 声明式组装用）。
+   * 未提供时保持 banana v2.2 合同字面量，既有模块行为不变；
+   * 提供时仅覆盖给出的字段，其余沿用默认。
+   */
+  registryMetadata?: Partial<TraceRegistryMetadata>;
+}
+
+export interface TraceRegistryMetadata {
+  schemaVersion: string;
+  fieldRegistryVersion: string;
+  fieldRegistryHash: string;
+  contentRegistryVersion: string;
+  contentRegistryHash: string;
+  ruleConfigVersion: string;
+  ruleConfigHash: string;
 }
 
 export interface TraceEmitOptions {
@@ -46,6 +62,8 @@ export interface SelectAnswerOptions {
   targetId: string;
   questionIndex?: number;
   totalQuestionCount?: number;
+  /** 可选附加元数据（如 actor 约定），与既有字段合并 */
+  metadata?: Record<string, unknown>;
 }
 
 export interface SubmitAttemptOptions {
@@ -53,6 +71,32 @@ export interface SubmitAttemptOptions {
   missingFields?: string[];
   targetId?: string;
   submitTrigger?: string;
+  /** 可选附加元数据（如 actor 约定），与既有字段合并 */
+  metadata?: Record<string, unknown>;
+}
+
+export type DragOutcome = 'complete' | 'cancel' | 'outside_target';
+
+export interface DragStartOptions {
+  dragId: string;
+  itemId: string;
+  /** 拖拽对象所属实例/方案（合同 metadata.source_instance_id） */
+  sourceInstanceId: string;
+  valueBefore?: unknown;
+  metadata?: Record<string, unknown>;
+}
+
+export interface DragEndOptions {
+  dragId: string;
+  itemId: string;
+  outcome: DragOutcome;
+  /** 结局为 complete 时落入的目标实例/方案 ID */
+  targetInstanceId?: string;
+  /** 结局为 outside_target 时实际落点区域 ID（value 字段） */
+  dropZoneId?: string;
+  valueBefore?: unknown;
+  valueAfter?: unknown;
+  metadata?: Record<string, unknown>;
 }
 
 export const DEFAULT_TRACE_TIMEZONE_OFFSET_MINUTES = 8 * 60;
@@ -86,6 +130,16 @@ export function createPageTraceLogger(options: TraceLoggerOptions) {
   const idFactory = { ...defaultIdFactory, ...options.idFactory };
   const now = options.now || (() => new Date());
   const targetPrefix = buildTargetElementPrefix(options.pageNumber);
+  const registryMetadata: TraceRegistryMetadata = {
+    schemaVersion: TRACE_SCHEMA_VERSION,
+    fieldRegistryVersion: FIELD_REGISTRY_VERSION,
+    fieldRegistryHash: FIELD_REGISTRY_HASH,
+    contentRegistryVersion: CONTENT_REGISTRY_VERSION,
+    contentRegistryHash: CONTENT_REGISTRY_HASH,
+    ruleConfigVersion: RULE_CONFIG_VERSION,
+    ruleConfigHash: RULE_CONFIG_HASH,
+    ...(options.registryMetadata || {}),
+  };
 
   const createValue = (
     patch: Partial<TraceEventValue>,
@@ -107,18 +161,23 @@ export function createPageTraceLogger(options: TraceLoggerOptions) {
     point_id: patch.point_id,
     exp_run_id: patch.exp_run_id,
     submit_attempt_id: patch.submit_attempt_id,
+    drag_id: patch.drag_id,
+    item_id: patch.item_id,
+    drag_outcome: patch.drag_outcome,
+    target_instance_id: patch.target_instance_id,
+    drop_zone_id: patch.drop_zone_id,
     value_before: patch.value_before,
     value_after: patch.value_after,
     validation_status: patch.validation_status,
     metadata: {
       ...metadata,
-      schema_version: TRACE_SCHEMA_VERSION,
-      field_registry_version: FIELD_REGISTRY_VERSION,
-      field_registry_hash: FIELD_REGISTRY_HASH,
-      content_registry_version: CONTENT_REGISTRY_VERSION,
-      content_registry_hash: CONTENT_REGISTRY_HASH,
-      rule_config_version: RULE_CONFIG_VERSION,
-      rule_config_hash: RULE_CONFIG_HASH,
+      schema_version: registryMetadata.schemaVersion,
+      field_registry_version: registryMetadata.fieldRegistryVersion,
+      field_registry_hash: registryMetadata.fieldRegistryHash,
+      content_registry_version: registryMetadata.contentRegistryVersion,
+      content_registry_hash: registryMetadata.contentRegistryHash,
+      rule_config_version: registryMetadata.ruleConfigVersion,
+      rule_config_hash: registryMetadata.ruleConfigHash,
       page_index: options.page.pageIndex,
       legacy_page_id: options.page.legacyPageId,
     },
@@ -166,7 +225,7 @@ export function createPageTraceLogger(options: TraceLoggerOptions) {
         }
       );
     },
-    textFocus(fieldId: string, valueBefore: unknown) {
+    textFocus(fieldId: string, valueBefore: unknown, metadata: Record<string, unknown> = {}) {
       const before = toTraceText(valueBefore);
       return emit(
         'TEXT_FOCUS',
@@ -177,7 +236,7 @@ export function createPageTraceLogger(options: TraceLoggerOptions) {
         {
           targetId: fieldId,
           targetType: 'text',
-          metadata: { char_count_before: before.length },
+          metadata: { char_count_before: before.length, ...metadata },
         }
       );
     },
@@ -286,6 +345,7 @@ export function createPageTraceLogger(options: TraceLoggerOptions) {
             option_text: options.optionText,
             question_index: options.questionIndex,
             total_question_count: options.totalQuestionCount,
+            ...(options.metadata || {}),
           },
         }
       );
@@ -396,6 +456,48 @@ export function createPageTraceLogger(options: TraceLoggerOptions) {
           metadata: {
             missing_fields: options.missingFields || [],
             submit_trigger: submitTrigger,
+            ...(options.metadata || {}),
+          },
+        }
+      );
+    },
+    dragStart(options: DragStartOptions) {
+      return emit(
+        'DRAG_START',
+        {
+          drag_id: options.dragId,
+          item_id: options.itemId,
+          value_before: options.valueBefore,
+        },
+        {
+          targetId: options.itemId,
+          targetType: 'drag_item',
+          metadata: {
+            actor: 'student',
+            source_instance_id: options.sourceInstanceId,
+            ...(options.metadata || {}),
+          },
+        }
+      );
+    },
+    dragEnd(options: DragEndOptions) {
+      return emit(
+        'DRAG_END',
+        {
+          drag_id: options.dragId,
+          item_id: options.itemId,
+          drag_outcome: options.outcome,
+          target_instance_id: options.targetInstanceId,
+          drop_zone_id: options.dropZoneId,
+          value_before: options.valueBefore,
+          value_after: options.valueAfter,
+        },
+        {
+          targetId: options.itemId,
+          targetType: 'drag_item',
+          metadata: {
+            actor: 'student',
+            ...(options.metadata || {}),
           },
         }
       );
@@ -405,3 +507,5 @@ export function createPageTraceLogger(options: TraceLoggerOptions) {
     },
   };
 }
+
+export type PageTraceLogger = ReturnType<typeof createPageTraceLogger>;

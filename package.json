@@ -15,7 +15,8 @@
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
     "test:submission-format": "vitest run src/shared/services/submission/__tests__/submission-format.snapshot.test.js",
-    "test:submission": "vitest run src/shared/services/submission/__tests__"
+    "test:submission": "vitest run src/shared/services/submission/__tests__",
+    "export:hci-contract-package": "node scripts/export-hci-contract-package.ts"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.14",

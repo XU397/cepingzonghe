@@ -1,0 +1,4 @@
+export { default as DeclarativeContent } from './DeclarativeContent';
+export { default as DeclarativeSingleChoice } from './DeclarativeSingleChoice';
+export { default as DeclarativeMultiChoice } from './DeclarativeMultiChoice';
+export { default as DeclarativeTextInput } from './DeclarativeTextInput';
