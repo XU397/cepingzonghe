@@ -15,6 +15,8 @@ import { HCI_REPRESENTATIVE_TASK } from '../src/submodules/hci-representative/de
 import { PAGE_CONFIGS as REPRESENTATIVE_PAGE_CONFIGS } from '../src/submodules/hci-representative/mapping.ts';
 import { HCI_EXPERIMENT_REPRESENTATIVE_TASK } from '../src/submodules/hci-experiment-representative/declaration.ts';
 import { PAGE_CONFIGS as EXPERIMENT_PAGE_CONFIGS } from '../src/submodules/hci-experiment-representative/mapping.ts';
+import { HCI_TIMELINE_REPRESENTATIVE_TASK } from '../src/submodules/hci-timeline-representative/declaration.ts';
+import { PAGE_CONFIGS as TIMELINE_PAGE_CONFIGS } from '../src/submodules/hci-timeline-representative/mapping.ts';
 
 /**
  * HCI 声明合同包生成命令（npm run export:hci-contract-package）。
@@ -64,6 +66,14 @@ const MODULE_EXPORTS: ModuleExportConfig[] = [
     runtimeArtifactsPath: resolve(
       REPO_ROOT,
       'src/submodules/hci-experiment-representative/generated/task-contract-artifacts.json'
+    ),
+  },
+  {
+    task: HCI_TIMELINE_REPRESENTATIVE_TASK,
+    pageConfigs: TIMELINE_PAGE_CONFIGS,
+    runtimeArtifactsPath: resolve(
+      REPO_ROOT,
+      'src/submodules/hci-timeline-representative/generated/task-contract-artifacts.json'
     ),
   },
 ];
