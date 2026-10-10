@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import EventTypes from '@shared/services/submission/eventTypes.js';
 import { useG8BananaBrowningContext } from '../context/G8BananaBrowningContext';
 import styles from '../styles/Page01Notice.module.css';
-import { BananaAssemblyProvider, DeclarativeSlot } from '../declarative/BananaAssemblyPage';
+import { BananaAssemblyProvider, DeclarativeSlot, useBananaDeclarationInstance } from '../declarative/BananaAssemblyPage';
+import { DeclarativeContent } from '@shared/components/interactive';
 
 /**
  * HCI-CP-05 迁移：注意事项正文由声明组装渲染共享内容组件
@@ -19,8 +20,23 @@ const Page01Notice: React.FC = () => {
     setPageStartTime,
     collectAnswer,
     answers,
+    taskDurationMinutes,
     getPagePrefix,
   } = useG8BananaBrowningContext();
+  // C2R1-F7：注意事项用时从 options.timers.task 实际任务配置派生
+  // （{taskDurationMinutes} 占位符在渲染时插值，声明不写死分钟数）
+  const noticeInstance = useBananaDeclarationInstance('intro_notice', 'inst_notice_content');
+  const interpolatedNoticeInstance = noticeInstance
+    ? {
+        ...noticeInstance,
+        content: noticeInstance.content
+          ? {
+              ...noticeInstance.content,
+              body: noticeInstance.content.body.split('{taskDurationMinutes}').join(String(taskDurationMinutes)),
+            }
+          : undefined,
+      }
+    : undefined;
   const targetPrefix = getPagePrefix();
 
   const [countdown, setCountdown] = useState(NOTICE_COUNTDOWN_SECONDS);
@@ -120,7 +136,7 @@ const Page01Notice: React.FC = () => {
 
           <div className={styles.noticeArea}>
             <span className={styles.noticeBadge}>注意事项</span>
-            <DeclarativeSlot standardPageId="intro_notice" instanceId="inst_notice_content" />
+            {interpolatedNoticeInstance && <DeclarativeContent instance={interpolatedNoticeInstance} />}
           </div>
 
           <div className={styles.confirmationBox}>

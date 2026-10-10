@@ -7,7 +7,8 @@ import imgMethod3 from '@/assets/images/xjbs09.jpg';
 import styles from '../styles/Page07BananaBrowningEvaluation.module.css';
 import { useContentActivationTrace } from '../trace/useContentActivationTrace';
 import { useTracePageStart } from '../trace/useTracePageStart';
-import { BananaAssemblyProvider, DeclarativeSlot } from '../declarative/BananaAssemblyPage';
+import { BananaAssemblyProvider, DeclarativeSlot, useBananaDeclarationInstance } from '../declarative/BananaAssemblyPage';
+import { DeclarationInstructionText } from '../declarative/BananaAssemblyPage';
 
 /**
  * HCI-CP-05 迁移：三种方法的优缺点（Q4a-Q4f）由声明组装渲染共享文本
@@ -16,22 +17,22 @@ import { BananaAssemblyProvider, DeclarativeSlot } from '../declarative/BananaAs
  * （CONTENT_ACTIVATE）保留 banana 专有采集。
  */
 
-interface MethodConfig {
+/**
+ * C2R1-F3：方法名与描述文本唯一源自任务声明（method_material_N
+ * content.title/body）；本表只保留运行时素材映射（图片/字段实例/
+ * 内容激活身份），不得在此维护第二份正文副本。
+ */
+interface MethodAssetConfig {
   id: string;
-  name: string;
-  description: string;
   imageSrc: string;
   advantageInstanceId: string;
   disadvantageInstanceId: string;
   traceContentId: string;
 }
 
-const METHODS: MethodConfig[] = [
+const METHODS: MethodAssetConfig[] = [
   {
     id: 'method_image',
-    name: '图像法',
-    description:
-      '取一根变黑的香蕉，用手机从多个角度拍摄，然后使用相关软件计算照片中黑色像素所占的比例。',
     imageSrc: imgMethod1,
     advantageInstanceId: 'inst_method_1_advantage',
     disadvantageInstanceId: 'inst_method_1_disadvantage',
@@ -39,9 +40,6 @@ const METHODS: MethodConfig[] = [
   },
   {
     id: 'method_grid',
-    name: '网格法',
-    description:
-      '取一根变黑的香蕉，将表皮展开，用透明网格板覆盖在表面，统计变黑的网格数占总网格数的比例。',
     imageSrc: imgMethod2,
     advantageInstanceId: 'inst_method_2_advantage',
     disadvantageInstanceId: 'inst_method_2_disadvantage',
@@ -49,15 +47,34 @@ const METHODS: MethodConfig[] = [
   },
   {
     id: 'method_weigh',
-    name: '称重法',
-    description:
-      '取一根变黑的香蕉，用电子秤称出整根香蕉皮的重量，然后沿变黑与未变黑的交界处切割，将黑色部分单独再称重，计算黑色部分重量与总皮重的比例。',
     imageSrc: imgMethod3,
     advantageInstanceId: 'inst_method_3_advantage',
     disadvantageInstanceId: 'inst_method_3_disadvantage',
     traceContentId: 'method_material_3',
   },
 ];
+
+const MethodMaterial: React.FC<{
+  traceContentId: string;
+  imageSrc: string;
+  index: number;
+}> = ({ traceContentId, imageSrc, index }) => {
+  const materialInstance = useBananaDeclarationInstance('page_06_method_evaluation', `inst_${traceContentId}`);
+  const title = materialInstance?.content?.title || '';
+  const description = materialInstance?.content?.body || '';
+  return (
+    <>
+      <div className={styles.cardHeader}>
+        <div className={styles.cardNumber}>{index + 1}</div>
+        <span className={styles.cardName}>{title}</span>
+      </div>
+      <p className={styles.cardDescription}>{description}</p>
+      <div className={styles.imagePlaceholder}>
+        <img src={imageSrc} alt={title} />
+      </div>
+    </>
+  );
+};
 
 const Page07BananaBrowningEvaluation: React.FC = () => {
   const {
@@ -91,7 +108,10 @@ const Page07BananaBrowningEvaluation: React.FC = () => {
         </header>
 
         <p className={styles.description}>
-          小明提出了以下三种评估香蕉黑变比例的方法。请分析三种方法的优缺点，并写在相应的方框内。
+          <DeclarationInstructionText
+            standardPageId="page_06_method_evaluation"
+            fieldId="method_evaluation_instruction"
+          />
         </p>
 
         <section className={styles.cardsContainer}>
@@ -111,14 +131,11 @@ const Page07BananaBrowningEvaluation: React.FC = () => {
                   },
                 })}
               >
-                <div className={styles.cardHeader}>
-                  <div className={styles.cardNumber}>{index + 1}</div>
-                  <span className={styles.cardName}>{method.name}</span>
-                </div>
-                <p className={styles.cardDescription}>{method.description}</p>
-                <div className={styles.imagePlaceholder}>
-                  <img src={method.imageSrc} alt={method.name} />
-                </div>
+                <MethodMaterial
+                  traceContentId={method.traceContentId}
+                  imageSrc={method.imageSrc}
+                  index={index}
+                />
               </div>
               <DeclarativeSlot
                 standardPageId="page_06_method_evaluation"

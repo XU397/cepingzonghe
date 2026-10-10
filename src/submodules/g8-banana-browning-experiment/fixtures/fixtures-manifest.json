@@ -5,7 +5,7 @@
   ],
   "declaration": {
     "moduleId": "g8-banana-browning-experiment",
-    "declarationVersion": "1.0.0"
+    "declarationVersion": "1.1.0"
   },
   "files": {
     "banana-migration-operation-fixture.json": "533f8c53cc5f4bae21d4d88dd0cca28387111589d4487f7cb06315b9d0532bfb",

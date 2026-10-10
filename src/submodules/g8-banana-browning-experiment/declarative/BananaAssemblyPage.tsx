@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AssemblyPageProvider,
   useAssemblyPage,
@@ -32,20 +32,27 @@ import {
  *   （共享组件状态互不覆盖）；
  * - traceLogger 经 adaptAssemblyTraceLogger 装饰为 banana 迁移前语义；
  * - 共享组件值变化经值转换回写 banana 答案路径（collectAnswer）；
- * - 挂载时按既有答案种子化各实例恢复值（恢复不是学生操作，零事件，
- *   也不向答案路径重复回写）。
+ * - 挂载时按既有答案种子化选择类实例恢复值（恢复不是学生操作，
+ *   零事件、不回写答案路径）。
+ *
+ * C2R1-F1：文本实例的恢复走 initialText（共享组件首渲染初始化本地
+ * state + 种子化值域，无学生事件）——UI 显示、已存答案与 TEXT_FOCUS
+ * 前值三者一致；Seeder 仅负责选择类实例（文本经 initialText 已达
+ * 一致，双写幂等无害）。
+ *
+ * C2R1-F3：文本呈现约束（多行/行数/字数上限）唯一源自声明
+ * presentation 配置（变更升 declarationVersion 并被 sync 捕获），
+ * 本文件不再维护第二份规则表。
+ *
+ * C2R1-F5：实验位带 banana 运行锁——运行后的呈现过渡窗口内拦截
+ * 面板交互（迁移前 1200ms 动画期间的按钮禁用语义；防双击由共享
+ * collector debounce 与本锁共同保证）。
  */
 
 const componentById = new Map(BUILTIN_COMPONENT_DECLARATIONS.map(c => [c.componentId, c]));
 
-/** banana 文本实例的多行/字数上限规则（迁移前 textarea 规则原样） */
-const TEXT_PRESENTATION_RULES: Record<string, { multiline: true; rows?: number; maxLength?: number }> = {
-  inst_input_question_1: { multiline: true, rows: 4, maxLength: 200 },
-  inst_input_idea_1: { multiline: true, maxLength: 300 },
-  inst_input_idea_2: { multiline: true, maxLength: 300 },
-  inst_input_idea_3: { multiline: true, maxLength: 300 },
-  inst_reason_text: { multiline: true },
-};
+/** C2R1-F5：迁移前动画时长（运行后交互锁定窗口） */
+const EXPERIMENT_RUN_LOCK_MS = 1200;
 
 export function useBananaDeclarationInstance(
   standardPageId: string,
@@ -72,6 +79,7 @@ export function DeclarativeSlot({
   instanceId: string;
 }) {
   const instance = useBananaDeclarationInstance(standardPageId, instanceId);
+  const { answers } = useG8BananaBrowningContext();
   if (!instance) {
     return null;
   }
@@ -79,7 +87,21 @@ export function DeclarativeSlot({
   const kind = component?.componentKind;
 
   if (kind === 'text_input') {
-    return <DeclarativeTextInput instance={instance} {...(TEXT_PRESENTATION_RULES[instanceId] || {})} />;
+    // C2R1-F1：恢复值经 initialText 进入共享组件（首渲染初始化 + 值域种子化）
+    const restored = restoreInstanceValueFromAnswers(standardPageId, instanceId, answers);
+    const runtimeInstance =
+      typeof restored === 'string' && restored.length > 0
+        ? { ...instance, initialText: restored }
+        : instance;
+    const presentation = instance.presentation;
+    return (
+      <DeclarativeTextInput
+        instance={runtimeInstance}
+        {...(presentation?.multiline !== undefined ? { multiline: presentation.multiline } : {})}
+        {...(presentation?.rows !== undefined ? { rows: presentation.rows } : {})}
+        {...(presentation?.maxLength !== undefined ? { maxLength: presentation.maxLength } : {})}
+      />
+    );
   }
   if (kind === 'single_choice') {
     return <DeclarativeSingleChoice instance={instance} />;
@@ -92,9 +114,9 @@ export function DeclarativeSlot({
       return null;
     }
     return (
-      <DeclarativeExperimentPanel
+      <ExperimentSlotWithRunLock
         instance={instance}
-        experiment={resolveExperimentModel(instance.experimentModel.modelId)}
+        modelId={instance.experimentModel.modelId}
       />
     );
   }
@@ -102,6 +124,155 @@ export function DeclarativeSlot({
     return <DeclarativeContent instance={instance} />;
   }
   return null;
+}
+
+/**
+ * C2R1-F5：实验位运行锁壳。监听实例值域中的运行记录数量，新增运行
+ * 后锁定交互窗口（捕获阶段拦截 click/pointer/key——CSS pointer-events
+ * 对 jsdom fireEvent 无效）；重置（runs 清空）不触发锁定（与迁移前
+ * 重置立即可用一致）。不改共享 collector 的通用防抖语义。
+ */
+function ExperimentSlotWithRunLock({
+  instance,
+  modelId,
+}: {
+  instance: InstanceDeclaration;
+  modelId: string;
+}) {
+  const { getInstanceValue } = useAssemblyPage();
+  const snapshot = getInstanceValue(instance.instanceId) as
+    | { runs?: unknown[] }
+    | undefined;
+  const runsTotal = Array.isArray(snapshot?.runs) ? snapshot!.runs!.length : 0;
+
+  const [locked, setLocked] = useState(false);
+  const prevRunsTotalRef = useRef<number | null>(null);
+  const lockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (prevRunsTotalRef.current === null) {
+      prevRunsTotalRef.current = runsTotal;
+      return;
+    }
+    if (runsTotal > prevRunsTotalRef.current) {
+      prevRunsTotalRef.current = runsTotal;
+      setLocked(true);
+      lockTimerRef.current = setTimeout(() => {
+        lockTimerRef.current = null;
+        setLocked(false);
+      }, EXPERIMENT_RUN_LOCK_MS);
+    } else {
+      prevRunsTotalRef.current = runsTotal;
+    }
+  }, [runsTotal]);
+
+  useEffect(
+    () => () => {
+      if (lockTimerRef.current !== null) {
+        clearTimeout(lockTimerRef.current);
+      }
+    },
+    []
+  );
+
+  const intercept = (event: React.SyntheticEvent) => {
+    // 旧行为（SimulationPanel.handleReset 无 isAnimating 门控）：运行锁
+    // 窗口内"重置"保持可用（可中断呈现回到初始），仅拦截参数与再次运行
+    const target = event.target as HTMLElement;
+    const button = typeof target.closest === 'function' ? target.closest('button') : null;
+    if (button && button.textContent === '重置') {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+  };
+
+  return (
+    <div
+      data-banana-experiment-runlock={locked ? 'locked' : 'open'}
+      aria-busy={locked}
+      {...(locked
+        ? {
+            onClickCapture: intercept,
+            onPointerDownCapture: intercept,
+            onKeyDownCapture: intercept,
+          }
+        : {})}
+    >
+      <DeclarativeExperimentPanel instance={instance} experiment={resolveExperimentModel(modelId)} />
+    </div>
+  );
+}
+
+/**
+ * C2R1-F3/F7：声明正文渲染器——迁移页的说明性正文唯一源自任务声明
+ * （content.body），页面不得维护第二份副本；`{taskDurationMinutes}`
+ * 等占位符由调用方插值（F7：注意事项用时从 options.timers.task
+ * 派生，不写死）；highlightTerms 声明的关键值渲染为高亮片段
+ * （每项可指定 className，未指定时用 highlightClassName，保持既有视觉）。
+ */
+export interface DeclarationHighlightTerm {
+  term: string;
+  className?: string;
+}
+
+export function DeclarationInstructionText({
+  standardPageId,
+  fieldId,
+  interpolations = {},
+  highlightTerms = [],
+  highlightClassName,
+}: {
+  standardPageId: string;
+  fieldId: string;
+  interpolations?: Record<string, string | number>;
+  highlightTerms?: Array<string | DeclarationHighlightTerm>;
+  highlightClassName?: string;
+}) {
+  const instance = useMemo(
+    () =>
+      getDeclarationPageByStandardPageId(standardPageId)?.instances.find(
+        inst => inst.fieldId === fieldId
+      ),
+    [standardPageId, fieldId]
+  );
+  const body = instance?.content?.body || '';
+  if (!body) {
+    return null;
+  }
+
+  let rendered: string = body;
+  Object.entries(interpolations).forEach(([key, value]) => {
+    rendered = rendered.split(`{${key}}`).join(String(value));
+  });
+
+  const normalizedTerms: DeclarationHighlightTerm[] = highlightTerms.map(term =>
+    typeof term === 'string' ? { term } : term
+  );
+  if (normalizedTerms.length === 0) {
+    return <>{rendered}</>;
+  }
+
+  // 按首个命中的术语切分（术语互不嵌套）
+  const pattern = new RegExp(
+    `(${normalizedTerms.map(({ term }) => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`
+  );
+  const parts = rendered.split(pattern);
+  const termByExact = new Map(normalizedTerms.map(item => [item.term, item]));
+  return (
+    <>
+      {parts.map((part, index) => {
+        const matched = termByExact.get(part);
+        return matched ? (
+          <span key={index} className={matched.className ?? highlightClassName}>
+            {part}
+          </span>
+        ) : (
+          part
+        );
+      })}
+    </>
+  );
 }
 
 export interface BananaAssemblyProviderProps {
@@ -197,6 +368,10 @@ function BananaAssemblyFlushBridge() {
  * 恢复种子化：挂载时把既有答案解析为共享实例值（与迁移前
  * "回到页面恢复已答内容"一致）。恢复初始化不是学生操作——不产生
  * trace 事件，也不向答案路径重复回写。
+ *
+ * C2R1-F1：文本实例的显示恢复由 DeclarativeSlot 的 initialText 路径
+ * 承担（首渲染一致）；本 Seeder 对全部实例幂等种子化值域（选择类
+ * 实例的显示恢复依赖此处）。
  */
 function BananaRestoreSeeder({
   standardPageId,

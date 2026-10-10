@@ -425,6 +425,7 @@ const Page03BananaMystery: React.FC = () => {
     getPagePrefix,
     validationError,
     setValidationError,
+    registerTraceOperationObserver,
   } = useG8BananaBrowningContext();
 
   const traceLogger = useTracePageStart({
@@ -435,6 +436,25 @@ const Page03BananaMystery: React.FC = () => {
   });
 
   const hasInputFocusRef = useRef(false);
+
+  // C2R1-F6：聊天滚动的 during_input 语义依赖科学问题输入框的焦点状态。
+  // 迁移后输入位是共享文本组件（无焦点回调 prop），焦点状态经
+  // TEXT_FOCUS/TEXT_BLUR 事件流恢复（事件驱动的单一来源，不改共享组件）。
+  useEffect(
+    () =>
+      registerTraceOperationObserver(operation => {
+        const value = operation?.value as Record<string, unknown> | undefined;
+        if (!value || value.field_id !== 'input_question_1') {
+          return;
+        }
+        if (operation.eventType === 'TEXT_FOCUS') {
+          hasInputFocusRef.current = true;
+        } else if (operation.eventType === 'TEXT_BLUR') {
+          hasInputFocusRef.current = false;
+        }
+      }),
+    [registerTraceOperationObserver]
+  );
 
   const handleUserScroll = useCallback(
     (payload: {

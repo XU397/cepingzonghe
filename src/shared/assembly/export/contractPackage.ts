@@ -98,6 +98,11 @@ interface TaskManifestInstanceEntry {
   option_labels?: Record<string, string>;
   placeholder?: string;
   initial_text?: string;
+  presentation?: {
+    multiline?: boolean;
+    rows?: number;
+    max_length?: number;
+  };
   timeline?: {
     items: Array<Record<string, unknown>>;
     tracks: Array<Record<string, unknown>>;
@@ -392,6 +397,21 @@ export function buildContractPackage(
             : {}),
           ...(instance.placeholder ? { placeholder: instance.placeholder } : {}),
           ...(instance.initialText ? { initial_text: instance.initialText } : {}),
+          ...(instance.presentation
+            ? {
+                presentation: {
+                  ...(instance.presentation.multiline !== undefined
+                    ? { multiline: instance.presentation.multiline }
+                    : {}),
+                  ...(instance.presentation.rows !== undefined
+                    ? { rows: instance.presentation.rows }
+                    : {}),
+                  ...(instance.presentation.maxLength !== undefined
+                    ? { max_length: instance.presentation.maxLength }
+                    : {}),
+                },
+              }
+            : {}),
           ...(instance.visibleWhen
             ? { visible_when: instance.visibleWhen as Record<string, unknown> }
             : {}),

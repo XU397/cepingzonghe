@@ -29,7 +29,7 @@ const BANANA_TASK_DECLARATION_SOURCE = {
 export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
   moduleId: 'g8-banana-browning-experiment',
   moduleName: '8年级香蕉变黑科学探究',
-  declarationVersion: '1.0.0',
+  declarationVersion: '1.1.0',
   taskFamily: 'science_inquiry_13page',
   pages: [
     // 逻辑页 1：注意事项（legacy 计时器/复选框页，无 L2 trace 配置）
@@ -45,7 +45,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
           fieldId: 'notice_content',
           content: {
             title: '8年级香蕉变黑科学探究',
-            body: '本次任务主题为香蕉变黑，预计用时 40 分钟，请合理安排时间。请按顺序完成所有页面，先认真阅读说明，再进入后续探究内容。不要在准备不足时提前进入下一页，以免影响后续作答与操作记录。如遇到设备或页面异常，请保持当前页面并及时示意老师。',
+            body: '本次任务主题为香蕉变黑，预计用时 {taskDurationMinutes} 分钟，请合理安排时间。请按顺序完成所有页面，先认真阅读说明，再进入后续探究内容。不要在准备不足时提前进入下一页，以免影响后续作答与操作记录。如遇到设备或页面异常，请保持当前页面并及时示意老师。',
           },
         },
       ],
@@ -75,7 +75,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
           fieldId: 'intro_content',
           content: {
             title: '香蕉变黑',
-            body: '香蕉是世界上产量最多的水果之一，其味道甜美，深受大众喜爱。小明一家也不例外，日常采购清单里总少不了它。但小明发现最近买来的香蕉很快就坏了，这是怎么回事呢？请你和他一起探索吧！',
+            body: '情景介绍页（未换装呈现，正文唯一源在 Page02BananaBrowning 页面实现）：香蕉很快变坏的情景引入，配 SVG 场景与探索邀请。',
             materials: ['04-1.png', '04-2.png'],
           },
         },
@@ -113,6 +113,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
           questionText: '根据左侧对话，请写出接下来小明要探究的科学问题？',
           required: true,
           placeholder: '请在此处输入你的回答。',
+          presentation: { multiline: true, rows: 4, maxLength: 200 },
         },
       ],
       facts: [
@@ -168,6 +169,14 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
           content: { title: '香蕉"泡药"真相', body: '网传浸泡液体实为国家批准的香蕉保鲜剂，低毒易降解（素材 xjbs06）。' },
         },
         {
+          instanceId: 'inst_reading_instruction',
+          componentId: 'hci.content.block',
+          fieldId: 'reading_instruction',
+          content: {
+            body: '为探索影响香蕉变黑的因素，小明搜集了左侧的五条资料。请点击并查看资料，思考香蕉变黑可能与以下哪些因素有关？单击选择你认为正确的选项，再次点击可取消选择（可多选）。',
+          },
+        },
+        {
           instanceId: 'inst_factor_selection',
           componentId: 'hci.choice.multi',
           fieldId: 'factor_selection',
@@ -208,7 +217,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
           fieldId: 'transition_content',
           content: {
             title: '对比发现',
-            body: '香蕉变黑与多种因素有关。通过对比，小明发现自己和妈妈买的香蕉在储存湿度等条件上一致，唯独品种和储存温度不同。据此推测，品种差异和温度不当可能是导致自己买的香蕉更快变黑的原因。接下来，请你通过实验，探究小明的猜想是否正确吧！',
+            body: '过渡页（未换装呈现，正文唯一源在 Page05BananaBrowning 页面实现）：小明（海南香蕉/2℃）与妈妈（菲律宾香蕉/10℃）对比引出品种与温度假设。',
             materials: ['04-1.png', '04-2.png'],
           },
         },
@@ -244,6 +253,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
           questionText: '请提出测量黑变比例的想法1',
           required: true,
           placeholder: '请输入你的想法。',
+          presentation: { multiline: true, maxLength: 300 },
         },
         {
           instanceId: 'inst_input_idea_2',
@@ -252,6 +262,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
           questionText: '请提出测量黑变比例的想法2',
           required: true,
           placeholder: '请输入你的想法。',
+          presentation: { multiline: true, maxLength: 300 },
         },
         {
           instanceId: 'inst_input_idea_3',
@@ -260,6 +271,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
           questionText: '请提出测量黑变比例的想法3',
           required: true,
           placeholder: '请输入你的想法。',
+          presentation: { multiline: true, maxLength: 300 },
         },
       ],
       facts: [
@@ -278,6 +290,14 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
       order: 7,
       title: '香蕉变黑：方案评估',
       instances: [
+        {
+          instanceId: 'inst_method_evaluation_instruction',
+          componentId: 'hci.content.block',
+          fieldId: 'method_evaluation_instruction',
+          content: {
+            body: '小明提出了以下三种评估香蕉黑变比例的方法。请分析三种方法的优缺点，并写在相应的方框内。',
+          },
+        },
         {
           instanceId: 'inst_method_material_1',
           componentId: 'hci.content.block',
@@ -312,6 +332,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
           questionText: '图像法的优点',
           required: true,
           placeholder: '请填写此方法的优点...',
+          presentation: { multiline: true },
         },
         {
           instanceId: 'inst_method_1_disadvantage',
@@ -320,6 +341,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
           questionText: '图像法的缺点',
           required: true,
           placeholder: '请填写此方法的缺点...',
+          presentation: { multiline: true },
         },
         {
           instanceId: 'inst_method_2_advantage',
@@ -328,6 +350,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
           questionText: '网格法的优点',
           required: true,
           placeholder: '请填写此方法的优点...',
+          presentation: { multiline: true },
         },
         {
           instanceId: 'inst_method_2_disadvantage',
@@ -336,6 +359,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
           questionText: '网格法的缺点',
           required: true,
           placeholder: '请填写此方法的缺点...',
+          presentation: { multiline: true },
         },
         {
           instanceId: 'inst_method_3_advantage',
@@ -344,6 +368,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
           questionText: '称重法的优点',
           required: true,
           placeholder: '请填写此方法的优点...',
+          presentation: { multiline: true },
         },
         {
           instanceId: 'inst_method_3_disadvantage',
@@ -352,6 +377,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
           questionText: '称重法的缺点',
           required: true,
           placeholder: '请填写此方法的缺点...',
+          presentation: { multiline: true },
         },
       ],
       facts: [
@@ -375,7 +401,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
           componentId: 'hci.content.block',
           fieldId: 'experiment_intro_content',
           content: {
-            body: '我想利用图像法测量香蕉黑变比例，并探究品种和储存温度对香蕉黑变比例的影响。接下来，让我们一起加入小明的实验，开启科学探索之旅吧！（含香蕉变黑阶段动画，素材 XMQS.png）',
+            body: '实验介绍页（未换装呈现，正文唯一源在 Page08BananaBrowning 页面实现）：图像法测量方案陈述与探索之旅邀请，含香蕉变黑阶段动画（素材 XMQS.png）。',
           },
         },
       ],
@@ -401,7 +427,8 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
           fieldId: 'experiment_steps_instruction',
           content: {
             title: '模拟实验步骤如下：',
-            body: '准备产自菲律宾和海南的香蕉各3根，确保成熟度相近、表皮完好，分别放入6个恒温箱中；将恒温箱分为三组，温度分别设为2℃、10℃、18℃，每组各放一根菲律宾香蕉和一根海南香蕉；每隔三天为香蕉拍照，用软件计算并记录香蕉黑变比例。',
+            body: '准备产自菲律宾和海南的香蕉各3根，确保成熟度相近、表皮完好，分别放入6个恒温箱中；\n将恒温箱分为三组，温度分别设为2℃、10℃、18℃，每组各放一根菲律宾香蕉和一根海南香蕉；\n每隔三天为香蕉拍照，用软件计算并记录香蕉黑变比例。',
+
           },
         },
         {
@@ -581,7 +608,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
           componentId: 'hci.content.block',
           fieldId: 'solution_selection_instruction',
           content: {
-            body: '小明计划为家庭聚会储备香蕉，需至少储存12天。请将所有符合条件的香蕉品种及对应温度选入右下方表格，并在你认为最合适的方案前点亮★，然后在下方方框内，简要说明理由。',
+            body: '根据实验结果，小明绘制了香蕉储存温度、时长与黑变比例的关系图（见左下角图）。查阅资料得知，为保持口感，香蕉黑变比例不宜超过30%。小明计划为家庭聚会储备香蕉，需至少储存12天。请将所有符合条件的香蕉品种及对应温度选入右下方表格，并在你认为最合适的方案前点亮★，然后在下方方框内，简要说明理由。',
           },
         },
         {
@@ -600,6 +627,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
           questionText: '请说明理由',
           required: true,
           placeholder: '请在此处输入你的回答。',
+          presentation: { multiline: true },
         },
       ],
       facts: [
@@ -630,7 +658,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
           fieldId: 'task_finish_content',
           content: {
             title: '任务完成！',
-            body: '经过一番探究，终于找到了香蕉快速变黑的"元凶"——储存温度过低。不仅如此，你还帮小明解决了为家庭聚会选购香蕉的难题。感谢你对小明的帮助！（素材 xjbs12.jpg）',
+            body: '独立任务完成页（未换装呈现，正文唯一源在 Page14TaskCompletion 页面实现）：探究结论致谢画面（素材 xjbs12.jpg）。',
           },
         },
       ],

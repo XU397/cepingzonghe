@@ -163,7 +163,7 @@ describe('g8-banana-browning-experiment contract package sync (declaration = art
     expect(committedContentRegistry).toEqual(contentRegistry);
   });
 
-  it('exports the five consumed shared component kinds in the task catalog', async () => {
+  it('C2R1-F9: catalog instance counts are declaration registrations (not runtime consumption)', async () => {
     const build = await buildBananaPackage();
     const catalog = build.files['component-catalog.json'] as {
       components: Array<{ componentId: string; usage: { instanceCount: number } }>;
@@ -171,9 +171,12 @@ describe('g8-banana-browning-experiment contract package sync (declaration = art
     const componentCount = (componentId: string) =>
       catalog.components.find(component => component.componentId === componentId)?.usage.instanceCount;
 
-    // 共享组件实际被消费（AC03）：content 22 实例（含专有素材身份）、
-    // text 11、multi 1、single 3、experiment 4（Page08 自由探索 + 三问题页）
-    expect(componentCount('hci.content.block')).toBe(22);
+    // 口径（C2R1-F9 订正）：catalog instanceCount = 声明登记实例数
+    // （content 24 = 22 素材/正文身份登记 + Page01 注意事项正文 + 修复轮新增
+    //  reading_instruction/method_evaluation_instruction）。运行时实际消费
+    // （渲染位）由 banana 模块 runtimeConsumption 测试逐页证明：
+    // experiment×4 / text×11 / multi×1 / single×3 / content×1（Page01）。
+    expect(componentCount('hci.content.block')).toBe(24);
     expect(componentCount('hci.text.input')).toBe(11);
     expect(componentCount('hci.choice.multi')).toBe(1);
     expect(componentCount('hci.choice.single')).toBe(3);
@@ -209,7 +212,7 @@ describe('g8-banana-browning-experiment contract package sync (declaration = art
     });
   });
 
-  it('rejects same-version content drift without bumping declarationVersion', async () => {
+  it('C2R1-F8: rejects same-version drift with the specific error (real two-arg signature)', async () => {
     const current = await buildBananaPackage();
     const driftedTask = {
       ...G8_BANANA_TASK_DECLARATION,
@@ -236,11 +239,102 @@ describe('g8-banana-browning-experiment contract package sync (declaration = art
       generatorVersion: '1.0.0',
     });
 
+    // 真实签名是 (existing, incoming) 双参（此前误传单对象导致 TypeError 假绿）
+    expect(() => assertNoSameVersionContentDrift(current.manifest, drifted.manifest)).toThrow(
+      /同版本不同内容（content drift）/
+    );
+    expect(() => assertNoSameVersionContentDrift(current.manifest, drifted.manifest)).toThrow(
+      /declarationVersion 后重新导出/
+    );
+  });
+
+  it('C2R1-F8 negative control: identical content does not throw', async () => {
+    const current = await buildBananaPackage();
+    const rebuilt = await buildBananaPackage();
+    expect(() => assertNoSameVersionContentDrift(current.manifest, rebuilt.manifest)).not.toThrow();
+  });
+
+  it('C2R1-F3: mutating presentation maxLength changes task identity (sync would fail)', async () => {
+    const committed = await buildBananaPackage();
+    expect(committed.manifest.bundleHash).toBe(runtimeArtifacts.bundleHash);
+
+    // 审查者 R2 变异一：字数上限 200→20（真实 UI 约束变更）
+    const mutated = buildContractPackage({
+      task: {
+        ...G8_BANANA_TASK_DECLARATION,
+        pages: G8_BANANA_TASK_DECLARATION.pages.map(page =>
+          page.pageId === 'page_02_question_generation'
+            ? {
+                ...page,
+                instances: page.instances.map(instance =>
+                  instance.instanceId === 'inst_input_question_1' && instance.presentation
+                    ? { ...instance, presentation: { ...instance.presentation, maxLength: 20 } }
+                    : instance
+                ),
+              }
+            : page
+        ),
+      },
+      components: BUILTIN_COMPONENT_DECLARATIONS,
+      pageNumberBindings: committed.manifest.pageNumberBindings,
+      contractFileContents: {
+        [CONTRACT_FILE_NAME]: await readContractTextNormalized(CONTRACT_PATH),
+      },
+      digest,
+      generatorVersion: '1.0.0',
+    });
+
+    expect(mutated.manifest.bundleHash).not.toBe(committed.manifest.bundleHash);
+    // 同版本不同内容：真实导出命令守卫（同一断言）会拒绝，sync 主断言也必然失败
     expect(() =>
-      assertNoSameVersionContentDrift({
-        currentManifest: current.manifest,
-        nextManifest: drifted.manifest,
-      })
-    ).toThrow();
+      assertNoSameVersionContentDrift(committed.manifest, mutated.manifest)
+    ).toThrow(/content drift/);
+    // presentation 进 task-manifest（registry 只登记字段语义，不含呈现约束）
+    const mutatedManifest = mutated.files['task-manifest.json'] as Record<string, unknown>;
+    const committedManifest = committed.files['task-manifest.json'] as Record<string, unknown>;
+    expect(JSON.stringify(mutatedManifest)).not.toBe(JSON.stringify(committedManifest));
+  });
+
+  it('C2R1-F3: mutating instruction body changes task identity (no second content source)', async () => {
+    const committed = await buildBananaPackage();
+
+    // 审查者 R2 变异二：方案设计指令「三个想法」→「一个想法」（页面正文同源自声明）
+    const mutated = buildContractPackage({
+      task: {
+        ...G8_BANANA_TASK_DECLARATION,
+        pages: G8_BANANA_TASK_DECLARATION.pages.map(page =>
+          page.pageId === 'page_05_plan_generation'
+            ? {
+                ...page,
+                instances: page.instances.map(instance =>
+                  instance.fieldId === 'plan_generation_instruction'
+                    ? {
+                        ...instance,
+                        content: {
+                          ...instance.content!,
+                          body: instance.content!.body.replace('三个可能的想法', '一个可能的想法'),
+                        },
+                      }
+                    : instance
+                ),
+              }
+            : page
+        ),
+      },
+      components: BUILTIN_COMPONENT_DECLARATIONS,
+      pageNumberBindings: committed.manifest.pageNumberBindings,
+      contractFileContents: {
+        [CONTRACT_FILE_NAME]: await readContractTextNormalized(CONTRACT_PATH),
+      },
+      digest,
+      generatorVersion: '1.0.0',
+    });
+
+    expect(mutated.manifest.bundleHash).not.toBe(committed.manifest.bundleHash);
+    expect(() =>
+      assertNoSameVersionContentDrift(committed.manifest, mutated.manifest)
+    ).toThrow(/content drift/);
+    const mutatedContentRegistry = mutated.files['content-registry.json'] as Record<string, unknown>;
+    expect(JSON.stringify(mutatedContentRegistry)).not.toBe(JSON.stringify(committedContentRegistry));
   });
 });

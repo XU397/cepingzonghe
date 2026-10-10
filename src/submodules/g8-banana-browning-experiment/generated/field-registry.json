@@ -1,9 +1,9 @@
 {
   "registry_type": "field_registry",
-  "registry_version": "g8-banana-browning-experiment-field-registry-1.0.0",
+  "registry_version": "g8-banana-browning-experiment-field-registry-1.1.0",
   "task_family": "science_inquiry_13page",
   "module_id": "g8-banana-browning-experiment",
-  "declaration_version": "1.0.0",
+  "declaration_version": "1.1.0",
   "source": {
     "repo": "cp",
     "path": "src/submodules/g8-banana-browning-experiment/declaration.ts"
@@ -107,6 +107,13 @@
           "component_id": "hci.content.block",
           "component_version": "1.0.0"
         },
+        "reading_instruction": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_reading_instruction",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
         "factor_selection": {
           "field_role": "checkbox_group",
           "required": true,
@@ -206,6 +213,13 @@
         "method_3_disadvantage"
       ],
       "fields": {
+        "method_evaluation_instruction": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_method_evaluation_instruction",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
         "method_material_1": {
           "field_role": "content_block",
           "required": false,
@@ -515,5 +529,5 @@
       }
     }
   },
-  "registry_hash": "be68c36ba27285ed10af7a34189749e950df9dace268384ba42fb3873e9ba070"
+  "registry_hash": "be1d80ddb821b23077b2ae22b09e3cc50c749482c5f0e3dce222d7e4f5e2e92c"
 }

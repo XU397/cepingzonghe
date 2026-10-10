@@ -4,7 +4,7 @@ import type { PageId } from '../mapping';
 import styles from '../styles/Page04BananaBrowningReading.module.css';
 import BananaDistributionMap from '../components/BananaDistributionMap';
 import { useTracePageStart } from '../trace/useTracePageStart';
-import { BananaAssemblyProvider, DeclarativeSlot } from '../declarative/BananaAssemblyPage';
+import { BananaAssemblyProvider, DeclarativeSlot, DeclarationInstructionText } from '../declarative/BananaAssemblyPage';
 
 import xjbs01 from '@assets/images/xjbs01.jpg';
 import xjbs02 from '@assets/images/xjbs02.jpg';
@@ -220,9 +220,7 @@ const Page04BananaBrowningReading: React.FC = () => {
 
         <div className={styles.instructionCard}>
           <p className={styles.instructionText}>
-            为探索影响香蕉变黑的因素，小明搜集了左侧的五条资料。
-            <strong>请点击并查看资料</strong>，
-            思考香蕉变黑可能与以下哪些因素有关？单击选择你认为正确的选项，再次点击可取消选择（可多选）。
+            <DeclarationInstructionText standardPageId="page_03_factor_selection" fieldId="reading_instruction" />
           </p>
         </div>
 

@@ -164,6 +164,10 @@ export function adaptAssemblyTraceLogger(
           : [];
         return logger.emit(type, patch, {
           ...emitOptions,
+          // 兼容口径（C2R1）：恢复迁移前 target 定位 factor_selection_<optionId>
+          // （共享组件默认 instanceId 前缀 inst_factor_selection_<optionId>，
+          // Stage1/消费者按旧定位消费——不宣称两形态等价，直接对齐旧值）
+          targetId: optionId ? `factor_selection_${optionId}` : emitOptions.targetId,
           metadata: {
             ...(emitOptions.metadata || {}),
             ...(factorMeta ? { source_ui_id: factorMeta.sourceUiId } : {}),

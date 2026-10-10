@@ -4,7 +4,7 @@ import type { PageId } from '../mapping';
 import styles from '../styles/Page06BananaBrowningDesign.module.css';
 import { useContentActivationTrace } from '../trace/useContentActivationTrace';
 import { useTracePageStart } from '../trace/useTracePageStart';
-import { BananaAssemblyProvider, DeclarativeSlot } from '../declarative/BananaAssemblyPage';
+import { BananaAssemblyProvider, DeclarativeSlot, DeclarationInstructionText } from '../declarative/BananaAssemblyPage';
 
 /**
  * HCI-CP-05 迁移：三个测量想法（Q3a/Q3b/Q3c）由声明组装渲染共享文本
@@ -58,9 +58,11 @@ const Page06BananaBrowningDesign: React.FC = () => {
           })}
         >
           <p className={styles.instructionText}>
-            为验证小明的猜想，首先需要确定如何判断香蕉变黑的程度。通过查阅资料，小明发现可以用香蕉表皮黑变区域面积占总果皮表面积的百分比（简称"
-            <strong>黑变比例</strong>
-            "）来衡量。请你帮小明想一想，有哪些方法可以测量黑变比例。请提出三个可能的想法，简要写在下方方框内。
+            <DeclarationInstructionText
+              standardPageId="page_05_plan_generation"
+              fieldId="plan_generation_instruction"
+              highlightTerms={[]}
+            />
           </p>
         </div>
 

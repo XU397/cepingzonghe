@@ -110,6 +110,7 @@ describe('banana 声明交互实例与选项保真（AC01/AC02）', () => {
       'factor_card_3',
       'factor_card_4',
       'factor_card_5',
+      'reading_instruction',
     ]);
   });
 
@@ -143,7 +144,12 @@ describe('banana 声明交互实例与选项保真（AC01/AC02）', () => {
     const materialIds = page!.instances
       .filter(inst => componentById.get(inst.componentId)!.componentKind === 'content')
       .map(inst => inst.fieldId);
-    expect(materialIds).toEqual(['method_material_1', 'method_material_2', 'method_material_3']);
+    expect(materialIds).toEqual([
+      'method_evaluation_instruction',
+      'method_material_1',
+      'method_material_2',
+      'method_material_3',
+    ]);
   });
 
   it('page_08 与三个实验问题页装载 banana 专属实验模型', () => {

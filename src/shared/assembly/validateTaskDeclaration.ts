@@ -491,6 +491,32 @@ const collectInstanceErrors = (
       }
     }
   });
+  // 呈现约束（HCI-CP-05 F3）：出现即校验结构（畸形以 errors 报告，不抛异常）
+  const presentation = instance.presentation;
+  if (presentation !== undefined) {
+    if (!presentation || typeof presentation !== 'object' || Array.isArray(presentation)) {
+      errors.push(
+        `page "${page.pageId}" 实例 "${instance.instanceId}" 的 presentation 必须为对象`
+      );
+    } else {
+      if (
+        presentation.rows !== undefined &&
+        (!isFiniteNumber(presentation.rows) || presentation.rows < 1)
+      ) {
+        errors.push(
+          `page "${page.pageId}" 实例 "${instance.instanceId}" 的 presentation.rows 必须为正整数`
+        );
+      }
+      if (
+        presentation.maxLength !== undefined &&
+        (!isFiniteNumber(presentation.maxLength) || presentation.maxLength < 1)
+      ) {
+        errors.push(
+          `page "${page.pageId}" 实例 "${instance.instanceId}" 的 presentation.maxLength 必须为正整数`
+        );
+      }
+    }
+  }
   (instance.relations || []).forEach(relation => {
     if (!isNonEmptyString(relation?.kind)) {
       errors.push(

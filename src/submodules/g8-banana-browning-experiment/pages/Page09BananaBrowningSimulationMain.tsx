@@ -3,7 +3,11 @@ import { useG8BananaBrowningContext } from '../context/G8BananaBrowningContext';
 import type { PageId } from '../mapping';
 import styles from '../styles/Page09BananaBrowningSimulationMain.module.css';
 import { useTracePageStart } from '../trace/useTracePageStart';
-import { BananaAssemblyProvider, DeclarativeSlot } from '../declarative/BananaAssemblyPage';
+import {
+  BananaAssemblyProvider,
+  DeclarativeSlot,
+  useBananaDeclarationInstance,
+} from '../declarative/BananaAssemblyPage';
 
 /**
  * HCI-CP-05 迁移：模拟实验主界面（D1 自由探索页）。
@@ -12,6 +16,24 @@ import { BananaAssemblyProvider, DeclarativeSlot } from '../declarative/BananaAs
  * 香蕉画面）；左侧步骤说明为系统呈现材料，保留 banana 原布局。
  * 无必做次数、无正确性门槛（不新增规则）。
  */
+/** C2R1-F3：步骤文本唯一源自声明（experiment_steps_instruction，
+ 分段为有序列表） */
+function DeclarationSteps() {
+  const instance = useBananaDeclarationInstance('page_08_simulation_explore', 'inst_experiment_steps');
+  const body = instance?.content?.body || '';
+  const steps = body
+    .split('\n')
+    .map(step => step.trim())
+    .filter(Boolean);
+  return (
+    <>
+      {steps.map(step => (
+        <li key={step}>{step}</li>
+      ))}
+    </>
+  );
+}
+
 const Page09BananaBrowningSimulationMain: React.FC = () => {
   const { answers, getPagePrefix } = useG8BananaBrowningContext();
   const pageNumber = getPagePrefix().replace(/^P/, '').replace(/_$/, '');
@@ -47,13 +69,7 @@ const Page09BananaBrowningSimulationMain: React.FC = () => {
           <div className={styles.instructionsPanel}>
             <h2 className={styles.instructionsTitle}>模拟实验步骤如下：</h2>
             <ol className={styles.stepsList}>
-              <li>
-                准备产自菲律宾和海南的香蕉各3根，确保成熟度相近、表皮完好，分别放入6个恒温箱中；
-              </li>
-              <li>
-                将恒温箱分为三组，温度分别设为2℃、10℃、18℃，每组各放一根菲律宾香蕉和一根海南香蕉；
-              </li>
-              <li>每隔三天为香蕉拍照，用软件计算并记录香蕉黑变比例。</li>
+              <DeclarationSteps />
             </ol>
 
             <hr className={styles.divider} />

@@ -289,11 +289,14 @@ const bananaBrowningModel: ExperimentModel = {
     };
   },
   renderResult: ({ params, current, runCount }) => {
-    // 未运行时以当前参数呈现初始（全 0）状态，与迁移前初始画面一致
-    const day = current ? (current.result as { day: number }).day : Number(params.days);
+    // C2R1-F2：未运行（含重置后）只呈现初始零结果——旧面板 displayedResults
+    // 初始为 RESULT_TABLE[0]（全 0），调整天数不点"开始实验"不推算结果；
+    // 运行后呈现该次运行快照（current.result），不按当前参数即时推算。
+    void params;
+    const day = current ? (current.result as { day: number }).day : 0;
     const results: BrowningResultRow[] = current
       ? (current.result as { results: BrowningResultRow[] }).results
-      : buildSimulationResults(day);
+      : buildSimulationResults(0);
 
     return (
       <div data-testid="banana-browning-result">

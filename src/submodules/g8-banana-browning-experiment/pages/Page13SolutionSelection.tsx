@@ -17,7 +17,7 @@ import type { PageId } from '../mapping';
 import styles from '../styles/Page13SolutionSelection.module.css';
 import { useContentActivationTrace } from '../trace/useContentActivationTrace';
 import { useTracePageStart } from '../trace/useTracePageStart';
-import { BananaAssemblyProvider, DeclarativeSlot } from '../declarative/BananaAssemblyPage';
+import { BananaAssemblyProvider, DeclarativeSlot, DeclarationInstructionText } from '../declarative/BananaAssemblyPage';
 
 /**
  * HCI-CP-05 迁移：理由（Q8_理由）由声明组装渲染共享文本组件
@@ -456,13 +456,15 @@ const Page13SolutionSelection: React.FC = () => {
             },
           })}
         >
-          根据实验结果，小明绘制了香蕉储存温度、时长与黑变比例的关系图（见左下角图）。
-          查阅资料得知，为保持口感，香蕉黑变比例不宜超过
-          <span className={styles.instructionHighlight}>30%</span>
-          。小明计划为家庭聚会储备香蕉，需至少储存
-          <span className={styles.instructionHighlight}>12天</span>
-          。请将所有符合条件的香蕉品种及对应温度选入右下方表格，并在你认为最合适的方案前点亮
-          <span className={styles.starInline}>★</span>，然后在下方方框内，简要说明理由。
+          <DeclarationInstructionText
+            standardPageId="page_12_solution_selection"
+            fieldId="solution_selection_instruction"
+            highlightTerms={[
+              { term: '30%', className: styles.instructionHighlight },
+              { term: '12天', className: styles.instructionHighlight },
+              { term: '★', className: styles.starInline },
+            ]}
+          />
         </p>
 
         <div className={styles.mainContent}>

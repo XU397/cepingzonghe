@@ -3,7 +3,7 @@ import { useG8BananaBrowningContext } from '../context/G8BananaBrowningContext';
 import type { PageId } from '../mapping';
 import styles from '../styles/Page12SimulationQuestion3.module.css';
 import { useTracePageStart } from '../trace/useTracePageStart';
-import { BananaAssemblyProvider, DeclarativeSlot } from '../declarative/BananaAssemblyPage';
+import { BananaAssemblyProvider, DeclarativeSlot, DeclarationInstructionText } from '../declarative/BananaAssemblyPage';
 
 /**
  * HCI-CP-05 迁移：交互位由声明组装渲染——
@@ -49,7 +49,9 @@ const Page12SimulationQuestion3: React.FC = () => {
           </div>
 
           <div className={styles.questionPanel}>
-            <p className={styles.instruction}>请通过左侧的模拟实验，探索并回答以下3个问题。</p>
+            <p className={styles.instruction}>
+              <DeclarationInstructionText standardPageId="page_11_experiment_question_3" fieldId="question_3_instruction" />
+            </p>
             <div className={styles.questionBlock}>
               <DeclarativeSlot
                 standardPageId="page_11_experiment_question_3"
