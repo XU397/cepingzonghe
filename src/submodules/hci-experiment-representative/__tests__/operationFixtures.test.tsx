@@ -181,31 +181,45 @@ const maskSharedGeneratedFields = (value: unknown): unknown => {
   return value;
 };
 
+/** 本轮 UPDATE 模式实际再生成的文件白名单（R2d：刷新只覆盖真实重写的文件） */
+const regeneratedFiles = new Set<string>();
+
 const writeIfUpdateMode = async (fileName: string, text: string) => {
   if (!UPDATE_MODE) {
     return;
   }
   await mkdir(FIXTURES_DIR, { recursive: true });
   await writeFile(path.join(FIXTURES_DIR, fileName), text, 'utf8');
+  regeneratedFiles.add(fileName);
 };
 
 /**
- * UPDATE 模式下自动刷新 manifest 的 fixture sha256（F4：再生成流程自包含，
- * 不再需要手工同步报告/manifest 身份）。hash 定义 = 生成器写出的 LF 形态
- * 字节（serializeFixture 输出即 LF）；CRLF 检出下直接 sha256 文件会不同，
- * 比对以 EOL 归一化为准。
+ * UPDATE 模式下自动刷新 manifest 的 fixture sha256（F4：再生成流程自包含）。
+ * R2d 加固：只刷新本轮实际再生成文件的白名单条目，且在全部生成成功后
+ * 统一执行——单个 fixture 生成失败/跳过时不会用陈旧读取污染其他条目。
+ * hash 定义 = 生成器写出的 LF 形态字节（serializeFixture 输出即 LF）；
+ * CRLF 检出下直接 sha256 文件会不同，比对以 EOL 归一化为准。
+ * 注意：自动刷新只覆盖仓内 fixtures-manifest.json；结果报告与 KB 附件
+ * 的 hash/副本仍须人工同步（报告 §4 已注明）。
  */
 const refreshManifestHashesInUpdateMode = async () => {
-  if (!UPDATE_MODE) {
+  if (!UPDATE_MODE || regeneratedFiles.size === 0) {
     return;
   }
   const manifestPath = path.join(FIXTURES_DIR, MANIFEST_FILE);
   const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+  let touched = false;
   for (const fixture of manifest.fixtures) {
+    if (!regeneratedFiles.has(fixture.file)) {
+      continue;
+    }
     const fixtureText = await readFile(path.join(FIXTURES_DIR, fixture.file), 'utf8');
     fixture.sha256 = sha256(normalizeEol(fixtureText));
+    touched = true;
   }
-  await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
+  if (touched) {
+    await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
+  }
 };
 
 describe('operation fixtures: regenerate + drift guard (HCI-CP-02 AC05)', () => {
