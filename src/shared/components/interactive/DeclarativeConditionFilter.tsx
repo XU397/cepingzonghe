@@ -1,0 +1,217 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useAssemblyPage } from '@shared/assembly/runtime/AssemblyPageProvider';
+import type { InstanceDeclaration } from '@shared/assembly/types';
+import styles from './declarative.module.css';
+
+/**
+ * 声明式条件筛选（hci.filter.condition，HCI-CP-04）。
+ *
+ * 机制语义沿用 g4 火车购票：
+ * - 筛选条件（filter.conditions）与候选条目（filter.items，含各列展示值）
+ *   均为任务材料，组件只展示；是否符合条件由学生判断——筛选判断本身是
+ *   被测行为，组件不做匹配计算；
+ * - selectionMode='multiple'（默认，g4 Page10 语义）：点亮/取消星标标记
+ *   筛选结果（可多选）；点亮与取消均记 CHECKBOX_TOGGLE（整组前后快照）；
+ * - selectionMode='single'（F1 修复轮，g4 Page11 推荐车次语义）：单值选择——
+ *   点亮另一条目**替换**当前选择（SELECT_ANSWER，value_before=先前条目），
+ *   重复点击当前条目**保持选中**（如实记录 value_before=value_after）；
+ *   单选无取消路径（与 g4 Page11 一致）。
+ *
+ * 采集（hci-common-l2-contract v1.1.0，零新事件族）：
+ * - multiple：CHECKBOX_TOGGLE（question_id=fieldId，option_id=itemId；
+ *   value_before/value_after 为整组已选条目 ID 快照）——点亮与取消均保留
+ *   前后快照，取消不解释为主动放弃；
+ * - single：SELECT_ANSWER（question_id=fieldId，option_id=itemId；
+ *   value_before=先前选中条目 ID 或 null，value_after=新条目 ID）。
+ *
+ * 单一状态源（AC03）：已选条目以 ref 为源（批处理安全），state 仅渲染
+ * 镜像；每次变更把 { selectedItemIds } 发布到 AssemblyPageProvider——
+ * 最终结构化答案与画面来自同一快照（单选模式下数组至多一项）。
+ *
+ * disabled（提交锁定，CP-03 F3 模式）：禁用期间点亮/取消只读、零学生事件。
+ */
+
+export interface ConditionFilterSnapshot {
+  selectedItemIds: string[];
+}
+
+export default function DeclarativeConditionFilter({
+  instance,
+  disabled = false,
+}: {
+  instance: InstanceDeclaration;
+  disabled?: boolean;
+}) {
+  const { pageDeclaration } = useAssemblyPage();
+  const scopeKey = `${pageDeclaration.pageId}::${instance.instanceId}::hci.filter.condition@1.0.0`;
+  return <ConditionFilterScope key={scopeKey} instance={instance} disabled={disabled} />;
+}
+
+function ConditionFilterScope({
+  instance,
+  disabled,
+}: {
+  instance: InstanceDeclaration;
+  disabled: boolean;
+}) {
+  const { traceLogger, updateInstanceValue } = useAssemblyPage();
+  const instanceId = instance.instanceId;
+  const filter = instance.filter!;
+
+  const itemById = useMemo(() => {
+    const map = new Map<string, (typeof filter.items)[number]>();
+    filter.items.forEach(item => map.set(item.itemId, item));
+    return map;
+  }, [filter.items]);
+
+  const selectedRef = useRef<string[]>([]);
+  const [selectedItemIds, setSelectedItemIds] = useState<string[]>([]);
+
+  const publishSnapshot = useCallback(
+    (next: string[]) => {
+      const snapshot: ConditionFilterSnapshot = { selectedItemIds: [...next] };
+      updateInstanceValue(instanceId, snapshot);
+    },
+    [instanceId, updateInstanceValue]
+  );
+
+  /** 挂载即种子化初始快照（系统呈现不产生学生事件；keyed 重挂后自动重置） */
+  useEffect(() => {
+    publishSnapshot(selectedRef.current);
+    // 仅挂载一次（keyed 重挂即新作用域）
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleToggle = useCallback(
+    (itemId: string) => {
+      if (disabled) {
+        return;
+      }
+      const item = itemById.get(itemId);
+      const prev = [...selectedRef.current];
+
+      if (filter.selectionMode === 'single') {
+        // F1（g4 Page11 推荐车次语义）：选另一条目替换；重复点击当前条目
+        // 保持选中（如实记录 value_before=value_after）；单选无取消路径。
+        traceLogger?.selectAnswer({
+          questionId: instance.fieldId,
+          optionId: itemId,
+          optionText: item?.displayName ?? itemId,
+          valueBefore: prev[0] ?? null,
+          targetId: `${instanceId}_${itemId}`,
+          metadata: { actor: 'student', source_instance_id: instanceId },
+        });
+        selectedRef.current = [itemId];
+        setSelectedItemIds([itemId]);
+        publishSnapshot([itemId]);
+        return;
+      }
+
+      const willBeChecked = !prev.includes(itemId);
+      const next = willBeChecked ? [...prev, itemId] : prev.filter(id => id !== itemId);
+
+      traceLogger?.emit(
+        'CHECKBOX_TOGGLE',
+        {
+          field_id: instance.fieldId,
+          question_id: instance.fieldId,
+          option_id: itemId,
+          value_before: prev,
+          value_after: next,
+        },
+        {
+          targetId: `${instanceId}_${itemId}`,
+          targetType: 'checkbox',
+          metadata: {
+            actor: 'student',
+            source_instance_id: instanceId,
+            item_label: item?.displayName ?? itemId,
+            checked: willBeChecked,
+          },
+        }
+      );
+      selectedRef.current = next;
+      setSelectedItemIds(next);
+      publishSnapshot(next);
+    },
+    [
+      disabled,
+      filter.selectionMode,
+      instance.fieldId,
+      instanceId,
+      itemById,
+      publishSnapshot,
+      traceLogger,
+    ]
+  );
+
+  return (
+    <section
+      className={styles.declarativeBlock}
+      data-declarative-instance={instanceId}
+      aria-label={instance.questionText || '条件筛选'}
+    >
+      <legend className={styles.fieldLabel}>
+        {instance.questionText || '条件筛选'}
+        {instance.required && <span className={styles.requiredMark}>*</span>}
+      </legend>
+
+      {filter.conditions && filter.conditions.length > 0 && (
+        <div className={styles.filterConditions} data-filter-conditions={instanceId}>
+          {filter.conditions.map((condition, index) => (
+            <p key={`${instanceId}-condition-${index}`}>{condition}</p>
+          ))}
+        </div>
+      )}
+
+      <div className={styles.filterTableWrap} data-filter-table={instanceId}>
+        <table className={styles.filterTable}>
+          <thead>
+            <tr>
+              <th className={styles.filterStarCol} aria-label="选择" />
+              {filter.columns.map(column => (
+                <th key={column.columnId}>{column.label}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {filter.items.map(item => {
+              const isSelected = selectedItemIds.includes(item.itemId);
+              return (
+                <tr
+                  key={item.itemId}
+                  className={`${styles.filterRow}${isSelected ? ` ${styles.filterRowSelected}` : ''}`}
+                  data-filter-row={item.itemId}
+                >
+                  <td className={styles.filterStarCol}>
+                    <button
+                      type="button"
+                      className={`${styles.filterStarButton}${isSelected ? ` ${styles.filterStarActive}` : ''}`}
+                      onClick={() => handleToggle(item.itemId)}
+                      aria-pressed={isSelected}
+                      aria-label={
+                        filter.selectionMode === 'single'
+                          ? // 单选：点击已选条目保持选中（无取消路径）
+                            `选择条目 ${item.itemId}`
+                          : isSelected
+                            ? `取消选择条目 ${item.itemId}`
+                            : `选择条目 ${item.itemId}`
+                      }
+                      data-filter-item={item.itemId}
+                      disabled={disabled}
+                    >
+                      {isSelected ? '★' : '☆'}
+                    </button>
+                  </td>
+                  {filter.columns.map(column => (
+                    <td key={column.columnId}>{item.columnValues[column.columnId]}</td>
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}

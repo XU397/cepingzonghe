@@ -1,0 +1,26 @@
+{
+  "registry_type": "content_registry",
+  "registry_version": "hci-ticketing-representative-content-registry-1.1.0",
+  "task_family": "hci-ticketing-representative",
+  "module_id": "hci-ticketing-representative",
+  "declaration_version": "1.1.0",
+  "source": {
+    "repo": "cp",
+    "path": "src/submodules/hci-ticketing-representative/declaration.ts"
+  },
+  "pages": {
+    "hci_ticketing_page": {
+      "content_blocks": {
+        "ticketing_intro_content": {
+          "instance_id": "inst_ticketing_intro",
+          "title": "任务情景",
+          "body": "买火车票要考虑出发站、车次和票价：先在小明家附近的路线地图上查看 5 条路线并计算路线 1、路线 5 的路程；再从列车表中选出符合小明和妈妈要求的车次；最后用计价键盘列出三人总票价的计算过程并填写总票价。",
+          "materials": [
+            "ticketing_scenario.png"
+          ]
+        }
+      }
+    }
+  },
+  "registry_hash": "48c28689e6c9f219a6b9be257ea20d2c9075700bacd9536bbfa021c19f2f1347"
+}

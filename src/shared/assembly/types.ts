@@ -18,7 +18,10 @@ export type InteractiveComponentKind =
   | 'multi_choice'
   | 'text_input'
   | 'experiment'
-  | 'timeline_plan';
+  | 'timeline_plan'
+  | 'route_map'
+  | 'condition_filter'
+  | 'pricing_input';
 
 export type TraceEventActor = 'student' | 'system';
 
@@ -128,6 +131,123 @@ export interface TimelinePlanDeclaration {
   tracks: TimelineTrackDeclaration[];
 }
 
+/**
+ * 地图路线站点声明（HCI-CP-04）：站点身份与地图位置来自任务配置
+ * （沿用 g4 火车购票既有站点/路线材料），共享组件只做展示与选择。
+ */
+export interface RouteMapStationDeclaration {
+  /** 站点稳定 ID */
+  stationId: string;
+  /** 展示名称（核心站点展示标签） */
+  name: string;
+  /** 地图百分比坐标（0-100） */
+  x: number;
+  y: number;
+  /** 是否核心站点（展示名称标签；默认 false） */
+  isCore?: boolean;
+}
+
+/**
+ * 地图路线声明（HCI-CP-04）：路线身份、途经站点、分段里程与全程里程
+ * 均为任务材料；mileageEditable 标记学生需要计算并填写里程的路线，
+ * 其余路线直接展示 totalDistance。
+ */
+export interface RouteMapRouteDeclaration {
+  /** 路线稳定 ID（进入 SELECT_ANSWER option 注册） */
+  routeId: string;
+  /** 展示名称 */
+  name: string;
+  /** 路线高亮色（可选，默认主题色） */
+  color?: string;
+  /** 途经站点 ID 序列（至少两站，相邻两站为一段） */
+  path: string[];
+  /** 各段里程（km，正数；长度必须等于 path.length - 1） */
+  segments: number[];
+  /** 全程里程（km，正数；任务规则事实，非学生输入） */
+  totalDistance: number;
+  /** 是否学生填写里程（默认 false；true 时表格内为输入框） */
+  mileageEditable?: boolean;
+}
+
+/**
+ * 地图路线配置（HCI-CP-04）：route_map 组件必填，其他组件禁止携带。
+ */
+export interface RouteMapDeclaration {
+  stations: RouteMapStationDeclaration[];
+  routes: RouteMapRouteDeclaration[];
+}
+
+/**
+ * 条件筛选列声明（HCI-CP-04）：结果表格的列顺序与表头文案。
+ */
+export interface ConditionFilterColumnDeclaration {
+  columnId: string;
+  label: string;
+}
+
+/**
+ * 条件筛选条目声明（HCI-CP-04）：候选条目是任务材料，
+ * 是否符合条件由学生判断（组件不计算匹配，只采集点亮/取消）。
+ */
+export interface ConditionFilterItemDeclaration {
+  /** 条目稳定 ID（进入 CHECKBOX_TOGGLE option 注册） */
+  itemId: string;
+  /** 展示名（事件元数据与选项注册 label） */
+  displayName: string;
+  /** 各列展示值（列 ID → 展示文本） */
+  columnValues: Record<string, string>;
+}
+
+/**
+ * 条件筛选配置（HCI-CP-04）：condition_filter 组件必填，其他组件禁止携带。
+ * conditions 为任务提供的筛选条件材料（组件只展示，不解释、不计算匹配）。
+ * selectionMode 选择模式（F1 修复轮）：
+ * - 'multiple'（默认）：多选，g4 Page10 车票筛选语义（点亮/取消，CHECKBOX_TOGGLE）；
+ * - 'single'：单选，g4 Page11 推荐车次语义（选另一条目替换、重复点击当前
+ *   条目保持选中，SELECT_ANSWER）；单选无取消路径（与 g4 Page11 一致）。
+ */
+export interface ConditionFilterDeclaration {
+  columns: ConditionFilterColumnDeclaration[];
+  items: ConditionFilterItemDeclaration[];
+  /** 筛选条件材料（可选；每条为非空字符串） */
+  conditions?: string[];
+  /** 选择模式（可选，默认 'multiple'） */
+  selectionMode?: 'single' | 'multiple';
+}
+
+/**
+ * 计价键盘配置（HCI-CP-04）：pricing_input 组件可选覆盖，其他组件禁止携带。
+ * 默认沿用 g4 车票计价键盘原布局与"按键追加、回车换行"规则。
+ */
+export interface PricingKeyboardDeclaration {
+  /** 键盘布局（可选覆盖；每行为按键文本数组） */
+  layout?: string[][];
+  /** 总价输入标签（默认"总票价"） */
+  totalLabel?: string;
+  /** 总价单位（默认"元"） */
+  unitLabel?: string;
+}
+
+/** g4 车票计价键盘原布局（Page11 VirtualKeyboard 唯一来源语义） */
+export const DEFAULT_PRICING_KEYBOARD_LAYOUT: readonly (readonly string[])[] = [
+  ['0', '6', '+'],
+  ['1', '7', '-'],
+  ['2', '8', '×'],
+  ['3', '9', '÷'],
+  ['4', '.', '='],
+  ['5', '↵'],
+];
+
+/** route_map 实例的可编辑里程子字段 ID（进入 field registry 与 TEXT 事件 field_id） */
+export const routeMileageFieldId = (fieldId: string, routeId: string): string =>
+  `${fieldId}__mileage_${routeId}`;
+
+/** pricing_input 实例的计算过程子字段 ID */
+export const pricingCalcFieldId = (fieldId: string): string => `${fieldId}__calc_process`;
+
+/** pricing_input 实例的总价输入子字段 ID */
+export const pricingTotalFieldId = (fieldId: string): string => `${fieldId}__total_price`;
+
 export interface InstanceDeclaration {
   /** 页内唯一实例 ID；事件与答案按它定位 */
   instanceId: string;
@@ -156,6 +276,12 @@ export interface InstanceDeclaration {
   experimentModel?: ExperimentModelReference;
   /** 时间线方案配置（timeline_plan 组件必填；其他组件禁止携带） */
   timeline?: TimelinePlanDeclaration;
+  /** 地图路线配置（route_map 组件必填；其他组件禁止携带） */
+  routeMap?: RouteMapDeclaration;
+  /** 条件筛选配置（condition_filter 组件必填；其他组件禁止携带） */
+  filter?: ConditionFilterDeclaration;
+  /** 计价键盘配置（pricing_input 组件可选覆盖；其他组件禁止携带） */
+  pricing?: PricingKeyboardDeclaration;
 }
 
 export type PageFactKind =

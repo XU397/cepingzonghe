@@ -1,0 +1,148 @@
+{
+  "registry_type": "field_registry",
+  "registry_version": "hci-ticketing-representative-field-registry-1.1.0",
+  "task_family": "hci-ticketing-representative",
+  "module_id": "hci-ticketing-representative",
+  "declaration_version": "1.1.0",
+  "source": {
+    "repo": "cp",
+    "path": "src/submodules/hci-ticketing-representative/declaration.ts"
+  },
+  "pages": {
+    "hci_ticketing_page": {
+      "page_index": 1,
+      "page_type": "HCI_TICKETING_INTERACTION",
+      "title": "火车购票代表页",
+      "required_fields": [
+        "field_route_map",
+        "field_filter_all",
+        "field_filter_final",
+        "field_pricing"
+      ],
+      "fields": {
+        "ticketing_intro_content": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_ticketing_intro",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "field_route_map": {
+          "field_role": "route_map",
+          "required": true,
+          "instance_id": "inst_route_map",
+          "component_id": "hci.map.route",
+          "component_version": "1.0.0",
+          "question_text": "请依次查看 5 条路线，并计算路线 1、路线 5 的路程（km）",
+          "options": {
+            "route_1": {
+              "option_index": 1,
+              "label": "路线 1"
+            },
+            "route_2": {
+              "option_index": 2,
+              "label": "路线 2"
+            },
+            "route_3": {
+              "option_index": 3,
+              "label": "路线 3"
+            },
+            "route_4": {
+              "option_index": 4,
+              "label": "路线 4"
+            },
+            "route_5": {
+              "option_index": 5,
+              "label": "路线 5"
+            }
+          }
+        },
+        "field_route_map__mileage_route_1": {
+          "field_role": "route_mileage_input",
+          "required": false,
+          "instance_id": "inst_route_map",
+          "component_id": "hci.map.route",
+          "component_version": "1.0.0"
+        },
+        "field_route_map__mileage_route_5": {
+          "field_role": "route_mileage_input",
+          "required": false,
+          "instance_id": "inst_route_map",
+          "component_id": "hci.map.route",
+          "component_version": "1.0.0"
+        },
+        "field_filter_all": {
+          "field_role": "condition_filter",
+          "required": true,
+          "instance_id": "inst_filter_all",
+          "component_id": "hci.filter.condition",
+          "component_version": "1.1.0",
+          "question_text": "请从列车表中选出符合小明和妈妈要求的车次（可多选）",
+          "options": {
+            "train_c769": {
+              "option_index": 1,
+              "label": "C769"
+            },
+            "train_d175": {
+              "option_index": 2,
+              "label": "D175"
+            },
+            "train_c751": {
+              "option_index": 3,
+              "label": "C751"
+            },
+            "train_c757": {
+              "option_index": 4,
+              "label": "C757"
+            },
+            "train_d163": {
+              "option_index": 5,
+              "label": "D163"
+            }
+          }
+        },
+        "field_filter_final": {
+          "field_role": "condition_filter",
+          "required": true,
+          "instance_id": "inst_filter_final",
+          "component_id": "hci.filter.condition",
+          "component_version": "1.1.0",
+          "question_text": "请为小明推荐一个合适的车次（点亮车次前的星标）",
+          "options": {
+            "train_d175": {
+              "option_index": 1,
+              "label": "D175"
+            },
+            "train_c751": {
+              "option_index": 2,
+              "label": "C751"
+            }
+          }
+        },
+        "field_pricing": {
+          "field_role": "pricing_input",
+          "required": true,
+          "instance_id": "inst_pricing",
+          "component_id": "hci.pricing.keyboard",
+          "component_version": "1.0.0",
+          "question_text": "请用键盘列出三人总票价的计算过程，并填写总票价"
+        },
+        "field_pricing__calc_process": {
+          "field_role": "pricing_calc_input",
+          "required": false,
+          "instance_id": "inst_pricing",
+          "component_id": "hci.pricing.keyboard",
+          "component_version": "1.0.0"
+        },
+        "field_pricing__total_price": {
+          "field_role": "pricing_total_input",
+          "required": false,
+          "instance_id": "inst_pricing",
+          "component_id": "hci.pricing.keyboard",
+          "component_version": "1.0.0"
+        }
+      }
+    }
+  },
+  "registry_hash": "560dbb62b45030242ec135c94fd1e745cc284c4f4b76bfa699790827c3cf97e8"
+}
