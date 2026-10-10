@@ -698,3 +698,10 @@
     visibility: visible;
   }
 }
+
+/* C6R4：零态（未运行/重置后）小球位置——原 BeakerWithBall 顶部夹持公式
+   （ballPosition=1% 时 calc(1% - 44px + 6px)，小球挂在横管夹子上） */
+.ballIdle {
+  top: calc(1% - var(--ball-offset, 44px) + var(--ball-seat, 6px));
+  transition: top 0.3s ease;
+}

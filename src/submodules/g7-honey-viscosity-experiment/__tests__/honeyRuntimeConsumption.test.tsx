@@ -115,8 +115,8 @@ describe('蜂蜜运行时消费口径（登记 vs 实际渲染）', () => {
         page.instances.filter(inst => inst.componentId === 'hci.content.block').length,
       0
     );
-    // 4 注意事项 + 未换装 4 页各 1 + 对话/阅读指令/五资料/设计指令/评估指令/三方法材料/步骤/操作说明/图表/选择指令/表格/理由说明
-    expect(contentCount).toBe(26);
+    // 4 注意事项 + 未换装 4 页各 1 + 对话/阅读指令/五资料/设计指令/评估指令/三方法材料/步骤/操作说明/图表/选择指令/表格/表格操作说明/理由说明
+    expect(contentCount).toBe(27);
 
     const interactiveCount = G7_HONEY_TASK_DECLARATION.pages.reduce(
       (total, page) =>

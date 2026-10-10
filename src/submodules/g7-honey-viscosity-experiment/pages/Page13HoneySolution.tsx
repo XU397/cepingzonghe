@@ -11,7 +11,8 @@ import {
 import LineChart from '../components/LineChart';
 
 /**
- * HCI-CP-06 迁移（page_12 E1）：折线图（CHART_HOVER）与动态方案表格
+ * HCI-CP-06 迁移（page_12 E1；C6R1 修复：表格操作说明入声明同源）：
+ * 折线图（CHART_HOVER）与动态方案表格
  * （ADD_ROW/DELETE_ROW/SET_PLAN_PARAM/SELECT_BEST）为蜂蜜专有部件，
  * 保留原实现与采集语义；任务说明正文唯一源自声明
  * （solution_selection_instruction_12_01，⭐ 高亮）；理由（Q8_理由）
@@ -159,7 +160,10 @@ const Page13HoneySolution: React.FC = () => {
             <div className={styles.tableCard}>
               <h3 className={styles.tableTitle}>方案选择</h3>
               <p className={styles.tableHint}>
-                点击&quot;新增&quot;按钮可以添加多个方案，点击&quot;删除&quot;按钮可以删去该方案
+                <DeclarationInstructionText
+                  standardPageId="page_12_solution_selection"
+                  fieldId="plan_table_instruction"
+                />
               </p>
 
               <div className={styles.tableContainer}>

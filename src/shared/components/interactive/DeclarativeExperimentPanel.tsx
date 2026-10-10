@@ -48,6 +48,13 @@ export interface DeclarativeExperimentPanelProps {
   runLabel?: string;
   /** 重置按钮文案（默认"重置"） */
   resetLabel?: string;
+  /**
+   * 重置时保留当前参数选择（默认 false=重置同时回到初始参数——
+   * 现行共享行为，既有模块不受影响）。HCI-CP-06：蜂蜜任务原面板的
+   * 重置语义为"只清实验结果不改已选温度"，经蜂蜜适配层启用本开关；
+   * RESET_EXP 事件语义不变（param_snapshot_before_reset 记重置前参数）。
+   */
+  preserveParamsOnReset?: boolean;
 }
 
 export default function DeclarativeExperimentPanel({
@@ -55,6 +62,7 @@ export default function DeclarativeExperimentPanel({
   experiment,
   runLabel = '开始实验',
   resetLabel = '重置',
+  preserveParamsOnReset = false,
 }: DeclarativeExperimentPanelProps) {
   const { pageDeclaration } = useAssemblyPage();
   const scopeKey = `${pageDeclaration.pageId}::${instance.instanceId}::${experiment.modelId}@${experiment.modelVersion}`;
@@ -65,6 +73,7 @@ export default function DeclarativeExperimentPanel({
       experiment={experiment}
       runLabel={runLabel}
       resetLabel={resetLabel}
+      preserveParamsOnReset={preserveParamsOnReset}
     />
   );
 }
@@ -74,6 +83,7 @@ function ExperimentPanelScope({
   experiment,
   runLabel,
   resetLabel,
+  preserveParamsOnReset,
 }: DeclarativeExperimentPanelProps) {
   const { pageDeclaration, traceLogger, updateInstanceValue } = useAssemblyPage();
   const instanceId = instance.instanceId;
@@ -195,14 +205,19 @@ function ExperimentPanelScope({
 
   const handleReset = useCallback(() => {
     collector?.reset();
-    paramValuesRef.current = initialParamValues;
+    // preserveParamsOnReset（HCI-CP-06）：保留学生当前参数选择，只清
+    // 运行历史（蜂蜜原面板语义）；默认保持共享现行行为（回初始参数）
+    const nextParams = preserveParamsOnReset
+      ? { ...paramValuesRef.current }
+      : initialParamValues;
+    paramValuesRef.current = nextParams;
     runsRef.current = [];
     resetCountRef.current += 1;
-    setParamValues(initialParamValues);
+    setParamValues(nextParams);
     setRuns([]);
     setResetCount(resetCountRef.current);
-    publishSnapshot(initialParamValues, [], resetCountRef.current);
-  }, [collector, initialParamValues, publishSnapshot]);
+    publishSnapshot(nextParams, [], resetCountRef.current);
+  }, [collector, initialParamValues, preserveParamsOnReset, publishSnapshot]);
 
   /**
    * 区间步进（F1）：目标值基于 ref 当前值计算并钳制（同一 React 批内

@@ -231,11 +231,11 @@ describe('g7-honey-viscosity-experiment contract package sync (declaration = art
     const componentCount = (componentId: string) =>
       catalog.components.find(component => component.componentId === componentId)?.usage.instanceCount;
 
-    // 口径：catalog instanceCount = 声明登记实例数（content 26 = 22 素材/正文
+    // 口径：catalog instanceCount = 声明登记实例数（content 27 = 23 素材/正文
     // 身份登记 + 4 注意事项条目）；运行时实际消费（渲染位）由蜂蜜模块
     // honeyRuntimeConsumption 测试逐页证明：experiment×4 / text×11 /
     // multi×1 / single×3 / content×0（注意事项正文经声明正文渲染器消费）。
-    expect(componentCount('hci.content.block')).toBe(26);
+    expect(componentCount('hci.content.block')).toBe(27);
     expect(componentCount('hci.text.input')).toBe(11);
     expect(componentCount('hci.choice.multi')).toBe(1);
     expect(componentCount('hci.choice.single')).toBe(3);
@@ -368,6 +368,48 @@ describe('g7-honey-viscosity-experiment contract package sync (declaration = art
     expect(() =>
       assertNoSameVersionContentDrift(committed.manifest, mutated.manifest)
     ).toThrow(/content drift/);
+  });
+
+  it('C6R1: mutating dialogue science text changes task identity（对话入声明唯一源）', async () => {
+    const committed = await buildHoneyPackage();
+    const mutated = await buildMutatedPackage(
+      task =>
+        mapInstance(task, 'page_02_question_generation', 'inst_chat_dialogue', instance => ({
+          content: {
+            ...instance.content!,
+            body: instance.content!.body.replace('蜂蜜是要避光保存的', '蜂蜜是要阳光直晒保存的'),
+          },
+        })),
+      committed.manifest.pageNumberBindings
+    );
+
+    expect(mutated.manifest.bundleHash).not.toBe(committed.manifest.bundleHash);
+    expect(() =>
+      assertNoSameVersionContentDrift(committed.manifest, mutated.manifest)
+    ).toThrow(/content drift/);
+    const mutatedContentRegistry = mutated.files['content-registry.json'] as Record<string, unknown>;
+    expect(JSON.stringify(mutatedContentRegistry)).not.toBe(JSON.stringify(committedContentRegistry));
+  });
+
+  it('C6R1: mutating plan-table instruction text changes task identity（表格操作说明入声明）', async () => {
+    const committed = await buildHoneyPackage();
+    const mutated = await buildMutatedPackage(
+      task =>
+        mapInstance(task, 'page_12_solution_selection', 'inst_plan_table_instruction', instance => ({
+          content: {
+            ...instance.content!,
+            body: instance.content!.body.replace('可以添加多个方案', '只能添加一个方案'),
+          },
+        })),
+      committed.manifest.pageNumberBindings
+    );
+
+    expect(mutated.manifest.bundleHash).not.toBe(committed.manifest.bundleHash);
+    expect(() =>
+      assertNoSameVersionContentDrift(committed.manifest, mutated.manifest)
+    ).toThrow(/content drift/);
+    const mutatedContentRegistry = mutated.files['content-registry.json'] as Record<string, unknown>;
+    expect(JSON.stringify(mutatedContentRegistry)).not.toBe(JSON.stringify(committedContentRegistry));
   });
 
   it('negative control: identical content does not throw', async () => {

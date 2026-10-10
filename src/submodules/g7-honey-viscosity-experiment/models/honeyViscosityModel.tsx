@@ -94,9 +94,11 @@ const BeakerWithBall: React.FC<BeakerFallVisual & { animating: boolean }> = ({
         }}
       />
 
-      {/* 小球：未运行在顶部；运行后按实际下落时间下落（CSS 动画=原 rAF 动画） */}
+      {/* 小球：未运行/重置后被夹子夹持在量筒顶部（C6R4：显式零态位置=
+          原 BeakerWithBall 顶部夹持公式）；运行后按实际下落时间下落
+          （CSS 动画=原 rAF 动画） */}
       <div
-        className={`${panelStyles.ball} ${animating ? panelStyles.ballFalling : ''}`}
+        className={`${panelStyles.ball} ${animating ? panelStyles.ballFalling : panelStyles.ballIdle}`}
         style={animating ? { animationDuration: `${fallTime}s` } : undefined}
         data-testid={`honey-beaker-ball-${waterContent}`}
       />
@@ -111,8 +113,12 @@ const HoneyViscosityModelResult: React.FC<{
   beakers: BeakerFallVisual[];
   animating: boolean;
   revealDelayMs: number;
-}> = ({ beakers, animating, revealDelayMs }) => (
-  <div className={panelStyles.container} data-testid="honey-viscosity-result">
+  /** 运行身份（expRunId；零态为 idle）：变化即整棵呈现子树重挂——
+   * C6R3：连续运行时上一轮的完成态 DOM/动画不残留，CSS 动画按新
+   * 运行重播（key 重建是 React 惯用的动画重启机制） */
+  runKey: string;
+}> = ({ beakers, animating, revealDelayMs, runKey }) => (
+  <div key={runKey} className={panelStyles.container} data-testid="honey-viscosity-result">
     {/* 4 个量筒横向排列 */}
     <div className={panelStyles.beakersRow}>
       {/* 横向管子 - 贯穿所有量筒上方 */}
@@ -178,6 +184,7 @@ const honeyViscosityModel: ExperimentModel = {
           beakers={WATER_CONTENT_OPTIONS.map(waterContent => ({ waterContent, fallTime: 0 }))}
           animating={false}
           revealDelayMs={0}
+          runKey="idle"
         />
       );
     }
@@ -190,7 +197,12 @@ const honeyViscosityModel: ExperimentModel = {
     const maxFallTime = Math.max(...beakers.map(beaker => beaker.fallTime));
 
     return (
-      <HoneyViscosityModelResult beakers={beakers} animating revealDelayMs={maxFallTime * 1000} />
+      <HoneyViscosityModelResult
+        beakers={beakers}
+        animating
+        revealDelayMs={maxFallTime * 1000}
+        runKey={current.expRunId}
+      />
     );
   },
 };

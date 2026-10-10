@@ -1,9 +1,9 @@
 {
   "registry_type": "content_registry",
-  "registry_version": "g7-honey-viscosity-experiment-content-registry-1.3.0",
+  "registry_version": "g7-honey-viscosity-experiment-content-registry-1.4.0",
   "task_family": "science_inquiry_13page",
   "module_id": "g7-honey-viscosity-experiment",
-  "declaration_version": "1.3.0",
+  "declaration_version": "1.4.0",
   "source": {
     "repo": "cp",
     "path": "src/submodules/g7-honey-viscosity-experiment/declaration.ts"
@@ -192,6 +192,11 @@
           "body": "动态方案表格：新增方案行、每行选择温度（25-45℃）与含水量（15%-21%）、点亮⭐标记最佳、可删除行（ADD_ROW/SET_PLAN_PARAM/SELECT_BEST/DELETE_ROW 采集；至少一行温度与含水量齐备）。",
           "materials": []
         },
+        "plan_table_instruction": {
+          "instance_id": "inst_plan_table_instruction",
+          "body": "点击\"新增\"按钮可以添加多个方案，点击\"删除\"按钮可以删去该方案",
+          "materials": []
+        },
         "reason_instruction": {
           "instance_id": "inst_reason_instruction",
           "body": "请解释你为什么选择这些温度和含水量组合（至少4个字）",
@@ -210,5 +215,5 @@
       }
     }
   },
-  "registry_hash": "0eb403b6511ea9457b6d9eb3217ada20e0a497b7892b1a7fd7260f215fb9686b"
+  "registry_hash": "52c340fc75a4176f88b7c0c45194835f3292286c702d8dd5ee4d64545884d9ce"
 }

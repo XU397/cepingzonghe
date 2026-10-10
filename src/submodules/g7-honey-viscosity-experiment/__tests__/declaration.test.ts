@@ -57,7 +57,7 @@ describe('蜂蜜任务声明结构（S1）', () => {
   it('moduleId/任务族与合同引用', () => {
     expect(G7_HONEY_TASK_DECLARATION.moduleId).toBe('g7-honey-viscosity-experiment');
     expect(G7_HONEY_TASK_DECLARATION.moduleName).toBe('7年级蜂蜜黏度科学探究');
-    expect(G7_HONEY_TASK_DECLARATION.declarationVersion).toBe('1.3.0');
+    expect(G7_HONEY_TASK_DECLARATION.declarationVersion).toBe('1.4.0');
     expect(G7_HONEY_TASK_DECLARATION.taskFamily).toBe('science_inquiry_13page');
     expect(G7_HONEY_TASK_DECLARATION.contractRefs).toEqual([
       { contractId: 'hci-common-l2-contract', version: '1.1.0', relationship: 'inherits' },
@@ -240,6 +240,7 @@ describe('蜂蜜声明交互实例与选项保真（AC01/AC02）', () => {
       'chart_evidence_1',
       'solution_selection_instruction_12_01',
       'plan_table',
+      'plan_table_instruction',
       'reason_instruction',
     ]);
   });
@@ -260,6 +261,16 @@ describe('蜂蜜声明交互实例与选项保真（AC01/AC02）', () => {
     const designFact = designPage!.facts.find(fact => fact.id === 'fact_required_fields');
     expect(designFact!.description).toContain('input_idea_1');
     expect(designFact!.description).toContain('input_idea_3');
+  });
+
+  it('C6R1：对话完整正文与表格操作说明进入声明（页面同源消费的唯一源）', () => {
+    const chat = findInstance('page_02_question_generation', 'inst_chat_dialogue');
+    expect(chat?.content?.body?.split('|')).toHaveLength(9);
+    expect(chat?.content?.body).toContain('蜂蜜是要避光保存的');
+    expect(chat?.content?.body?.endsWith('好的！')).toBe(true);
+
+    const tableHint = findInstance('page_12_solution_selection', 'inst_plan_table_instruction');
+    expect(tableHint?.content?.body).toBe('点击"新增"按钮可以添加多个方案，点击"删除"按钮可以删去该方案');
   });
 
   it('注意事项正文进入声明（{taskDurationMinutes} 占位符，不写死分钟数）', () => {

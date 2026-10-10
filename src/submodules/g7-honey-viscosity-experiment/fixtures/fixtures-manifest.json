@@ -5,11 +5,11 @@
   ],
   "declaration": {
     "moduleId": "g7-honey-viscosity-experiment",
-    "declarationVersion": "1.3.0"
+    "declarationVersion": "1.4.0"
   },
   "files": {
-    "honey-migration-operation-fixture.json": "996f94bbcf98044501fa74a7ed214c30dea22fa96ce2142a65d5b62cba8a796d",
-    "honey-migration-boundary-fixture.json": "93aee4ce3c6cef431afd66907e7caeec6c7d371632bf476a1a6add3cdb5c721d"
+    "honey-migration-operation-fixture.json": "a996a6d321249fad80ad10eabca7eafc98854ccea30507828742a38305fd9749",
+    "honey-migration-boundary-fixture.json": "e42cb3f2d6cfaa0853af1f7e7041867e41b16d93295c3f90bf8f4c0bd280ffbc"
   },
   "regeneration": "HCI_UPDATE_FIXTURES=1 npx vitest run src/submodules/g7-honey-viscosity-experiment/__tests__/operationFixtures.test.tsx",
   "hash_definition": "生成器写出的 LF 字节 sha256（beginTime/endTime 为真实系统时钟，无注入缝隙，已掩码为 <MASKED_REAL_CLOCK>；读取按 LF 归一防 CRLF 检出误报）",

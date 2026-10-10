@@ -1,9 +1,9 @@
 {
   "registry_type": "field_registry",
-  "registry_version": "g7-honey-viscosity-experiment-field-registry-1.3.0",
+  "registry_version": "g7-honey-viscosity-experiment-field-registry-1.4.0",
   "task_family": "science_inquiry_13page",
   "module_id": "g7-honey-viscosity-experiment",
-  "declaration_version": "1.3.0",
+  "declaration_version": "1.4.0",
   "source": {
     "repo": "cp",
     "path": "src/submodules/g7-honey-viscosity-experiment/declaration.ts"
@@ -530,6 +530,13 @@
           "component_id": "hci.content.block",
           "component_version": "1.0.0"
         },
+        "plan_table_instruction": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_plan_table_instruction",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
         "reason_instruction": {
           "field_role": "content_block",
           "required": false,
@@ -563,5 +570,5 @@
       }
     }
   },
-  "registry_hash": "b84a962c2ffad2371f2cd60a2070752103494faac6adca5a728a6190882bad39"
+  "registry_hash": "9d70d78e0358637932ef55219f5853acaf5f0db83fd5d9fbd05ca1b0c62aed2d"
 }

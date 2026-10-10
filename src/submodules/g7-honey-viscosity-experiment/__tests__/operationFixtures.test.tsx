@@ -162,9 +162,10 @@ const driveOperationJourney = async () => {
     fireEvent.click(screen.getByRole('button', { name: '增加温度' }));
     // 运行（40℃：四量筒落球 [2.7, 1.1, 0.6, 0.4]，15% 最长=Q5 依据）
     fireEvent.click(screen.getByRole('button', { name: '计时开始' }));
-    // 重置后重新探索（RESET_EXP 保留重置前状态）
+    // 重置后重新探索（C6R2：重置保留已选温度=蜂蜜原语义——重置后
+    // 增温自 40→45，若重置回初始 25 则此处应为 25→30）。批内连点时
+    // 减温按钮在初始渲染处于下界 disabled（渲染态滞后），故用增温。
     fireEvent.click(screen.getByRole('button', { name: '重置' }));
-    fireEvent.click(screen.getByRole('button', { name: '增加温度' }));
     fireEvent.click(screen.getByRole('button', { name: '增加温度' }));
     fireEvent.click(screen.getByRole('button', { name: '计时开始' }));
     // 作答 Q5：15%（option_a）
@@ -218,7 +219,7 @@ const driveBoundaryJourney = async () => {
 const buildOperationFixture = (mark: Record<string, any>) => ({
   fixture_id: 'honey-migration-operation-fixture-1',
   description:
-    'HCI-CP-06 迁移后 Page10（page_09_experiment_question_1）：共享实验流程温度调节（25→40）/运行/重置/再调节（25→35）/再运行 + 共享单选作答（option_a=15%）+ 统一提交链捕获的完整 mark；EXECUTE_EXP 的 result_snapshot=四量筒落球时间（[2.7,1.1,0.6,0.4]/[4.8,1.8,1.0,0.7]），通过蜂蜜任务级校验器',
+    'HCI-CP-06 迁移后 Page10（page_09_experiment_question_1）：共享实验流程温度调节（25→40）/运行/重置（保留温度，C6R2）/增温（40→45）/再运行 + 共享单选作答（option_a=15%）+ 统一提交链捕获的完整 mark；EXECUTE_EXP 的 result_snapshot=四量筒落球时间（[2.7,1.1,0.6,0.4]/[1.6,0.7,0.4,0.3]），通过蜂蜜任务级校验器',
   capture: {
     batchCode: 'HONEY_MIG_BATCH',
     examNo: 'HONEY_MIG_001',
@@ -262,11 +263,16 @@ describe('honey migration operation fixtures (declarative assembly, HCI-CP-06)',
       'EXECUTE_EXP',
       'RESET_EXP',
       'SET_EXP_PARAM',
-      'SET_EXP_PARAM',
       'EXECUTE_EXP',
       'SELECT_ANSWER',
       'SUBMIT_ATTEMPT',
     ]);
+    // C6R2 回归：重置保留温度（RESET 后 param 仍 40，再降到 35）
+    const setParams = (operationMark.operationList as Array<{
+      eventType: string;
+      value: Record<string, any>;
+    }>).filter(op => op.eventType === 'SET_EXP_PARAM');
+    expect(setParams.map(op => op.value.value_after)).toEqual([30, 35, 40, 45]);
     // answerList 语义等价：旧形态字母码经 formatAnswerValue → "A. 15%"
     expect(operationMark.answerList).toEqual([
       {
@@ -288,9 +294,10 @@ describe('honey migration operation fixtures (declarative assembly, HCI-CP-06)',
     expect(executes[0].value.exp_run_id).toBe('honey_viscosity_exp_run_1');
     expect(executes[1].value.metadata.result_snapshot).toEqual({
       water_content_options: [15, 17, 19, 21],
-      temperature: 35,
-      fall_times: [4.8, 1.8, 1.0, 0.7],
+      temperature: 45,
+      fall_times: [1.6, 0.7, 0.4, 0.3],
     });
+    expect(executes[1].value.metadata.param_snapshot).toEqual({ 温度: 45 });
 
     // 边界旅程：成功提交的 mark 保留此前 blocked 尝试的完整操作链
     expect(eventTypes(boundaryMark)).toEqual([
@@ -318,7 +325,7 @@ describe('honey migration operation fixtures (declarative assembly, HCI-CP-06)',
       fixture_ids: [operationFixture.fixture_id, boundaryFixture.fixture_id],
       declaration: {
         moduleId: 'g7-honey-viscosity-experiment',
-        declarationVersion: '1.3.0',
+        declarationVersion: '1.4.0',
       },
       files: {
         [OPERATION_FIXTURE_FILE]: sha256(operationText),

@@ -154,7 +154,9 @@ function ExperimentSlotWithFallLock({
     if (runsTotal > prevRunsTotalRef.current) {
       prevRunsTotalRef.current = runsTotal;
       const fallTimes = Array.isArray(lastRunResult?.fall_times) ? lastRunResult!.fall_times! : [];
-      const lockMs = fallTimes.length > 0 ? Math.max(...fallTimes) * 1000 : 0;
+      // 取整：浮点尾差（如 1.6*1000=1600.0000000000002）会让定时器
+      // 比名义动画窗多出不可达的碎片，动画结束后无法解锁
+      const lockMs = fallTimes.length > 0 ? Math.round(Math.max(...fallTimes) * 1000) : 0;
       if (lockTimerRef.current !== null) {
         clearTimeout(lockTimerRef.current);
       }
@@ -214,6 +216,9 @@ function ExperimentSlotWithFallLock({
         instance={instance}
         experiment={resolveExperimentModel(modelId)}
         {...(presentation?.runLabel !== undefined ? { runLabel: presentation.runLabel } : {})}
+        // C6R2：蜂蜜原面板重置语义=只清实验结果不改已选温度
+        //（Base 行为；共享默认 reset 回初始参数，故显式 opt-out）
+        preserveParamsOnReset
       />
     </div>
   );

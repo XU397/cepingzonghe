@@ -1,4 +1,6 @@
 import '@testing-library/jest-dom';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import React from 'react';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -630,6 +632,196 @@ describe('HCI-CP-06 逐页交互与事件（共享组件消费）', () => {
   });
 });
 
+describe('C6R1 修复：对话与表格操作说明唯一源自声明', () => {
+  it('Page03 对话 9 条从声明解析（角色交替=旧 dialogueMessages 序列）', async () => {
+    const journey = renderJourney({
+      initialPageId: 'honey_question',
+      pages: { honey_question: <Page03HoneyQuestion /> },
+    });
+    void journey;
+    // 声明唯一源的解析结果（页面 useMemo 同逻辑）：9 条、ming/dad 交替、小明起头
+    const chatInstance = G7_HONEY_TASK_DECLARATION.pages
+      .find(page => page.pageId === 'page_02_question_generation')!
+      .instances.find(inst => inst.instanceId === 'inst_chat_dialogue')!;
+    const messages = (chatInstance.content!.body || '')
+      .split('|')
+      .map(text => text.trim())
+      .filter(Boolean)
+      .map((text, index) => ({ role: index % 2 === 0 ? 'ming' : 'dad', text }));
+    expect(messages).toHaveLength(9);
+    expect(messages.map(message => message.role)).toEqual([
+      'ming', 'dad', 'ming', 'dad', 'ming', 'dad', 'ming', 'dad', 'ming',
+    ]);
+    expect(messages[0].text).toBe('爸爸，今天倒蜂蜜时，我发现蜂蜜没有之前那么黏稠了。');
+    expect(messages[6].text).toContain('蜂蜜是要避光保存的');
+    expect(messages[8].text).toBe('好的！');
+  });
+
+  it('页面不再维护第二份副本（源码无对话/表格说明硬编码残留）', () => {
+    const page03 = readFileSync(
+      path.resolve(process.cwd(), 'src/submodules/g7-honey-viscosity-experiment/pages/Page03HoneyQuestion.tsx'),
+      'utf8'
+    );
+    // 旧副本的特征字面量不得回归（双向第二面：删除页面旧副本后无第二源）
+    expect(page03).not.toContain("role: 'ming', text: '爸爸");
+    expect(page03).not.toContain('dialogueMessages = [');
+    expect(page03).toContain('inst_chat_dialogue');
+
+    const page13 = readFileSync(
+      path.resolve(process.cwd(), 'src/submodules/g7-honey-viscosity-experiment/pages/Page13HoneySolution.tsx'),
+      'utf8'
+    );
+    expect(page13).not.toContain('可以添加多个方案');
+    expect(page13).toContain('plan_table_instruction');
+  });
+});
+
+describe('C6R2 修复：重置保留已选温度（蜂蜜原语义）', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.clearAllMocks();
+  });
+
+  it('base-reset 序列：25→30→运行→完成→重置→运行，两次运行 param_snapshot 均 {温度:30}', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-06-14T02:00:00.000Z'));
+    const journey = renderJourney({
+      initialPageId: 'honey_simulation_explore',
+      pages: { honey_simulation_explore: <Page09HoneySimulationExplore /> },
+    });
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '增加温度' }));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '计时开始' }));
+    });
+    // 30℃ 最长 8.6s：推过动画窗口解锁
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(8600);
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '重置' }));
+    });
+    // 重置后温度显示仍为 30（不回 25）
+    expect(screen.getByText('30 ℃')).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '计时开始' }));
+    });
+
+    const executes = findByEventType(journey.readOperations(), 'EXECUTE_EXP');
+    expect(executes).toHaveLength(2);
+    const snapshots = executes.map(
+      op => (op.value as Record<string, unknown>).metadata as Record<string, unknown>
+    );
+    // Base 行为 [30, 30]：重置只清结果不改参数选择
+    expect(snapshots.map(meta => (meta.param_snapshot as Record<string, unknown>)['温度'])).toEqual([30, 30]);
+    // 运行序号推进（两轮可区分）
+    expect(snapshots.map(meta => meta.run_seq)).toEqual([1, 2]);
+  });
+});
+
+describe('C6R3/C6R4 修复：连续运行重启动画与零态球位置', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.clearAllMocks();
+  });
+
+  it('零态（初始/重置后）小球带顶部夹持位置类（C6R4）', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-06-14T02:00:00.000Z'));
+    renderJourney({
+      initialPageId: 'honey_simulation_explore',
+      pages: { honey_simulation_explore: <Page09HoneySimulationExplore /> },
+    });
+
+    const idleBall = document.querySelector(
+      '[data-testid="honey-beaker-ball-15"]'
+    ) as HTMLElement | null;
+    expect(idleBall).not.toBeNull();
+    expect(idleBall!.className).toContain('ballIdle');
+
+    // 运行 → 完成后重置 → 回零态（球回顶部夹持）
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '计时开始' }));
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(16500);
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '重置' }));
+    });
+    const resetBall = document.querySelector(
+      '[data-testid="honey-beaker-ball-15"]'
+    ) as HTMLElement | null;
+    expect(resetBall!.className).toContain('ballIdle');
+    expect(resetBall!.className).not.toContain('ballFalling');
+  });
+
+  it('连续两次运行：第二次按新运行身份重建呈现子树（上一轮完成态 DOM 不残留）', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-06-14T02:00:00.000Z'));
+    const journey = renderJourney({
+      initialPageId: 'honey_simulation_explore',
+      pages: { honey_simulation_explore: <Page09HoneySimulationExplore /> },
+    });
+
+    // 第一次运行（45℃ 最长 1.6s，锁窗最短便于连续运行）；分拍点击
+    // （锁经 effect 生效；同参重运行被 collector 防抖抑制，第二次换参数）
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '增加温度' }));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '增加温度' }));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '增加温度' }));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '增加温度' }));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '计时开始' }));
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1601);
+    });
+
+    const firstRunBall = document.querySelector('[data-testid="honey-beaker-ball-15"]');
+    const firstRunContainer = document.querySelector('[data-testid="honey-viscosity-result"]');
+    expect(firstRunBall).not.toBeNull();
+
+    // 第二次运行（降温到 40℃，新 expRunId）：呈现子树按运行身份 key 重挂
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '减少温度' }));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '计时开始' }));
+    });
+
+    const executes = findByEventType(journey.readOperations(), 'EXECUTE_EXP');
+    expect(executes).toHaveLength(2);
+    const secondRunId = (executes[1]!.value as Record<string, unknown>).exp_run_id;
+    expect(secondRunId).toBe('honey_viscosity_exp_run_2');
+    // key 重挂的直接证据：结果容器为全新 DOM 节点（旧节点已脱离文档）
+    const rebuiltContainer = document.querySelector('[data-testid="honey-viscosity-result"]');
+    expect(rebuiltContainer).not.toBe(firstRunContainer);
+    expect(rebuiltContainer!.contains(firstRunBall)).toBe(false);
+    // 新球处于动画中（ballFalling 类 + 本轮 duration=15%@40℃ 的 2.7s）
+    const secondRunBall = rebuiltContainer!.querySelector(
+      '[data-testid="honey-beaker-ball-15"]'
+    ) as HTMLElement;
+    expect(secondRunBall.className).toContain('ballFalling');
+    expect(secondRunBall.style.animationDuration).toBe('2.7s');
+  });
+});
+
 describe('AC04：蜂蜜与 banana 定义不串用（逐项对照）', () => {
   it('因素选项集不同：蜂蜜 6 因素，banana 4 因素，无共享文案', () => {
     const bananaFactor = G8_BANANA_TASK_DECLARATION.pages
@@ -676,10 +868,10 @@ describe('AC04：蜂蜜与 banana 定义不串用（逐项对照）', () => {
 
   it('registry 身份不同：蜂蜜事件字面量=蜂蜜 registry，非 banana 字面量', () => {
     expect(runtimeArtifacts.fieldRegistryVersion).toBe(
-      'g7-honey-viscosity-experiment-field-registry-1.3.0'
+      'g7-honey-viscosity-experiment-field-registry-1.4.0'
     );
     expect(runtimeArtifacts.contentRegistryVersion).toBe(
-      'g7-honey-viscosity-experiment-content-registry-1.3.0'
+      'g7-honey-viscosity-experiment-content-registry-1.4.0'
     );
     expect(runtimeArtifacts.bundleHash).not.toBe(
       'bf438fc518ca6dabfe348fdb014269917a8981a74a81be2043827fd9aefa61ae'
