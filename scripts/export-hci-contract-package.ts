@@ -20,6 +20,7 @@ import { PAGE_CONFIGS as TIMELINE_PAGE_CONFIGS } from '../src/submodules/hci-tim
 import { HCI_TICKETING_REPRESENTATIVE_TASK } from '../src/submodules/hci-ticketing-representative/declaration.ts';
 import { PAGE_CONFIGS as TICKETING_PAGE_CONFIGS } from '../src/submodules/hci-ticketing-representative/mapping.ts';
 import { G8_BANANA_TASK_DECLARATION, BANANA_DECLARATION_PAGE_CONFIGS } from '../src/submodules/g8-banana-browning-experiment/declaration.ts';
+import { G7_HONEY_TASK_DECLARATION, HONEY_DECLARATION_PAGE_CONFIGS } from '../src/submodules/g7-honey-viscosity-experiment/declaration.ts';
 
 /**
  * HCI 声明合同包生成命令（npm run export:hci-contract-package）。
@@ -95,6 +96,16 @@ const MODULE_EXPORTS: ModuleExportConfig[] = [
     runtimeArtifactsPath: resolve(
       REPO_ROOT,
       'src/submodules/g8-banana-browning-experiment/generated/task-contract-artifacts.json'
+    ),
+  },
+  {
+    // HCI-CP-06：第二个真实模块迁移（蜂蜜黏度）——声明/页码绑定与
+    // mapping 契约同源（HONEY_DECLARATION_PAGE_CONFIGS 从 mapping 派生）。
+    task: G7_HONEY_TASK_DECLARATION,
+    pageConfigs: HONEY_DECLARATION_PAGE_CONFIGS,
+    runtimeArtifactsPath: resolve(
+      REPO_ROOT,
+      'src/submodules/g7-honey-viscosity-experiment/generated/task-contract-artifacts.json'
     ),
   },
 ];
