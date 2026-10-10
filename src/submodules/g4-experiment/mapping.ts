@@ -1,5 +1,8 @@
 import type { SubmoduleMappingConfig } from '@shared/services/submission/submoduleAdapter';
 import {
+  routeMileageFieldId,
+} from '@shared/assembly/types';
+import {
   DEFAULT_PAGE_ID,
   EXPERIMENT_DURATION_SECONDS,
   MAX_PAGE,
@@ -438,3 +441,105 @@ export const getPageConfigById = (pageId: string | null | undefined) => {
   if (!pageId) return null;
   return PAGE_ID_MAP_TYPED[pageId] || null;
 };
+
+// ========================================
+// L2 Trace 页配置（HCI-CP-08：逻辑页 2-6 迁移到声明式骨架）
+// ========================================
+
+export type TraceLifecycleMode = 'l2-trace';
+
+export interface TracePageConfig {
+  /** g4 路由 pageId（与声明 pageId 同源，standardPageId 取同一值） */
+  legacyPageId: PageId;
+  standardPageId: string;
+  pageIndex: number;
+  pageType: string;
+  lifecycleMode: TraceLifecycleMode;
+  requiredFields: string[];
+  fieldIds?: string[];
+  contentIds?: string[];
+}
+
+/**
+ * L2 trace 页集合（逻辑页 2-6）。页 1 注意事项与页 7-12 保持 legacy
+ * 提交（部分迁移接缝：页 7-12 由 CP-09/10 迁移后并入）。
+ * standardPageId=任务声明 pageId（g4 12 页自有族，无 13 页族标准 ID）。
+ */
+export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
+  {
+    legacyPageId: 'scenario-intro',
+    standardPageId: 'scenario-intro',
+    pageIndex: 1,
+    pageType: 'G4_SCENARIO',
+    lifecycleMode: 'l2-trace',
+    requiredFields: [],
+    contentIds: ['scenario_content'],
+  },
+  {
+    legacyPageId: 'problem-identification',
+    standardPageId: 'problem-identification',
+    pageIndex: 2,
+    pageType: 'G4_PROBLEM_ID',
+    lifecycleMode: 'l2-trace',
+    requiredFields: ['input_question_1'],
+    fieldIds: ['input_question_1'],
+    contentIds: [
+      'dialogue_msg_03_01',
+      'dialogue_msg_03_02',
+      'dialogue_msg_03_03',
+      'dialogue_msg_03_04',
+      'dialogue_msg_03_05',
+      'dialogue_msg_03_06',
+      'dialogue_msg_03_07',
+      'dialogue_msg_03_08',
+      'dialogue_msg_03_09',
+    ],
+  },
+  {
+    legacyPageId: 'factor-analysis',
+    standardPageId: 'factor-analysis',
+    pageIndex: 3,
+    pageType: 'G4_FACTOR',
+    lifecycleMode: 'l2-trace',
+    requiredFields: ['factor_selection'],
+    fieldIds: ['factor_selection'],
+    contentIds: ['factor_prompt'],
+  },
+  {
+    legacyPageId: 'route-analysis',
+    standardPageId: 'route-analysis',
+    pageIndex: 4,
+    pageType: 'G4_ROUTE',
+    lifecycleMode: 'l2-trace',
+    requiredFields: [
+      routeMileageFieldId('route_map_analysis', 'route_1'),
+      routeMileageFieldId('route_map_analysis', 'route_5'),
+    ],
+    fieldIds: [
+      routeMileageFieldId('route_map_analysis', 'route_1'),
+      routeMileageFieldId('route_map_analysis', 'route_5'),
+    ],
+    contentIds: ['page5_instruction'],
+  },
+  {
+    legacyPageId: 'station-recommendation',
+    standardPageId: 'station-recommendation',
+    pageIndex: 5,
+    pageType: 'G4_STATION',
+    lifecycleMode: 'l2-trace',
+    requiredFields: ['station_selection', 'station_reason'],
+    fieldIds: [
+      'station_selection',
+      'station_reason',
+      routeMileageFieldId('route_map_review', 'route_1'),
+    ],
+    contentIds: ['page6_instruction'],
+  },
+];
+
+export function getTracePageConfigByLegacyPageId(
+  pageId: string | null | undefined
+): TracePageConfig | undefined {
+  if (!pageId) return undefined;
+  return TRACE_PAGE_CONFIGS.find(config => config.legacyPageId === pageId);
+}
