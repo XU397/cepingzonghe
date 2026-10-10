@@ -1,0 +1,177 @@
+import { createHash } from 'node:crypto';
+import { readContractTextNormalized } from '../export/contractText';
+import { buildContractPackage, assertNoSameVersionContentDrift } from '../export/contractPackage';
+import { BUILTIN_COMPONENT_DECLARATIONS } from '../builtinComponentDeclarations';
+import { encodeCompositePageNum } from '@shared/utils/pageMapping';
+import { HCI_TICKETING_REPRESENTATIVE_TASK } from '@submodules/hci-ticketing-representative/declaration';
+import { PAGE_CONFIGS } from '@submodules/hci-ticketing-representative/mapping';
+import runtimeArtifacts from '@submodules/hci-ticketing-representative/generated/task-contract-artifacts.json';
+import committedFieldRegistry from '@submodules/hci-ticketing-representative/generated/field-registry.json';
+import committedContentRegistry from '@submodules/hci-ticketing-representative/generated/content-registry.json';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+/**
+ * HCI-CP-04：购票代表模块的声明 ↔ 产物同步保护。
+ *
+ * 本文件不运行真实导出命令（vitest 文件级并行与命令路径测试会互踩
+ * generated/，CP-02 教训）；命令路径由 representativeContractPackageSync
+ * 文件串行覆盖。本文件负责购票模块的内存重建一致性：
+ * - 提交进仓的 runtime artifacts 与声明内存重建一致（防第二套副本漂移）；
+ * - 同版本不同内容（改声明不升版）被 assertNoSameVersionContentDrift 拒绝；
+ * - 三个机制的组件进入该任务组件目录且实例携带任务材料配置
+ *   （站点/路线/里程、车次筛选材料、计价配置随包发布）。
+ */
+const digest = (value: string) => createHash('sha256').update(value, 'utf8').digest('hex');
+
+const REPO_ROOT = path.resolve(process.cwd());
+const CONTRACT_FILE_NAME = 'hci_common_l2_contract.v1.1.0.json';
+const CONTRACT_PATH = path.join(
+  REPO_ROOT,
+  'src/shared/services/submission/trace/contracts',
+  CONTRACT_FILE_NAME
+);
+
+const buildTicketingPackage = async () => {
+  const contractText = await readContractTextNormalized(CONTRACT_PATH);
+  const pageNumberBindings = HCI_TICKETING_REPRESENTATIVE_TASK.pages.map(page => {
+    const config = PAGE_CONFIGS.find(item => item.pageId === page.pageId);
+    if (!config) {
+      throw new Error(`页面 ${page.pageId} 缺少 mapping 提交页码绑定`);
+    }
+    return {
+      pageId: page.pageId,
+      subPageNum: config.subPageNum,
+      stepIndex: config.stepIndex,
+      pageNumber: encodeCompositePageNum(config.stepIndex + 1, config.subPageNum),
+    };
+  });
+  return buildContractPackage({
+    task: HCI_TICKETING_REPRESENTATIVE_TASK,
+    components: BUILTIN_COMPONENT_DECLARATIONS,
+    pageNumberBindings,
+    contractFileContents: { [CONTRACT_FILE_NAME]: contractText },
+    digest,
+    generatorVersion: '1.0.0',
+  });
+};
+
+describe('hci ticketing representative contract package sync (declaration = artifacts)', () => {
+  it('keeps the committed runtime artifacts in sync with the declaration', async () => {
+    const build = await buildTicketingPackage();
+    const fieldRegistry = build.files['field-registry.json'] as Record<string, string>;
+    const contentRegistry = build.files['content-registry.json'] as Record<string, string>;
+
+    expect(runtimeArtifacts.bundleHash).toBe(build.manifest.bundleHash);
+    expect(runtimeArtifacts.declarationVersion).toBe(build.manifest.declarationVersion);
+    expect(runtimeArtifacts.fieldRegistryVersion).toBe(fieldRegistry.registry_version);
+    expect(runtimeArtifacts.fieldRegistryHash).toBe(fieldRegistry.registry_hash);
+    expect(runtimeArtifacts.contentRegistryVersion).toBe(contentRegistry.registry_version);
+    expect(runtimeArtifacts.contentRegistryHash).toBe(contentRegistry.registry_hash);
+    expect(runtimeArtifacts.schemaVersionLiteral).toBe('hci-common-l2-contract-1.1.0');
+
+    expect(committedFieldRegistry).toEqual(fieldRegistry);
+    expect(committedContentRegistry).toEqual(contentRegistry);
+  });
+
+  it('exports the three mechanism components and per-instance task materials in the package', async () => {
+    const build = await buildTicketingPackage();
+    const catalog = build.files['component-catalog.json'] as {
+      components: Array<{ componentId: string; usage: { instanceCount: number } }>;
+    };
+    const routeComponent = catalog.components.find(
+      component => component.componentId === 'hci.map.route'
+    );
+    expect(routeComponent).toBeDefined();
+    expect(routeComponent!.usage.instanceCount).toBe(1);
+    const filterComponent = catalog.components.find(
+      component => component.componentId === 'hci.filter.condition'
+    );
+    expect(filterComponent).toBeDefined();
+    expect(filterComponent!.usage.instanceCount).toBe(2);
+    const pricingComponent = catalog.components.find(
+      component => component.componentId === 'hci.pricing.keyboard'
+    );
+    expect(pricingComponent).toBeDefined();
+    expect(pricingComponent!.usage.instanceCount).toBe(1);
+
+    const manifest = build.files['task-manifest.json'] as {
+      pages: Array<{ instances: Array<Record<string, unknown>> }>;
+    };
+    const instances = manifest.pages[0].instances;
+
+    // AC01：站点/路线/里程材料随包发布（g4 routeData 原样）
+    const routeInstance = instances.find(instance => instance.instance_id === 'inst_route_map');
+    const routeMap = routeInstance!.route_map as {
+      stations: Array<{ stationId: string }>;
+      routes: Array<{ routeId: string; totalDistance: number; mileageEditable?: boolean }>;
+    };
+    expect(routeMap.stations).toHaveLength(10);
+    expect(routeMap.routes.map(route => route.totalDistance)).toEqual([
+      7.9, 8.65, 10.2, 9.63, 7.88,
+    ]);
+    expect(
+      routeMap.routes.filter(route => route.mileageEditable).map(route => route.routeId)
+    ).toEqual(['route_1', 'route_5']);
+
+    // AC01：车次筛选材料随包发布（5 车次 + 2 车次与条件材料）
+    const filterAll = instances.find(instance => instance.instance_id === 'inst_filter_all');
+    const filterAllConfig = filterAll!.filter as {
+      items: Array<{ itemId: string }>;
+      conditions: string[];
+    };
+    expect(filterAllConfig.items.map(item => item.itemId)).toEqual([
+      'train_c769',
+      'train_d175',
+      'train_c751',
+      'train_c757',
+      'train_d163',
+    ]);
+    expect(filterAllConfig.conditions).toHaveLength(4);
+    const filterFinal = instances.find(instance => instance.instance_id === 'inst_filter_final');
+    expect(
+      ((filterFinal!.filter as { items: Array<{ itemId: string }> }).items).map(item => item.itemId)
+    ).toEqual(['train_d175', 'train_c751']);
+
+    // 计价配置随包发布（默认布局声明）
+    const pricingInstance = instances.find(instance => instance.instance_id === 'inst_pricing');
+    expect(pricingInstance!.pricing).toEqual({});
+  });
+
+  it('fails when declaration content drifts without regeneration (negative guard)', async () => {
+    const current = await buildTicketingPackage();
+    const driftedTask = {
+      ...HCI_TICKETING_REPRESENTATIVE_TASK,
+      pages: HCI_TICKETING_REPRESENTATIVE_TASK.pages.map(page => ({
+        ...page,
+        instances: page.instances.map(instance =>
+          instance.instanceId === 'inst_route_map'
+            ? {
+                ...instance,
+                routeMap: {
+                  ...instance.routeMap!,
+                  routes: instance.routeMap!.routes.map(route =>
+                    route.routeId === 'route_5'
+                      ? { ...route, totalDistance: 7.89 }
+                      : route
+                  ),
+                },
+              }
+            : instance
+        ),
+      })),
+    };
+    const contractText = await readContractTextNormalized(CONTRACT_PATH);
+    const drifted = buildContractPackage({
+      task: driftedTask,
+      components: BUILTIN_COMPONENT_DECLARATIONS,
+      pageNumberBindings: current.manifest.pageNumberBindings,
+      contractFileContents: { [CONTRACT_FILE_NAME]: contractText },
+      digest,
+      generatorVersion: '1.0.0',
+    });
+    expect(() => assertNoSameVersionContentDrift(current.manifest, drifted.manifest)).toThrow(
+      /同版本不同内容/
+    );
+  });
+});
