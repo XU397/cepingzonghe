@@ -92,6 +92,12 @@ function HCITimelineRepresentativePage({
     getValuesSnapshot: () => ({}),
   });
   const [completed, setCompleted] = useState(false);
+  /**
+   * 提交等待窗口锁定（HCI-CP-03 F3）：提交发起即锁住编排板（拖拽/重置
+   * 只读），防止等待响应期间产生的可见操作被"提交前快照 + 成功后清空"
+   * 静默丢弃；提交失败解锁恢复可操作，成功则页面完成保持锁定。
+   */
+  const [submitLocked, setSubmitLocked] = useState(false);
 
   const stableFlowContext = useMemo(
     () =>
@@ -253,6 +259,7 @@ function HCITimelineRepresentativePage({
       defaultSubmit?: () => Promise<boolean>;
     }) => {
       const { flushCollectors, getValuesSnapshot } = adapterRef.current;
+      setSubmitLocked(true);
       flushCollectors();
       const values = getValuesSnapshot();
       const nowDate = traceClock ? traceClock() : new Date();
@@ -286,6 +293,8 @@ function HCITimelineRepresentativePage({
         },
       });
       if (!ok) {
+        // 失败恢复：解锁编排板并保留已采集操作（重试提交包含完整证据链）
+        setSubmitLocked(false);
         return false;
       }
       operationsRef.current = [];
@@ -327,7 +336,7 @@ function HCITimelineRepresentativePage({
             时间线代表页流程已完成（隔离验证出口）
           </div>
         ) : (
-          <TimelineRepresentativeBody />
+          <TimelineRepresentativeBody disabled={submitLocked} />
         )}
       </AssessmentPageFrame>
     </AssemblyPageProvider>

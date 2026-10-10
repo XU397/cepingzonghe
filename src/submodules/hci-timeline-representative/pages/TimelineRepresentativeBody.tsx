@@ -11,7 +11,12 @@ import type { InstanceDeclaration } from '@shared/assembly/types';
  * 两套方案 = 两个 timeline_plan 实例，各自装载共享时间线编排板，
  * 状态互不串用；页面不做任何提交/页码/前缀处理，全部交给 Frame 与提交层。
  */
-export default function TimelineRepresentativeBody() {
+export default function TimelineRepresentativeBody({
+  disabled = false,
+}: {
+  /** 提交等待窗口锁定（HCI-CP-03 F3）：禁用期间编排板只读 */
+  disabled?: boolean;
+}) {
   const { pageDeclaration } = useAssemblyPage();
 
   const renderInstance = (instance: InstanceDeclaration) => {
@@ -19,7 +24,13 @@ export default function TimelineRepresentativeBody() {
       return <DeclarativeContent key={instance.instanceId} instance={instance} />;
     }
     if (instance.componentId === 'hci.timeline.plan_board') {
-      return <DeclarativeTimelinePlanBoard key={instance.instanceId} instance={instance} />;
+      return (
+        <DeclarativeTimelinePlanBoard
+          key={instance.instanceId}
+          instance={instance}
+          disabled={disabled}
+        />
+      );
     }
     return null;
   };

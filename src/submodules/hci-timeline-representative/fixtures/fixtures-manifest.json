@@ -19,6 +19,14 @@
         "src/shared/components/interactive/__tests__/declarativeTimelinePlanBoard.test.tsx",
         "src/submodules/hci-timeline-representative/__tests__/timelineRepresentativePage.test.tsx"
       ]
+    },
+    {
+      "file": "timeline-page-pointercancel-fixture.json",
+      "sha256": "21dfa931f80893dba9662a1a42d7e60d4f7e201e6c82d421454ba8612c79175d",
+      "component_test_source": [
+        "src/submodules/hci-timeline-representative/__tests__/operationFixtures.test.tsx",
+        "src/shared/components/interactive/__tests__/declarativeTimelinePlanBoard.test.tsx"
+      ]
     }
   ]
 }

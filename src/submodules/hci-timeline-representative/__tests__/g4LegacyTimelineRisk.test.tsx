@@ -144,6 +144,12 @@ describe('legacy g4 Page08 answer-disconnect evidence (HCI-CP-03 AC06)', () => {
     await legacyDrag('任务条拖放区域', '①', { x: 260, y: 169 });
 
     // 拖放已被旧页面记录（task_drop 事件 + 画面上 solution1 出现已放置块）
+    const svg = screen.getByLabelText('任务条拖放区域');
+    const symbolGroups = Array.from(svg.querySelectorAll('g')).filter(g =>
+      g.textContent?.includes('①')
+    );
+    // 画面回归：调色板块之外出现已放置克隆块（初始 1 个 ① → 2 个）
+    expect(symbolGroups.length).toBe(2);
     const dropOps = sink.current.operations.filter(op => op.eventType === 'drag_start' || op.eventType === 'task_drop');
     expect(dropOps.map(op => op.eventType)).toEqual(['drag_start', 'task_drop']);
     const dropValue = JSON.parse(
@@ -196,6 +202,12 @@ describe('legacy g4 Page08 answer-disconnect evidence (HCI-CP-03 AC06)', () => {
 
     const drops = sink.current.operations.filter(op => op.eventType === 'task_drop');
     expect(drops).toHaveLength(1); // StrictMode 未造成 TASK_DROP 重复
+    // 画面回归（SVG 活动组数量）：放置后调色板+克隆共 2 个 ①；
+    // 拖到区域外触发旧 hook 移除分支后回到 1 个（未被双渲染破坏）
+    const svgE3 = screen.getByLabelText('任务条拖放区域');
+    const countOne = () =>
+      Array.from(svgE3.querySelectorAll('g')).filter(g => g.textContent?.includes('①')).length;
+    expect(countOne()).toBe(1);
     // 答案侧依旧不含放置（与 E1 一致），但状态未被双渲染破坏
     sink.current.answers
       .filter(a => a.targetElement === '方案一')

@@ -133,6 +133,12 @@
   touch-action: none;
 }
 
+/* 提交等待窗口锁定（HCI-CP-03 F3）：只读呈现，不产生交互 */
+.timelineBoardLocked {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 .timelinePalette {
   position: absolute;
   left: 0;

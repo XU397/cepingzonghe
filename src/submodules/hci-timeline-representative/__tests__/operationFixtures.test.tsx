@@ -39,8 +39,9 @@ const FIXTURES_DIR = path.join(
   'src/submodules/hci-timeline-representative/fixtures'
 );
 const OPERATION_FIXTURE_FILE = 'timeline-page-operation-fixture.json';
+const POINTERCANCEL_FIXTURE_FILE = 'timeline-page-pointercancel-fixture.json';
 const MANIFEST_FILE = 'fixtures-manifest.json';
-const ALL_FIXTURE_FILES = [OPERATION_FIXTURE_FILE];
+const ALL_FIXTURE_FILES = [OPERATION_FIXTURE_FILE, POINTERCANCEL_FIXTURE_FILE];
 const UPDATE_MODE = process.env.HCI_UPDATE_FIXTURES === '1';
 
 interface CapturedSubmission {
@@ -144,6 +145,68 @@ const driveOperationScript = async (captured: CapturedSubmission) => {
   return captured.mark;
 };
 
+/**
+ * pointercancel 旅程（修复轮 F4）：放置一次（complete）后开始第二次拖拽并
+ * 被系统中断（pointercancel→cancel，close_reason=pointercancel）→ 提交。
+ * 覆盖"系统中断不推断为放弃/错误，尝试事实保留"的独立证据。
+ */
+const drivePointercancelScript = async (captured: CapturedSubmission) => {
+  const submitImpl = vi.fn(async (payload: { mark: unknown }) => {
+    captured.mark = payload.mark as Record<string, any>;
+    return { code: 200, msg: 'ok' };
+  });
+  const clock = createSteppingClock();
+  const ids = createDeterministicIdFactories();
+  render(
+    <HCITimelineRepresentativePage
+      userContext={{ batchCode: 'HCI_TL_BATCH', examNo: 'HCI_TL_004' }}
+      submitImpl={submitImpl}
+      traceClock={clock}
+      traceIdFactory={ids.traceIdFactory}
+      submitAttemptIdFactory={ids.submitAttemptIdFactory}
+    />
+  );
+
+  // 完成一次放置：洗水壶 → 主线 minute 5
+  const wash = boardOf('inst_plan_one').querySelector(
+    '[data-timeline-item="task_wash_kettle"]'
+  ) as HTMLElement;
+  const boardSurface = boardOf('inst_plan_one').querySelector(
+    '[data-timeline-board]'
+  ) as HTMLElement;
+  act(() => {
+    fireEvent.pointerDown(wash, { pointerId: 7, clientX: 60, clientY: 40 });
+    fireEvent.pointerMove(boardSurface, { pointerId: 7, clientX: 250, clientY: 150 });
+    fireEvent.pointerUp(boardSurface, { pointerId: 7, clientX: 260, clientY: 160 });
+  });
+  // 第二次拖拽被系统中断：烧热点拿起后触发 pointercancel
+  const boil = boardOf('inst_plan_one').querySelector(
+    '[data-timeline-item="task_boil_water"]'
+  ) as HTMLElement;
+  act(() => {
+    fireEvent.pointerDown(boil, { pointerId: 8, clientX: 120, clientY: 40 });
+    fireEvent.pointerMove(boardSurface, { pointerId: 8, clientX: 300, clientY: 200 });
+    fireEvent.pointerCancel(boardSurface, { pointerId: 8, clientX: 300, clientY: 200 });
+  });
+
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: '下一步' }));
+  });
+  await waitFor(() => expect(submitImpl).toHaveBeenCalledTimes(1));
+  return captured.mark;
+};
+
+const buildPointercancelFixture = (mark: Record<string, any>) => ({
+  fixture_id: 'hci-timeline-page-pointercancel-fixture-1',
+  description:
+    '时间线方案代表页：放置（complete）后开始第二次拖拽即被系统中断（pointercancel → cancel，close_reason=pointercancel），经统一提交链捕获的真实 mark——覆盖拖拽被系统中断时尝试事实保留的独立证据',
+  capture: {
+    batchCode: 'HCI_TL_BATCH',
+    examNo: 'HCI_TL_004',
+    mark,
+  },
+});
+
 const buildOperationFixture = (mark: Record<string, any>) => ({
   fixture_id: 'hci-timeline-page-operation-fixture-1',
   description:
@@ -164,6 +227,44 @@ const buildValidator = () =>
     schemaVersionLiteral: runtimeArtifacts.schemaVersionLiteral,
   });
 
+/** 本轮 UPDATE 模式实际再生成的文件（严格全成功门控的白名单） */
+const regeneratedFiles = new Set<string>();
+
+const writeIfUpdateMode = async (fileName: string, text: string) => {
+  if (!UPDATE_MODE) {
+    return;
+  }
+  await mkdir(FIXTURES_DIR, { recursive: true });
+  await writeFile(path.join(FIXTURES_DIR, fileName), text, 'utf8');
+  regeneratedFiles.add(fileName);
+};
+
+/**
+ * 严格全成功门控（修复轮 F4 固化）：仅当本轮真实再生成文件覆盖 manifest
+ * 全部 fixture 条目时才刷新 sha256；缺失即抛错且 manifest 零写入。
+ */
+const refreshManifestHashesInUpdateMode = async () => {
+  if (!UPDATE_MODE || regeneratedFiles.size === 0) {
+    return;
+  }
+  const manifestPath = path.join(FIXTURES_DIR, MANIFEST_FILE);
+  const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+  const missing = manifest.fixtures
+    .map((fixture: { file: string }) => fixture.file)
+    .filter((file: string) => !regeneratedFiles.has(file));
+  if (missing.length > 0) {
+    throw new Error(
+      `[fixtures] UPDATE 模式刷新要求全部 fixture 再生成成功；本轮缺失：${missing.join(', ')}（manifest 未被刷新）`
+    );
+  }
+  for (const fixture of manifest.fixtures) {
+    const raw = normalizeEol(await readFile(path.join(FIXTURES_DIR, fixture.file), 'utf8'));
+    fixture.sha256 = sha256(raw);
+  }
+  await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}
+`, 'utf8');
+};
+
 describe('operation fixtures: regenerate + drift guard (HCI-CP-03 AC05)', () => {
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -180,24 +281,29 @@ describe('operation fixtures: regenerate + drift guard (HCI-CP-03 AC05)', () => 
     const fixtureText = serializeFixture(buildOperationFixture(mark));
 
     if (UPDATE_MODE) {
-      // 严格全成功门控：内存生成+校验全部成功后才允许写盘与刷新 manifest
-      await mkdir(FIXTURES_DIR, { recursive: true });
-      await writeFile(path.join(FIXTURES_DIR, OPERATION_FIXTURE_FILE), fixtureText, 'utf8');
-      const manifestPath = path.join(FIXTURES_DIR, MANIFEST_FILE);
-      const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
-      for (const fixture of manifest.fixtures) {
-        if (ALL_FIXTURE_FILES.includes(fixture.file)) {
-          const raw = normalizeEol(
-            await readFile(path.join(FIXTURES_DIR, fixture.file), 'utf8')
-          );
-          fixture.sha256 = sha256(raw);
-        }
-      }
-      await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
+      // 严格全成功门控：内存生成+校验全部成功后才允许写盘
+      await writeIfUpdateMode(OPERATION_FIXTURE_FILE, fixtureText);
     }
 
     const committedRaw = await readFile(
       path.join(FIXTURES_DIR, OPERATION_FIXTURE_FILE),
+      'utf8'
+    );
+    expect(normalizeEol(committedRaw)).toBe(fixtureText);
+  });
+
+  it('pointercancel fixture stays byte-identical with the committed file', async () => {
+    const captured: CapturedSubmission = { mark: {} };
+    const mark = await drivePointercancelScript(captured);
+    expect(() => buildValidator()(mark)).not.toThrow();
+    const fixtureText = serializeFixture(buildPointercancelFixture(mark));
+    if (UPDATE_MODE) {
+      await writeIfUpdateMode(POINTERCANCEL_FIXTURE_FILE, fixtureText);
+      // 两个 fixture 均已（重）写出后统一刷新 manifest（严格全成功门控）
+      await refreshManifestHashesInUpdateMode();
+    }
+    const committedRaw = await readFile(
+      path.join(FIXTURES_DIR, POINTERCANCEL_FIXTURE_FILE),
       'utf8'
     );
     expect(normalizeEol(committedRaw)).toBe(fixtureText);
@@ -213,6 +319,24 @@ describe('committed fixtures: rule-test ready validation (HCI-CP-03 AC05)', () =
   it('operation fixture passes the task-level L2 trace validator', async () => {
     const mark = await readFixtureMark(OPERATION_FIXTURE_FILE);
     expect(() => buildValidator()(mark)).not.toThrow();
+  });
+
+  it('pointercancel fixture passes the validator and carries the interruption evidence', async () => {
+    const mark = (await readFixtureMark(POINTERCANCEL_FIXTURE_FILE)) as Record<string, any>;
+    expect(() => buildValidator()(mark)).not.toThrow();
+    const operationList = mark.operationList as Array<Record<string, any>>;
+    const ends = operationList.filter(op => op.eventType === 'DRAG_END');
+    expect(ends.map(op => op.value.drag_outcome)).toEqual(['complete', 'cancel']);
+    const interrupted = ends[1];
+    expect(interrupted.value.metadata.close_reason).toBe('pointercancel');
+    expect('value_after' in interrupted.value).toBe(false);
+    // 中断尝试不改变答案：最终方案仅含第一次放置
+    const planOne = JSON.parse(
+      (mark.answerList as Array<{ targetElement: string; value: string }>).find(a =>
+        a.targetElement.includes('方案一')
+      )!.value
+    );
+    expect(planOne.placements).toHaveLength(1);
   });
 
   it('operation fixture carries all four outcomes, pairing and multi-instance evidence', async () => {

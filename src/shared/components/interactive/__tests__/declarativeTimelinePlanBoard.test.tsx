@@ -575,3 +575,214 @@ describe('DeclarativeTimelinePlanBoard isolation, debounce and scope (HCI-CP-03 
     expect(afterRemount?.value).toEqual({ placements: [], relationships: [] });
   });
 });
+
+/**
+ * HCI-CP-03 修复轮：F1 多指针重叠归属 / F2 二维区域命中 / F3 提交锁定基础。
+ * 均为真实组件路径（真实 Provider + 真实编排板 + pointer 事件）。
+ */
+const renderBoardHarness = (
+  instance: InstanceDeclaration = buildInstance(),
+  loggerStub = buildTraceLoggerStub()
+) => {
+  publishedValues = [];
+  render(
+    <AssemblyPageProvider
+      pageDeclaration={{ ...pageDeclaration, instances: [instance] }}
+      pageNumber="1.01"
+      traceLogger={loggerStub as never}
+      onValueChange={(instanceId, value) => publishedValues.push({ instanceId, value })}
+    >
+      <DeclarativeTimelinePlanBoard instance={instance} />
+    </AssemblyPageProvider>
+  );
+  return { loggerStub };
+};
+
+const boardRegion = (instanceId = 'inst_plan_one') =>
+  screen.getAllByRole('region').find(el => el.dataset.declarativeInstance === instanceId)!;
+
+/** 板根元素（pointermove/up/cancel/lostpointercapture 处理器挂载处） */
+const boardSurface = (instanceId = 'inst_plan_one') =>
+  boardRegion(instanceId).querySelector('[data-timeline-board]') as HTMLElement;
+
+const placedCount = (instanceId = 'inst_plan_one') =>
+  boardRegion(instanceId).querySelectorAll('[data-timeline-placement]').length;
+
+describe('multi-pointer overlap ownership (HCI-CP-03 F1)', () => {
+  it('ignores a second pointer down while an attempt is open, so the first attempt stays pairable', () => {
+    const loggerStub = buildTraceLoggerStub();
+    renderBoardHarness(buildInstance(), loggerStub);
+
+    const wash = paletteItem('task_wash_kettle');
+    const boil = paletteItem('task_boil_water');
+    act(() => {
+      // 指针 1 开始拖拽（未结束）
+      fireEvent.pointerDown(wash, { pointerId: 11, clientX: 60, clientY: 40 });
+      // 指针 2 重叠按下另一活动条（旧缺陷：无条件替换 activeDragRef → drag_1 永不闭合）
+      fireEvent.pointerDown(boil, { pointerId: 22, clientX: 120, clientY: 40 });
+      // 指针 2 的移动与抬起不得影响指针 1 的尝试
+      fireEvent.pointerMove(boil, { pointerId: 22, clientX: 250, clientY: 150 });
+      fireEvent.pointerUp(boil, { pointerId: 22, clientX: 260, clientY: 160 });
+      // 指针 1 完成自己的尝试
+      fireEvent.pointerMove(wash, { pointerId: 11, clientX: 250, clientY: 150 });
+      fireEvent.pointerUp(wash, { pointerId: 11, clientX: 260, clientY: 160 });
+    });
+
+    // 仅一次尝试，且成对闭合；drag_1 不再悬空
+    expect(loggerStub.dragEvents.map(e => e.eventType)).toEqual(['DRAG_START', 'DRAG_END']);
+    expect(loggerStub.dragEvents[0].value.drag_id).toBe('inst_plan_one_drag_1');
+    expect(loggerStub.dragEvents[1].value.drag_id).toBe('inst_plan_one_drag_1');
+    expect(loggerStub.dragEvents[1].value.drag_outcome).toBe('complete');
+    expect(loggerStub.dragEvents[1].value.item_id).toBe('task_wash_kettle');
+    expect(publishedValues.at(-1)?.value.placements).toHaveLength(1);
+  });
+
+  it('a foreign pointer cannot end or hijack the active attempt (ownership on up/cancel)', () => {
+    const loggerStub = buildTraceLoggerStub();
+    renderBoardHarness(buildInstance(), loggerStub);
+
+    const wash = paletteItem('task_wash_kettle');
+    act(() => {
+      fireEvent.pointerDown(wash, { pointerId: 11, clientX: 60, clientY: 40 });
+    });
+    // 异指针在有效轨道上抬起：不得产生任何 END（旧缺陷：pointer2 up 闭合了活动尝试）
+    act(() => {
+      fireEvent.pointerUp(boardSurface(), { pointerId: 99, clientX: 260, clientY: 160 });
+    });
+    expect(loggerStub.dragEvents).toHaveLength(1);
+    // 归属指针抬起才闭合
+    act(() => {
+      fireEvent.pointerUp(boardSurface(), { pointerId: 11, clientX: 260, clientY: 160 });
+    });
+    expect(loggerStub.dragEvents).toHaveLength(2);
+    expect(loggerStub.dragEvents[1].value.drag_outcome).toBe('complete');
+  });
+
+  it('closes the active attempt with cancel when the owning pointer loses capture', () => {
+    const loggerStub = buildTraceLoggerStub();
+    renderBoardHarness(buildInstance(), loggerStub);
+
+    const wash = paletteItem('task_wash_kettle');
+    act(() => {
+      fireEvent.pointerDown(wash, { pointerId: 11, clientX: 60, clientY: 40 });
+    });
+    // 异指针的捕获丢失：不影响活动尝试
+    act(() => {
+      // jsdom 的 Event 无 pointerId（undefined ≠ 11 → 不匹配归属，忽略）
+      fireEvent(
+        boardSurface(),
+        new Event('lostpointercapture', { bubbles: true }) as unknown as React.Event
+      );
+    });
+    expect(loggerStub.dragEvents).toHaveLength(1);
+
+    // 归属指针捕获丢失：以 cancel 收尾（尝试事实保留、答案不变）
+    // jsdom 无法为 Event 附加 pointerId 构造参数，直接定义属性模拟归属指针事件
+    act(() => {
+      const event = new Event('lostpointercapture', { bubbles: true });
+      Object.defineProperty(event, 'pointerId', { value: 11 });
+      fireEvent(boardSurface(), event as unknown as React.Event);
+    });
+    expect(loggerStub.dragEvents).toHaveLength(2);
+    expect(loggerStub.dragEvents[1].value.drag_outcome).toBe('cancel');
+    expect(publishedValues.at(-1)?.value).toEqual({ placements: [], relationships: [] });
+  });
+});
+
+describe('two-dimensional zone hit-testing (HCI-CP-03 F2)', () => {
+  it('treats a release beyond the right board edge as outside_target with no invisible placement', () => {
+    const loggerStub = buildTraceLoggerStub();
+    renderBoardHarness(buildInstance(), loggerStub);
+
+    // 板宽 1000：从调色板拖到 x=1200（y 落在主线带内）
+    // 旧缺陷：hitTrack 只判 y → complete + 画面外不可见放置（块左缘 1160px）
+    driveDrag(paletteItem('task_wash_kettle'), { x: 60, y: 40 }, { x: 1200, y: 160 });
+
+    const [start, end] = loggerStub.dragEvents;
+    expect(end.value.drag_outcome).toBe('outside_target');
+    expect(end.value.drop_zone_id).toBe('zone_outside_board');
+    expect(end.value.drag_id).toBe(start.value.drag_id);
+    // 答案不含不可见放置：快照与画面一致为空
+    expect(publishedValues.at(-1)?.value).toEqual({ placements: [], relationships: [] });
+    expect(placedCount()).toBe(0);
+  });
+
+  it('treats a release beyond the left board edge as outside_target even in the palette band', () => {
+    const loggerStub = buildTraceLoggerStub();
+    renderBoardHarness(buildInstance(), loggerStub);
+
+    // x=-100 且 y 在调色板带内：不得误判为 cancel（旧缺陷：调色板命中缺横向边界）
+    driveDrag(paletteItem('task_boil_water'), { x: 120, y: 40 }, { x: -100, y: 40 });
+
+    const end = loggerStub.dragEvents[1];
+    expect(end.value.drag_outcome).toBe('outside_target');
+    expect(end.value.drop_zone_id).toBe('zone_outside_board');
+    expect('value_after' in end.value).toBe(false);
+  });
+
+  it('dragging a placed item out of board over the palette band keeps the placement (no phantom removal)', () => {
+    const loggerStub = buildTraceLoggerStub();
+    renderBoardHarness(buildInstance(), loggerStub);
+
+    driveDrag(paletteItem('task_wash_kettle'), { x: 60, y: 40 }, { x: 260, y: 160 });
+    const placed = boardRegion().querySelector(
+      '[data-timeline-placement]'
+    ) as HTMLElement;
+    // 已放置条拖到板外右侧（y 在调色板带）：不得按调色板移除处理
+    driveDrag(placed, { x: 260, y: 160 }, { x: 1200, y: 40 });
+
+    const end = loggerStub.dragEvents[3];
+    expect(end.value.drag_outcome).toBe('outside_target');
+    expect(end.value.drop_zone_id).toBe('zone_outside_board');
+    // 放置保持（区域外结束不改变答案）
+    expect(publishedValues.at(-1)?.value.placements).toHaveLength(1);
+    expect(placedCount()).toBe(1);
+  });
+
+  it('keeps in-board void releases as zone_board_void', () => {
+    const loggerStub = buildTraceLoggerStub();
+    renderBoardHarness(buildInstance(), loggerStub);
+
+    // 板内空白带（调色板与主线之间）仍是 board_void，非越界
+    driveDrag(paletteItem('task_fill_thermos'), { x: 540, y: 40 }, { x: 500, y: 95 });
+    const end = loggerStub.dragEvents[1];
+    expect(end.value.drag_outcome).toBe('outside_target');
+    expect(end.value.drop_zone_id).toBe('zone_board_void');
+  });
+});
+
+describe('submission lock at component level (HCI-CP-03 F3 basis)', () => {
+  it('ignores drag start and reset while disabled (submit-wait window)', () => {
+    const loggerStub = buildTraceLoggerStub();
+    publishedValues = [];
+    const instance = buildInstance();
+    render(
+      <AssemblyPageProvider
+        pageDeclaration={{ ...pageDeclaration, instances: [instance] }}
+        pageNumber="1.01"
+        traceLogger={loggerStub as never}
+        onValueChange={(instanceId, value) => publishedValues.push({ instanceId, value })}
+      >
+        <DeclarativeTimelinePlanBoard instance={instance} disabled />
+      </AssemblyPageProvider>
+    );
+
+    act(() => {
+      fireEvent.pointerDown(paletteItem('task_wash_kettle'), {
+        pointerId: 11,
+        clientX: 60,
+        clientY: 40,
+      });
+      fireEvent.pointerUp(boardSurface(), { pointerId: 11, clientX: 260, clientY: 160 });
+    });
+    expect(loggerStub.dragEvents).toHaveLength(0);
+    expect(publishedValues.at(-1)?.value).toEqual({ placements: [], relationships: [] });
+
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: '重置方案 inst_plan_one' }));
+    });
+    // 禁用期间重置不产生变化（快照保持种子态）
+    expect(placedCount()).toBe(0);
+    expect(loggerStub.dragEvents).toHaveLength(0);
+  });
+});

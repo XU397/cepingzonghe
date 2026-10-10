@@ -192,6 +192,192 @@ describe('timeline representative page integration (HCI-CP-03 S5)', () => {
     });
   });
 
+  it('F1 page-level: overlapping pointers cannot strand an unpaired DRAG_START that blocks submission', async () => {
+    const captured: CapturedSubmission = { mark: {} };
+    const { submitImpl } = renderCapturePage(captured);
+
+    const wash = paletteItemIn('inst_plan_one', 'task_wash_kettle');
+    const boil = paletteItemIn('inst_plan_one', 'task_boil_water');
+    // 旧缺陷形态：pointer1 down → pointer2 down → pointer2 up 产生
+    // START(drag_1)→START(drag_2)→END(drag_2)，drag_1 永不闭合 →
+    // 任务校验器配对失败 → 提交永久被拒（submitImpl 0 次）
+    act(() => {
+      fireEvent.pointerDown(wash, { pointerId: 11, clientX: 60, clientY: 40 });
+      fireEvent.pointerDown(boil, { pointerId: 22, clientX: 120, clientY: 40 });
+      fireEvent.pointerMove(boil, { pointerId: 22, clientX: 250, clientY: 150 });
+      fireEvent.pointerUp(boil, { pointerId: 22, clientX: 260, clientY: 160 });
+      // 指针 1 收尾自己的尝试（修复语义下 drag_1 唯一且成对）
+      fireEvent.pointerMove(wash, { pointerId: 11, clientX: 250, clientY: 150 });
+      fireEvent.pointerUp(wash, { pointerId: 11, clientX: 260, clientY: 160 });
+    });
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '下一步' }));
+    });
+    await waitFor(() => expect(submitImpl).toHaveBeenCalledTimes(1));
+    expect(() => buildValidator()(captured.mark)).not.toThrow();
+
+    const dragOps = (captured.mark.operationList as Array<Record<string, any>>).filter(op =>
+      op.eventType.startsWith('DRAG')
+    );
+    expect(dragOps.map(op => op.eventType)).toEqual(['DRAG_START', 'DRAG_END']);
+    expect(dragOps[0].value.drag_id).toBe(dragOps[1].value.drag_id);
+    expect(dragOps[1].value.drag_outcome).toBe('complete');
+    expect(dragOps[1].value.item_id).toBe('task_wash_kettle');
+  });
+
+  it('F3 repro/lock: operations during the submit-wait window are blocked, not silently dropped (success branch)', async () => {
+    let resolveSubmit: ((value: { code: number; msg: string }) => void) | undefined;
+    const captured: CapturedSubmission[] = [];
+    const submitImpl = vi.fn(
+      () =>
+        new Promise<{ code: number; msg: string }>(resolve => {
+          resolveSubmit = resolve;
+        })
+    );
+    const clock = createSteppingClock();
+    const ids = createDeterministicIdFactories();
+    render(
+      <HCITimelineRepresentativePage
+        userContext={{ batchCode: 'HCI_TL_BATCH', examNo: 'HCI_TL_002' }}
+        submitImpl={submitImpl as never}
+        traceClock={clock}
+        traceIdFactory={ids.traceIdFactory}
+        submitAttemptIdFactory={ids.submitAttemptIdFactory}
+      />
+    );
+    void captured;
+
+    // 提交前放置：洗水壶 → 主线 minute 5
+    dragTo('inst_plan_one', 'task_wash_kettle', { x: 60, y: 40 }, { x: 260, y: 160 });
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '下一步' }));
+    });
+    await waitFor(() => expect(submitImpl).toHaveBeenCalledTimes(1));
+
+    // 提交等待窗口内的调整尝试（旧缺陷：UI 更新 + 事件入列 + 成功后被清空）
+    const placed = boardOf('inst_plan_one').querySelector(
+      '[data-timeline-placement]'
+    ) as HTMLElement;
+    dragTo(
+      'inst_plan_one',
+      'task_wash_kettle',
+      { x: 260, y: 160 },
+      { x: 420, y: 240 },
+      placed
+    );
+
+    // 修复语义：等待窗口内编排板锁定——画面不变、无新事件
+    const boardEl = boardOf('inst_plan_one').querySelector('[data-timeline-board]') as HTMLElement;
+    expect(boardEl.dataset.timelineLocked).toBe('true');
+    expect(
+      (boardOf('inst_plan_one').querySelectorAll('[data-timeline-placement]') as NodeListOf<HTMLElement>)[0]
+        .style.top
+    ).toBe('136px'); // 仍在主线（未调整为并行线）
+
+    await act(async () => {
+      resolveSubmit?.({ code: 200, msg: 'ok' });
+    });
+    await waitFor(() =>
+      expect(screen.getByTestId('hci-timeline-representative-completion')).toBeInTheDocument()
+    );
+
+    // 提交记录与画面一致：仅提交前那次放置，无被吞的第二尝试
+    const mark = (submitImpl.mock.calls[0][0] as unknown as { mark: Record<string, any> }).mark;
+    const dragEnds = (mark.operationList as Array<Record<string, any>>).filter(
+      op => op.eventType === 'DRAG_END'
+    );
+    expect(dragEnds).toHaveLength(1);
+    const planOne = JSON.parse(
+      (mark.answerList as Array<{ targetElement: string; value: string }>).find(a =>
+        a.targetElement.includes('方案一')
+      )!.value
+    );
+    expect(planOne.placements).toHaveLength(1);
+    expect(planOne.placements[0]).toMatchObject({ trackId: 'track_main', startMinute: 5 });
+  });
+
+  it('F3 failure branch: failed submission preserves operations and restores the board for continued work', async () => {
+    const submitOrder: Array<Record<string, any>> = [];
+    let call = 0;
+    const submitImpl = vi.fn(async (payload: { mark: unknown }) => {
+      call += 1;
+      submitOrder.push(payload.mark as Record<string, any>);
+      if (call <= 3) {
+        // 首轮提交：三次尝试全部失败（RETRY_DELAYS=[1000,2000,4000]）
+        throw new Error('提交失败');
+      }
+      return { code: 200, msg: 'ok' };
+    });
+    const clock = createSteppingClock();
+    const ids = createDeterministicIdFactories();
+    render(
+      <HCITimelineRepresentativePage
+        userContext={{ batchCode: 'HCI_TL_BATCH', examNo: 'HCI_TL_003' }}
+        submitImpl={submitImpl as never}
+        traceClock={clock}
+        traceIdFactory={ids.traceIdFactory}
+        submitAttemptIdFactory={ids.submitAttemptIdFactory}
+      />
+    );
+
+    // 第一次放置并提交（失败）
+    dragTo('inst_plan_one', 'task_wash_kettle', { x: 60, y: 40 }, { x: 260, y: 160 });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '下一步' }));
+    });
+    // 第一次尝试已发起：提交等待窗口内编排板必须锁定
+    await waitFor(() => expect(submitImpl).toHaveBeenCalledTimes(1));
+    const boardDuringRetry = boardOf('inst_plan_one').querySelector(
+      '[data-timeline-board]'
+    ) as HTMLElement;
+    expect(boardDuringRetry.dataset.timelineLocked).toBe('true');
+    // 窗口内的拖拽尝试被阻止（不得产生事件、不得改变画面）
+    dragTo('inst_plan_one', 'task_boil_water', { x: 120, y: 40 }, { x: 260, y: 160 });
+    expect(
+      boardOf('inst_plan_one').querySelectorAll('[data-timeline-placement]')
+    ).toHaveLength(1);
+    // 走完三次失败尝试（RETRY_DELAYS=[1000,2000,4000]）
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(8000);
+    });
+    await waitFor(() => expect(submitImpl).toHaveBeenCalledTimes(3));
+    // 失败后解锁：编排板恢复可操作
+    const boardEl = boardOf('inst_plan_one').querySelector('[data-timeline-board]') as HTMLElement;
+    expect(boardEl.dataset.timelineLocked).toBe(undefined);
+
+    // 失败后继续真实操作：调整到并行线 minute 9
+    const placed = boardOf('inst_plan_one').querySelector(
+      '[data-timeline-placement]'
+    ) as HTMLElement;
+    dragTo('inst_plan_one', 'task_wash_kettle', { x: 260, y: 160 }, { x: 420, y: 240 }, placed);
+
+    // 第二次提交（成功）：两次真实尝试全部保留在提交记录中
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '下一步' }));
+    });
+    await waitFor(() =>
+      expect(screen.getByTestId('hci-timeline-representative-completion')).toBeInTheDocument()
+    );
+
+    const finalMark = submitOrder[submitOrder.length - 1];
+    const dragEnds = (finalMark.operationList as Array<Record<string, any>>).filter(
+      op => op.eventType === 'DRAG_END'
+    );
+    expect(dragEnds.map(op => op.value.drag_outcome)).toEqual(['complete', 'complete']);
+    expect(dragEnds[1].value.value_after.placements[0]).toMatchObject({
+      trackId: 'track_sub',
+      startMinute: 9,
+    });
+    const planOne = JSON.parse(
+      (finalMark.answerList as Array<{ targetElement: string; value: string }>).find(a =>
+        a.targetElement.includes('方案一')
+      )!.value
+    );
+    expect(planOne.placements[0]).toMatchObject({ trackId: 'track_sub', startMinute: 9 });
+  });
+
   it('allows submission without any placement (no required rule) and still records the empty structured plans', async () => {
     const captured: CapturedSubmission = { mark: {} };
     const { submitImpl } = renderCapturePage(captured);

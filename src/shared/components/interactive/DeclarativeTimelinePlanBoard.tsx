@@ -22,7 +22,18 @@ import styles from './declarative.module.css';
  *   答案不变，尝试保留）；
  * - 禁止逐帧 pointer/mousemove 记录；不把取消解释为放弃或错误；
  * - 拖拽进行中发生提交收尾（flush）或组件卸载时，以 cancel 补齐 DRAG_END，
- *   保证同一提交内起止配对完整。
+ *   保证同一提交内起止配对完整。边界说明：该保证覆盖本组件自身注册的
+ *   flush 与卸载清理（同步执行）；任意调用方若在卸载前自行读取/复制
+ *   操作列表，仍可能只见到未闭合的 DRAG_START（消费方读取时机归其自身
+ *   责任），本组件不对任意调用方的预提交快照时序作保证。
+ * - 多指针（修复轮 F1）：单活动尝试语义——已有未闭合尝试时，后续指针的
+ *   按下被明确忽略（不替换、不新开尝试、不产生事件）；move/up/cancel/
+ *   lostpointercapture 仅归属指针有效，异指针不能驱动或闭合活动尝试。
+ * - 板边界（修复轮 F2）：落点判定以板面二维边界先行——指针越出板面
+ *   （左右/上下）一律 outside_target(zone_outside_board)，先于轨道/调色板
+ *   命中，杜绝"y 命中但 x 越界"的画面外不可见放置。
+ * - disabled（修复轮 F3）：提交等待窗口等场景显式锁定——不开始新拖拽、
+ *   不重置（零学生事件），画面只读；由页面在提交边界控制。
  *
  * 单一状态源（AC03）：放置状态以 ref 为源（批处理安全），state 仅作渲染
  * 镜像；每次变更把结构化快照 {placements, relationships} 发布到
@@ -113,6 +124,8 @@ export function buildTimelinePlanSnapshot(
 interface ActiveDrag {
   dragId: string;
   itemId: string;
+  /** 归属指针 ID（F1：多指针重叠时按指针归属校验 move/up/cancel） */
+  pointerId: number;
   /** 拖拽来源：调色板条（未放置）或已放置条（调整/移除） */
   source: 'palette' | 'placed';
   /** source === 'placed' 时对应的放置 ID */
@@ -154,18 +167,31 @@ const buildGeometry = (instance: InstanceDeclaration): BoardGeometry => {
  * 声明式共享时间线编排板外壳：按「页面+实例+组件版本」身份 keyed 重挂
  * 内部作用域组件（沿用 CP-02 R2a 先例：keyed 重挂是唯一状态重建机制，
  * 不使用渲染期 ref 改写）。身份变化 = 全新方案会话。
+ *
+ * `disabled`（HCI-CP-03 F3）：提交等待窗口等场景的显式锁定——禁用期间
+ * 不开始新拖拽、不重置（不产生任何学生事件），仅保留只读画面。
  */
 export default function DeclarativeTimelinePlanBoard({
   instance,
+  disabled = false,
 }: {
   instance: InstanceDeclaration;
+  disabled?: boolean;
 }) {
   const { pageDeclaration } = useAssemblyPage();
   const scopeKey = `${pageDeclaration.pageId}::${instance.instanceId}::hci.timeline.plan_board@1.0.0`;
-  return <TimelinePlanBoardScope key={scopeKey} instance={instance} />;
+  return (
+    <TimelinePlanBoardScope key={scopeKey} instance={instance} disabled={disabled} />
+  );
 }
 
-function TimelinePlanBoardScope({ instance }: { instance: InstanceDeclaration }) {
+function TimelinePlanBoardScope({
+  instance,
+  disabled,
+}: {
+  instance: InstanceDeclaration;
+  disabled: boolean;
+}) {
   const { pageDeclaration, traceLogger, updateInstanceValue, registerFlush } = useAssemblyPage();
   const instanceId = instance.instanceId;
   const timeline = instance.timeline!;
@@ -259,7 +285,16 @@ function TimelinePlanBoardScope({ instance }: { instance: InstanceDeclaration })
       originY: number,
       placementId: string | null
     ) => {
+      if (disabled) {
+        return;
+      }
       if (event.button !== 0 && event.button !== undefined) {
+        return;
+      }
+      // F1 单活动尝试语义：已有未闭合尝试时明确忽略后续指针的按下
+      // （不替换、不新开尝试）——防止前一尝试的 DRAG_START 悬空导致
+      // 同一提交配对失败。被忽略的指针按下不产生任何事件。
+      if (activeDragRef.current) {
         return;
       }
       const point = toBoardPoint(event.clientX, event.clientY);
@@ -267,6 +302,7 @@ function TimelinePlanBoardScope({ instance }: { instance: InstanceDeclaration })
       const active: ActiveDrag = {
         dragId: `${instanceId}_drag_${dragSeqRef.current}`,
         itemId: item.itemId,
+        pointerId: event.pointerId,
         source,
         placementId,
         grabOffsetX: point.x - originX,
@@ -295,7 +331,7 @@ function TimelinePlanBoardScope({ instance }: { instance: InstanceDeclaration })
         // jsdom / 无指针捕获环境：事件冒泡路径仍驱动拖拽
       }
     },
-    [instanceId, toBoardPoint, traceLogger]
+    [disabled, instanceId, toBoardPoint, traceLogger]
   );
 
   const handlePalettePointerDown = useCallback(
@@ -333,7 +369,8 @@ function TimelinePlanBoardScope({ instance }: { instance: InstanceDeclaration })
   const handlePointerMove = useCallback(
     (event: React.PointerEvent) => {
       const active = activeDragRef.current;
-      if (!active) {
+      // F1：仅归属指针驱动活动尝试
+      if (!active || event.pointerId !== active.pointerId) {
         return;
       }
       const point = toBoardPoint(event.clientX, event.clientY);
@@ -375,7 +412,8 @@ function TimelinePlanBoardScope({ instance }: { instance: InstanceDeclaration })
   const handlePointerUp = useCallback(
     (event: React.PointerEvent) => {
       const active = activeDragRef.current;
-      if (!active) {
+      // F1：仅归属指针能结束活动尝试
+      if (!active || event.pointerId !== active.pointerId) {
         return;
       }
       activeDragRef.current = null;
@@ -387,6 +425,27 @@ function TimelinePlanBoardScope({ instance }: { instance: InstanceDeclaration })
       }
 
       const point = toBoardPoint(event.clientX, event.clientY);
+
+      // F2：板边界（二维）先行——指针越出板面（左右或上下）一律
+      // outside_target(zone_outside_board)，先于任何区域命中判断，
+      // 防止"y 命中轨道带但 x 已越界"产生画面外不可见放置。
+      const insideBoard =
+        point.x >= 0 &&
+        point.x <= geometry.boardWidth &&
+        point.y >= 0 &&
+        point.y <= geometry.boardHeight;
+      if (!insideBoard) {
+        traceLogger?.dragEnd({
+          dragId: active.dragId,
+          itemId: active.itemId,
+          outcome: 'outside_target',
+          dropZoneId: 'zone_outside_board',
+          valueBefore: active.valueBefore,
+          metadata: { source_instance_id: instanceId },
+        });
+        return;
+      }
+
       const blockLeft = point.x - active.grabOffsetX;
       const trackId = hitTrack(point.y);
 
@@ -460,15 +519,12 @@ function TimelinePlanBoardScope({ instance }: { instance: InstanceDeclaration })
         return;
       }
 
-      // outside_target：全部有效区域之外释放（答案不变，尝试与落点保留）
-      const insideBoard =
-        point.x >= 0 && point.x <= geometry.boardWidth && point.y >= 0 && point.y <= geometry.boardHeight;
-      const dropZoneId = insideBoard ? 'zone_board_void' : 'zone_outside_board';
+      // outside_target：板内但未命中任何有效区域（答案不变，尝试与落点保留）
       traceLogger?.dragEnd({
         dragId: active.dragId,
         itemId: active.itemId,
         outcome: 'outside_target',
-        dropZoneId,
+        dropZoneId: 'zone_board_void',
         valueBefore: active.valueBefore,
         metadata: { source_instance_id: instanceId },
       });
@@ -488,7 +544,8 @@ function TimelinePlanBoardScope({ instance }: { instance: InstanceDeclaration })
   const handlePointerCancel = useCallback(
     (event: React.PointerEvent) => {
       const active = activeDragRef.current;
-      if (!active) {
+      // F1：仅归属指针的取消才收尾活动尝试
+      if (!active || event.pointerId !== active.pointerId) {
         return;
       }
       activeDragRef.current = null;
@@ -510,7 +567,34 @@ function TimelinePlanBoardScope({ instance }: { instance: InstanceDeclaration })
     [instanceId, traceLogger]
   );
 
+  /**
+   * F1：归属指针的指针捕获丢失（浏览器中断拖拽的另一形态）——按 cancel
+   * 收尾活动尝试；异指针的捕获丢失不影响。挂载在板根（lostpointercapture
+   * 自捕获元素冒泡）。
+   */
+  const handleLostPointerCapture = useCallback(
+    (event: React.PointerEvent) => {
+      const active = activeDragRef.current;
+      if (!active || event.pointerId !== active.pointerId) {
+        return;
+      }
+      activeDragRef.current = null;
+      setGhost(null);
+      traceLogger?.dragEnd({
+        dragId: active.dragId,
+        itemId: active.itemId,
+        outcome: 'cancel',
+        valueBefore: active.valueBefore,
+        metadata: { source_instance_id: instanceId, close_reason: 'lostpointercapture' },
+      });
+    },
+    [instanceId, traceLogger]
+  );
+
   const handleReset = useCallback(() => {
+    if (disabled) {
+      return;
+    }
     // 重置只作用于本方案实例（AC03：方案间互不串用）；
     // 合同未定义计划重置 L2 事件——重置效果通过结构化答案与后续拖拽
     // 的 value_before/value_after 链条体现，不伪造学生事件。
@@ -518,7 +602,7 @@ function TimelinePlanBoardScope({ instance }: { instance: InstanceDeclaration })
     placementsRef.current = [];
     setPlacements([]);
     publishSnapshot([]);
-  }, [closeOpenDrag, publishSnapshot]);
+  }, [closeOpenDrag, disabled, publishSnapshot]);
 
   const sortedPaletteItems = useMemo(
     () => [...timeline.items].sort((a, b) => a.orderIndex - b.orderIndex),
@@ -534,12 +618,15 @@ function TimelinePlanBoardScope({ instance }: { instance: InstanceDeclaration })
       <legend className={styles.fieldLabel}>{instance.questionText || '时间线方案'}</legend>
       <div
         ref={boardRef}
-        className={styles.timelineBoard}
+        className={`${styles.timelineBoard}${disabled ? ` ${styles.timelineBoardLocked}` : ''}`}
         data-timeline-board={instanceId}
+        data-timeline-locked={disabled ? 'true' : undefined}
+        aria-disabled={disabled || undefined}
         style={{ height: geometry.boardHeight }}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerCancel}
+        onLostPointerCapture={handleLostPointerCapture}
       >
         <div className={styles.timelinePalette} data-timeline-palette={instanceId}>
           <span className={styles.timelinePaletteLabel}>活动条（拖入下方方案时间线）</span>
