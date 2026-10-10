@@ -520,3 +520,8 @@
 .pricingKeyOperator {
   background: #f8fafc;
 }
+
+/* 多行文本形态（HCI-CP-05 呈现层 props；语义与 .textInput 一致） */
+.textArea {
+  font-family: inherit;
+}
