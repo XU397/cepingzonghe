@@ -160,12 +160,28 @@ describe('real export command path (F1/R3-1)', () => {
       throw new Error('runtime artifacts must exist before this test');
     }
     const before = readFileSync(RUNTIME_ARTIFACTS_PATH, 'utf8');
+    // HCI-CP-02：同一命令按模块循环导出；跨模块断言放在本文件内串行执行，
+    // 避免与实验模块 sync 测试文件并行运行导出命令产生写竞态。
+    const EXPERIMENT_RUNTIME_ARTIFACTS_PATH = path.join(
+      REPO_ROOT,
+      'src/submodules/hci-experiment-representative/generated/task-contract-artifacts.json'
+    );
+    const experimentBefore = existsSync(EXPERIMENT_RUNTIME_ARTIFACTS_PATH)
+      ? readFileSync(EXPERIMENT_RUNTIME_ARTIFACTS_PATH, 'utf8')
+      : null;
     const result = runExportCommand();
     expect(result.status).toBe(0);
     expect(result.stdout).toContain('bundleHash=');
     const after = readFileSync(RUNTIME_ARTIFACTS_PATH, 'utf8');
     // 按解析内容比较（EOL 归一化后身份不变）
     expect(JSON.parse(after)).toEqual(JSON.parse(before));
+    // 多模块循环：实验模块同样被重写且身份不变
+    expect(result.stdout).toContain('moduleId=hci-experiment-representative');
+    expect(existsSync(EXPERIMENT_RUNTIME_ARTIFACTS_PATH)).toBe(true);
+    const experimentAfter = readFileSync(EXPERIMENT_RUNTIME_ARTIFACTS_PATH, 'utf8');
+    if (experimentBefore !== null) {
+      expect(JSON.parse(experimentAfter)).toEqual(JSON.parse(experimentBefore));
+    }
   });
 });
 

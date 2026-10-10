@@ -1,0 +1,27 @@
+{
+  "generatedBy": {
+    "repo": "cp",
+    "generator": "export-hci-contract-package",
+    "generatorVersion": "1.0.0",
+    "regeneratedByCommand": "npm run export:hci-contract-package"
+  },
+  "moduleId": "hci-experiment-representative",
+  "declarationVersion": "1.0.0",
+  "schemaVersionLiteral": "hci-common-l2-contract-1.1.0",
+  "fieldRegistryVersion": "hci-experiment-representative-field-registry-1.0.0",
+  "fieldRegistryHash": "24d47c67975d56dc0f72f7a23a2880e8539b7f35fa8c6be055ff3bc188fca1d5",
+  "contentRegistryVersion": "hci-experiment-representative-content-registry-1.0.0",
+  "contentRegistryHash": "b9027afe39ba26196e2c60d1da658ee5f77dfd56effbea56dc8ad4e84c81fc18",
+  "bundleHash": "e851c82a779d815bd3c9f44558815c969d5d8574ffb919166747b1ae89461c0c",
+  "contractCopies": {
+    "hci_common_l2_contract.v1.1.0.json": "e70b13bb7bb49ca7ebba6ad537b141f76118eb2619c85a6b3aa7b78d15b5ff75"
+  },
+  "pageNumberBindings": [
+    {
+      "pageId": "hci_exp_simulation_page",
+      "subPageNum": 1,
+      "stepIndex": 0,
+      "pageNumber": "1.01"
+    }
+  ]
+}
