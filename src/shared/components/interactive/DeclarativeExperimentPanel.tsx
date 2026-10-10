@@ -53,6 +53,15 @@ export default function DeclarativeExperimentPanel({
   const [runs, setRuns] = useState<ExperimentRunRecord[]>([]);
   const [resetCount, setResetCount] = useState(0);
 
+  /**
+   * 批处理安全的当前值源（HCI-CP-02）：React 18 会合并同一 act 批内的
+   * 多次交互，state 更新器必须保持纯函数——采集与快照发布等副作用不放在
+   * 更新器内，读写一律走 ref，state 仅作渲染镜像。
+   */
+  const paramValuesRef = useRef<Record<string, string | number>>(initialParamValues);
+  const runsRef = useRef<ExperimentRunRecord[]>([]);
+  const resetCountRef = useRef(0);
+
   const runIdentityRef = useRef<{ expRunId: string; runSeq: number } | null>(null);
 
   const collector = useMemo(() => {
@@ -97,32 +106,31 @@ export default function DeclarativeExperimentPanel({
 
   const handleSetParam = useCallback(
     (param: ExperimentParamDefinition, nextValue: string | number) => {
-      setParamValues(prev => {
-        if (prev[param.paramName] === nextValue) {
-          return prev;
-        }
-        collector?.setParam(param.paramId, param.paramName, nextValue);
-        const next = { ...prev, [param.paramName]: nextValue };
-        publishSnapshot(next, runs, resetCount);
-        return next;
-      });
+      if (paramValuesRef.current[param.paramName] === nextValue) {
+        return;
+      }
+      collector?.setParam(param.paramId, param.paramName, nextValue);
+      paramValuesRef.current = { ...paramValuesRef.current, [param.paramName]: nextValue };
+      setParamValues(paramValuesRef.current);
+      publishSnapshot(paramValuesRef.current, runsRef.current, resetCountRef.current);
     },
-    [collector, publishSnapshot, resetCount, runs]
+    [collector, publishSnapshot]
   );
 
   const handleRun = useCallback(() => {
-    const paramsSnapshot: Record<string, unknown> = { ...paramValues };
+    const paramsSnapshot: Record<string, unknown> = { ...paramValuesRef.current };
     const result = experiment.compute(paramsSnapshot);
     const accepted = collector?.execute(paramsSnapshot, result) ?? true;
     if (!accepted) {
       return;
     }
+    const nextRunIndex = runsRef.current.length + 1;
     const identity =
       collector === null
-        ? { expRunId: `${instanceId}_exp_run_${runs.length + 1}`, runSeq: runs.length + 1 }
+        ? { expRunId: `${instanceId}_exp_run_${nextRunIndex}`, runSeq: nextRunIndex }
         : runIdentityRef.current ?? {
-            expRunId: `${instanceId}_exp_run_${runs.length + 1}`,
-            runSeq: runs.length + 1,
+            expRunId: `${instanceId}_exp_run_${nextRunIndex}`,
+            runSeq: nextRunIndex,
           };
     const record: ExperimentRunRecord = {
       runIndex: identity.runSeq,
@@ -130,19 +138,21 @@ export default function DeclarativeExperimentPanel({
       params: { ...paramsSnapshot },
       result: { ...result },
     };
-    const nextRuns = [...runs, record];
-    setRuns(nextRuns);
-    publishSnapshot(paramValues, nextRuns, resetCount);
-  }, [collector, experiment, instanceId, paramValues, publishSnapshot, resetCount, runs]);
+    runsRef.current = [...runsRef.current, record];
+    setRuns(runsRef.current);
+    publishSnapshot(paramValuesRef.current, runsRef.current, resetCountRef.current);
+  }, [collector, experiment, instanceId, publishSnapshot]);
 
   const handleReset = useCallback(() => {
     collector?.reset();
+    paramValuesRef.current = initialParamValues;
+    runsRef.current = [];
+    resetCountRef.current += 1;
     setParamValues(initialParamValues);
     setRuns([]);
-    const nextResetCount = resetCount + 1;
-    setResetCount(nextResetCount);
-    publishSnapshot(initialParamValues, [], nextResetCount);
-  }, [collector, initialParamValues, publishSnapshot, resetCount]);
+    setResetCount(resetCountRef.current);
+    publishSnapshot(initialParamValues, [], resetCountRef.current);
+  }, [collector, initialParamValues, publishSnapshot]);
 
   const current = runs.length > 0 ? runs[runs.length - 1] : null;
   const previous = runs.length > 1 ? runs[runs.length - 2] : null;

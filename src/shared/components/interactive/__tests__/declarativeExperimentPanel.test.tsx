@@ -391,6 +391,41 @@ describe('DeclarativeExperimentPanel (HCI-CP-02 shared experiment flow)', () => 
     ).toHaveLength(rampSetCountBefore);
   });
 
+  it('records the full evidence chain when interactions arrive inside one React batch (fixture regression)', () => {
+    // 回归：React 18 同一 act 批内的连续交互（参数修改/运行/重置）不得丢事件
+    render(
+      <Harness traceLogger={buildTraceLoggerStub()}>
+        <DeclarativeExperimentPanel instance={kettleInstance} experiment={buildKettleModel()} />
+      </Harness>
+    );
+
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: /1500W 高档/ }));
+      fireEvent.click(screen.getByRole('button', { name: /开始实验/ }));
+      fireEvent.click(screen.getByRole('button', { name: /增加水量/ }));
+      fireEvent.click(screen.getByRole('button', { name: /开始实验/ }));
+      fireEvent.click(screen.getByRole('button', { name: /重置/ }));
+      fireEvent.click(screen.getByRole('button', { name: /1500W 高档/ }));
+    });
+
+    const sets = experimentEvents('SET_EXP_PARAM');
+    expect(sets.map(op => [op.value.param_name, op.value.value_before, op.value.value_after])).toEqual([
+      ['power', '800', '1500'],
+      ['volume', 400, 600],
+      ['power', '800', '1500'],
+    ]);
+    const executes = experimentEvents('EXECUTE_EXP');
+    expect(executes.map(op => op.value.metadata.run_seq)).toEqual([1, 2]);
+    expect(executes[1].value.metadata.param_snapshot).toEqual({ power: '1500', volume: 600 });
+    const resets = experimentEvents('RESET_EXP');
+    expect(resets).toHaveLength(1);
+    expect(resets[0].value.metadata.param_snapshot_before_reset).toEqual({
+      power: '1500',
+      volume: 600,
+    });
+    expect(screen.getByTestId('kettle-current').textContent).toBe('尚未运行');
+  });
+
   it('works without a trace logger (preview mode: state changes, no events)', () => {
     render(
       <Harness traceLogger={null}>
