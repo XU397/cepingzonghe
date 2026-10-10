@@ -189,6 +189,25 @@ const writeIfUpdateMode = async (fileName: string, text: string) => {
   await writeFile(path.join(FIXTURES_DIR, fileName), text, 'utf8');
 };
 
+/**
+ * UPDATE 模式下自动刷新 manifest 的 fixture sha256（F4：再生成流程自包含，
+ * 不再需要手工同步报告/manifest 身份）。hash 定义 = 生成器写出的 LF 形态
+ * 字节（serializeFixture 输出即 LF）；CRLF 检出下直接 sha256 文件会不同，
+ * 比对以 EOL 归一化为准。
+ */
+const refreshManifestHashesInUpdateMode = async () => {
+  if (!UPDATE_MODE) {
+    return;
+  }
+  const manifestPath = path.join(FIXTURES_DIR, MANIFEST_FILE);
+  const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+  for (const fixture of manifest.fixtures) {
+    const fixtureText = await readFile(path.join(FIXTURES_DIR, fixture.file), 'utf8');
+    fixture.sha256 = sha256(normalizeEol(fixtureText));
+  }
+  await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
+};
+
 describe('operation fixtures: regenerate + drift guard (HCI-CP-02 AC05)', () => {
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -212,6 +231,8 @@ describe('operation fixtures: regenerate + drift guard (HCI-CP-02 AC05)', () => 
     const mark = await driveTimeoutScript(captured);
     const fixtureText = serializeFixture(buildTimeoutFixture(mark));
     await writeIfUpdateMode(TIMEOUT_FIXTURE_FILE, fixtureText);
+    // 两个 fixture 均已（重）写出后统一刷新 manifest 身份（UPDATE 模式）
+    await refreshManifestHashesInUpdateMode();
 
     const committedRaw = await readFile(path.join(FIXTURES_DIR, TIMEOUT_FIXTURE_FILE), 'utf8');
     expect(

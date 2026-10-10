@@ -156,43 +156,54 @@ describe('real export command path (F1/R3-1)', () => {
   });
 
   /**
-   * HCI-CP-02 F3：多模块导出不得部分发布——第二模块守卫拒绝时，
-   * 第一模块（以及任何模块）的 dist 与 runtime 输出都必须字节不变。
-   * sentinel 只预置在非基线输入的输出上（两模块的 registry 副本与
-   * dist manifest）；两份 runtime 基线分别断言：模块一保持原字节、
-   * 模块二保持注入的漂移内容（破坏方式 = 合法对象 + 同版本错误
-   * bundleHash → 守卫走同版本漂移分支）。
+   * HCI-CP-02 F3：多模块导出不得部分发布——任一模块守卫拒绝时，
+   * 所有模块的输出都必须未被写入。
+   *
+   * 漂移注入选择模块一（hci-representative）：其 runtime 基线仅被本文件
+   * （加载期 import，先于测试执行）与 representativePage.test（不做身份
+   * 交叉断言）消费，与既有 drift 负例同款安全形态；模块二
+   * （hci-experiment-representative）的 runtime 基线被并行测试文件静态
+   * import 并做身份断言，注入会构成跨文件竞态，故以「模块二全部输出
+   * 字节不变」覆盖同构的两阶段保证（阶段一任一模块拒绝 → 阶段二不启动）。
+   * sentinel 只预置在 dist 产物上（不被任何测试 import）。
    */
-  it('refuses to publish any module when a later module guard rejects (F3)', async () => {
-    const moduleRuntimeDirs = [
-      path.join(REPO_ROOT, 'src/submodules/hci-representative/generated'),
-      path.join(REPO_ROOT, 'src/submodules/hci-experiment-representative/generated'),
-    ];
-    const sentinelPaths: string[] = [];
-    moduleRuntimeDirs.forEach(dir => {
-      sentinelPaths.push(
-        path.join(dir, 'field-registry.json'),
-        path.join(dir, 'content-registry.json')
-      );
-    });
-    const distManifestPaths = [
-      path.join(DIST_DIR, 'package-manifest.json'),
-      path.join(
-        REPO_ROOT,
-        'dist/hci-contract-package/hci-experiment-representative/package-manifest.json'
-      ),
-    ];
-    distManifestPaths.forEach(p => sentinelPaths.push(p));
-    for (const p of distManifestPaths) {
-      await mkdir(path.dirname(p), { recursive: true });
-    }
+  it('refuses to publish any module when a module guard rejects (F3 zero partial publication)', async () => {
+    const firstRuntimeDir = path.join(
+      REPO_ROOT,
+      'src/submodules/hci-representative/generated'
+    );
+    const secondRuntimeDir = path.join(
+      REPO_ROOT,
+      'src/submodules/hci-experiment-representative/generated'
+    );
+    const secondDistDir = path.join(
+      REPO_ROOT,
+      'dist/hci-contract-package/hci-experiment-representative'
+    );
+    await mkdir(secondDistDir, { recursive: true });
 
-    // 模块一基线保持原字节；模块二基线注入同版本漂移
-    const firstBaselinePath = path.join(moduleRuntimeDirs[0], 'task-contract-artifacts.json');
-    const secondBaselinePath = path.join(moduleRuntimeDirs[1], 'task-contract-artifacts.json');
+    // sentinel：仅 dist 产物（两模块 manifest + 模块二 registry 副本）
+    const sentinelPaths = [
+      path.join(DIST_DIR, 'package-manifest.json'),
+      path.join(secondDistDir, 'package-manifest.json'),
+      path.join(secondDistDir, 'field-registry.json'),
+      path.join(secondDistDir, 'content-registry.json'),
+    ];
+
+    // 字节不变断言：模块二 runtime（基线 + 被 import 的 registry 副本）
+    const secondRuntimePaths = [
+      path.join(secondRuntimeDir, 'task-contract-artifacts.json'),
+      path.join(secondRuntimeDir, 'field-registry.json'),
+      path.join(secondRuntimeDir, 'content-registry.json'),
+    ];
+    const secondOriginals = new Map(
+      secondRuntimePaths.map(filePath => [filePath, readFileSync(filePath, 'utf8')])
+    );
+
+    // 模块一基线注入同版本漂移（合法 JSON，守卫在阶段一即拒绝）
+    const firstBaselinePath = path.join(firstRuntimeDir, 'task-contract-artifacts.json');
     const firstBaselineOriginal = readFileSync(firstBaselinePath, 'utf8');
-    const secondBaselineOriginal = readFileSync(secondBaselinePath, 'utf8');
-    const tamperedBaseline = JSON.parse(secondBaselineOriginal);
+    const tamperedBaseline = JSON.parse(firstBaselineOriginal);
     tamperedBaseline.bundleHash = 'f'.repeat(64);
     const tamperedBaselineText = JSON.stringify(tamperedBaseline, null, 2);
 
@@ -207,19 +218,22 @@ describe('real export command path (F1/R3-1)', () => {
         sentinels.set(filePath, sentinel);
         await writeFile(filePath, sentinel, 'utf8');
       }
-      await writeFile(secondBaselinePath, tamperedBaselineText, 'utf8');
+      await writeFile(firstBaselinePath, tamperedBaselineText, 'utf8');
 
       const result = runExportCommand();
       expect(result.status).not.toBe(0);
       expect(result.stderr).toContain('同版本内容漂移');
-      expect(result.stderr).toContain('hci-experiment-representative');
+      expect(result.stderr).toContain('hci-representative-page');
 
-      // 零部分发布：模块一基线原字节、模块二基线保持漂移内容、全部 sentinel 不变
-      expect(readFileSync(firstBaselinePath, 'utf8')).toBe(firstBaselineOriginal);
-      expect(readFileSync(secondBaselinePath, 'utf8')).toBe(tamperedBaselineText);
+      // 零部分发布：两模块 dist sentinel 全部保持；模块二 runtime 字节不变；
+      // 模块一基线保持漂移内容（拒绝路径零写入）
       for (const filePath of sentinelPaths) {
         expect(readFileSync(filePath, 'utf8')).toBe(sentinels.get(filePath));
       }
+      for (const [filePath, original] of secondOriginals) {
+        expect(readFileSync(filePath, 'utf8')).toBe(original);
+      }
+      expect(readFileSync(firstBaselinePath, 'utf8')).toBe(tamperedBaselineText);
     } finally {
       for (const [filePath, original] of originals) {
         if (original === null) {
@@ -228,7 +242,7 @@ describe('real export command path (F1/R3-1)', () => {
           await writeFile(filePath, original, 'utf8');
         }
       }
-      await writeFile(secondBaselinePath, secondBaselineOriginal, 'utf8');
+      await writeFile(firstBaselinePath, firstBaselineOriginal, 'utf8');
     }
   });
 
