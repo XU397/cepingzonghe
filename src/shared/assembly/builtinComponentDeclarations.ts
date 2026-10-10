@@ -159,6 +159,45 @@ export const BUILTIN_COMPONENT_DECLARATIONS: ComponentDeclaration[] = [
     collectionBoundary:
       '相同参数在 expRunDebounceMs 抑制窗口内的重复运行不产生新 EXECUTE_EXP（已确认的防双击抑制）；重置把重置前参数状态保留在 param_snapshot_before_reset；系统呈现（初始状态/结果画面）不产生实验事件，不冒充学生操作；禁止逐帧记录。',
   },
+  {
+    componentId: 'hci.timeline.plan-board',
+    componentKind: 'timeline_plan',
+    version: '1.0.0',
+    displayName: '共享时间线方案编排板',
+    description:
+      '把可拖拽活动条安排到一套时间线方案里的共享编排板：任务通过 timeline 配置提供活动集合（含时长）与并行轨道集合（沿用既有任务规则，组件不重新设计测评），本组件只负责拖放编排、结构与采集。一个实例 = 一套独立方案；多次拖拽、位置调整、移回调色板与重置均只作用于本实例。',
+    configKeys: ['timeline.items', 'timeline.tracks', 'questionText'],
+    valueStructure:
+      '值为该实例的结构化方案快照 { placements, relationships }：placement 含 placementId/itemId/trackId/startMinute/durationMinutes（位置与时长），relationships 派生同轨道先后（serial）与跨轨道时间重叠（parallel）事实；最终 answerList 与画面来自同一快照。',
+    events: [
+      {
+        eventType: 'DRAG_START',
+        whenToEmit: '学生开始拖拽活动条（调色板或已放置条）时',
+        actor: 'student',
+        valueShape: {
+          drag_id: '本次拖拽尝试的稳定配对 ID（与 DRAG_END 配对）',
+          item_id: '活动稳定 ID（来自 timeline.items 配置）',
+          value_before: '拖拽开始前本方案的结构化快照',
+        },
+      },
+      {
+        eventType: 'DRAG_END',
+        whenToEmit:
+          '拖拽结束时无论结局如何都发出：落入本方案轨道（含位置调整与移回调色板）为 complete，调色板条未放置放回为 cancel，落在任何有效区域之外为 outside_target',
+        actor: 'student',
+        valueShape: {
+          drag_id: '与 DRAG_START 配对',
+          drag_outcome: 'complete | cancel | outside_target',
+          target_instance_id: 'complete 结局下被修改的方案实例 ID',
+          drop_zone_id: 'outside_target 结局的实际落点区域 ID',
+          value_before: '拖拽开始前的结构化快照',
+          value_after: '拖拽结束后的结构化快照（cancel/outside_target 不改变方案）',
+        },
+      },
+    ],
+    collectionBoundary:
+      '每次尝试以 DRAG_START + DRAG_END 成对记录（drag_id 配对）；禁止逐帧 pointer/mousemove 记录；不把取消解释为主动放弃或操作错误；未放置（cancel/outside_target）不改变答案也不丢弃尝试事实；连续再次开始拖拽不被防抖吞掉。',
+  },
 ];
 
 const BUILTIN_COMPONENT_BY_ID = new Map(

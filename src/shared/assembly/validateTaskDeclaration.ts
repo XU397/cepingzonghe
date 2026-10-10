@@ -109,6 +109,89 @@ const collectInstanceErrors = (
     );
   }
 
+  // 时间线方案配置（HCI-CP-03）：timeline_plan 实例必填，其他组件禁止携带；
+  // 活动时长与轨道规则来自任务配置（沿用既有任务规则，不重新设计测评）。
+  if (component.componentKind === 'timeline_plan') {
+    const timeline = instance.timeline;
+    if (!timeline) {
+      errors.push(
+        `page "${page.pageId}" 实例 "${instance.instanceId}" 为 timeline_plan 组件，必须携带 timeline 配置（items/tracks 来自任务规则）`
+      );
+    } else {
+      if (!Array.isArray(timeline.items) || timeline.items.length === 0) {
+        errors.push(
+          `page "${page.pageId}" 实例 "${instance.instanceId}" 的 timeline.items 至少需要一项活动配置`
+        );
+      } else {
+        const itemIds = new Set<string>();
+        timeline.items.forEach(item => {
+          if (!isNonEmptyString(item?.itemId)) {
+            errors.push(
+              `page "${page.pageId}" 实例 "${instance.instanceId}" 的 timeline.items 含空 itemId`
+            );
+            return;
+          }
+          if (itemIds.has(item.itemId)) {
+            errors.push(
+              `page "${page.pageId}" 实例 "${instance.instanceId}" 的 timeline.items itemId "${item.itemId}" 重复`
+            );
+          }
+          itemIds.add(item.itemId);
+          if (!isNonEmptyString(item?.label)) {
+            errors.push(
+              `page "${page.pageId}" 实例 "${instance.instanceId}" 的 timeline.items 项 "${item.itemId}" 缺少非空 label`
+            );
+          }
+          if (
+            typeof item?.durationMinutes !== 'number' ||
+            !Number.isFinite(item.durationMinutes) ||
+            !Number.isInteger(item.durationMinutes) ||
+            item.durationMinutes <= 0
+          ) {
+            errors.push(
+              `page "${page.pageId}" 实例 "${instance.instanceId}" 的 timeline.items 项 "${item.itemId}" 的 durationMinutes 必须为正整数分钟`
+            );
+          }
+          if (typeof item?.orderIndex !== 'number' || !Number.isInteger(item.orderIndex) || item.orderIndex < 1) {
+            errors.push(
+              `page "${page.pageId}" 实例 "${instance.instanceId}" 的 timeline.items 项 "${item.itemId}" 的 orderIndex 必须为从 1 起的整数`
+            );
+          }
+        });
+      }
+      if (!Array.isArray(timeline.tracks) || timeline.tracks.length === 0) {
+        errors.push(
+          `page "${page.pageId}" 实例 "${instance.instanceId}" 的 timeline.tracks 至少需要一条轨道配置`
+        );
+      } else {
+        const trackIds = new Set<string>();
+        timeline.tracks.forEach(track => {
+          if (!isNonEmptyString(track?.trackId)) {
+            errors.push(
+              `page "${page.pageId}" 实例 "${instance.instanceId}" 的 timeline.tracks 含空 trackId`
+            );
+            return;
+          }
+          if (trackIds.has(track.trackId)) {
+            errors.push(
+              `page "${page.pageId}" 实例 "${instance.instanceId}" 的 timeline.tracks trackId "${track.trackId}" 重复`
+            );
+          }
+          trackIds.add(track.trackId);
+          if (!isNonEmptyString(track?.label)) {
+            errors.push(
+              `page "${page.pageId}" 实例 "${instance.instanceId}" 的 timeline.tracks 轨道 "${track.trackId}" 缺少非空 label`
+            );
+          }
+        });
+      }
+    }
+  } else if (instance.timeline !== undefined) {
+    errors.push(
+      `page "${page.pageId}" 实例 "${instance.instanceId}" 的组件（${component.componentKind}）不允许携带 timeline 配置（仅 timeline_plan 组件可承载时间线方案）`
+    );
+  }
+
   // 实例可见/可操作条件与实例关系：出现即校验结构
   (['visibleWhen', 'enabledWhen'] as const).forEach(conditionKey => {
     const condition = instance[conditionKey];

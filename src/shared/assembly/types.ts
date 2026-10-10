@@ -17,7 +17,8 @@ export type InteractiveComponentKind =
   | 'single_choice'
   | 'multi_choice'
   | 'text_input'
-  | 'experiment';
+  | 'experiment'
+  | 'timeline_plan';
 
 export type TraceEventActor = 'student' | 'system';
 
@@ -92,6 +93,41 @@ export interface ExperimentModelReference {
   modelVersion: string;
 }
 
+/**
+ * 时间线活动项声明（HCI-CP-03）：活动身份、文案与时长来自任务配置
+ * （沿用 g4 火车购票既有任务规则），共享组件不重新设计测评。
+ */
+export interface TimelineItemDeclaration {
+  /** 活动稳定 ID（进入拖拽事件 item_id） */
+  itemId: string;
+  /** 展示文案 */
+  label: string;
+  /** 活动时长（分钟，正整数；进入结构化答案与串行/并行关系推导） */
+  durationMinutes: number;
+  /** 调色板展示序号（从 1 起） */
+  orderIndex: number;
+}
+
+/**
+ * 时间线并行轨道声明（HCI-CP-03）：同轨道按时间先后为串行安排，
+ * 跨轨道时间重叠的活动中的一段即为并行（g4 主线/副线同构）。
+ */
+export interface TimelineTrackDeclaration {
+  /** 轨道稳定 ID */
+  trackId: string;
+  /** 展示文案 */
+  label: string;
+}
+
+/**
+ * 时间线方案配置（HCI-CP-03）：一个实例 = 一套独立时间安排（方案）。
+ * 活动集合与轨道集合由任务声明提供，共享组件只负责拖放编排与采集。
+ */
+export interface TimelinePlanDeclaration {
+  items: TimelineItemDeclaration[];
+  tracks: TimelineTrackDeclaration[];
+}
+
 export interface InstanceDeclaration {
   /** 页内唯一实例 ID；事件与答案按它定位 */
   instanceId: string;
@@ -118,6 +154,8 @@ export interface InstanceDeclaration {
   relations?: InstanceRelationDeclaration[];
   /** 实验模型引用（experiment 组件必填；其他组件禁止携带） */
   experimentModel?: ExperimentModelReference;
+  /** 时间线方案配置（timeline_plan 组件必填；其他组件禁止携带） */
+  timeline?: TimelinePlanDeclaration;
 }
 
 export type PageFactKind =
