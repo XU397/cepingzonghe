@@ -197,6 +197,9 @@ const writeIfUpdateMode = async (fileName: string, text: string) => {
  * UPDATE 模式下自动刷新 manifest 的 fixture sha256（F4：再生成流程自包含）。
  * R2d 加固：只刷新本轮实际再生成文件的白名单条目，且在全部生成成功后
  * 统一执行——单个 fixture 生成失败/跳过时不会用陈旧读取污染其他条目。
+ * HCI-CP-03 严格全成功门控（承接 CP-02 验收遗留 P3）：仅当本轮真实
+ * 再生成的文件覆盖 manifest 全部 fixture 条目时才刷新；任一 fixture
+ * 缺失即抛错且不写 manifest（杜绝"部分生成后刷新"）。
  * hash 定义 = 生成器写出的 LF 形态字节（serializeFixture 输出即 LF）；
  * CRLF 检出下直接 sha256 文件会不同，比对以 EOL 归一化为准。
  * 注意：自动刷新只覆盖仓内 fixtures-manifest.json；结果报告与 KB 附件
@@ -208,6 +211,13 @@ const refreshManifestHashesInUpdateMode = async () => {
   }
   const manifestPath = path.join(FIXTURES_DIR, MANIFEST_FILE);
   const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+  const allFixtureFiles = manifest.fixtures.map(fixture => fixture.file);
+  const missing = allFixtureFiles.filter(file => !regeneratedFiles.has(file));
+  if (missing.length > 0) {
+    throw new Error(
+      `[fixtures] UPDATE 模式刷新要求全部 fixture 再生成成功；本轮缺失：${missing.join(', ')}（请重跑完整 HCI_UPDATE_FIXTURES=1 流程；manifest 未被刷新）`
+    );
+  }
   let touched = false;
   for (const fixture of manifest.fixtures) {
     if (!regeneratedFiles.has(fixture.file)) {

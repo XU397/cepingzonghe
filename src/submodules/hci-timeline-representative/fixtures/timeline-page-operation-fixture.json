@@ -1,0 +1,875 @@
+{
+  "fixture_id": "hci-timeline-page-operation-fixture-1",
+  "description": "时间线方案代表页：两套独立方案上的完整学生操作（完成放置/调整/移回调色板、取消、区域外结束、重置与多实例隔离），经统一提交链（l2-trace + 任务级校验器）捕获的真实 mark",
+  "capture": {
+    "batchCode": "HCI_TL_BATCH",
+    "examNo": "HCI_TL_001",
+    "mark": {
+      "pageNumber": "1.01",
+      "pageDesc": "时间线方案代表页",
+      "operationList": [
+        {
+          "code": 1,
+          "targetElement": "P1.01_timeline_intro_content",
+          "eventType": "CONTENT_EXPOSE",
+          "value": {
+            "trace_id": "trace_fixture_001",
+            "page_id": "hci_timeline_plan_page",
+            "page_type": "HCI_TIMELINE_PLAN_DESIGN",
+            "target_id": "timeline_intro_content",
+            "target_type": "content",
+            "content_id": "timeline_intro_content",
+            "metadata": {
+              "actor": "system",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-timeline-representative-field-registry-1.0.0",
+              "field_registry_hash": "92a2f9546dcd8b522f0b1640a1549cee0464b1606910fadef0c46a88dacb0c38",
+              "content_registry_version": "hci-timeline-representative-content-registry-1.0.0",
+              "content_registry_hash": "1ef42be904010c0882d8edd0c02d4422c59039680177cdd369598c143ee9ef29",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_timeline_plan_page"
+            }
+          },
+          "time": "2026-10-10T10:00:01.000+08:00",
+          "pageId": "hci_timeline_plan_page"
+        },
+        {
+          "code": 2,
+          "targetElement": "P1.01_page",
+          "eventType": "START_PAGE",
+          "value": {
+            "trace_id": "trace_fixture_002",
+            "page_id": "hci_timeline_plan_page",
+            "page_type": "HCI_TIMELINE_PLAN_DESIGN",
+            "target_id": "page",
+            "target_type": "page",
+            "metadata": {
+              "actor": "system",
+              "initial_visible_content_ids": [
+                "timeline_intro_content"
+              ],
+              "flow_context": null,
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-timeline-representative-field-registry-1.0.0",
+              "field_registry_hash": "92a2f9546dcd8b522f0b1640a1549cee0464b1606910fadef0c46a88dacb0c38",
+              "content_registry_version": "hci-timeline-representative-content-registry-1.0.0",
+              "content_registry_hash": "1ef42be904010c0882d8edd0c02d4422c59039680177cdd369598c143ee9ef29",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_timeline_plan_page"
+            }
+          },
+          "time": "2026-10-10T10:00:02.000+08:00",
+          "pageId": "hci_timeline_plan_page"
+        },
+        {
+          "code": 3,
+          "targetElement": "P1.01_task_wash_kettle",
+          "eventType": "DRAG_START",
+          "value": {
+            "trace_id": "trace_fixture_003",
+            "page_id": "hci_timeline_plan_page",
+            "page_type": "HCI_TIMELINE_PLAN_DESIGN",
+            "target_id": "task_wash_kettle",
+            "target_type": "drag_item",
+            "drag_id": "inst_plan_one_drag_1",
+            "item_id": "task_wash_kettle",
+            "value_before": {
+              "placements": [],
+              "relationships": []
+            },
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "inst_plan_one",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-timeline-representative-field-registry-1.0.0",
+              "field_registry_hash": "92a2f9546dcd8b522f0b1640a1549cee0464b1606910fadef0c46a88dacb0c38",
+              "content_registry_version": "hci-timeline-representative-content-registry-1.0.0",
+              "content_registry_hash": "1ef42be904010c0882d8edd0c02d4422c59039680177cdd369598c143ee9ef29",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_timeline_plan_page"
+            }
+          },
+          "time": "2026-10-10T10:00:03.000+08:00",
+          "pageId": "hci_timeline_plan_page"
+        },
+        {
+          "code": 4,
+          "targetElement": "P1.01_task_wash_kettle",
+          "eventType": "DRAG_END",
+          "value": {
+            "trace_id": "trace_fixture_004",
+            "page_id": "hci_timeline_plan_page",
+            "page_type": "HCI_TIMELINE_PLAN_DESIGN",
+            "target_id": "task_wash_kettle",
+            "target_type": "drag_item",
+            "drag_id": "inst_plan_one_drag_1",
+            "item_id": "task_wash_kettle",
+            "drag_outcome": "complete",
+            "target_instance_id": "inst_plan_one",
+            "value_before": {
+              "placements": [],
+              "relationships": []
+            },
+            "value_after": {
+              "placements": [
+                {
+                  "placementId": "inst_plan_one_p1",
+                  "itemId": "task_wash_kettle",
+                  "trackId": "track_main",
+                  "startMinute": 5,
+                  "durationMinutes": 1
+                }
+              ],
+              "relationships": []
+            },
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "inst_plan_one",
+              "drop_zone_id": "zone_track_track_main",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-timeline-representative-field-registry-1.0.0",
+              "field_registry_hash": "92a2f9546dcd8b522f0b1640a1549cee0464b1606910fadef0c46a88dacb0c38",
+              "content_registry_version": "hci-timeline-representative-content-registry-1.0.0",
+              "content_registry_hash": "1ef42be904010c0882d8edd0c02d4422c59039680177cdd369598c143ee9ef29",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_timeline_plan_page"
+            }
+          },
+          "time": "2026-10-10T10:00:04.000+08:00",
+          "pageId": "hci_timeline_plan_page"
+        },
+        {
+          "code": 5,
+          "targetElement": "P1.01_task_boil_water",
+          "eventType": "DRAG_START",
+          "value": {
+            "trace_id": "trace_fixture_005",
+            "page_id": "hci_timeline_plan_page",
+            "page_type": "HCI_TIMELINE_PLAN_DESIGN",
+            "target_id": "task_boil_water",
+            "target_type": "drag_item",
+            "drag_id": "inst_plan_one_drag_2",
+            "item_id": "task_boil_water",
+            "value_before": {
+              "placements": [
+                {
+                  "placementId": "inst_plan_one_p1",
+                  "itemId": "task_wash_kettle",
+                  "trackId": "track_main",
+                  "startMinute": 5,
+                  "durationMinutes": 1
+                }
+              ],
+              "relationships": []
+            },
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "inst_plan_one",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-timeline-representative-field-registry-1.0.0",
+              "field_registry_hash": "92a2f9546dcd8b522f0b1640a1549cee0464b1606910fadef0c46a88dacb0c38",
+              "content_registry_version": "hci-timeline-representative-content-registry-1.0.0",
+              "content_registry_hash": "1ef42be904010c0882d8edd0c02d4422c59039680177cdd369598c143ee9ef29",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_timeline_plan_page"
+            }
+          },
+          "time": "2026-10-10T10:00:05.000+08:00",
+          "pageId": "hci_timeline_plan_page"
+        },
+        {
+          "code": 6,
+          "targetElement": "P1.01_task_boil_water",
+          "eventType": "DRAG_END",
+          "value": {
+            "trace_id": "trace_fixture_006",
+            "page_id": "hci_timeline_plan_page",
+            "page_type": "HCI_TIMELINE_PLAN_DESIGN",
+            "target_id": "task_boil_water",
+            "target_type": "drag_item",
+            "drag_id": "inst_plan_one_drag_2",
+            "item_id": "task_boil_water",
+            "drag_outcome": "complete",
+            "target_instance_id": "inst_plan_one",
+            "value_before": {
+              "placements": [
+                {
+                  "placementId": "inst_plan_one_p1",
+                  "itemId": "task_wash_kettle",
+                  "trackId": "track_main",
+                  "startMinute": 5,
+                  "durationMinutes": 1
+                }
+              ],
+              "relationships": []
+            },
+            "value_after": {
+              "placements": [
+                {
+                  "placementId": "inst_plan_one_p1",
+                  "itemId": "task_wash_kettle",
+                  "trackId": "track_main",
+                  "startMinute": 5,
+                  "durationMinutes": 1
+                },
+                {
+                  "placementId": "inst_plan_one_p2",
+                  "itemId": "task_boil_water",
+                  "trackId": "track_sub",
+                  "startMinute": 0,
+                  "durationMinutes": 10
+                }
+              ],
+              "relationships": [
+                {
+                  "aPlacementId": "inst_plan_one_p1",
+                  "bPlacementId": "inst_plan_one_p2",
+                  "kind": "parallel"
+                }
+              ]
+            },
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "inst_plan_one",
+              "drop_zone_id": "zone_track_track_sub",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-timeline-representative-field-registry-1.0.0",
+              "field_registry_hash": "92a2f9546dcd8b522f0b1640a1549cee0464b1606910fadef0c46a88dacb0c38",
+              "content_registry_version": "hci-timeline-representative-content-registry-1.0.0",
+              "content_registry_hash": "1ef42be904010c0882d8edd0c02d4422c59039680177cdd369598c143ee9ef29",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_timeline_plan_page"
+            }
+          },
+          "time": "2026-10-10T10:00:06.000+08:00",
+          "pageId": "hci_timeline_plan_page"
+        },
+        {
+          "code": 7,
+          "targetElement": "P1.01_task_breakfast",
+          "eventType": "DRAG_START",
+          "value": {
+            "trace_id": "trace_fixture_007",
+            "page_id": "hci_timeline_plan_page",
+            "page_type": "HCI_TIMELINE_PLAN_DESIGN",
+            "target_id": "task_breakfast",
+            "target_type": "drag_item",
+            "drag_id": "inst_plan_one_drag_3",
+            "item_id": "task_breakfast",
+            "value_before": {
+              "placements": [
+                {
+                  "placementId": "inst_plan_one_p1",
+                  "itemId": "task_wash_kettle",
+                  "trackId": "track_main",
+                  "startMinute": 5,
+                  "durationMinutes": 1
+                },
+                {
+                  "placementId": "inst_plan_one_p2",
+                  "itemId": "task_boil_water",
+                  "trackId": "track_sub",
+                  "startMinute": 0,
+                  "durationMinutes": 10
+                }
+              ],
+              "relationships": [
+                {
+                  "aPlacementId": "inst_plan_one_p1",
+                  "bPlacementId": "inst_plan_one_p2",
+                  "kind": "parallel"
+                }
+              ]
+            },
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "inst_plan_one",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-timeline-representative-field-registry-1.0.0",
+              "field_registry_hash": "92a2f9546dcd8b522f0b1640a1549cee0464b1606910fadef0c46a88dacb0c38",
+              "content_registry_version": "hci-timeline-representative-content-registry-1.0.0",
+              "content_registry_hash": "1ef42be904010c0882d8edd0c02d4422c59039680177cdd369598c143ee9ef29",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_timeline_plan_page"
+            }
+          },
+          "time": "2026-10-10T10:00:07.000+08:00",
+          "pageId": "hci_timeline_plan_page"
+        },
+        {
+          "code": 8,
+          "targetElement": "P1.01_task_breakfast",
+          "eventType": "DRAG_END",
+          "value": {
+            "trace_id": "trace_fixture_008",
+            "page_id": "hci_timeline_plan_page",
+            "page_type": "HCI_TIMELINE_PLAN_DESIGN",
+            "target_id": "task_breakfast",
+            "target_type": "drag_item",
+            "drag_id": "inst_plan_one_drag_3",
+            "item_id": "task_breakfast",
+            "drag_outcome": "cancel",
+            "value_before": {
+              "placements": [
+                {
+                  "placementId": "inst_plan_one_p1",
+                  "itemId": "task_wash_kettle",
+                  "trackId": "track_main",
+                  "startMinute": 5,
+                  "durationMinutes": 1
+                },
+                {
+                  "placementId": "inst_plan_one_p2",
+                  "itemId": "task_boil_water",
+                  "trackId": "track_sub",
+                  "startMinute": 0,
+                  "durationMinutes": 10
+                }
+              ],
+              "relationships": [
+                {
+                  "aPlacementId": "inst_plan_one_p1",
+                  "bPlacementId": "inst_plan_one_p2",
+                  "kind": "parallel"
+                }
+              ]
+            },
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "inst_plan_one",
+              "drop_zone_id": "zone_palette",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-timeline-representative-field-registry-1.0.0",
+              "field_registry_hash": "92a2f9546dcd8b522f0b1640a1549cee0464b1606910fadef0c46a88dacb0c38",
+              "content_registry_version": "hci-timeline-representative-content-registry-1.0.0",
+              "content_registry_hash": "1ef42be904010c0882d8edd0c02d4422c59039680177cdd369598c143ee9ef29",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_timeline_plan_page"
+            }
+          },
+          "time": "2026-10-10T10:00:08.000+08:00",
+          "pageId": "hci_timeline_plan_page"
+        },
+        {
+          "code": 9,
+          "targetElement": "P1.01_task_pack_bag",
+          "eventType": "DRAG_START",
+          "value": {
+            "trace_id": "trace_fixture_009",
+            "page_id": "hci_timeline_plan_page",
+            "page_type": "HCI_TIMELINE_PLAN_DESIGN",
+            "target_id": "task_pack_bag",
+            "target_type": "drag_item",
+            "drag_id": "inst_plan_one_drag_4",
+            "item_id": "task_pack_bag",
+            "value_before": {
+              "placements": [
+                {
+                  "placementId": "inst_plan_one_p1",
+                  "itemId": "task_wash_kettle",
+                  "trackId": "track_main",
+                  "startMinute": 5,
+                  "durationMinutes": 1
+                },
+                {
+                  "placementId": "inst_plan_one_p2",
+                  "itemId": "task_boil_water",
+                  "trackId": "track_sub",
+                  "startMinute": 0,
+                  "durationMinutes": 10
+                }
+              ],
+              "relationships": [
+                {
+                  "aPlacementId": "inst_plan_one_p1",
+                  "bPlacementId": "inst_plan_one_p2",
+                  "kind": "parallel"
+                }
+              ]
+            },
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "inst_plan_one",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-timeline-representative-field-registry-1.0.0",
+              "field_registry_hash": "92a2f9546dcd8b522f0b1640a1549cee0464b1606910fadef0c46a88dacb0c38",
+              "content_registry_version": "hci-timeline-representative-content-registry-1.0.0",
+              "content_registry_hash": "1ef42be904010c0882d8edd0c02d4422c59039680177cdd369598c143ee9ef29",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_timeline_plan_page"
+            }
+          },
+          "time": "2026-10-10T10:00:09.000+08:00",
+          "pageId": "hci_timeline_plan_page"
+        },
+        {
+          "code": 10,
+          "targetElement": "P1.01_task_pack_bag",
+          "eventType": "DRAG_END",
+          "value": {
+            "trace_id": "trace_fixture_010",
+            "page_id": "hci_timeline_plan_page",
+            "page_type": "HCI_TIMELINE_PLAN_DESIGN",
+            "target_id": "task_pack_bag",
+            "target_type": "drag_item",
+            "drag_id": "inst_plan_one_drag_4",
+            "item_id": "task_pack_bag",
+            "drag_outcome": "outside_target",
+            "drop_zone_id": "zone_board_void",
+            "value_before": {
+              "placements": [
+                {
+                  "placementId": "inst_plan_one_p1",
+                  "itemId": "task_wash_kettle",
+                  "trackId": "track_main",
+                  "startMinute": 5,
+                  "durationMinutes": 1
+                },
+                {
+                  "placementId": "inst_plan_one_p2",
+                  "itemId": "task_boil_water",
+                  "trackId": "track_sub",
+                  "startMinute": 0,
+                  "durationMinutes": 10
+                }
+              ],
+              "relationships": [
+                {
+                  "aPlacementId": "inst_plan_one_p1",
+                  "bPlacementId": "inst_plan_one_p2",
+                  "kind": "parallel"
+                }
+              ]
+            },
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "inst_plan_one",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-timeline-representative-field-registry-1.0.0",
+              "field_registry_hash": "92a2f9546dcd8b522f0b1640a1549cee0464b1606910fadef0c46a88dacb0c38",
+              "content_registry_version": "hci-timeline-representative-content-registry-1.0.0",
+              "content_registry_hash": "1ef42be904010c0882d8edd0c02d4422c59039680177cdd369598c143ee9ef29",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_timeline_plan_page"
+            }
+          },
+          "time": "2026-10-10T10:00:10.000+08:00",
+          "pageId": "hci_timeline_plan_page"
+        },
+        {
+          "code": 11,
+          "targetElement": "P1.01_task_fill_thermos",
+          "eventType": "DRAG_START",
+          "value": {
+            "trace_id": "trace_fixture_011",
+            "page_id": "hci_timeline_plan_page",
+            "page_type": "HCI_TIMELINE_PLAN_DESIGN",
+            "target_id": "task_fill_thermos",
+            "target_type": "drag_item",
+            "drag_id": "inst_plan_two_drag_1",
+            "item_id": "task_fill_thermos",
+            "value_before": {
+              "placements": [],
+              "relationships": []
+            },
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "inst_plan_two",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-timeline-representative-field-registry-1.0.0",
+              "field_registry_hash": "92a2f9546dcd8b522f0b1640a1549cee0464b1606910fadef0c46a88dacb0c38",
+              "content_registry_version": "hci-timeline-representative-content-registry-1.0.0",
+              "content_registry_hash": "1ef42be904010c0882d8edd0c02d4422c59039680177cdd369598c143ee9ef29",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_timeline_plan_page"
+            }
+          },
+          "time": "2026-10-10T10:00:11.000+08:00",
+          "pageId": "hci_timeline_plan_page"
+        },
+        {
+          "code": 12,
+          "targetElement": "P1.01_task_fill_thermos",
+          "eventType": "DRAG_END",
+          "value": {
+            "trace_id": "trace_fixture_012",
+            "page_id": "hci_timeline_plan_page",
+            "page_type": "HCI_TIMELINE_PLAN_DESIGN",
+            "target_id": "task_fill_thermos",
+            "target_type": "drag_item",
+            "drag_id": "inst_plan_two_drag_1",
+            "item_id": "task_fill_thermos",
+            "drag_outcome": "complete",
+            "target_instance_id": "inst_plan_two",
+            "value_before": {
+              "placements": [],
+              "relationships": []
+            },
+            "value_after": {
+              "placements": [
+                {
+                  "placementId": "inst_plan_two_p1",
+                  "itemId": "task_fill_thermos",
+                  "trackId": "track_main",
+                  "startMinute": 4,
+                  "durationMinutes": 2
+                }
+              ],
+              "relationships": []
+            },
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "inst_plan_two",
+              "drop_zone_id": "zone_track_track_main",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-timeline-representative-field-registry-1.0.0",
+              "field_registry_hash": "92a2f9546dcd8b522f0b1640a1549cee0464b1606910fadef0c46a88dacb0c38",
+              "content_registry_version": "hci-timeline-representative-content-registry-1.0.0",
+              "content_registry_hash": "1ef42be904010c0882d8edd0c02d4422c59039680177cdd369598c143ee9ef29",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_timeline_plan_page"
+            }
+          },
+          "time": "2026-10-10T10:00:12.000+08:00",
+          "pageId": "hci_timeline_plan_page"
+        },
+        {
+          "code": 13,
+          "targetElement": "P1.01_task_fill_thermos",
+          "eventType": "DRAG_START",
+          "value": {
+            "trace_id": "trace_fixture_013",
+            "page_id": "hci_timeline_plan_page",
+            "page_type": "HCI_TIMELINE_PLAN_DESIGN",
+            "target_id": "task_fill_thermos",
+            "target_type": "drag_item",
+            "drag_id": "inst_plan_two_drag_2",
+            "item_id": "task_fill_thermos",
+            "value_before": {
+              "placements": [
+                {
+                  "placementId": "inst_plan_two_p1",
+                  "itemId": "task_fill_thermos",
+                  "trackId": "track_main",
+                  "startMinute": 4,
+                  "durationMinutes": 2
+                }
+              ],
+              "relationships": []
+            },
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "inst_plan_two",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-timeline-representative-field-registry-1.0.0",
+              "field_registry_hash": "92a2f9546dcd8b522f0b1640a1549cee0464b1606910fadef0c46a88dacb0c38",
+              "content_registry_version": "hci-timeline-representative-content-registry-1.0.0",
+              "content_registry_hash": "1ef42be904010c0882d8edd0c02d4422c59039680177cdd369598c143ee9ef29",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_timeline_plan_page"
+            }
+          },
+          "time": "2026-10-10T10:00:13.000+08:00",
+          "pageId": "hci_timeline_plan_page"
+        },
+        {
+          "code": 14,
+          "targetElement": "P1.01_task_fill_thermos",
+          "eventType": "DRAG_END",
+          "value": {
+            "trace_id": "trace_fixture_014",
+            "page_id": "hci_timeline_plan_page",
+            "page_type": "HCI_TIMELINE_PLAN_DESIGN",
+            "target_id": "task_fill_thermos",
+            "target_type": "drag_item",
+            "drag_id": "inst_plan_two_drag_2",
+            "item_id": "task_fill_thermos",
+            "drag_outcome": "complete",
+            "target_instance_id": "inst_plan_two",
+            "value_before": {
+              "placements": [
+                {
+                  "placementId": "inst_plan_two_p1",
+                  "itemId": "task_fill_thermos",
+                  "trackId": "track_main",
+                  "startMinute": 4,
+                  "durationMinutes": 2
+                }
+              ],
+              "relationships": []
+            },
+            "value_after": {
+              "placements": [
+                {
+                  "placementId": "inst_plan_two_p1",
+                  "itemId": "task_fill_thermos",
+                  "trackId": "track_sub",
+                  "startMinute": 9,
+                  "durationMinutes": 2
+                }
+              ],
+              "relationships": []
+            },
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "inst_plan_two",
+              "drop_zone_id": "zone_track_track_sub",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-timeline-representative-field-registry-1.0.0",
+              "field_registry_hash": "92a2f9546dcd8b522f0b1640a1549cee0464b1606910fadef0c46a88dacb0c38",
+              "content_registry_version": "hci-timeline-representative-content-registry-1.0.0",
+              "content_registry_hash": "1ef42be904010c0882d8edd0c02d4422c59039680177cdd369598c143ee9ef29",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_timeline_plan_page"
+            }
+          },
+          "time": "2026-10-10T10:00:14.000+08:00",
+          "pageId": "hci_timeline_plan_page"
+        },
+        {
+          "code": 15,
+          "targetElement": "P1.01_task_fill_thermos",
+          "eventType": "DRAG_START",
+          "value": {
+            "trace_id": "trace_fixture_015",
+            "page_id": "hci_timeline_plan_page",
+            "page_type": "HCI_TIMELINE_PLAN_DESIGN",
+            "target_id": "task_fill_thermos",
+            "target_type": "drag_item",
+            "drag_id": "inst_plan_two_drag_3",
+            "item_id": "task_fill_thermos",
+            "value_before": {
+              "placements": [
+                {
+                  "placementId": "inst_plan_two_p1",
+                  "itemId": "task_fill_thermos",
+                  "trackId": "track_sub",
+                  "startMinute": 9,
+                  "durationMinutes": 2
+                }
+              ],
+              "relationships": []
+            },
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "inst_plan_two",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-timeline-representative-field-registry-1.0.0",
+              "field_registry_hash": "92a2f9546dcd8b522f0b1640a1549cee0464b1606910fadef0c46a88dacb0c38",
+              "content_registry_version": "hci-timeline-representative-content-registry-1.0.0",
+              "content_registry_hash": "1ef42be904010c0882d8edd0c02d4422c59039680177cdd369598c143ee9ef29",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_timeline_plan_page"
+            }
+          },
+          "time": "2026-10-10T10:00:15.000+08:00",
+          "pageId": "hci_timeline_plan_page"
+        },
+        {
+          "code": 16,
+          "targetElement": "P1.01_task_fill_thermos",
+          "eventType": "DRAG_END",
+          "value": {
+            "trace_id": "trace_fixture_016",
+            "page_id": "hci_timeline_plan_page",
+            "page_type": "HCI_TIMELINE_PLAN_DESIGN",
+            "target_id": "task_fill_thermos",
+            "target_type": "drag_item",
+            "drag_id": "inst_plan_two_drag_3",
+            "item_id": "task_fill_thermos",
+            "drag_outcome": "complete",
+            "target_instance_id": "inst_plan_two",
+            "value_before": {
+              "placements": [
+                {
+                  "placementId": "inst_plan_two_p1",
+                  "itemId": "task_fill_thermos",
+                  "trackId": "track_sub",
+                  "startMinute": 9,
+                  "durationMinutes": 2
+                }
+              ],
+              "relationships": []
+            },
+            "value_after": {
+              "placements": [],
+              "relationships": []
+            },
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "inst_plan_two",
+              "drop_zone_id": "zone_palette",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-timeline-representative-field-registry-1.0.0",
+              "field_registry_hash": "92a2f9546dcd8b522f0b1640a1549cee0464b1606910fadef0c46a88dacb0c38",
+              "content_registry_version": "hci-timeline-representative-content-registry-1.0.0",
+              "content_registry_hash": "1ef42be904010c0882d8edd0c02d4422c59039680177cdd369598c143ee9ef29",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_timeline_plan_page"
+            }
+          },
+          "time": "2026-10-10T10:00:16.000+08:00",
+          "pageId": "hci_timeline_plan_page"
+        },
+        {
+          "code": 17,
+          "targetElement": "P1.01_task_wash_kettle",
+          "eventType": "DRAG_START",
+          "value": {
+            "trace_id": "trace_fixture_017",
+            "page_id": "hci_timeline_plan_page",
+            "page_type": "HCI_TIMELINE_PLAN_DESIGN",
+            "target_id": "task_wash_kettle",
+            "target_type": "drag_item",
+            "drag_id": "inst_plan_two_drag_4",
+            "item_id": "task_wash_kettle",
+            "value_before": {
+              "placements": [],
+              "relationships": []
+            },
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "inst_plan_two",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-timeline-representative-field-registry-1.0.0",
+              "field_registry_hash": "92a2f9546dcd8b522f0b1640a1549cee0464b1606910fadef0c46a88dacb0c38",
+              "content_registry_version": "hci-timeline-representative-content-registry-1.0.0",
+              "content_registry_hash": "1ef42be904010c0882d8edd0c02d4422c59039680177cdd369598c143ee9ef29",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_timeline_plan_page"
+            }
+          },
+          "time": "2026-10-10T10:00:17.000+08:00",
+          "pageId": "hci_timeline_plan_page"
+        },
+        {
+          "code": 18,
+          "targetElement": "P1.01_task_wash_kettle",
+          "eventType": "DRAG_END",
+          "value": {
+            "trace_id": "trace_fixture_018",
+            "page_id": "hci_timeline_plan_page",
+            "page_type": "HCI_TIMELINE_PLAN_DESIGN",
+            "target_id": "task_wash_kettle",
+            "target_type": "drag_item",
+            "drag_id": "inst_plan_two_drag_4",
+            "item_id": "task_wash_kettle",
+            "drag_outcome": "complete",
+            "target_instance_id": "inst_plan_two",
+            "value_before": {
+              "placements": [],
+              "relationships": []
+            },
+            "value_after": {
+              "placements": [
+                {
+                  "placementId": "inst_plan_two_p2",
+                  "itemId": "task_wash_kettle",
+                  "trackId": "track_main",
+                  "startMinute": 5,
+                  "durationMinutes": 1
+                }
+              ],
+              "relationships": []
+            },
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "inst_plan_two",
+              "drop_zone_id": "zone_track_track_main",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-timeline-representative-field-registry-1.0.0",
+              "field_registry_hash": "92a2f9546dcd8b522f0b1640a1549cee0464b1606910fadef0c46a88dacb0c38",
+              "content_registry_version": "hci-timeline-representative-content-registry-1.0.0",
+              "content_registry_hash": "1ef42be904010c0882d8edd0c02d4422c59039680177cdd369598c143ee9ef29",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_timeline_plan_page"
+            }
+          },
+          "time": "2026-10-10T10:00:18.000+08:00",
+          "pageId": "hci_timeline_plan_page"
+        },
+        {
+          "code": 19,
+          "targetElement": "P1.01_next_button",
+          "eventType": "SUBMIT_ATTEMPT",
+          "value": {
+            "trace_id": "trace_fixture_019",
+            "page_id": "hci_timeline_plan_page",
+            "page_type": "HCI_TIMELINE_PLAN_DESIGN",
+            "target_id": "next_button",
+            "target_type": "button",
+            "submit_attempt_id": "submit_fixture_001",
+            "validation_status": "success",
+            "metadata": {
+              "missing_fields": [],
+              "submit_trigger": "next_button",
+              "actor": "student",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-timeline-representative-field-registry-1.0.0",
+              "field_registry_hash": "92a2f9546dcd8b522f0b1640a1549cee0464b1606910fadef0c46a88dacb0c38",
+              "content_registry_version": "hci-timeline-representative-content-registry-1.0.0",
+              "content_registry_hash": "1ef42be904010c0882d8edd0c02d4422c59039680177cdd369598c143ee9ef29",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_timeline_plan_page"
+            }
+          },
+          "time": "2026-10-10T10:00:20.000+08:00",
+          "pageId": "hci_timeline_plan_page"
+        }
+      ],
+      "answerList": [
+        {
+          "code": 1,
+          "targetElement": "P1.01_方案一：请拖动活动条安排出发前的准备",
+          "value": "{\"placements\":[],\"relationships\":[]}"
+        },
+        {
+          "code": 2,
+          "targetElement": "P1.01_方案二：请拖动活动条安排另一套出发准备",
+          "value": "{\"placements\":[{\"placementId\":\"inst_plan_two_p2\",\"itemId\":\"task_wash_kettle\",\"trackId\":\"track_main\",\"startMinute\":5,\"durationMinutes\":1}],\"relationships\":[]}"
+        }
+      ],
+      "beginTime": "2026-10-10 10:00:00",
+      "endTime": "2026-10-10 10:00:19",
+      "imgList": []
+    }
+  }
+}
