@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import {
   AssemblyPageProvider,
+  useAssemblyPage,
 } from '@shared/assembly/runtime/AssemblyPageProvider';
 import DeclarativeExperimentPanel from '@shared/components/interactive/DeclarativeExperimentPanel';
 import type { ExperimentModel } from '@shared/experiment/types';
@@ -481,6 +482,172 @@ describe('DeclarativeExperimentPanel (HCI-CP-02 shared experiment flow)', () => 
     expect(executes.map(op => op.value.metadata.run_seq)).toEqual([1, 1]);
     expect(executes[1].value.metadata.param_snapshot).toEqual({ power: '800', volume: 400 });
     expect(screen.getByTestId('kettle-previous').textContent).toBe('无对比');
+  });
+
+  it('rebuilds scope cleanly under StrictMode double render (R2a)', () => {
+    const logger = buildTraceLoggerStub();
+    const pageB: PageDeclaration = {
+      ...pageDeclaration,
+      pageId: 'experiment_panel_test_page_b',
+    };
+    const { rerender } = render(
+      <React.StrictMode>
+        <Harness traceLogger={logger}>
+          <DeclarativeExperimentPanel instance={kettleInstance} experiment={buildKettleModel()} />
+        </Harness>
+      </React.StrictMode>
+    );
+
+    // 页面 A：改参数 + 两次运行
+    fireEvent.click(screen.getByRole('button', { name: /1500W 高档/ }));
+    fireEvent.click(screen.getByRole('button', { name: /开始实验/ }));
+    fireEvent.click(screen.getByRole('button', { name: /增加水量/ }));
+    fireEvent.click(screen.getByRole('button', { name: /开始实验/ }));
+    expect(screen.getByTestId('kettle-current').textContent).toBe('第2次 134s');
+
+    // StrictMode 下换页：显示与记录必须同源重建（不得显示旧值而记录新作用域）
+    rerender(
+      <React.StrictMode>
+        <Harness traceLogger={logger} page={pageB}>
+          <DeclarativeExperimentPanel instance={kettleInstance} experiment={buildKettleModel()} />
+        </Harness>
+      </React.StrictMode>
+    );
+
+    expect(screen.getByTestId('kettle-current').textContent).toBe('尚未运行');
+    expect(screen.getByTestId('kettle-previous').textContent).toBe('无对比');
+    expect(
+      (screen.getByRole('button', { name: /800W 低档/ }) as HTMLButtonElement).getAttribute(
+        'aria-pressed'
+      )
+    ).toBe('true');
+    expect(screen.getByText('400 ml')).toBeDefined();
+
+    fireEvent.click(screen.getByRole('button', { name: /开始实验/ }));
+    const executes = experimentEvents('EXECUTE_EXP');
+    expect(executes.map(op => op.value.metadata.run_seq)).toEqual([1, 2, 1]);
+    expect(executes[2].value.metadata.param_snapshot).toEqual({ power: '800', volume: 400 });
+    expect(screen.getByTestId('kettle-current').textContent).toBe('第1次 168s');
+  });
+
+  it('attributes pending-window interactions to the visible page across a suspended transition (R2a)', async () => {
+    const logger = buildTraceLoggerStub();
+    const pageB: PageDeclaration = {
+      ...pageDeclaration,
+      pageId: 'experiment_panel_test_page_b',
+    };
+    let resolveGate: ((mod: { default: React.ComponentType }) => void) | null = null;
+    const LazyGate = React.lazy(
+      () => new Promise<{ default: React.ComponentType }>(resolve => {
+        resolveGate = resolve;
+      })
+    );
+    /** 同位置的挂起闸门：suspend=true 时抛出未决 Promise（保持 B 子树挂起），否则渲染 null */
+    const Gate = ({ suspend }: { suspend: boolean }) => (suspend ? <LazyGate /> : null);
+    const Panel = () => (
+      <DeclarativeExperimentPanel instance={kettleInstance} experiment={buildKettleModel()} />
+    );
+
+    const { rerender } = render(
+      <React.Suspense fallback={<div>加载中</div>}>
+        <Harness traceLogger={logger}>
+          <Gate suspend={false} />
+          <Panel />
+        </Harness>
+      </React.Suspense>
+    );
+
+    // 页面 A：水量两次增加到 800
+    fireEvent.click(screen.getByRole('button', { name: /增加水量/ }));
+    fireEvent.click(screen.getByRole('button', { name: /增加水量/ }));
+    expect(screen.getByText('800 ml')).toBeDefined();
+
+    // 挂起切页：B 子树因 Gate 未决保持挂起，A 仍是可见且可交互的提交树
+    act(() => {
+      React.startTransition(() => {
+        rerender(
+          <React.Suspense fallback={<div>加载中</div>}>
+            <Harness traceLogger={logger} page={pageB}>
+              <Gate suspend />
+              <Panel />
+            </Harness>
+          </React.Suspense>
+        );
+      });
+    });
+    expect(screen.queryByText('加载中')).toBeNull();
+    expect(screen.getByText('800 ml')).toBeDefined();
+
+    // 挂起窗口内的交互归属可见页 A（记录 A 作用域现值 800→1000）
+    fireEvent.click(screen.getByRole('button', { name: /增加水量/ }));
+    const volumeSets = experimentEvents('SET_EXP_PARAM').filter(
+      op => op.value.param_name === 'volume'
+    );
+    expect(volumeSets.map(op => [op.value.value_before, op.value.value_after])).toEqual([
+      [400, 600],
+      [600, 800],
+      [800, 1000],
+    ]);
+
+    // 解除挂起 → B 提交：全新作用域（初始参数、零运行、previous 空）
+    await act(async () => {
+      resolveGate!({ default: () => null });
+    });
+    expect(screen.getByText('400 ml')).toBeDefined();
+    expect(screen.getByTestId('kettle-current').textContent).toBe('尚未运行');
+    expect(screen.getByTestId('kettle-previous').textContent).toBe('无对比');
+
+    fireEvent.click(screen.getByRole('button', { name: /开始实验/ }));
+    const executes = experimentEvents('EXECUTE_EXP');
+    expect(executes.map(op => op.value.metadata.run_seq)).toEqual([1]);
+    expect(executes[0].value.metadata.param_snapshot).toEqual({ power: '800', volume: 400 });
+  });
+
+  it('seeds the page-scoped value snapshot on mount and drops old-page history on page switch (R2b)', () => {
+    const logger = buildTraceLoggerStub();
+    const pageB: PageDeclaration = {
+      ...pageDeclaration,
+      pageId: 'experiment_panel_test_page_b',
+    };
+    let snapshot: Record<string, unknown> = {};
+    const SnapshotProbe = () => {
+      const page = useAssemblyPage();
+      snapshot = page.getValuesSnapshot();
+      return null;
+    };
+
+    const { rerender } = render(
+      <Harness traceLogger={logger}>
+        <SnapshotProbe />
+        <DeclarativeExperimentPanel instance={kettleInstance} experiment={buildKettleModel()} />
+      </Harness>
+    );
+
+    // 页面 A：挂载即种子化初始快照（无学生事件）
+    expect(experimentEvents('SET_EXP_PARAM')).toHaveLength(0);
+    expect(snapshot.inst_exp_kettle).toEqual({
+      paramValues: { power: '800', volume: 400 },
+      runs: [],
+      resetCount: 0,
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /1500W 高档/ }));
+    fireEvent.click(screen.getByRole('button', { name: /开始实验/ }));
+    fireEvent.click(screen.getByRole('button', { name: /开始实验/ }) ?? screen.getAllByRole('button', { name: /开始实验/ })[0]);
+    expect((snapshot.inst_exp_kettle as { runs: unknown[] }).runs.length).toBeGreaterThanOrEqual(1);
+
+    // 换页：B 快照 = 初始值、零运行史（不携带 A 的 1500W/运行记录）
+    rerender(
+      <Harness traceLogger={logger} page={pageB}>
+        <SnapshotProbe />
+        <DeclarativeExperimentPanel instance={kettleInstance} experiment={buildKettleModel()} />
+      </Harness>
+    );
+    expect(snapshot.inst_exp_kettle).toEqual({
+      paramValues: { power: '800', volume: 400 },
+      runs: [],
+      resetCount: 0,
+    });
   });
 
   it('records the full evidence chain when interactions arrive inside one React batch (fixture regression)', () => {

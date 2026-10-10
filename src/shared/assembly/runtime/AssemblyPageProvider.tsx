@@ -49,18 +49,32 @@ export function AssemblyPageProvider({
   const [values, setValues] = useState<Record<string, unknown>>({});
   const flushHandlersRef = useRef(new Set<() => void>());
 
+  /**
+   * R2b：值快照存储按「页面+实例」复合作用域键。同一 Provider 实例被
+   * 复用于另一页面（同步换页）时，旧页条目留在旧页键下不可达，新页
+   * 实例从全新状态开始——读取（getInstanceValue/getValuesSnapshot）
+   * 只按当前 pageId 过滤，不携带旧页历史；换页不伪造 RESET_EXP/清理
+   * 事件。约束：pageId/instanceId 不得包含 '::'（validateTaskDeclaration
+   * 强制），保证复合键无歧义。
+   */
+  const scopedKey = useCallback(
+    (instanceId: string) => `${pageDeclaration.pageId}::${instanceId}`,
+    [pageDeclaration.pageId]
+  );
+  const scopedPrefix = `${pageDeclaration.pageId}::`;
+
   const updateInstanceValue = useCallback(
     (instanceId: string, value: unknown) => {
-      valuesRef.current[instanceId] = value;
-      setValues(prev => ({ ...prev, [instanceId]: value }));
+      valuesRef.current[scopedKey(instanceId)] = value;
+      setValues(prev => ({ ...prev, [scopedKey(instanceId)]: value }));
       onValueChange?.(instanceId, value);
     },
-    [onValueChange]
+    [onValueChange, scopedKey]
   );
 
   const getInstanceValue = useCallback(
-    (instanceId: string) => values[instanceId],
-    [values]
+    (instanceId: string) => values[scopedKey(instanceId)],
+    [scopedKey, values]
   );
 
   const registerFlush = useCallback((flush: () => void) => {
@@ -74,10 +88,15 @@ export function AssemblyPageProvider({
     flushHandlersRef.current.forEach(flush => flush());
   }, []);
 
-  const getValuesSnapshot = useCallback(
-    () => ({ ...valuesRef.current }),
-    []
-  );
+  const getValuesSnapshot = useCallback(() => {
+    const snapshot: Record<string, unknown> = {};
+    Object.entries(valuesRef.current).forEach(([key, value]) => {
+      if (key.startsWith(scopedPrefix)) {
+        snapshot[key.slice(scopedPrefix.length)] = value;
+      }
+    });
+    return snapshot;
+  }, [scopedPrefix]);
 
   const contextValue = useMemo<AssemblyPageContextValue>(
     () => ({

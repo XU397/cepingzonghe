@@ -107,6 +107,19 @@ describe('validateTaskDeclaration experiment kind (HCI-CP-02)', () => {
     expect(result.errors.some(e => e.includes('modelVersion'))).toBe(true);
   });
 
+  it('rejects pageId or instanceId containing the scope separator "::" (R2b provider composite key)', () => {
+    const task = buildExperimentTask({ instanceId: 'inst::exp' });
+    const result = validateTaskDeclaration(task, BUILTIN_COMPONENT_DECLARATIONS);
+    expect(result.ok).toBe(false);
+    expect(result.errors.some(e => e.includes('::'))).toBe(true);
+
+    const task2 = buildExperimentTask();
+    (task2.pages[0] as { pageId: string }).pageId = 'page::b';
+    const result2 = validateTaskDeclaration(task2, BUILTIN_COMPONENT_DECLARATIONS);
+    expect(result2.ok).toBe(false);
+    expect(result2.errors.some(e => e.includes('::'))).toBe(true);
+  });
+
   it('rejects experimentModel on non-experiment component instances', () => {
     const task = buildExperimentTask({
       componentId: 'hci.content.block',

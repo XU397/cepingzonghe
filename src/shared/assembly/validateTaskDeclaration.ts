@@ -18,6 +18,10 @@ const collectInstanceErrors = (
 ) => {
   if (!isNonEmptyString(instance.instanceId)) {
     errors.push(`page "${page.pageId}" 含空 instanceId`);
+  } else if (instance.instanceId.includes('::')) {
+    errors.push(
+      `page "${page.pageId}" 实例 "${instance.instanceId}" 的 instanceId 不得包含作用域分隔符 "::"（页面+实例复合作用域键约定）`
+    );
   }
   if (!isNonEmptyString(instance.fieldId)) {
     errors.push(
@@ -152,6 +156,11 @@ const collectPageErrors = (
   } else if (SUBMISSION_PAGE_NUMBER_PATTERN.test(page.pageId)) {
     errors.push(
       `pageId "${page.pageId}" 使用了提交页码形态；稳定逻辑页 ID 必须与提交页码（mapping/helper 生成）区分`
+    );
+  } else if (page.pageId.includes('::')) {
+    // R2b：AssemblyPageProvider 以 "pageId::instanceId" 复合键存储值快照作用域
+    errors.push(
+      `pageId "${page.pageId}" 不得包含作用域分隔符 "::"（页面+实例复合作用域键约定）`
     );
   }
   if (!isNonEmptyString(page.pageType)) {

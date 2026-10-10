@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAssemblyPage } from '@shared/assembly/runtime/AssemblyPageProvider';
 import {
   EXP_RUN_DEBOUNCE_MS,
@@ -29,7 +29,27 @@ import styles from './declarative.module.css';
  * 与运行历史（previous/lastRun），expRunId 以 instanceId 为前缀。
  * 系统初始呈现不产生任何实验事件，不冒充学生操作。
  */
+/**
+ * 声明式共享实验流程外壳：按「页面+实例+模型」身份 keyed 重挂内部作用域
+ * 组件（R2a）。keyed 重挂是唯一的状态重建机制——不使用渲染期 ref 改写
+ * （该方案在 StrictMode 二渲与并发挂起切页下会丢弃渲染/跳过 state 重建，
+ * 导致显示与记录失配）。身份变化 = 全新实验会话。
+ */
 export default function DeclarativeExperimentPanel({
+  instance,
+  experiment,
+}: {
+  instance: InstanceDeclaration;
+  experiment: ExperimentModel;
+}) {
+  const { pageDeclaration } = useAssemblyPage();
+  const scopeKey = `${pageDeclaration.pageId}::${instance.instanceId}::${experiment.modelId}@${experiment.modelVersion}`;
+  return (
+    <ExperimentPanelScope key={scopeKey} instance={instance} experiment={experiment} />
+  );
+}
+
+function ExperimentPanelScope({
   instance,
   experiment,
 }: {
@@ -63,26 +83,6 @@ export default function DeclarativeExperimentPanel({
   const resetCountRef = useRef(0);
 
   const runIdentityRef = useRef<{ expRunId: string; runSeq: number } | null>(null);
-
-  /**
-   * 跨页/跨模型作用域隔离（F2）：页面+实例+模型身份变化时，采集器由
-   * useMemo 依赖重建；参数/运行状态作用域在渲染期同步重建（React 官方
-   * "props 变化时调整 state" 模式）——页面 A 的参数/运行历史不泄入
-   * 页面 B，B 的 previous/lastRun/run_seq 从零开始。作用域切换本身
-   * 不是学生操作，不产生 RESET_EXP。
-   */
-  const scopeKey = `${pageDeclaration.pageId}::${instanceId}::${experiment.modelId}@${experiment.modelVersion}`;
-  const scopeKeyRef = useRef(scopeKey);
-  if (scopeKeyRef.current !== scopeKey) {
-    scopeKeyRef.current = scopeKey;
-    paramValuesRef.current = initialParamValues;
-    runsRef.current = [];
-    resetCountRef.current = 0;
-    runIdentityRef.current = null;
-    setParamValues(initialParamValues);
-    setRuns([]);
-    setResetCount(0);
-  }
 
   const collector = useMemo(() => {
     if (!traceLogger) {
@@ -123,6 +123,17 @@ export default function DeclarativeExperimentPanel({
     },
     [instanceId, updateInstanceValue]
   );
+
+  /**
+   * R2b：挂载即种子化当前作用域的值快照（初始参数/零运行/零重置）。
+   * 系统初始呈现不产生任何学生事件；keyed 重挂（新页面/新模型）后
+   * 自动重新种子化，旧页快照不泄入新页。
+   */
+  useEffect(() => {
+    publishSnapshot(initialParamValues, [], 0);
+    // 仅挂载一次（keyed 重挂即新作用域）
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSetParam = useCallback(
     (param: ExperimentParamDefinition, nextValue: string | number) => {
