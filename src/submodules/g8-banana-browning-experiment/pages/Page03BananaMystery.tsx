@@ -1,9 +1,4 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  TEXT_DEBOUNCE_MS,
-  TEXT_THROTTLE_CHAR_DELTA,
-  createTextEventCollector,
-} from '@shared/services/submission/trace';
 import momAvatar from '@assets/images/mamaT.png';
 import xiaomingAvatar from '@assets/images/xiaomingT.png';
 import { useG8BananaBrowningContext } from '../context/G8BananaBrowningContext';
@@ -11,6 +6,14 @@ import type { PageId } from '../mapping';
 import styles from '../styles/Page03BananaMystery.module.css';
 import { buildPage02StartMetadata } from '../trace/pageStartMetadata';
 import { useTracePageStart } from '../trace/useTracePageStart';
+import { BananaAssemblyProvider, DeclarativeSlot } from '../declarative/BananaAssemblyPage';
+
+/**
+ * HCI-CP-05 迁移：科学问题（Q1）文本位由声明组装渲染共享文本组件
+ * （DeclarativeTextInput，fieldId=input_question_1，多行 200 字上限
+ * 呈现规则经适配层提供）；对话动画/滚动/气泡激活为 banana 专有部件，
+ * 保留原实现与 CHAT_SCROLL/CONTENT_ACTIVATE 采集语义。
+ */
 
 interface DialogueMessage {
   role: 'mom' | 'xiaoming';
@@ -32,8 +35,6 @@ const dialogueMessages: DialogueMessage[] = [
   { role: 'xiaoming', text: '对啊，那这次香蕉为什么黑得这么快呢？' },
   { role: 'mom', text: '这我也不太清楚。要不你去查查资料，做个小实验？弄明白了也跟我说说。' },
 ];
-
-const MAX_LENGTH = 200;
 
 interface DialoguePhoneProps {
   messages: DialogueMessage[];
@@ -424,7 +425,6 @@ const Page03BananaMystery: React.FC = () => {
     getPagePrefix,
     validationError,
     setValidationError,
-    registerTraceCollectorFlush,
   } = useG8BananaBrowningContext();
 
   const traceLogger = useTracePageStart({
@@ -434,77 +434,7 @@ const Page03BananaMystery: React.FC = () => {
     metadata: buildPage02StartMetadata(),
   });
 
-  const [inputValue, setInputValue] = useState(() => {
-    const saved = answers['Q1_科学问题'];
-    return typeof saved === 'string' ? saved : '';
-  });
-
-  const textCollectorRef = useRef<ReturnType<typeof createTextEventCollector> | null>(null);
   const hasInputFocusRef = useRef(false);
-
-  const getTextCollector = useCallback(() => {
-    if (!traceLogger) {
-      return null;
-    }
-    if (!textCollectorRef.current) {
-      textCollectorRef.current = createTextEventCollector({
-        fieldId: 'input_question_1',
-        logger: traceLogger,
-        debounceMs: TEXT_DEBOUNCE_MS,
-        throttleCharDelta: TEXT_THROTTLE_CHAR_DELTA,
-      });
-    }
-    return textCollectorRef.current;
-  }, [traceLogger]);
-
-  const flushTextCollector = useCallback(() => {
-    textCollectorRef.current?.flush('submit');
-  }, []);
-
-  useEffect(
-    () => registerTraceCollectorFlush(flushTextCollector),
-    [flushTextCollector, registerTraceCollectorFlush]
-  );
-
-  useEffect(
-    () => () => {
-      textCollectorRef.current?.dispose();
-      textCollectorRef.current = null;
-    },
-    [traceLogger]
-  );
-
-  const handleInputChange = useCallback(
-    (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-      const nextValue = e.target.value;
-
-      getTextCollector()?.onChange(nextValue, {
-        metadata: {
-          source_answer_key: 'Q1_科学问题',
-        },
-      });
-
-      setInputValue(nextValue);
-      collectAnswer({ targetElement: 'Q1_科学问题', value: nextValue });
-
-      if (validationError) {
-        setValidationError('');
-      }
-    },
-    [getTextCollector, collectAnswer, validationError, setValidationError]
-  );
-
-  const handleInputFocus = useCallback(() => {
-    hasInputFocusRef.current = true;
-    getTextCollector()?.onFocus(inputValue);
-  }, [getTextCollector, inputValue]);
-
-  const handleInputBlur = useCallback(() => {
-    hasInputFocusRef.current = false;
-    getTextCollector()?.onBlur(inputValue, {
-      source_answer_key: 'Q1_科学问题',
-    });
-  }, [getTextCollector, inputValue]);
 
   const handleUserScroll = useCallback(
     (payload: {
@@ -537,78 +467,77 @@ const Page03BananaMystery: React.FC = () => {
   );
 
   return (
-    <div className={styles.container}>
-      <div className={styles.layout}>
-        <div className={styles.dialogueSection}>
-          <DialoguePhone
-            messages={dialogueMessages}
-            onMessageClick={handleMessageClick}
-            onUserScroll={handleUserScroll}
-          />
-        </div>
+    <BananaAssemblyProvider
+      standardPageId="page_02_question_generation"
+      pageNumber={getPagePrefix().replace(/^P/, '').replace(/_$/, '')}
+      traceLogger={traceLogger}
+      answers={answers}
+      onCollectAnswer={(answerKey, value) => {
+        collectAnswer({ targetElement: answerKey, value });
+        // 与迁移前一致：有效作答变化时清除阻塞提示
+        if (validationError) {
+          setValidationError('');
+        }
+      }}
+    >
+      <div className={styles.container}>
+        <div className={styles.layout}>
+          <div className={styles.dialogueSection}>
+            <DialoguePhone
+              messages={dialogueMessages}
+              onMessageClick={handleMessageClick}
+              onUserScroll={handleUserScroll}
+            />
+          </div>
 
-        <div className={styles.inputSection}>
-          <div className={styles.inputCard}>
-            <div className={styles.title}>
-              <h2>
-                香蕉的奥秘
-                <span className={styles.bananaDecor}>
-                  <svg width="32" height="32" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                    <path
-                      d="M12 52C12 52 8 32 24 18C40 4 56 8 56 8"
-                      stroke="#eab308"
-                      strokeWidth="6"
-                      strokeLinecap="round"
-                      fill="none"
-                    />
-                    <path
-                      d="M14 50C14 50 12 36 26 24C40 12 52 12 52 12"
-                      stroke="#fde047"
-                      strokeWidth="4"
-                      strokeLinecap="round"
-                      fill="none"
-                    />
-                    <circle cx="20" cy="40" r="2.5" fill="#78350f" opacity="0.7" />
-                    <circle cx="30" cy="30" r="2" fill="#78350f" opacity="0.6" />
-                    <circle cx="40" cy="22" r="2.5" fill="#78350f" opacity="0.7" />
-                    <circle cx="48" cy="16" r="1.5" fill="#78350f" opacity="0.5" />
-                  </svg>
-                </span>
-              </h2>
-            </div>
-
-            <div className={styles.questionPrompt}>
-              <p>根据左侧对话，请写出接下来小明要探究的科学问题？</p>
-            </div>
-
-            <div className={styles.textAreaWrapper}>
-              <textarea
-                className={styles.textArea}
-                value={inputValue}
-                onChange={handleInputChange}
-                onFocus={handleInputFocus}
-                onBlur={handleInputBlur}
-                placeholder="请在此处输入你的回答。"
-                rows={4}
-                maxLength={MAX_LENGTH}
-              />
-            </div>
-            {validationError && (
-              <div className={styles.validationError} key={validationError}>
-                {validationError}
+          <div className={styles.inputSection}>
+            <div className={styles.inputCard}>
+              <div className={styles.title}>
+                <h2>
+                  香蕉的奥秘
+                  <span className={styles.bananaDecor}>
+                    <svg width="32" height="32" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                      <path
+                        d="M12 52C12 52 8 32 24 18C40 4 56 8 56 8"
+                        stroke="#eab308"
+                        strokeWidth="6"
+                        strokeLinecap="round"
+                        fill="none"
+                      />
+                      <path
+                        d="M14 50C14 50 12 36 26 24C40 12 52 12 52 12"
+                        stroke="#fde047"
+                        strokeWidth="4"
+                        strokeLinecap="round"
+                        fill="none"
+                      />
+                      <circle cx="20" cy="40" r="2.5" fill="#78350f" opacity="0.7" />
+                      <circle cx="30" cy="30" r="2" fill="#78350f" opacity="0.6" />
+                      <circle cx="40" cy="22" r="2.5" fill="#78350f" opacity="0.7" />
+                      <circle cx="48" cy="16" r="1.5" fill="#78350f" opacity="0.5" />
+                    </svg>
+                  </span>
+                </h2>
               </div>
-            )}
-            <div
-              className={`${styles.charCount} ${
-                inputValue.length >= MAX_LENGTH ? styles.charCountOver : ''
-              }`}
-            >
-              {inputValue.length}/{MAX_LENGTH}
+
+              <div className={styles.questionPrompt}>
+                <p>根据左侧对话，请写出接下来小明要探究的科学问题？</p>
+              </div>
+
+              <DeclarativeSlot
+                standardPageId="page_02_question_generation"
+                instanceId="inst_input_question_1"
+              />
+              {validationError && (
+                <div className={styles.validationError} key={validationError}>
+                  {validationError}
+                </div>
+              )}
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </BananaAssemblyProvider>
   );
 };
 

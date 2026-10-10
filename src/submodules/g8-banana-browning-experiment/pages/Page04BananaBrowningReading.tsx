@@ -1,9 +1,10 @@
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { useG8BananaBrowningContext } from '../context/G8BananaBrowningContext';
 import type { PageId } from '../mapping';
 import styles from '../styles/Page04BananaBrowningReading.module.css';
 import BananaDistributionMap from '../components/BananaDistributionMap';
 import { useTracePageStart } from '../trace/useTracePageStart';
+import { BananaAssemblyProvider, DeclarativeSlot } from '../declarative/BananaAssemblyPage';
 
 import xjbs01 from '@assets/images/xjbs01.jpg';
 import xjbs02 from '@assets/images/xjbs02.jpg';
@@ -12,6 +13,13 @@ import xjbs04 from '@assets/images/xjbs04.jpg';
 import xjbs05 from '@assets/images/xjbs05.jpg';
 import xjbs06 from '@assets/images/xjbs06.jpg';
 import xjbs11 from '@assets/images/xjbs11.jpg';
+
+/**
+ * HCI-CP-05 迁移：因素选择（Q2）由声明组装渲染共享多选组
+ * （DeclarativeMultiChoice，fieldId=factor_selection，选项与弹层素材
+ * 身份同源声明）；五条资料的弹层查看（OPEN_MODAL/CLOSE_MODAL）为
+ * banana 专有部件，保留原实现与采集语义。
+ */
 
 const RESOURCE_ITEMS: ReadonlyArray<{
   readonly id: string;
@@ -24,42 +32,6 @@ const RESOURCE_ITEMS: ReadonlyArray<{
   { id: 'card_4', title: '果店员工宝典', traceContentId: 'factor_card_4' },
   { id: 'card_5', title: '香蕉"泡药"真相', traceContentId: 'factor_card_5' },
 ];
-
-const FACTOR_OPTIONS: ReadonlyArray<{
-  readonly id: string;
-  readonly label: string;
-  readonly traceOptionId?: string;
-}> = [
-  { id: 'factor_option_1', label: '环境温度', traceOptionId: 'option_a' },
-  { id: 'factor_option_2', label: '环境湿度', traceOptionId: 'option_b' },
-  { id: 'factor_option_3', label: '香蕉形状', traceOptionId: 'option_c' },
-  { id: 'factor_option_4', label: '香蕉品种', traceOptionId: 'option_d' },
-];
-
-const FACTOR_OPTION_BY_LABEL = new Map(FACTOR_OPTIONS.map(option => [option.label, option]));
-const FACTOR_OPTION_BY_ID = new Map(FACTOR_OPTIONS.map(option => [option.id, option]));
-
-const parseSavedFactorIds = (value: unknown): string[] => {
-  if (typeof value !== 'string' || !value) {
-    return [];
-  }
-
-  return value
-    .split(',')
-    .map(entry => entry.trim())
-    .map(entry => FACTOR_OPTION_BY_ID.get(entry)?.id || FACTOR_OPTION_BY_LABEL.get(entry)?.id)
-    .filter((entry): entry is string => Boolean(entry));
-};
-
-const labelsFromFactorIds = (factorIds: string[]): string[] =>
-  factorIds
-    .map(id => FACTOR_OPTION_BY_ID.get(id)?.label)
-    .filter((label): label is string => Boolean(label));
-
-const traceOptionIdsFromFactorIds = (factorIds: string[]): string[] =>
-  factorIds
-    .map(id => FACTOR_OPTION_BY_ID.get(id)?.traceOptionId)
-    .filter((traceOptionId): traceOptionId is string => Boolean(traceOptionId));
 
 function OverlayContentLayer1() {
   return (
@@ -190,10 +162,10 @@ function renderOverlayById(overlayId: string): React.ReactNode {
 
 const Page04BananaBrowningReading: React.FC = () => {
   const { collectAnswer, answers, getPagePrefix } = useG8BananaBrowningContext();
-
+  const pageNumber = getPagePrefix().replace(/^P/, '').replace(/_$/, '');
   const traceLogger = useTracePageStart({
     pageId: 'banana_browning_reading' as PageId,
-    pageNumber: getPagePrefix().replace(/^P/, '').replace(/_$/, ''),
+    pageNumber,
     flowContext: undefined,
     metadata: {
       initial_state: {},
@@ -202,9 +174,6 @@ const Page04BananaBrowningReading: React.FC = () => {
 
   const modalOpenedAtRef = useRef(0);
   const [openOverlayId, setOpenOverlayId] = useState<string | null>(null);
-  const [selectedFactorIds, setSelectedFactorIds] = useState<string[]>(() =>
-    parseSavedFactorIds(answers['Q2_影响因素'])
-  );
 
   const handleOpenOverlay = useCallback(
     (item: (typeof RESOURCE_ITEMS)[number]) => {
@@ -233,155 +202,93 @@ const Page04BananaBrowningReading: React.FC = () => {
     setOpenOverlayId(null);
   }, [traceLogger, openOverlayId]);
 
-  const handleFactorToggle = useCallback(
-    (factor: (typeof FACTOR_OPTIONS)[number]) => {
-      const isCurrentlySelected = selectedFactorIds.includes(factor.id);
-      const willBeSelected = !isCurrentlySelected;
-      const nextSelectedFactorIds = willBeSelected
-        ? [...selectedFactorIds, factor.id]
-        : selectedFactorIds.filter(id => id !== factor.id);
-      const nextSelectedLabels = labelsFromFactorIds(nextSelectedFactorIds);
-      const selectedTraceOptionIds = traceOptionIdsFromFactorIds(selectedFactorIds);
-      const nextSelectedTraceOptionIds = traceOptionIdsFromFactorIds(nextSelectedFactorIds);
-
-      setSelectedFactorIds(nextSelectedFactorIds);
-
-      if (factor.traceOptionId) {
-        traceLogger?.emit(
-          'CHECKBOX_TOGGLE',
-          {
-            field_id: 'factor_selection',
-            question_id: 'factor_selection',
-            option_id: factor.traceOptionId,
-            value_before: selectedTraceOptionIds,
-            value_after: nextSelectedTraceOptionIds,
-          },
-          {
-            targetId: `factor_selection_${factor.traceOptionId}`,
-            targetType: 'checkbox',
-            metadata: {
-              option_label: factor.label,
-              source_ui_id: factor.id,
-              selected_labels: nextSelectedLabels,
-              selected_count: nextSelectedTraceOptionIds.length,
-            },
-          }
-        );
-      }
-
-      collectAnswer({
-        targetElement: 'Q2_影响因素',
-        value: nextSelectedLabels.join(','),
-      });
-    },
-    [selectedFactorIds, traceLogger, collectAnswer]
-  );
-
   return (
-    <div className={styles.pageContainer}>
-      <header className={styles.header}>
-        <div className={styles.badge}>3</div>
-        <div className={styles.headerContent}>
-          <h1 className={styles.title}>香蕉变黑：资料阅读</h1>
-        </div>
-      </header>
-
-      <div className={styles.instructionCard}>
-        <p className={styles.instructionText}>
-          为探索影响香蕉变黑的因素，小明搜集了左侧的五条资料。
-          <strong>请点击并查看资料</strong>，
-          思考香蕉变黑可能与以下哪些因素有关？单击选择你认为正确的选项，再次点击可取消选择（可多选）。
-        </p>
-      </div>
-
-      <div className={styles.content}>
-        <div className={styles.leftPanel}>
-          <div className={styles.infoCenter}>
-            {RESOURCE_ITEMS.map((item, idx) => (
-              <button
-                key={item.id}
-                type="button"
-                className={styles.infoButton}
-                onClick={() => handleOpenOverlay(item)}
-              >
-                <span className={styles.buttonIcon}>{idx + 1}</span>
-                <span className={styles.buttonText}>{item.title}</span>
-              </button>
-            ))}
+    <BananaAssemblyProvider
+      standardPageId="page_03_factor_selection"
+      pageNumber={pageNumber}
+      traceLogger={traceLogger}
+      answers={answers}
+      onCollectAnswer={(answerKey, value) => collectAnswer({ targetElement: answerKey, value })}
+    >
+      <div className={styles.pageContainer}>
+        <header className={styles.header}>
+          <div className={styles.badge}>3</div>
+          <div className={styles.headerContent}>
+            <h1 className={styles.title}>香蕉变黑：资料阅读</h1>
           </div>
+        </header>
+
+        <div className={styles.instructionCard}>
+          <p className={styles.instructionText}>
+            为探索影响香蕉变黑的因素，小明搜集了左侧的五条资料。
+            <strong>请点击并查看资料</strong>，
+            思考香蕉变黑可能与以下哪些因素有关？单击选择你认为正确的选项，再次点击可取消选择（可多选）。
+          </p>
         </div>
 
-        <div className={styles.rightPanel}>
-          <div className={styles.taskSection}>
-            <div className={styles.checkboxGroup}>
-              {FACTOR_OPTIONS.map(factor => {
-                const isSelected = selectedFactorIds.includes(factor.id);
-                return (
-                  <div
-                    key={factor.id}
-                    className={`${styles.checkboxOption} ${isSelected ? styles.checkboxSelected : ''}`}
-                    onClick={() => handleFactorToggle(factor)}
-                    role="checkbox"
-                    aria-checked={isSelected}
-                    tabIndex={0}
-                    onKeyDown={e => {
-                      if (e.key === ' ' || e.key === 'Enter') {
-                        e.preventDefault();
-                        handleFactorToggle(factor);
-                      }
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      className={styles.factorCheckbox}
-                      checked={isSelected}
-                      readOnly
-                      tabIndex={-1}
-                    />
-                    <span className={styles.factorLabel}>{factor.label}</span>
-                  </div>
-                );
-              })}
+        <div className={styles.content}>
+          <div className={styles.leftPanel}>
+            <div className={styles.infoCenter}>
+              {RESOURCE_ITEMS.map((item, idx) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={styles.infoButton}
+                  onClick={() => handleOpenOverlay(item)}
+                >
+                  <span className={styles.buttonIcon}>{idx + 1}</span>
+                  <span className={styles.buttonText}>{item.title}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className={styles.rightPanel}>
+            <div className={styles.taskSection}>
+              <DeclarativeSlot
+                standardPageId="page_03_factor_selection"
+                instanceId="inst_factor_selection"
+              />
             </div>
           </div>
         </div>
-      </div>
 
-      {openOverlayId && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={RESOURCE_ITEMS.find(r => r.id === openOverlayId)?.title ?? '资料弹层'}
-           className={`${styles.overlayBackdrop} ${openOverlayId === 'card_2' ? styles.overlayBackdropMap : ''}`}
-          onClick={handleCloseOverlay}
-          onKeyDown={e => {
-            if (e.key === 'Escape') handleCloseOverlay();
-          }}
-        >
+        {openOverlayId && (
           <div
-            role="document"
-             className={`${styles.overlayCard} ${openOverlayId === 'card_2' ? styles.overlayCardWide : ''}`}
-            onClick={e => e.stopPropagation()}
-            onKeyDown={e => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={RESOURCE_ITEMS.find(r => r.id === openOverlayId)?.title ?? '资料弹层'}
+            className={`${styles.overlayBackdrop} ${openOverlayId === 'card_2' ? styles.overlayBackdropMap : ''}`}
+            onClick={handleCloseOverlay}
+            onKeyDown={e => {
+              if (e.key === 'Escape') handleCloseOverlay();
+            }}
           >
-            <div className={styles.overlayHeader}>
-              <h3 className={styles.overlayTitle}>
-                {RESOURCE_ITEMS.find(r => r.id === openOverlayId)?.title ?? ''}
-              </h3>
-              <button
-                type="button"
-                className={styles.overlayCloseBtn}
-                onClick={handleCloseOverlay}
-                aria-label="关闭"
-              >
-                &times;
-              </button>
+            <div
+              role="document"
+              className={`${styles.overlayCard} ${openOverlayId === 'card_2' ? styles.overlayCardWide : ''}`}
+              onClick={e => e.stopPropagation()}
+              onKeyDown={e => e.stopPropagation()}
+            >
+              <div className={styles.overlayHeader}>
+                <h3 className={styles.overlayTitle}>
+                  {RESOURCE_ITEMS.find(r => r.id === openOverlayId)?.title ?? ''}
+                </h3>
+                <button
+                  type="button"
+                  className={styles.overlayCloseBtn}
+                  onClick={handleCloseOverlay}
+                  aria-label="关闭"
+                >
+                  &times;
+                </button>
+              </div>
+              <div className={styles.overlayBody}>{renderOverlayById(openOverlayId)}</div>
             </div>
-            <div className={styles.overlayBody}>{renderOverlayById(openOverlayId)}</div>
           </div>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </BananaAssemblyProvider>
   );
 };
 

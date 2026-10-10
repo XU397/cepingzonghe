@@ -1236,7 +1236,7 @@ describe('banana submission-format fixtures', () => {
     await screen.findByRole('heading', { name: '香蕉变黑：资料阅读' }, { timeout: 5000 });
     fireEvent.click(screen.getByRole('button', { name: /香蕉变色之谜/ }));
     fireEvent.click(screen.getByRole('button', { name: '关闭' }));
-    fireEvent.click(screen.getByText('环境湿度'));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'B. 环境湿度' }));
     fireEvent.click(screen.getByTestId('frame-next-button'));
 
     await waitFor(() => {
@@ -1275,11 +1275,11 @@ describe('banana submission-format fixtures', () => {
 
     await screen.findByText('香蕉变黑：方案设计');
     [
-      ['想法1输入框', '拍照统计黑斑面积'],
-      ['想法2输入框', '展开香蕉皮用网格统计'],
-      ['想法3输入框', '称量黑色部分重量'],
+      [/想法1/, '拍照统计黑斑面积'],
+      [/想法2/, '展开香蕉皮用网格统计'],
+      [/想法3/, '称量黑色部分重量'],
     ].forEach(([label, value]) => {
-      const textarea = screen.getByLabelText(label);
+      const textarea = screen.getByLabelText(label as RegExp);
       fireEvent.focus(textarea);
       fireEvent.change(textarea, { target: { value } });
     });
@@ -1313,14 +1313,14 @@ describe('banana submission-format fixtures', () => {
 
     await screen.findByText('香蕉变黑：方案评估');
     [
-      ['图像法优点输入框', '图像记录较直观'],
-      ['图像法缺点输入框', '拍摄光线会影响'],
-      ['网格法优点输入框', '网格统计较方便'],
-      ['网格法缺点输入框', '展开果皮会破坏'],
-      ['称重法优点输入框', '重量数据较客观'],
-      ['称重法缺点输入框', '切割边界不稳定'],
+      [/图像法的优点/, '图像记录较直观'],
+      [/图像法的缺点/, '拍摄光线会影响'],
+      [/网格法的优点/, '网格统计较方便'],
+      [/网格法的缺点/, '展开果皮会破坏'],
+      [/称重法的优点/, '重量数据较客观'],
+      [/称重法的缺点/, '切割边界不稳定'],
     ].forEach(([label, value]) => {
-      const textarea = screen.getByLabelText(label);
+      const textarea = screen.getByLabelText(label as RegExp);
       fireEvent.focus(textarea);
       fireEvent.change(textarea, { target: { value } });
     });

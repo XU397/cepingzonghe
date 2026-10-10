@@ -381,7 +381,14 @@ describe('banana page trace event boundaries', () => {
     fireEvent.change(textarea, { target: { value: '香蕉为什么会变黑' } });
     fireEvent.click(screen.getByTestId('flush-trace-collectors'));
 
-    expect(traceLogger.textFocus).toHaveBeenCalledWith('input_question_1', '');
+    expect(traceLogger.textFocus).toHaveBeenCalledWith(
+      'input_question_1',
+      '',
+      expect.objectContaining({
+        actor: 'student',
+        source_answer_key: 'Q1_科学问题',
+      })
+    );
     expect(traceLogger.textChange).toHaveBeenCalledWith(
       'input_question_1',
       '',
@@ -587,7 +594,14 @@ describe('banana page trace event boundaries', () => {
     fireEvent.change(textarea, { target: { value: '适合储存12天' } });
     fireEvent.click(screen.getByTestId('flush-trace-collectors'));
 
-    expect(traceLogger.textFocus).toHaveBeenCalledWith('reason_text', '');
+    expect(traceLogger.textFocus).toHaveBeenCalledWith(
+      'reason_text',
+      '',
+      expect.objectContaining({
+        actor: 'student',
+        source_answer_key: 'Q8_理由',
+      })
+    );
     expect(traceLogger.textChange).toHaveBeenCalledWith(
       'reason_text',
       '',

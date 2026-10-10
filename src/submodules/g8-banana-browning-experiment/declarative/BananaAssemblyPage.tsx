@@ -15,6 +15,7 @@ import {
 import { BUILTIN_COMPONENT_DECLARATIONS } from '@shared/assembly/builtinComponentDeclarations';
 import { getDeclarationPageByStandardPageId } from '../declaration';
 import { resolveExperimentModel } from '../models';
+import { useG8BananaBrowningContext } from '../context/G8BananaBrowningContext';
 import {
   ANSWER_KEY_BY_INSTANCE_ID,
   adaptAssemblyTraceLogger,
@@ -159,6 +160,7 @@ export function BananaAssemblyProvider({
       traceLogger={adaptedLogger}
       onValueChange={handleValueChange}
     >
+      <BananaAssemblyFlushBridge />
       <BananaRestoreSeeder
         standardPageId={standardPageId}
         answers={answers}
@@ -167,6 +169,28 @@ export function BananaAssemblyProvider({
       {children}
     </AssemblyPageProvider>
   );
+}
+
+/**
+ * flush 桥接：把共享组件注册到 AssemblyPageProvider 的收尾
+ * （collectors 的 flush('submit')）接入 banana 提交管线
+ * （context 的 flushTraceCollectors——buildSubmissionMark 在提交前
+ * 调用）。缺失时共享文本/实验组件的提交收尾事件会丢失。
+ */
+function BananaAssemblyFlushBridge() {
+  const contextValue = useG8BananaBrowningContext();
+  const { flushCollectors } = useAssemblyPage();
+  const registerTraceCollectorFlush = contextValue?.registerTraceCollectorFlush;
+
+  useEffect(() => {
+    // 测试 harness 可能提供部分 context；无注册通道时跳过（不影响渲染）
+    if (typeof registerTraceCollectorFlush !== 'function') {
+      return undefined;
+    }
+    return registerTraceCollectorFlush(flushCollectors);
+  }, [flushCollectors, registerTraceCollectorFlush]);
+
+  return null;
 }
 
 /**
