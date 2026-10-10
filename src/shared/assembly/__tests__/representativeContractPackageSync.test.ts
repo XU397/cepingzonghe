@@ -156,93 +156,116 @@ describe('real export command path (F1/R3-1)', () => {
   });
 
   /**
-   * HCI-CP-02 F3：多模块导出不得部分发布——任一模块守卫拒绝时，
-   * 所有模块的输出都必须未被写入。
+   * HCI-CP-02 R2c：多模块导出不得部分发布——第二模块守卫拒绝时，
+   * 第一模块（以及任何模块）的输出都必须未被写入。
    *
-   * 漂移注入选择模块一（hci-representative）：其 runtime 基线仅被本文件
-   * （加载期 import，先于测试执行）与 representativePage.test（不做身份
-   * 交叉断言）消费，与既有 drift 负例同款安全形态；模块二
-   * （hci-experiment-representative）的 runtime 基线被并行测试文件静态
-   * import 并做身份断言，注入会构成跨文件竞态，故以「模块二全部输出
-   * 字节不变」覆盖同构的两阶段保证（阶段一任一模块拒绝 → 阶段二不启动）。
-   * sentinel 只预置在 dist 产物上（不被任何测试 import）。
+   * 复现介质隔离：`git archive HEAD` 复制导出脚本+依赖到 mkdtemp 独立
+   * 目录，改副本中模块二 declaration title（同版本内容漂移），预置两
+   * 模块全部 dist sentinel、记录六份 runtime 原始字节，Node 跑副本脚本
+   * 断言 exit=1 且全部输出零变化。副本方案对原缺陷敏感（已在临时提交
+   * 上验证：逐模块提前写出 → 模块一 dist sentinel 被覆盖即 RED），
+   * 且全程不触碰工作树共享文件，无跨文件竞态。
+   *
+   * Windows 细节：GNU tar 需 --force-local（"C:" 会被当远程主机）；
+   * 归档限定 scripts + src/shared + 两个代表模块路径（仓库其余内容含
+   * tracked symlink，tar 无法物化）。注意：本测试锁定的是已提交实现
+   * （git archive HEAD），工作树未提交改动不参与。
    */
-  it('refuses to publish any module when a module guard rejects (F3 zero partial publication)', async () => {
-    const firstRuntimeDir = path.join(
-      REPO_ROOT,
-      'src/submodules/hci-representative/generated'
-    );
-    const secondRuntimeDir = path.join(
-      REPO_ROOT,
-      'src/submodules/hci-experiment-representative/generated'
-    );
-    const secondDistDir = path.join(
-      REPO_ROOT,
-      'dist/hci-contract-package/hci-experiment-representative'
-    );
-    await mkdir(secondDistDir, { recursive: true });
-
-    // sentinel：仅 dist 产物（两模块 manifest + 模块二 registry 副本）
-    const sentinelPaths = [
-      path.join(DIST_DIR, 'package-manifest.json'),
-      path.join(secondDistDir, 'package-manifest.json'),
-      path.join(secondDistDir, 'field-registry.json'),
-      path.join(secondDistDir, 'content-registry.json'),
-    ];
-
-    // 字节不变断言：模块二 runtime（基线 + 被 import 的 registry 副本）
-    const secondRuntimePaths = [
-      path.join(secondRuntimeDir, 'task-contract-artifacts.json'),
-      path.join(secondRuntimeDir, 'field-registry.json'),
-      path.join(secondRuntimeDir, 'content-registry.json'),
-    ];
-    const secondOriginals = new Map(
-      secondRuntimePaths.map(filePath => [filePath, readFileSync(filePath, 'utf8')])
-    );
-
-    // 模块一基线注入同版本漂移（合法 JSON，守卫在阶段一即拒绝）
-    const firstBaselinePath = path.join(firstRuntimeDir, 'task-contract-artifacts.json');
-    const firstBaselineOriginal = readFileSync(firstBaselinePath, 'utf8');
-    const tamperedBaseline = JSON.parse(firstBaselineOriginal);
-    tamperedBaseline.bundleHash = 'f'.repeat(64);
-    const tamperedBaselineText = JSON.stringify(tamperedBaseline, null, 2);
-
-    const originals = new Map<string, string | null>();
-    const sentinels = new Map<string, string>();
+  it('refuses to publish any module when a later module guard rejects (R2c archive-isolated)', async () => {
+    const tmp = await mkdtemp(path.join(tmpdir(), 'hci-export-r2c-'));
     try {
-      for (const filePath of sentinelPaths) {
-        originals.set(filePath, existsSync(filePath) ? readFileSync(filePath, 'utf8') : null);
-        const sentinel = `SENTINEL-F3-${path.basename(filePath)}-${Date.now()}-${Math.random()
-          .toString(36)
-          .slice(2)}`;
-        sentinels.set(filePath, sentinel);
-        await writeFile(filePath, sentinel, 'utf8');
-      }
-      await writeFile(firstBaselinePath, tamperedBaselineText, 'utf8');
+      const tarPath = path.join(tmp, 'head.tar');
+      execFileSync(
+        'git',
+        [
+          'archive',
+          '--format=tar',
+          '-o',
+          tarPath,
+          'HEAD',
+          'scripts',
+          'src/shared',
+          'src/submodules/hci-representative',
+          'src/submodules/hci-experiment-representative',
+        ],
+        { cwd: REPO_ROOT }
+      );
+      execFileSync('tar', ['--force-local', '-C', tmp, '-xf', tarPath]);
 
-      const result = runExportCommand();
-      expect(result.status).not.toBe(0);
-      expect(result.stderr).toContain('同版本内容漂移');
-      expect(result.stderr).toContain('hci-representative-page');
+      // 副本内对模块二 declaration 注入同版本内容漂移（title 变化、版本不变）
+      const declarationPath = path.join(
+        tmp,
+        'src/submodules/hci-experiment-representative/declaration.ts'
+      );
+      const declarationText = await readFile(declarationPath, 'utf8');
+      const driftedText = declarationText.replace(
+        "title: '共享实验流程代表页'",
+        "title: '共享实验流程代表页（R2c 漂移注入）'"
+      );
+      expect(driftedText).not.toBe(declarationText);
+      await writeFile(declarationPath, driftedText, 'utf8');
 
-      // 零部分发布：两模块 dist sentinel 全部保持；模块二 runtime 字节不变；
-      // 模块一基线保持漂移内容（拒绝路径零写入）
-      for (const filePath of sentinelPaths) {
-        expect(readFileSync(filePath, 'utf8')).toBe(sentinels.get(filePath));
-      }
-      for (const [filePath, original] of secondOriginals) {
-        expect(readFileSync(filePath, 'utf8')).toBe(original);
-      }
-      expect(readFileSync(firstBaselinePath, 'utf8')).toBe(tamperedBaselineText);
-    } finally {
-      for (const [filePath, original] of originals) {
-        if (original === null) {
-          await rm(filePath, { force: true });
-        } else {
-          await writeFile(filePath, original, 'utf8');
+      // 记录六份 runtime 原始字节（两模块 × 基线 + 双 registry 副本）
+      const runtimeFiles = [
+        'src/submodules/hci-representative/generated/task-contract-artifacts.json',
+        'src/submodules/hci-representative/generated/field-registry.json',
+        'src/submodules/hci-representative/generated/content-registry.json',
+        'src/submodules/hci-experiment-representative/generated/task-contract-artifacts.json',
+        'src/submodules/hci-experiment-representative/generated/field-registry.json',
+        'src/submodules/hci-experiment-representative/generated/content-registry.json',
+      ].map(rel => path.join(tmp, rel));
+      const runtimeOriginals = new Map(
+        runtimeFiles.map(filePath => [filePath, readFileSync(filePath, 'utf8')])
+      );
+
+      // 预置两模块全部 dist 输出 sentinel（副本内，不被任何测试 import）
+      const distSentinels = new Map<string, string>();
+      for (const moduleId of ['hci-representative-page', 'hci-experiment-representative']) {
+        const distDir = path.join(tmp, 'dist/hci-contract-package', moduleId);
+        await mkdir(distDir, { recursive: true });
+        for (const fileName of [
+          'package-manifest.json',
+          'component-catalog.json',
+          'task-manifest.json',
+          'page-facts.json',
+          'field-registry.json',
+          'content-registry.json',
+          'hci_common_l2_contract.v1.1.0.json',
+        ]) {
+          const filePath = path.join(distDir, fileName);
+          const sentinel = `SENTINEL-R2C-${moduleId}-${fileName}-${Date.now()}`;
+          distSentinels.set(filePath, sentinel);
+          await writeFile(filePath, sentinel, 'utf8');
         }
       }
-      await writeFile(firstBaselinePath, firstBaselineOriginal, 'utf8');
+
+      // 跑副本导出命令：模块二漂移应在阶段一被拒（exit=1，零写入）
+      let status = 0;
+      let stderr = '';
+      try {
+        execFileSync(process.execPath, ['scripts/export-hci-contract-package.ts'], {
+          cwd: tmp,
+          encoding: 'utf8',
+          stdio: ['ignore', 'pipe', 'pipe'],
+        });
+      } catch (error) {
+        const err = error as { status?: number; stderr?: string };
+        status = err.status ?? 1;
+        stderr = err.stderr || '';
+      }
+      expect(status).not.toBe(0);
+      expect(stderr).toContain('同版本内容漂移');
+      expect(stderr).toContain('hci-experiment-representative');
+
+      // 零部分发布：两模块 dist sentinel 全部保持；六份 runtime 字节不变
+      for (const [filePath, sentinel] of distSentinels) {
+        expect(readFileSync(filePath, 'utf8')).toBe(sentinel);
+      }
+      for (const [filePath, original] of runtimeOriginals) {
+        expect(readFileSync(filePath, 'utf8')).toBe(original);
+      }
+    } finally {
+      await rm(tmp, { recursive: true, force: true });
     }
   });
 
