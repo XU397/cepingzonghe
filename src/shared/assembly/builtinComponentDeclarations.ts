@@ -1,4 +1,4 @@
-import type { ComponentDeclaration } from './types';
+import type { ComponentDeclaration } from './types.ts';
 
 /**
  * HCI 公共交互组件的权威声明清单（白盒目录与合同包的唯一维护源）。
