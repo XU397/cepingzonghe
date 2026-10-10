@@ -151,10 +151,26 @@ const renderCaptureModule = (initialPageId: string) => {
 };
 
 /** 完整学生旅程：实验探索（含重置）→ 单选作答 → 提交（Q5=40℃ 含水量最长） */
+const waitForStartPageLogged = async () => {
+  // 挂载 START_PAGE 是 passive effect：并行满载下可能晚于首批点击落账
+  // （顺序竞态=banana 已知 flake 同源机制）；旅程开始前等待其入账，
+  // 使事件序确定（蜂蜜侧根治，不依赖运行时机）
+  await waitFor(
+    () => {
+      const state = JSON.parse(screen.getByTestId('frame-state').textContent || '{}');
+      expect(
+        (state.operations || []).some((op: any) => op.eventType === 'START_PAGE')
+      ).toBe(true);
+    },
+    { timeout: 5000 }
+  );
+};
+
 const driveOperationJourney = async () => {
   const { submitMarks } = renderCaptureModule('honey_analysis_1');
 
   await screen.findByRole('button', { name: '增加温度' }, { timeout: 5000 });
+  await waitForStartPageLogged();
   await act(async () => {
     // 温度 25→40（SET_EXP_PARAM 前后值链，Q5 的关键探索点）
     fireEvent.click(screen.getByRole('button', { name: '增加温度' }));
@@ -191,6 +207,7 @@ const driveBoundaryJourney = async () => {
   const { submitMarks } = renderCaptureModule('honey_analysis_1');
 
   await screen.findByTestId('frame-next-button', {}, { timeout: 5000 });
+  await waitForStartPageLogged();
   await act(async () => {
     fireEvent.click(screen.getByTestId('frame-next-button'));
   });
@@ -267,12 +284,24 @@ describe('honey migration operation fixtures (declarative assembly, HCI-CP-06)',
       'SELECT_ANSWER',
       'SUBMIT_ATTEMPT',
     ]);
-    // C6R2 回归：重置保留温度（RESET 后 param 仍 40，再降到 35）
+    // C6R2/C6R7 回归：重置保留温度且 UI/事件源两层一致——SET 链的
+    // (before,after) 对：25→30→35→40，重置（保留 40）后 40→45
+    //（分叉缺陷形态：最后一条 before=25）
     const setParams = (operationMark.operationList as Array<{
       eventType: string;
       value: Record<string, any>;
     }>).filter(op => op.eventType === 'SET_EXP_PARAM');
-    expect(setParams.map(op => op.value.value_after)).toEqual([30, 35, 40, 45]);
+    expect(setParams.map(op => [op.value.value_before, op.value.value_after])).toEqual([
+      [25, 30],
+      [30, 35],
+      [35, 40],
+      [40, 45],
+    ]);
+    const resetOp = (operationMark.operationList as Array<{
+      eventType: string;
+      value: Record<string, any>;
+    }>).find(op => op.eventType === 'RESET_EXP')!;
+    expect(resetOp.value.metadata.param_snapshot_before_reset).toEqual({ 温度: 40 });
     // answerList 语义等价：旧形态字母码经 formatAnswerValue → "A. 15%"
     expect(operationMark.answerList).toEqual([
       {

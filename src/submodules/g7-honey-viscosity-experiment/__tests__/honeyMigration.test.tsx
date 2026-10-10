@@ -724,6 +724,130 @@ describe('C6R2 修复：重置保留已选温度（蜂蜜原语义）', () => {
   });
 });
 
+describe('C6R7 修复：重置语义在 UI 与事件源两层一致（保留参数）', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.clearAllMocks();
+  });
+
+  it('审查序列①：45→运行→完成→重置→降温——UI 显示 40 且 SET.value_before=45', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-06-14T02:00:00.000Z'));
+    const journey = renderJourney({
+      initialPageId: 'honey_simulation_explore',
+      pages: { honey_simulation_explore: <Page09HoneySimulationExplore /> },
+    });
+
+    for (let i = 0; i < 4; i += 1) {
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: '增加温度' }));
+      });
+    }
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '计时开始' }));
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1601);
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '重置' }));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '减少温度' }));
+    });
+
+    // UI 侧：显示 40
+    expect(screen.getByText('40 ℃')).toBeInTheDocument();
+    // 事件侧：重置后的 SET 前值=45（分叉缺陷形态=25）
+    const setEvents = findByEventType(journey.readOperations(), 'SET_EXP_PARAM');
+    const lastSet = setEvents[setEvents.length - 1]!.value as Record<string, unknown>;
+    expect(lastSet.value_before).toBe(45);
+    expect(lastSet.value_after).toBe(40);
+  });
+
+  it('审查序列②：30→运行→完成→重置→重置——两次 RESET 的 before 快照 [30,30]', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-06-14T02:00:00.000Z'));
+    const journey = renderJourney({
+      initialPageId: 'honey_simulation_explore',
+      pages: { honey_simulation_explore: <Page09HoneySimulationExplore /> },
+    });
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '增加温度' }));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '计时开始' }));
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(8600);
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '重置' }));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '重置' }));
+    });
+
+    const resetEvents = findByEventType(journey.readOperations(), 'RESET_EXP');
+    expect(resetEvents).toHaveLength(2);
+    const beforeSnapshots = resetEvents.map(
+      op =>
+        ((op.value as Record<string, unknown>).metadata as Record<string, unknown>)
+          .param_snapshot_before_reset as Record<string, unknown>
+    );
+    // 分叉缺陷形态=[30,25]；修复后 UI/事件源一致 [30,30]
+    expect(beforeSnapshots.map(snapshot => snapshot['温度'])).toEqual([30, 30]);
+    expect(
+      resetEvents.map(op => ((op.value as Record<string, unknown>).metadata as Record<string, unknown>).reset_count)
+    ).toEqual([1, 2]);
+  });
+
+  it('审查序列③（通用防再分叉）：重置后任一参数操作——UI 显示值==事件流 value_before', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-06-14T02:00:00.000Z'));
+    const journey = renderJourney({
+      initialPageId: 'honey_simulation_explore',
+      pages: { honey_simulation_explore: <Page09HoneySimulationExplore /> },
+    });
+
+    // 40℃ 运行→完成→重置（保留 40）→连点降温两次（40→30）
+    for (let i = 0; i < 3; i += 1) {
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: '增加温度' }));
+      });
+    }
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '计时开始' }));
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(8601);
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '重置' }));
+    });
+
+    // 双侧一致性：每次参数操作前，UI 当前显示值必须等于即将发生的 SET.value_before
+    const readUiTemperature = () =>
+      Number(
+        (document.querySelector('[data-experiment-param="exp_param_temperature"]') as HTMLElement)
+          .textContent?.match(/(\d+)/)?.[1]
+      );
+    for (let step = 0; step < 2; step += 1) {
+      const uiValueBeforeClick = readUiTemperature();
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: '减少温度' }));
+      });
+      const setEvents = findByEventType(journey.readOperations(), 'SET_EXP_PARAM');
+      const lastSet = setEvents[setEvents.length - 1]!.value as Record<string, unknown>;
+      expect(lastSet.value_before, `第 ${step + 1} 次降温前 UI=${uiValueBeforeClick}`).toBe(uiValueBeforeClick);
+    }
+  });
+});
+
 describe('C6R3/C6R4 修复：连续运行重启动画与零态球位置', () => {
   beforeEach(() => {
     vi.clearAllMocks();

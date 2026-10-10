@@ -228,7 +228,7 @@
             "target_type": "experiment",
             "param_id": "exp_param_temperature",
             "param_name": "温度",
-            "value_before": 25,
+            "value_before": 40,
             "value_after": 45,
             "metadata": {
               "actor": "student",

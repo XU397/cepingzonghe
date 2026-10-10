@@ -204,12 +204,15 @@ function ExperimentPanelScope({
   }, [collector, experiment, instanceId, publishSnapshot]);
 
   const handleReset = useCallback(() => {
-    collector?.reset();
-    // preserveParamsOnReset（HCI-CP-06）：保留学生当前参数选择，只清
-    // 运行历史（蜂蜜原面板语义）；默认保持共享现行行为（回初始参数）
+    // preserveParamsOnReset（HCI-CP-06/C6R7）：保留学生当前参数选择，
+    // 只清运行历史（蜂蜜原面板语义）——UI/ref 与 collector 事件侧参数
+    // 源两层一致保留（C6R7 修复：此前仅 UI/ref 保留，collector.reset
+    // 仍把事件源回滚 initial，SET.value_before/再 RESET 快照与 UI 分叉）；
+    // 默认路径保持共享现行行为（回初始参数），collector 收 undefined
     const nextParams = preserveParamsOnReset
       ? { ...paramValuesRef.current }
       : initialParamValues;
+    collector?.reset(preserveParamsOnReset ? nextParams : undefined);
     paramValuesRef.current = nextParams;
     runsRef.current = [];
     resetCountRef.current += 1;
