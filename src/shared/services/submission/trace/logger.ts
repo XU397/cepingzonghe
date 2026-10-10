@@ -28,6 +28,22 @@ export interface TraceLoggerOptions {
   logOperation: (_operation: TraceOperationDraft) => void;
   now?: () => Date;
   idFactory?: Partial<TraceIdFactory>;
+  /**
+   * 任务级 registry 元数据覆盖（HCI 声明式组装用）。
+   * 未提供时保持 banana v2.2 合同字面量，既有模块行为不变；
+   * 提供时仅覆盖给出的字段，其余沿用默认。
+   */
+  registryMetadata?: Partial<TraceRegistryMetadata>;
+}
+
+export interface TraceRegistryMetadata {
+  schemaVersion: string;
+  fieldRegistryVersion: string;
+  fieldRegistryHash: string;
+  contentRegistryVersion: string;
+  contentRegistryHash: string;
+  ruleConfigVersion: string;
+  ruleConfigHash: string;
 }
 
 export interface TraceEmitOptions {
@@ -86,6 +102,16 @@ export function createPageTraceLogger(options: TraceLoggerOptions) {
   const idFactory = { ...defaultIdFactory, ...options.idFactory };
   const now = options.now || (() => new Date());
   const targetPrefix = buildTargetElementPrefix(options.pageNumber);
+  const registryMetadata: TraceRegistryMetadata = {
+    schemaVersion: TRACE_SCHEMA_VERSION,
+    fieldRegistryVersion: FIELD_REGISTRY_VERSION,
+    fieldRegistryHash: FIELD_REGISTRY_HASH,
+    contentRegistryVersion: CONTENT_REGISTRY_VERSION,
+    contentRegistryHash: CONTENT_REGISTRY_HASH,
+    ruleConfigVersion: RULE_CONFIG_VERSION,
+    ruleConfigHash: RULE_CONFIG_HASH,
+    ...(options.registryMetadata || {}),
+  };
 
   const createValue = (
     patch: Partial<TraceEventValue>,
@@ -112,13 +138,13 @@ export function createPageTraceLogger(options: TraceLoggerOptions) {
     validation_status: patch.validation_status,
     metadata: {
       ...metadata,
-      schema_version: TRACE_SCHEMA_VERSION,
-      field_registry_version: FIELD_REGISTRY_VERSION,
-      field_registry_hash: FIELD_REGISTRY_HASH,
-      content_registry_version: CONTENT_REGISTRY_VERSION,
-      content_registry_hash: CONTENT_REGISTRY_HASH,
-      rule_config_version: RULE_CONFIG_VERSION,
-      rule_config_hash: RULE_CONFIG_HASH,
+      schema_version: registryMetadata.schemaVersion,
+      field_registry_version: registryMetadata.fieldRegistryVersion,
+      field_registry_hash: registryMetadata.fieldRegistryHash,
+      content_registry_version: registryMetadata.contentRegistryVersion,
+      content_registry_hash: registryMetadata.contentRegistryHash,
+      rule_config_version: registryMetadata.ruleConfigVersion,
+      rule_config_hash: registryMetadata.ruleConfigHash,
       page_index: options.page.pageIndex,
       legacy_page_id: options.page.legacyPageId,
     },
