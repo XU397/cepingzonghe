@@ -98,6 +98,10 @@ interface TaskManifestInstanceEntry {
   option_labels?: Record<string, string>;
   placeholder?: string;
   initial_text?: string;
+  timeline?: {
+    items: Array<Record<string, unknown>>;
+    tracks: Array<Record<string, unknown>>;
+  };
   visible_when?: Record<string, unknown>;
   enabled_when?: Record<string, unknown>;
   relations?: Array<Record<string, unknown>>;
@@ -391,6 +395,14 @@ export function buildContractPackage(
                 experiment_model: {
                   model_id: instance.experimentModel.modelId,
                   model_version: instance.experimentModel.modelVersion,
+                },
+              }
+            : {}),
+          ...(instance.timeline
+            ? {
+                timeline: {
+                  items: instance.timeline.items.map(item => ({ ...item })),
+                  tracks: instance.timeline.tracks.map(track => ({ ...track })),
                 },
               }
             : {}),

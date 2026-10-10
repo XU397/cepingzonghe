@@ -167,7 +167,7 @@ describe('real export command path (F1/R3-1)', () => {
    * 且全程不触碰工作树共享文件，无跨文件竞态。
    *
    * Windows 细节：GNU tar 需 --force-local（"C:" 会被当远程主机）；
-   * 归档限定 scripts + src/shared + 两个代表模块路径（仓库其余内容含
+   * 归档限定 scripts + src/shared + 各代表模块路径（仓库其余内容含
    * tracked symlink，tar 无法物化）。注意：本测试锁定的是已提交实现
    * （git archive HEAD），工作树未提交改动不参与。
    */
@@ -187,6 +187,7 @@ describe('real export command path (F1/R3-1)', () => {
           'src/shared',
           'src/submodules/hci-representative',
           'src/submodules/hci-experiment-representative',
+          'src/submodules/hci-timeline-representative',
         ],
         { cwd: REPO_ROOT }
       );
@@ -205,7 +206,7 @@ describe('real export command path (F1/R3-1)', () => {
       expect(driftedText).not.toBe(declarationText);
       await writeFile(declarationPath, driftedText, 'utf8');
 
-      // 记录六份 runtime 原始字节（两模块 × 基线 + 双 registry 副本）
+      // 记录全部 runtime 原始字节（各模块 × 基线 + 双 registry 副本）
       const runtimeFiles = [
         'src/submodules/hci-representative/generated/task-contract-artifacts.json',
         'src/submodules/hci-representative/generated/field-registry.json',
@@ -213,14 +214,21 @@ describe('real export command path (F1/R3-1)', () => {
         'src/submodules/hci-experiment-representative/generated/task-contract-artifacts.json',
         'src/submodules/hci-experiment-representative/generated/field-registry.json',
         'src/submodules/hci-experiment-representative/generated/content-registry.json',
+        'src/submodules/hci-timeline-representative/generated/task-contract-artifacts.json',
+        'src/submodules/hci-timeline-representative/generated/field-registry.json',
+        'src/submodules/hci-timeline-representative/generated/content-registry.json',
       ].map(rel => path.join(tmp, rel));
       const runtimeOriginals = new Map(
         runtimeFiles.map(filePath => [filePath, readFileSync(filePath, 'utf8')])
       );
 
-      // 预置两模块全部 dist 输出 sentinel（副本内，不被任何测试 import）
+      // 预置全部模块 dist 输出 sentinel（副本内，不被任何测试 import）
       const distSentinels = new Map<string, string>();
-      for (const moduleId of ['hci-representative-page', 'hci-experiment-representative']) {
+      for (const moduleId of [
+        'hci-representative-page',
+        'hci-experiment-representative',
+        'hci-timeline-representative',
+      ]) {
         const distDir = path.join(tmp, 'dist/hci-contract-package', moduleId);
         await mkdir(distDir, { recursive: true });
         for (const fileName of [
@@ -257,7 +265,7 @@ describe('real export command path (F1/R3-1)', () => {
       expect(stderr).toContain('同版本内容漂移');
       expect(stderr).toContain('hci-experiment-representative');
 
-      // 零部分发布：两模块 dist sentinel 全部保持；六份 runtime 字节不变
+      // 零部分发布：全部模块 dist sentinel 保持；全部 runtime 字节不变
       for (const [filePath, sentinel] of distSentinels) {
         expect(readFileSync(filePath, 'utf8')).toBe(sentinel);
       }

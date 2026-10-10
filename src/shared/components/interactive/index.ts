@@ -3,3 +3,13 @@ export { default as DeclarativeSingleChoice } from './DeclarativeSingleChoice';
 export { default as DeclarativeMultiChoice } from './DeclarativeMultiChoice';
 export { default as DeclarativeTextInput } from './DeclarativeTextInput';
 export { default as DeclarativeExperimentPanel } from './DeclarativeExperimentPanel';
+export { default as DeclarativeTimelinePlanBoard } from './DeclarativeTimelinePlanBoard';
+export {
+  buildTimelinePlanSnapshot,
+  deriveTimelineRelationships,
+} from './DeclarativeTimelinePlanBoard';
+export type {
+  TimelinePlanSnapshot,
+  TimelinePlacement,
+  TimelinePlacementRelationship,
+} from './DeclarativeTimelinePlanBoard';

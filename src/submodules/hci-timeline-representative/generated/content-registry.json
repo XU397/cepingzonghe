@@ -1,0 +1,26 @@
+{
+  "registry_type": "content_registry",
+  "registry_version": "hci-timeline-representative-content-registry-1.1.0",
+  "task_family": "hci-timeline-representative",
+  "module_id": "hci-timeline-representative",
+  "declaration_version": "1.1.0",
+  "source": {
+    "repo": "cp",
+    "path": "src/submodules/hci-timeline-representative/declaration.ts"
+  },
+  "pages": {
+    "hci_timeline_plan_page": {
+      "content_blocks": {
+        "timeline_intro_content": {
+          "instance_id": "inst_timeline_intro",
+          "title": "任务情景",
+          "body": "出发前有五件事要安排：洗水壶、烧热水、灌水到保温杯、整理背包、吃早饭。请把活动条拖入两套方案的时间线：同一条线上按时间先后串行安排，两条线之间时间重叠即为并行。两套方案相互独立，可随时调整或重置。",
+          "materials": [
+            "timeline_scenario.png"
+          ]
+        }
+      }
+    }
+  },
+  "registry_hash": "965bd52e3b38b3ea9c71ea9893e3ee9eaa8ed229382e9bf5589acf23da00bb19"
+}

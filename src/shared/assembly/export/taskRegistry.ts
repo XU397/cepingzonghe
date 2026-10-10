@@ -76,6 +76,7 @@ const FIELD_ROLE_BY_KIND: Record<string, string> = {
   multi_choice: 'checkbox_group',
   text_input: 'text_input',
   experiment: 'experiment_simulation',
+  timeline_plan: 'timeline_plan_board',
 };
 
 export function computeRegistryHash(

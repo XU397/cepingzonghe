@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { createHash } from 'node:crypto';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -197,6 +197,9 @@ const writeIfUpdateMode = async (fileName: string, text: string) => {
  * UPDATE 模式下自动刷新 manifest 的 fixture sha256（F4：再生成流程自包含）。
  * R2d 加固：只刷新本轮实际再生成文件的白名单条目，且在全部生成成功后
  * 统一执行——单个 fixture 生成失败/跳过时不会用陈旧读取污染其他条目。
+ * HCI-CP-03 严格全成功门控（承接 CP-02 验收遗留 P3）：仅当本轮真实
+ * 再生成的文件覆盖 manifest 全部 fixture 条目时才刷新；任一 fixture
+ * 缺失即抛错且不写 manifest（杜绝"部分生成后刷新"）。
  * hash 定义 = 生成器写出的 LF 形态字节（serializeFixture 输出即 LF）；
  * CRLF 检出下直接 sha256 文件会不同，比对以 EOL 归一化为准。
  * 注意：自动刷新只覆盖仓内 fixtures-manifest.json；结果报告与 KB 附件
@@ -208,6 +211,13 @@ const refreshManifestHashesInUpdateMode = async () => {
   }
   const manifestPath = path.join(FIXTURES_DIR, MANIFEST_FILE);
   const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+  const allFixtureFiles = manifest.fixtures.map(fixture => fixture.file);
+  const missing = allFixtureFiles.filter(file => !regeneratedFiles.has(file));
+  if (missing.length > 0) {
+    throw new Error(
+      `[fixtures] UPDATE 模式刷新要求全部 fixture 再生成成功；本轮缺失：${missing.join(', ')}（请重跑完整 HCI_UPDATE_FIXTURES=1 流程；manifest 未被刷新）`
+    );
+  }
   let touched = false;
   for (const fixture of manifest.fixtures) {
     if (!regeneratedFiles.has(fixture.file)) {
@@ -230,28 +240,39 @@ describe('operation fixtures: regenerate + drift guard (HCI-CP-02 AC05)', () => 
     vi.useRealTimers();
   });
 
-  it('operation fixture stays byte-identical with the committed file', async () => {
-    const captured: CapturedSubmission = { mark: {} };
-    const mark = await driveOperationScript(captured);
-    const fixtureText = serializeFixture(buildOperationFixture(mark));
-    await writeIfUpdateMode(OPERATION_FIXTURE_FILE, fixtureText);
+  it('both fixtures regenerate through a single success path and stay identical (HCI-CP-03 R2c alignment)', async () => {
+    // 生成阶段（零写入）：两个旅程全部在内存生成——任一失败即抛错，
+    // 不写任何文件（消除"第一份已落盘、第二份失败"的部分发布路径）
+    const capturedOperation: CapturedSubmission = { mark: {} };
+    const operationMark = await driveOperationScript(capturedOperation);
+    const operationText = serializeFixture(buildOperationFixture(operationMark));
 
-    const committedRaw = await readFile(path.join(FIXTURES_DIR, OPERATION_FIXTURE_FILE), 'utf8');
-    expect(normalizeEol(committedRaw)).toBe(fixtureText);
-  });
+    cleanup(); // 两个真实页面渲染互不串扰（卸载首个页面再渲染第二个）
 
-  it('timeout fixture stays identical after masking shared-layer generated ids/times', async () => {
-    const captured: CapturedSubmission = { mark: {} };
-    const mark = await driveTimeoutScript(captured);
-    const fixtureText = serializeFixture(buildTimeoutFixture(mark));
-    await writeIfUpdateMode(TIMEOUT_FIXTURE_FILE, fixtureText);
-    // 两个 fixture 均已（重）写出后统一刷新 manifest 身份（UPDATE 模式）
-    await refreshManifestHashesInUpdateMode();
+    const capturedTimeout: CapturedSubmission = { mark: {} };
+    const timeoutMark = await driveTimeoutScript(capturedTimeout);
+    const timeoutText = serializeFixture(buildTimeoutFixture(timeoutMark));
 
-    const committedRaw = await readFile(path.join(FIXTURES_DIR, TIMEOUT_FIXTURE_FILE), 'utf8');
+    if (UPDATE_MODE) {
+      // 全部生成成功后才写任何文件，随后统一刷新 manifest 身份
+      // （严格全成功门控：再生成集合必须覆盖 manifest 全部条目）
+      await writeIfUpdateMode(OPERATION_FIXTURE_FILE, operationText);
+      await writeIfUpdateMode(TIMEOUT_FIXTURE_FILE, timeoutText);
+      await refreshManifestHashesInUpdateMode();
+    }
+
+    const committedOperation = await readFile(
+      path.join(FIXTURES_DIR, OPERATION_FIXTURE_FILE),
+      'utf8'
+    );
+    expect(normalizeEol(committedOperation)).toBe(operationText);
+    const committedTimeout = await readFile(
+      path.join(FIXTURES_DIR, TIMEOUT_FIXTURE_FILE),
+      'utf8'
+    );
     expect(
-      JSON.stringify(maskSharedGeneratedFields(JSON.parse(normalizeEol(committedRaw))))
-    ).toBe(JSON.stringify(maskSharedGeneratedFields(JSON.parse(fixtureText))));
+      JSON.stringify(maskSharedGeneratedFields(JSON.parse(normalizeEol(committedTimeout))))
+    ).toBe(JSON.stringify(maskSharedGeneratedFields(JSON.parse(timeoutText))));
   });
 });
 

@@ -120,3 +120,114 @@
   font-weight: 600;
   color: #0f172a;
 }
+
+/* ---- 共享时间线方案编排板（HCI-CP-03）---- */
+
+.timelineBoard {
+  position: relative;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+}
+
+/* 提交等待窗口锁定（HCI-CP-03 F3）：只读呈现，不产生交互 */
+.timelineBoardLocked {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.timelinePalette {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 80px;
+  border-bottom: 1px dashed #cbd5e1;
+  background: #ffffff;
+}
+
+.timelinePaletteLabel {
+  position: absolute;
+  left: 8px;
+  top: 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.timelineItem {
+  position: absolute;
+  top: 16px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  background: #e0f2fe;
+  color: #0f172a;
+  font-size: 12px;
+  cursor: grab;
+}
+
+.timelineItem:active {
+  cursor: grabbing;
+}
+
+.timelineTrack {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 80px;
+  border-bottom: 1px solid #e2e8f0;
+  background: transparent;
+}
+
+.timelineTrackLabel {
+  position: absolute;
+  left: 8px;
+  top: 2px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.timelinePlacedItem {
+  position: absolute;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #0f766e;
+  border-radius: 6px;
+  background: #ccfbf1;
+  color: #0f172a;
+  font-size: 12px;
+  cursor: grab;
+}
+
+.timelinePlacedItem:active {
+  cursor: grabbing;
+}
+
+.timelineGhost {
+  position: absolute;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed #0f766e;
+  border-radius: 6px;
+  background: rgba(204, 251, 241, 0.7);
+  color: #0f172a;
+  font-size: 12px;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.timelineToolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

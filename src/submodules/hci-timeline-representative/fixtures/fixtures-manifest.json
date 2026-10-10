@@ -1,0 +1,32 @@
+{
+  "module_id": "hci-timeline-representative",
+  "declaration_version": "1.1.0",
+  "bundle_hash": "e592e32a9600a122a7d7d542547a02d37cbf1fb8455b2b2f0afa8770d1069fbd",
+  "contract": {
+    "file": "hci_common_l2_contract.v1.1.0.json",
+    "sha256": "e70b13bb7bb49ca7ebba6ad537b141f76118eb2619c85a6b3aa7b78d15b5ff75"
+  },
+  "regenerate_command": "HCI_UPDATE_FIXTURES=1 npx vitest run src/submodules/hci-timeline-representative/__tests__/operationFixtures.test.tsx",
+  "hash_definition": "fixture sha256 = 生成器写出的 LF 形态字节（CRLF 检出下以 EOL 归一化比对）",
+  "update_mode_note": "严格全成功门控：UPDATE 模式先在内存完成全部生成与任务校验器校验，任一步失败零写入；全部成功后才写出 fixture 并刷新本 manifest 的 sha256（白名单=本轮真实写出的文件）。",
+  "scope_note": "fixture 覆盖共享时间线方案编排板（DeclarativeTimelinePlanBoard）与时间线代表页的两方案拖放旅程；不冒充 g4 火车购票完整模块流程（迁移归 CP-08+）。",
+  "fixtures": [
+    {
+      "file": "timeline-page-operation-fixture.json",
+      "sha256": "b9bcfb48b287500d518725005f8236927a27212c867913d50271025f88ece271",
+      "component_test_source": [
+        "src/submodules/hci-timeline-representative/__tests__/operationFixtures.test.tsx",
+        "src/shared/components/interactive/__tests__/declarativeTimelinePlanBoard.test.tsx",
+        "src/submodules/hci-timeline-representative/__tests__/timelineRepresentativePage.test.tsx"
+      ]
+    },
+    {
+      "file": "timeline-page-pointercancel-fixture.json",
+      "sha256": "21dfa931f80893dba9662a1a42d7e60d4f7e201e6c82d421454ba8612c79175d",
+      "component_test_source": [
+        "src/submodules/hci-timeline-representative/__tests__/operationFixtures.test.tsx",
+        "src/shared/components/interactive/__tests__/declarativeTimelinePlanBoard.test.tsx"
+      ]
+    }
+  ]
+}
