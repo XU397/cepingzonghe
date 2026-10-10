@@ -1,0 +1,176 @@
+{
+  "contract_id": "hci-common-l2-contract",
+  "contract_version": "1.0.0",
+  "title": "HCI 共同 L2 事件合同 v1.0",
+  "description": "面向 2026-10-07-hci-submodule-standardization-refactor 的跨任务共同 L2 事件合同：为香蕉/蜂蜜/蒸馒头/四年级火车购票的重构采集组件（HCI-CP-02/03/04）提供固定可验证的事件与行为边界。事件结构沿用 science-inquiry v2.2 事件 schema（引用而非复制），并登记拖拽事件族与 actor 约定两项增量。",
+  "maintainer": {
+    "repo": "cp",
+    "runtime_path": "src/shared/services/submission/trace/contracts/hci_common_l2_contract.v1.0.json",
+    "authority": "cp-runtime-authoritative（KB canonical 标准语义的运行时合同源；语义增量的 KB 同步按需求授权推进，不在本合同内单方面改写长期标准）"
+  },
+  "kb_canonical_alignment": {
+    "inherits": [
+      {
+        "standard": "science-inquiry-13page-trace-contract",
+        "version": "v2.3",
+        "relationship": "inherits",
+        "note": "继承 v2.2 事件 schema 语义与 v2.3 D1_SIMULATION_ONLY 可选参数 required_experiment_count 边界；本合同不复制其 13 页拓扑与页面确认流程。KB canonical 标准（assessment-platform-kb 标准/子模块构建标准/）保持语义权威；本文件是 cp 侧版本化 runtime 合同源。"
+      }
+    ],
+    "standard_sync_manifest": "docs/standard-submodule/standard-sync-manifest.md",
+    "note": "KB canonical 保留标准语义权威；本合同的新增语义（拖拽事件族、actor 约定）作为本需求的标准语义增量，随 HCI-CP-01 结果报告回传，由主控决定是否进入 KB 长期标准区。"
+  },
+  "scope": {
+    "covers": [
+      "四个 HCI 子模块重构共用的 L2 事件枚举、value 必填字段与行为边界",
+      "实验参数/运行/结果/重置的采集语义（承接 v2.2 既有事件）",
+      "拖拽开始/完成/取消/区域外结束的采集语义（本合同新增）",
+      "系统呈现与学生操作的 actor 区分约定"
+    ],
+    "task_family_scoped_page_types": "page_type 由任务族声明；科学探究 13 页族沿用 KB canonical 8 种 page_type，其他任务族（如四年级火车购票）在自身任务 registry 中声明并随合同包发布"
+  },
+  "non_goals": [
+    "不复制任务计算模型：实验数值如何计算、呈现由任务侧提供，合同只约束采集边界",
+    "不逐帧记录：禁止 per-frame pointer/mousemove 之类高频原始信号进入 operationList",
+    "前端不产生 L3/L4 标签、能力判断或答案质量评价",
+    "不定义 Stage1 规则；规则扩展由 backend 票据另行交付"
+  ],
+  "event_families": {
+    "inherited_v2_2": {
+      "source_schema_id": "science-inquiry-event-schema-v2.2",
+      "copy_semantics": "reference-not-copy",
+      "events": [
+        "START_PAGE",
+        "PAGE_HIDDEN",
+        "PAGE_VISIBLE",
+        "PAGE_IDLE",
+        "SUBMIT_ATTEMPT",
+        "TASK_FINISH",
+        "CONTENT_EXPOSE",
+        "CONTENT_ACTIVATE",
+        "CONTENT_VIEW",
+        "CHAT_SCROLL",
+        "CHAT_VIEWPORT_ENTER",
+        "CHAT_VIEWPORT_LEAVE",
+        "OPEN_MODAL",
+        "CLOSE_MODAL",
+        "CHART_HOVER",
+        "TEXT_FOCUS",
+        "TEXT_CHANGE",
+        "TEXT_BLUR",
+        "CHECKBOX_TOGGLE",
+        "SELECT_ANSWER",
+        "SET_EXP_PARAM",
+        "EXECUTE_EXP",
+        "RESET_EXP",
+        "ADD_ROW",
+        "DELETE_ROW",
+        "SET_PLAN_PARAM",
+        "SELECT_BEST",
+        "TIMER_COMPLETE"
+      ]
+    },
+    "increment_drag": {
+      "DRAG_START": {
+        "when_to_emit": "学生开始拖拽一个可操作对象时",
+        "value_required": ["drag_id", "item_id", "page_id", "page_type", "target_id", "target_type"],
+        "metadata_required": ["source_instance_id", "actor"],
+        "value_shape": {
+          "drag_id": "一次拖拽尝试的稳定配对 ID（与 DRAG_END 配对）",
+          "item_id": "被拖拽对象的稳定 ID",
+          "target_type": "drag_item"
+        }
+      },
+      "DRAG_END": {
+        "when_to_emit": "拖拽结束时，无论结局如何都必须发出（完成/取消/区域外结束）",
+        "value_required": ["drag_id", "item_id", "page_id", "page_type", "target_id", "target_type", "drag_outcome"],
+        "metadata_required": ["actor"],
+        "value_shape": {
+          "drag_id": "与 DRAG_START 配对",
+          "drag_outcome": "complete | cancel | outside_target",
+          "target_instance_id": "结局为 complete 时落入的目标实例/方案 ID",
+          "drop_zone_id": "结局为 outside_target 时实际落点区域 ID",
+          "value_before": "拖拽开始前的结构化放置状态",
+          "value_after": "拖拽结束后的结构化放置状态"
+        }
+      }
+    }
+  },
+  "behavior_boundaries": {
+    "experiment": {
+      "set_param_event": "SET_EXP_PARAM",
+      "execute_event": "EXECUTE_EXP",
+      "reset_event": "RESET_EXP",
+      "computation_model": "task-provided",
+      "required_value_fields": {
+        "set_param": ["param_id", "param_name", "value_before", "value_after"],
+        "execute": ["exp_run_id"],
+        "reset": []
+      },
+      "reset_metadata_required": ["param_snapshot_before_reset", "reset_count"],
+      "result_capture": "run-level snapshot",
+      "result_snapshot_fields": ["param_snapshot", "result_snapshot", "run_seq"],
+      "rules": [
+        "参数变化记录前后值（value_before/value_after）",
+        "运行记录所用参数快照、实际结果快照与运行编号（exp_run_id/run_seq）",
+        "重置记录重置前状态（param_snapshot_before_reset）与累计次数（reset_count）",
+        "不同实验参数/结果不可互换，禁止从实验数值直接推断学生能力"
+      ]
+    },
+    "drag": {
+      "start_event": "DRAG_START",
+      "end_event": "DRAG_END",
+      "pairing_key": "drag_id",
+      "drag_outcome_enum": ["complete", "cancel", "outside_target"],
+      "instance_attribution": "metadata.source_instance_id",
+      "required_value_fields": {
+        "start": ["drag_id", "item_id"],
+        "end": ["drag_id", "item_id", "drag_outcome"]
+      },
+      "outcome_requirements": {
+        "complete": ["target_instance_id", "value_before", "value_after"],
+        "cancel": ["value_before"],
+        "outside_target": ["value_before", "drop_zone_id"]
+      },
+      "forbidden": [
+        "per-frame pointer/mousemove recording",
+        "把取消解释为主动放弃或操作错误",
+        "未完成拖拽不留证据（取消/区域外结束也必须发出 DRAG_END）"
+      ],
+      "rules": [
+        "每次拖拽尝试以 DRAG_START + DRAG_END 成对记录，按 drag_id 配对",
+        "所属实例/方案通过 metadata.source_instance_id 定位，多方案互不串用",
+        "区域外结束（outside_target）保留落点 drop_zone_id 与前后状态，不形成最终答案的尝试仍有证据"
+      ]
+    }
+  },
+  "actor_convention": {
+    "metadata_key": "actor",
+    "values": ["student", "system"],
+    "rules": [
+      "系统演示/自动曝光必须标记 actor=system",
+      "学生操作标记 actor=student",
+      "系统呈现不得冒充学生主动行为证据；下游按 actor 区分解释"
+    ]
+  },
+  "page_type_scope": {
+    "task_family_scoped": true,
+    "canonical_types_owner": "KB standard",
+    "science_inquiry_types": [
+      "A1_FLOW",
+      "B1_TEXT_SINGLE",
+      "B2_TEXT_MULTI_PARALLEL",
+      "B3_TEXT_MATRIX_EVALUATION",
+      "C1_INFO_SELECTION",
+      "D1_SIMULATION_ONLY",
+      "D2_SIMULATION_QUESTION",
+      "E1_CHART_PLAN_DECISION"
+    ],
+    "note": "科学探究 13 页族必须沿用 KB canonical page_type；其他任务族在任务 registry 声明自身 page_type 并随合同包发布，消费者按任务身份加载对应定义，未知身份/不支持版本/hash 不一致必须明确诊断，不得回落成其他任务的规则。"
+  },
+  "consumer_contract": {
+    "consumers": ["HCI-CP-02（香蕉/蜂蜜）", "HCI-CP-03（蒸馒头）", "HCI-CP-04（四年级火车购票）", "HCI-CP-11（四模块最终包）"],
+    "backend_consumers": ["HCI-BE-01", "HCI-BE-07"],
+    "stability": "本版本内事件枚举与必填字段不可变；语义扩展必须升版并保持向后兼容（新增可选字段允许，改义/删除不允许）"
+  }
+}
