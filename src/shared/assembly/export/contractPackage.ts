@@ -1,0 +1,413 @@
+import { canonicalJsonStringify } from './canonicalJson.ts';
+import {
+  buildTaskContentRegistry,
+  buildTaskFieldRegistry,
+  type DigestFn,
+} from './taskRegistry.ts';
+import type {
+  ComponentDeclaration,
+  PageFactEntry,
+  TaskDeclaration,
+} from '../types.ts';
+
+/**
+ * HCI 声明合同包（declaration contract package）构建与校验（HCI-CP-01 AC05）。
+ *
+ * 从同一声明（组件声明 + 任务组装声明）导出：
+ * 组件目录、任务清单（含提交页码绑定）、页面事实、field/content registry，
+ * 以及合同文件 hash 与 bundle hash。全部为确定性输出（不含时间戳），
+ * 同版本不同内容会被 assertNoSameVersionContentDrift 拒绝。
+ */
+
+export const HCI_DECLARATION_PACKAGE_SCHEMA_VERSION = 'hci-declaration-package/1.0';
+export const HCI_CONTRACT_GENERATOR_ID = 'export-hci-contract-package';
+
+export interface PageNumberBinding {
+  pageId: string;
+  subPageNum: number;
+  stepIndex: number;
+  /** encodeCompositePageNum(stepIndex + 1, subPageNum) 生成的提交页码 */
+  pageNumber: string;
+}
+
+export interface ContractPackageArtifactMeta {
+  fileName: string;
+  contentHash: string;
+  /** 兼容声明：同一 declarationVersion 下内容不可变 */
+  compatibility: 'immutable-within-version';
+}
+
+export interface ContractPackageManifest {
+  packageId: 'hci-declaration-contract-package';
+  schemaVersion: string;
+  moduleId: string;
+  moduleName: string;
+  taskFamily: string;
+  declarationVersion: string;
+  generatedBy: {
+    repo: string;
+    generator: string;
+    generatorVersion: string;
+  };
+  source: TaskDeclaration['source'];
+  contractRefs: TaskDeclaration['contractRefs'];
+  pageNumberBindings: PageNumberBinding[];
+  artifacts: {
+    componentCatalog: ContractPackageArtifactMeta;
+    taskManifest: ContractPackageArtifactMeta;
+    pageFacts: ContractPackageArtifactMeta;
+    fieldRegistry: ContractPackageArtifactMeta;
+    contentRegistry: ContractPackageArtifactMeta;
+  };
+  /** 随包发布的合同文件（字节 hash，引用不复制语义由合同自身声明） */
+  contractCopies: Record<string, string>;
+  bundleHash: string;
+}
+
+export interface ContractPackageBuild {
+  manifest: ContractPackageManifest;
+  /** fileName -> JSON-ready 内容 */
+  files: Record<string, unknown>;
+}
+
+export interface ContractPackageValidationResult {
+  ok: boolean;
+  errors: string[];
+}
+
+export interface BuildContractPackageOptions {
+  task: TaskDeclaration;
+  components: ComponentDeclaration[];
+  pageNumberBindings: PageNumberBinding[];
+  /** 合同文件名 → 原文文本（用于字节 hash） */
+  contractFileContents: Record<string, string>;
+  digest: DigestFn;
+  generatorVersion: string;
+}
+
+interface TaskManifestInstanceEntry {
+  instance_id: string;
+  component_id: string;
+  component_version: string;
+  field_id: string;
+  question_text?: string;
+  required: boolean;
+  option_ids?: string[];
+}
+
+interface TaskManifestPageEntry {
+  page_id: string;
+  page_type: string;
+  order: number;
+  title: string;
+  page_number_binding: PageNumberBinding;
+  instances: TaskManifestInstanceEntry[];
+  fact_ids: string[];
+}
+
+interface PageFactEntryWithSource extends PageFactEntry {
+  source: string;
+}
+
+interface PageFactsPage {
+  title: string;
+  materials: PageFactEntryWithSource[];
+  actionable_objects: PageFactEntryWithSource[];
+  constraints: PageFactEntryWithSource[];
+  system_feedback: PageFactEntryWithSource[];
+}
+
+const artifactMeta = (
+  fileName: string,
+  content: unknown,
+  digest: DigestFn
+): ContractPackageArtifactMeta => ({
+  fileName,
+  contentHash: digest(canonicalJsonStringify(content)),
+  compatibility: 'immutable-within-version',
+});
+
+export function buildContractPackage(
+  options: BuildContractPackageOptions
+): ContractPackageBuild {
+  const { task, components, pageNumberBindings, contractFileContents, digest, generatorVersion } =
+    options;
+  const componentById = new Map(
+    components.map(component => [component.componentId, component])
+  );
+  const bindingByPageId = new Map(
+    pageNumberBindings.map(binding => [binding.pageId, binding])
+  );
+
+  // ---- component catalog ----
+  const usageByComponentId = new Map<string, { pages: string[]; instanceCount: number }>();
+  task.pages.forEach(page => {
+    page.instances.forEach(instance => {
+      const usage = usageByComponentId.get(instance.componentId) || {
+        pages: [],
+        instanceCount: 0,
+      };
+      if (!usage.pages.includes(page.pageId)) {
+        usage.pages.push(page.pageId);
+      }
+      usage.instanceCount += 1;
+      usageByComponentId.set(instance.componentId, usage);
+    });
+  });
+  const usedComponentIds = [...usageByComponentId.keys()];
+  const componentCatalog = {
+    catalog_type: 'hci-component-catalog',
+    schema_version: HCI_DECLARATION_PACKAGE_SCHEMA_VERSION,
+    module_id: task.moduleId,
+    declaration_version: task.declarationVersion,
+    source: task.source,
+    components: components
+      .filter(component => usedComponentIds.includes(component.componentId))
+      .map(component => ({
+        componentId: component.componentId,
+        componentKind: component.componentKind,
+        version: component.version,
+        displayName: component.displayName,
+        description: component.description,
+        configKeys: [...component.configKeys],
+        valueStructure: component.valueStructure,
+        events: component.events.map(event => ({ ...event })),
+        collectionBoundary: component.collectionBoundary,
+        usage: usageByComponentId.get(component.componentId) || {
+          pages: [],
+          instanceCount: 0,
+        },
+      })),
+  };
+
+  // ---- task manifest ----
+  const taskManifest = {
+    manifest_type: 'hci-task-manifest',
+    schema_version: HCI_DECLARATION_PACKAGE_SCHEMA_VERSION,
+    module_id: task.moduleId,
+    module_name: task.moduleName,
+    task_family: task.taskFamily,
+    declaration_version: task.declarationVersion,
+    source: task.source,
+    contract_refs: task.contractRefs.map(ref => ({ ...ref })),
+    pages: task.pages.map<TaskManifestPageEntry>(page => {
+      const binding = bindingByPageId.get(page.pageId);
+      return {
+        page_id: page.pageId,
+        page_type: page.pageType,
+        order: page.order,
+        title: page.title,
+        page_number_binding: binding || {
+          pageId: page.pageId,
+          subPageNum: -1,
+          stepIndex: -1,
+          pageNumber: '',
+        },
+        instances: page.instances.map<TaskManifestInstanceEntry>(instance => ({
+          instance_id: instance.instanceId,
+          component_id: instance.componentId,
+          component_version: componentById.get(instance.componentId)?.version || 'unknown',
+          field_id: instance.fieldId,
+          ...(instance.questionText ? { question_text: instance.questionText } : {}),
+          required: Boolean(instance.required),
+          ...(instance.options && instance.options.length > 0
+            ? { option_ids: instance.options.map(option => option.optionId) }
+            : {}),
+        })),
+        fact_ids: page.facts.map(fact => fact.id),
+      };
+    }),
+  };
+
+  // ---- page facts ----
+  const pageFacts = {
+    facts_type: 'hci-page-facts',
+    schema_version: HCI_DECLARATION_PACKAGE_SCHEMA_VERSION,
+    module_id: task.moduleId,
+    declaration_version: task.declarationVersion,
+    source: task.source,
+    pages: task.pages.reduce<Record<string, PageFactsPage>>((acc, page) => {
+      const materials: PageFactEntryWithSource[] = [];
+      const actionableObjects: PageFactEntryWithSource[] = [];
+      const constraints: PageFactEntryWithSource[] = [];
+      const systemFeedback: PageFactEntryWithSource[] = [];
+
+      page.instances.forEach(instance => {
+        const component = componentById.get(instance.componentId);
+        if (component?.componentKind === 'content') {
+          (instance.content?.materials || []).forEach(material => {
+            materials.push({
+              kind: 'material',
+              id: material,
+              description: `素材 ${material}（来自内容实例 ${instance.instanceId}）`,
+              sourceInstanceId: instance.instanceId,
+              source: `derived:instance:${instance.instanceId}`,
+            });
+          });
+        } else {
+          actionableObjects.push({
+            kind: 'actionable_object',
+            id: instance.instanceId,
+            description: `${component?.displayName || instance.componentId}（字段 ${instance.fieldId}）`,
+            sourceInstanceId: instance.instanceId,
+            source: `derived:instance:${instance.instanceId}`,
+          });
+        }
+      });
+
+      page.facts.forEach(fact => {
+        const withSource: PageFactEntryWithSource = {
+          ...fact,
+          source: fact.sourceInstanceId
+            ? `derived:instance:${fact.sourceInstanceId}`
+            : 'declaration',
+        };
+        if (fact.kind === 'material') {
+          materials.push(withSource);
+        } else if (fact.kind === 'actionable_object') {
+          actionableObjects.push(withSource);
+        } else if (fact.kind === 'constraint') {
+          constraints.push(withSource);
+        } else {
+          systemFeedback.push(withSource);
+        }
+      });
+
+      acc[page.pageId] = {
+        title: page.title,
+        materials,
+        actionable_objects: actionableObjects,
+        constraints,
+        system_feedback: systemFeedback,
+      };
+      return acc;
+    }, {}),
+  };
+
+  // ---- registries ----
+  const fieldRegistry = buildTaskFieldRegistry(task, components, digest);
+  const contentRegistry = buildTaskContentRegistry(task, components, digest);
+
+  // ---- files & manifest ----
+  const files: Record<string, unknown> = {
+    'component-catalog.json': componentCatalog,
+    'task-manifest.json': taskManifest,
+    'page-facts.json': pageFacts,
+    'field-registry.json': fieldRegistry,
+    'content-registry.json': contentRegistry,
+  };
+
+  const contractCopies: Record<string, string> = {};
+  Object.entries(contractFileContents).forEach(([fileName, text]) => {
+    contractCopies[fileName] = digest(text);
+  });
+
+  const manifestWithoutHash: Omit<ContractPackageManifest, 'bundleHash'> = {
+    packageId: 'hci-declaration-contract-package',
+    schemaVersion: HCI_DECLARATION_PACKAGE_SCHEMA_VERSION,
+    moduleId: task.moduleId,
+    moduleName: task.moduleName,
+    taskFamily: task.taskFamily,
+    declarationVersion: task.declarationVersion,
+    generatedBy: {
+      repo: 'cp',
+      generator: HCI_CONTRACT_GENERATOR_ID,
+      generatorVersion,
+    },
+    source: task.source,
+    contractRefs: task.contractRefs.map(ref => ({ ...ref })),
+    pageNumberBindings: pageNumberBindings.map(binding => ({ ...binding })),
+    artifacts: {
+      componentCatalog: artifactMeta('component-catalog.json', componentCatalog, digest),
+      taskManifest: artifactMeta('task-manifest.json', taskManifest, digest),
+      pageFacts: artifactMeta('page-facts.json', pageFacts, digest),
+      fieldRegistry: artifactMeta('field-registry.json', fieldRegistry, digest),
+      contentRegistry: artifactMeta('content-registry.json', contentRegistry, digest),
+    },
+    contractCopies,
+  };
+
+  const bundleHash = digest(canonicalJsonStringify(manifestWithoutHash));
+  return { manifest: { ...manifestWithoutHash, bundleHash }, files };
+}
+
+export function validateContractPackageManifest(
+  manifest: ContractPackageManifest,
+  files: Record<string, unknown>,
+  digest: DigestFn
+): ContractPackageValidationResult {
+  const errors: string[] = [];
+
+  if (manifest.schemaVersion !== HCI_DECLARATION_PACKAGE_SCHEMA_VERSION) {
+    errors.push(
+      `不支持的 schemaVersion "${manifest.schemaVersion}"；当前支持 ${HCI_DECLARATION_PACKAGE_SCHEMA_VERSION}`
+    );
+    return { ok: false, errors };
+  }
+
+  const artifactEntries = Object.entries(manifest.artifacts) as Array<
+    [string, ContractPackageArtifactMeta]
+  >;
+  artifactEntries.forEach(([name, meta]) => {
+    const content = files[meta.fileName];
+    if (content === undefined) {
+      errors.push(`产物 ${name}（${meta.fileName}）缺失`);
+      return;
+    }
+    const actualHash = digest(canonicalJsonStringify(content));
+    if (actualHash !== meta.contentHash) {
+      errors.push(
+        `产物 ${name}（${meta.fileName}）内容 hash 不一致：期望 ${meta.contentHash}，实际 ${actualHash}`
+      );
+    }
+  });
+
+  const { bundleHash: _bundle, ...manifestPreImage } = manifest;
+  const actualBundleHash = digest(canonicalJsonStringify(manifestPreImage));
+  if (actualBundleHash !== manifest.bundleHash) {
+    errors.push(
+      `bundleHash 不一致：期望 ${manifest.bundleHash}，实际 ${actualBundleHash}`
+    );
+  }
+
+  return { ok: errors.length === 0, errors };
+}
+
+/**
+ * 同版本内容漂移检查（AC05 负例）：声明身份（schemaVersion/moduleId/
+ * declarationVersion）相同而任一产物内容 hash 或合同 hash 不同 → 拒绝。
+ */
+export function assertNoSameVersionContentDrift(
+  existing: ContractPackageManifest,
+  incoming: ContractPackageManifest
+): void {
+  const sameIdentity =
+    existing.schemaVersion === incoming.schemaVersion &&
+    existing.moduleId === incoming.moduleId &&
+    existing.declarationVersion === incoming.declarationVersion;
+  if (!sameIdentity) {
+    return;
+  }
+
+  const drifted: string[] = [];
+  const existingArtifacts = existing.artifacts as Record<string, ContractPackageArtifactMeta>;
+  const incomingArtifacts = incoming.artifacts as Record<string, ContractPackageArtifactMeta>;
+  Object.keys(existingArtifacts).forEach(name => {
+    if (existingArtifacts[name].contentHash !== incomingArtifacts[name]?.contentHash) {
+      drifted.push(name);
+    }
+  });
+  Object.keys(existing.contractCopies).forEach(fileName => {
+    if (existing.contractCopies[fileName] !== incoming.contractCopies[fileName]) {
+      drifted.push(`contract:${fileName}`);
+    }
+  });
+
+  if (drifted.length > 0) {
+    throw new Error(
+      `同版本不同内容（content drift）：moduleId=${existing.moduleId} declarationVersion=${existing.declarationVersion} 的产物 ${drifted.join(
+        ', '
+      )} 与既有版本不一致；声明内容变化必须升版 declarationVersion 后重新导出`
+    );
+  }
+}
