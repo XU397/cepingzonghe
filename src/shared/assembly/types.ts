@@ -1,0 +1,149 @@
+/**
+ * HCI 声明式任务组装模型（HCI-CP-01）。
+ *
+ * 本文件是"组件声明 + 任务组装声明"的唯一维护源类型定义：
+ * - 组件声明描述公共交互能力的身份、配置、事件与采集边界；
+ * - 任务组装声明引用组件实例、素材、字段/答案绑定与页面事实；
+ * - 目录、页面事实、field/content registry 与合同包均从同一声明导出。
+ *
+ * 约束（承接需求 2026-10-07-hci-submodule-standardization-refactor spec 第一节）：
+ * - 实例身份在页面内唯一，事件和答案可定位到实例；
+ * - 稳定逻辑 pageId 与提交页码（pageNum）是不同概念，页码由 mapping/helper 生成；
+ * - 组件不携带任务计算模型，主题内容进入声明配置而非组件实现。
+ */
+
+export type InteractiveComponentKind =
+  | 'content'
+  | 'single_choice'
+  | 'multi_choice'
+  | 'text_input';
+
+export type TraceEventActor = 'student' | 'system';
+
+export interface ComponentEventCapability {
+  /** L2 事件类型（来自共同 L2 合同的事件集） */
+  eventType: string;
+  /** 何时机采（可读说明，供白盒目录展示） */
+  whenToEmit: string;
+  /** 事件归属：学生操作或系统呈现 */
+  actor: TraceEventActor;
+  /** value 结构的可读描述（字段名 → 含义） */
+  valueShape?: Record<string, string>;
+}
+
+export interface ComponentDeclaration {
+  /** 稳定组件 ID，如 hci.text.input */
+  componentId: string;
+  componentKind: InteractiveComponentKind;
+  /** 组件声明自身版本（语义化版本） */
+  version: string;
+  displayName: string;
+  /** 同源可读说明：白盒目录正文来源 */
+  description: string;
+  /** 支持的配置键 */
+  configKeys: string[];
+  /** 值与事件结构的可读说明 */
+  valueStructure: string;
+  /** 组件可发出的事件与采集边界说明 */
+  events: ComponentEventCapability[];
+  /** 采集边界（合并粒度、收尾时机、禁止逐字/逐帧等） */
+  collectionBoundary: string;
+}
+
+export interface ChoiceOptionDeclaration {
+  /** 稳定选项 ID（进入 field/content registry，不随文案变化） */
+  optionId: string;
+  /** 展示文案（主题内容，随任务声明版本化） */
+  label: string;
+}
+
+export interface ContentBlockPayload {
+  title?: string;
+  body: string;
+  /** 引用的素材（图片/图表等），进入页面事实 materials */
+  materials?: string[];
+}
+
+export interface InstanceDeclaration {
+  /** 页内唯一实例 ID；事件与答案按它定位 */
+  instanceId: string;
+  /** 引用的组件声明 */
+  componentId: string;
+  /** 页内唯一稳定字段 ID（进入任务 field registry 与 trace field_id） */
+  fieldId: string;
+  /** 答案绑定：完整题干文本（answerList targetElement 来源） */
+  questionText?: string;
+  required?: boolean;
+  /** content 组件内容 */
+  content?: ContentBlockPayload;
+  /** 选择类组件选项 */
+  options?: ChoiceOptionDeclaration[];
+  /** 文本组件占位提示 */
+  placeholder?: string;
+  /** 文本输入初始值（恢复场景用，默认空） */
+  initialText?: string;
+}
+
+export type PageFactKind =
+  | 'material'
+  | 'actionable_object'
+  | 'constraint'
+  | 'system_feedback';
+
+export interface PageFactEntry {
+  kind: PageFactKind;
+  /** 页内唯一事实 ID */
+  id: string;
+  /** 事实描述（人可读，不填造事实时由声明缺失体现） */
+  description: string;
+  /** 事实来源实例（可追溯） */
+  sourceInstanceId?: string;
+}
+
+export interface PageDeclaration {
+  /** 稳定逻辑页 ID；必须与提交页码（如 1.01）区分，禁止使用页码形态 */
+  pageId: string;
+  /** 任务族内声明的页面类型（科学探究 13 页族必须沿用 KB canonical 8 种 page_type） */
+  pageType: string;
+  /** 任务内逻辑顺序（从 1 起、唯一且递增） */
+  order: number;
+  title: string;
+  instances: InstanceDeclaration[];
+  facts: PageFactEntry[];
+}
+
+export type ContractRelationship = 'inherits' | 'extends' | 'consumes';
+
+export interface ContractReference {
+  contractId: string;
+  version: string;
+  relationship: ContractRelationship;
+}
+
+export interface TaskDeclarationSource {
+  repo: string;
+  /** 声明文件在仓库内的路径（来源可追溯） */
+  path: string;
+}
+
+export interface TaskDeclaration {
+  /** 稳定模块 ID */
+  moduleId: string;
+  moduleName: string;
+  /** 声明内容版本（内容变化必须升版） */
+  declarationVersion: string;
+  /** 任务族标识（决定绑定的 page_type 集与规则边界） */
+  taskFamily: string;
+  pages: PageDeclaration[];
+  /** 绑定的 L2 合同（至少一条） */
+  contractRefs: ContractReference[];
+  source: TaskDeclarationSource;
+}
+
+export interface DeclarationValidationResult {
+  ok: boolean;
+  errors: string[];
+}
+
+/** 形如 "1.01"/"2.10" 的提交页码形态，逻辑 pageId 不得使用 */
+export const SUBMISSION_PAGE_NUMBER_PATTERN = /^\d+\.\d{2}$/;

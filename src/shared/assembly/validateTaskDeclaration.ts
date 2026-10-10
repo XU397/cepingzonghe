@@ -1,0 +1,205 @@
+import {
+  SUBMISSION_PAGE_NUMBER_PATTERN,
+  type ComponentDeclaration,
+  type InstanceDeclaration,
+  type PageDeclaration,
+  type TaskDeclaration,
+  type DeclarationValidationResult,
+} from './types';
+
+const isNonEmptyString = (value: unknown): value is string =>
+  typeof value === 'string' && value.trim().length > 0;
+
+const collectInstanceErrors = (
+  page: PageDeclaration,
+  instance: InstanceDeclaration,
+  componentById: Map<string, ComponentDeclaration>,
+  errors: string[]
+) => {
+  if (!isNonEmptyString(instance.instanceId)) {
+    errors.push(`page "${page.pageId}" 含空 instanceId`);
+  }
+  if (!isNonEmptyString(instance.fieldId)) {
+    errors.push(
+      `page "${page.pageId}" 实例 "${instance.instanceId}" 缺少稳定 fieldId`
+    );
+  }
+
+  const component = componentById.get(instance.componentId);
+  if (!component) {
+    errors.push(
+      `page "${page.pageId}" 实例 "${instance.instanceId}" 引用了未注册组件 "${instance.componentId}"`
+    );
+    return;
+  }
+
+  const answerProducing =
+    component.componentKind === 'single_choice' ||
+    component.componentKind === 'multi_choice' ||
+    component.componentKind === 'text_input';
+  if (instance.required && answerProducing && !isNonEmptyString(instance.questionText)) {
+    errors.push(
+      `page "${page.pageId}" 实例 "${instance.instanceId}" 为必答组件但缺少 questionText 答案绑定`
+    );
+  }
+
+  if (component.componentKind === 'single_choice') {
+    const options = instance.options || [];
+    if (options.length < 2) {
+      errors.push(
+        `page "${page.pageId}" 实例 "${instance.instanceId}" 为 single_choice，至少需要两个 options`
+      );
+    }
+  }
+  if (
+    (component.componentKind === 'single_choice' ||
+      component.componentKind === 'multi_choice') &&
+    (instance.options || []).length > 0
+  ) {
+    const optionIds = new Set<string>();
+    (instance.options || []).forEach(option => {
+      if (!isNonEmptyString(option.optionId)) {
+        errors.push(
+          `page "${page.pageId}" 实例 "${instance.instanceId}" 含空 optionId`
+        );
+        return;
+      }
+      if (optionIds.has(option.optionId)) {
+        errors.push(
+          `page "${page.pageId}" 实例 "${instance.instanceId}" 的 optionId "${option.optionId}" 重复`
+        );
+      }
+      optionIds.add(option.optionId);
+    });
+  }
+  if (component.componentKind === 'content') {
+    if (!instance.content || !isNonEmptyString(instance.content.body)) {
+      errors.push(
+        `page "${page.pageId}" 实例 "${instance.instanceId}" 为 content 组件但缺少 content.body`
+      );
+    }
+  }
+};
+
+const collectPageErrors = (
+  page: PageDeclaration,
+  componentById: Map<string, ComponentDeclaration>,
+  errors: string[]
+) => {
+  if (!isNonEmptyString(page.pageId)) {
+    errors.push('存在空 pageId');
+  } else if (SUBMISSION_PAGE_NUMBER_PATTERN.test(page.pageId)) {
+    errors.push(
+      `pageId "${page.pageId}" 使用了提交页码形态；稳定逻辑页 ID 必须与提交页码（mapping/helper 生成）区分`
+    );
+  }
+  if (!isNonEmptyString(page.pageType)) {
+    errors.push(`page "${page.pageId}" 缺少 pageType`);
+  }
+  if (!isNonEmptyString(page.title)) {
+    errors.push(`page "${page.pageId}" 缺少 title`);
+  }
+
+  const instanceIds = new Set<string>();
+  const fieldIds = new Set<string>();
+  (page.instances || []).forEach(instance => {
+    if (isNonEmptyString(instance.instanceId)) {
+      if (instanceIds.has(instance.instanceId)) {
+        errors.push(
+          `page "${page.pageId}" 的 instanceId "${instance.instanceId}" 重复`
+        );
+      }
+      instanceIds.add(instance.instanceId);
+    }
+    if (isNonEmptyString(instance.fieldId)) {
+      if (fieldIds.has(instance.fieldId)) {
+        errors.push(
+          `page "${page.pageId}" 的 fieldId "${instance.fieldId}" 重复`
+        );
+      }
+      fieldIds.add(instance.fieldId);
+    }
+    collectInstanceErrors(page, instance, componentById, errors);
+  });
+
+  const factIds = new Set<string>();
+  (page.facts || []).forEach(fact => {
+    if (!isNonEmptyString(fact.id)) {
+      errors.push(`page "${page.pageId}" 含空 fact id`);
+      return;
+    }
+    if (factIds.has(fact.id)) {
+      errors.push(`page "${page.pageId}" 的事实 id "${fact.id}" 重复`);
+    }
+    factIds.add(fact.id);
+  });
+};
+
+/**
+ * 校验任务组装声明的结构完整性。
+ *
+ * 覆盖：模块身份、页面身份与顺序、逻辑页 ID 与提交页码区分、
+ * 页内实例/字段/选项唯一性、组件引用存在性、必答绑定与 content 语义。
+ */
+export function validateTaskDeclaration(
+  task: TaskDeclaration,
+  components: ComponentDeclaration[]
+): DeclarationValidationResult {
+  const errors: string[] = [];
+  const componentById = new Map(
+    (components || []).map(component => [component.componentId, component])
+  );
+
+  if (!isNonEmptyString(task.moduleId)) {
+    errors.push('任务声明缺少 moduleId');
+  }
+  if (!isNonEmptyString(task.declarationVersion)) {
+    errors.push('任务声明缺少 declarationVersion');
+  }
+  if (!isNonEmptyString(task.taskFamily)) {
+    errors.push('任务声明缺少 taskFamily');
+  }
+  if (!Array.isArray(task.pages) || task.pages.length === 0) {
+    errors.push('任务声明 pages 不能为空');
+    return { ok: false, errors };
+  }
+  if (!Array.isArray(task.contractRefs) || task.contractRefs.length === 0) {
+    errors.push('任务声明必须声明至少一条 contractRefs（绑定的 L2 合同）');
+  }
+  if (!task.source || !isNonEmptyString(task.source.repo) || !isNonEmptyString(task.source.path)) {
+    errors.push('任务声明缺少 source 来源信息（repo/path）');
+  }
+
+  const pageIds = new Set<string>();
+  const orders: number[] = [];
+  task.pages.forEach(page => {
+    if (isNonEmptyString(page.pageId)) {
+      if (pageIds.has(page.pageId)) {
+        errors.push(`pageId "${page.pageId}" 重复`);
+      }
+      pageIds.add(page.pageId);
+    }
+    if (typeof page.order === 'number' && Number.isInteger(page.order)) {
+      orders.push(page.order);
+    } else {
+      errors.push(`page "${page.pageId}" 的 order 必须是整数`);
+    }
+    collectPageErrors(page, componentById, errors);
+  });
+
+  const sortedOrders = [...orders].sort((a, b) => a - b);
+  const hasDuplicateOrder = sortedOrders.some((order, index) => order === sortedOrders[index + 1]);
+  const hasNonPositiveOrder = sortedOrders.some(order => order < 1);
+  const hasOrderGap = sortedOrders.some((order, index) => index > 0 && order !== sortedOrders[index - 1] + 1);
+  if (hasDuplicateOrder) {
+    errors.push('任务声明存在重复的页面 order');
+  }
+  if (hasNonPositiveOrder) {
+    errors.push('任务声明页面 order 必须从 1 开始');
+  }
+  if (!hasDuplicateOrder && hasOrderGap) {
+    errors.push('任务声明页面 order 必须连续递增');
+  }
+
+  return { ok: errors.length === 0, errors };
+}
