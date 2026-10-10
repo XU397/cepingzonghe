@@ -1,154 +1,67 @@
-import { useEffect, useMemo, useState } from 'react';
-import EventTypes from '@shared/services/submission/eventTypes.js';
-import TrainRouteMap from '../components/TrainRouteMap';
-import { ROUTES } from '../constants/routeData';
+import { useEffect } from 'react';
+import { getDeclarationPage } from '../declaration';
 import { useG4Context } from '../context/G4Context';
-import useG4Navigation from '../hooks/useG4Navigation';
+import { useG4TracePageStart } from '../trace/useG4TracePageStart';
+import { G4AssemblyProvider, DeclarativeSlot } from '../declarative/G4AssemblyPage';
 import styles from './Page05_RouteAnalysis.module.css';
 
-const isPositiveNumber = value => {
-  const text = String(value ?? '').trim();
-  if (!text) return false;
-  const parsed = Number(text);
-  return Number.isFinite(parsed) && parsed > 0;
-};
+/**
+ * 出发站交互（HCI-CP-08 声明式骨架，逻辑页 5 / 提交页码 1.05）。
+ *
+ * - 地图路线选择/里程填写 = 声明实例 inst_route_map_analysis（共享地图
+ *   组件 hci.map.route：路线查看 SELECT_ANSWER 改选链、里程输入 TEXT_*；
+ *   站点/路线/分段里程/全程里程为任务材料，mileageEditable 仅路线 1/5）；
+ * - 页面说明两段唯一源自声明（page5_instruction，'|' 分节）；
+ * - 必答规则：路线1/路线5 里程均为正数（Frame 层统一拦截，blocked 提示
+ *   保留旧文案分支：空→"请填写…"；非正→"有效数字"）；
+ * - 迁移披露：共享地图的火车图标为静态展示（旧行进动画为纯视觉）；
+ *   里程输入为共享文本采集链（合并粒度/收尾），旧的逐 keystroke
+ *   input_change 事件不再产生。
+ */
+function instructionSectionsFromDeclaration() {
+  const page = getDeclarationPage('route-analysis');
+  const body =
+    page?.instances.find(instance => instance.fieldId === 'page5_instruction')?.content?.body || '';
+  const sections = body.split('|');
+  return [sections[0] || '', sections[1] || ''];
+}
 
 function Page05_RouteAnalysis() {
-  const { state, updateRouteInput, logOperation, collectAnswer, flowContext } = useG4Context();
-  const { handleNextPage, subPageNum } = useG4Navigation();
-  const initialRouteId = useMemo(() => ROUTES[0]?.id || 1, []);
-  const [selectedRouteId, setSelectedRouteId] = useState(initialRouteId);
-  const [validationError, setValidationError] = useState('');
+  const { state, pageNumber, flowContext } = useG4Context();
+  const [leadParagraph, instructionParagraph] = instructionSectionsFromDeclaration();
 
   useEffect(() => {
-    logOperation({
-      targetElement: 'page_route_analysis',
-      eventType: EventTypes.PAGE_ENTER,
-      value: 'Page_05_出发站交互',
-    });
-  }, [logOperation]);
-
-  useEffect(() => {
-    if (flowContext?.updateModuleProgress && subPageNum) {
-      flowContext.updateModuleProgress(String(subPageNum));
+    if (flowContext?.updateModuleProgress && state.currentPageNum) {
+      flowContext.updateModuleProgress(String(state.currentPageNum));
     }
-  }, [flowContext, subPageNum]);
+  }, [flowContext, state.currentPageNum]);
 
-  const handleRouteSelect = routeId => {
-    setSelectedRouteId(routeId);
-    logOperation({
-      targetElement: 'route_button',
-      eventType: EventTypes.CLICK,
-      value: `route_${routeId}`,
-    });
-  };
-
-  const handleInputChange = (routeId, event) => {
-    const value = event.target.value;
-    updateRouteInput(routeId, value);
-    if (validationError) {
-      setValidationError('');
-    }
-    logOperation({
-      targetElement: `${routeId}_input`,
-      eventType: EventTypes.INPUT_CHANGE,
-      value,
-    });
-  };
-
-  const route1Value = state.routeInputs?.route1 ?? '';
-  const route5Value = state.routeInputs?.route5 ?? '';
-  const canProceed = isPositiveNumber(route1Value) && isPositiveNumber(route5Value);
-
-  const handleNext = async () => {
-    const validRoute1 = isPositiveNumber(route1Value);
-    const validRoute5 = isPositiveNumber(route5Value);
-    if (!validRoute1 || !validRoute5) {
-      const route1Empty = String(route1Value ?? '').trim().length === 0;
-      const route5Empty = String(route5Value ?? '').trim().length === 0;
-      setValidationError(
-        route1Empty || route5Empty ? '请填写线路1、线路5里程' : '请输入线路1、线路5的有效数字里程'
-      );
-      logOperation({
-        targetElement: 'next_button',
-        eventType: EventTypes.CLICK_BLOCKED,
-        value: 'route_inputs_invalid',
-      });
-      return;
-    }
-
-    setValidationError('');
-
-    collectAnswer({ targetElement: 'route1_total', value: String(route1Value).trim() });
-    collectAnswer({ targetElement: 'route5_total', value: String(route5Value).trim() });
-
-    logOperation({
-      targetElement: 'next_button',
-      eventType: EventTypes.NEXT_CLICK,
-      value: 'route_analysis_next',
-    });
-    logOperation({
-      targetElement: 'page_route_analysis',
-      eventType: EventTypes.PAGE_EXIT,
-      value: 'Page_05_出发站交互',
-    });
-
-    await handleNextPage({
-      validate: () => canProceed,
-      nextPageId: 'station-recommendation',
-    });
-  };
+  const traceLogger = useG4TracePageStart({
+    pageId: 'route-analysis',
+    pageNumber,
+    flowContext,
+  });
 
   return (
-    <div className={styles.page}>
-      <div className={styles.header}>
-        <div className={styles.titleRow}>
-          <span className={styles.badge}>4</span>
-          <h1 className={styles.title}>出发站交互</h1>
+    <G4AssemblyProvider pageId="route-analysis" traceLogger={traceLogger}>
+      <div className={styles.page}>
+        <div className={styles.header}>
+          <div className={styles.titleRow}>
+            <span className={styles.badge}>4</span>
+            <h1 className={styles.title}>出发站交互</h1>
+          </div>
+          <p className={styles.description}>{leadParagraph}</p>
+          <p className={styles.description}>{instructionParagraph}</p>
         </div>
-        <p className={styles.description}>
-          买火车票首先要考虑出发站。小明家附近有2个火车站：南充站和南充北站。
-        </p>
-        <p className={styles.description}>
-          小明家到这2个火车站共有5条路线。请依次点击左下图【路线】按钮，查看这5条路线，计算【路线1】和【路线5】的路程，并将结果填在右侧表格相应的空格内。
-        </p>
-      </div>
 
-      <div className={styles.content}>
-        <TrainRouteMap
-          selectedRouteId={selectedRouteId}
-          onRouteSelect={handleRouteSelect}
-          route1Value={route1Value}
-          route5Value={route5Value}
-          onInputChange={handleInputChange}
-        />
-        {validationError && (
-          <p className={styles.inlineError} role="alert" data-testid="route-analysis-error">
-            {validationError}
-          </p>
-        )}
+        <div className={styles.content}>
+          <DeclarativeSlot
+            pageId="route-analysis"
+            instanceId="inst_route_map_analysis"
+          />
+        </div>
       </div>
-
-      <button
-        type="button"
-        style={{
-          position: 'absolute',
-          width: 1,
-          height: 1,
-          padding: 0,
-          margin: 0,
-          opacity: 0,
-          pointerEvents: 'none',
-          border: 0,
-        }}
-        tabIndex={-1}
-        onClick={handleNext}
-        data-testid="next-button"
-        aria-hidden="true"
-      >
-        下一页
-      </button>
-    </div>
+    </G4AssemblyProvider>
   );
 }
 

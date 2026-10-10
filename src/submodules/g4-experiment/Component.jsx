@@ -1,7 +1,17 @@
 /**
  * 4年级火车购票实验子模块主组件
  *
- * 使用 AssessmentPageFrame 统一框架接入
+ * HCI-CP-08 部分迁移形态：逻辑页 1-6 接入声明式骨架（页 1 注意事项
+ * legacy 提交、正文声明同源；页 2-6 声明式骨架 + L2 trace 提交），页
+ * 7-12 保留旧 PageRouter 实现与 legacy 提交（接缝：同一 G4Context 页
+ * 路由，6→7 过渡无向后导航/新计时规则）。
+ *
+ * 提交管线按页分流（蜂蜜 Component 先例）：
+ * - L2 页（2-6）：lifecycleMode='l2-trace' + 任务级校验器
+ *   （createTaskTraceValidator，registry 从 declaration 同源构建）；
+ *   onNext 走 START_PAGE/SUBMIT_ATTEMPT(emit:false) 合并 → markOverride；
+ * - legacy 页（1、7-12）：usePageSubmission legacy 模式原样（生命周期
+ *   补齐/flow_context/validateMarkObject）。
  */
 
 import { useCallback, useEffect, useMemo } from 'react';
@@ -11,6 +21,14 @@ import {
   buildPageDesc,
   collectAnswers as collectAnswersFromConfig,
 } from '@shared/services/submission/submoduleAdapter';
+import { createTaskTraceValidator } from '@shared/assembly/runtime/createTaskTraceValidator';
+import { useG4TraceLogger } from './trace/useG4TraceLogger';
+import { TraceCaptureProvider } from './trace/traceCaptureContext';
+import {
+  g4FieldRegistry,
+  g4ContentRegistry,
+  G4_SCHEMA_VERSION_LITERAL,
+} from './trace/taskRegistries';
 import { G4Provider, useG4Context } from './context/G4Context';
 import { PageRouter } from './PageRouter';
 import {
@@ -21,18 +39,117 @@ import {
   getStepIndex,
   getSubPageNumByPageId,
   getTotalSteps,
+  getTracePageConfigByLegacyPageId,
 } from './mapping';
 
 const DISPLAY_NAME = '4年级火车购票-交互';
 
-function G4ExperimentFrame({ userContext, flowContext }) {
-  const { state, navigateToPage, clearOperations, pageNumber, subPageNum, validateCurrentPage } =
-    useG4Context();
+/**
+ * 任务级 L2 校验器（registry 从 g4 任务声明同源构建——与 banana/honey/
+ * 蒸馒头各自的 registry 互不混用；页 7-12 迁移后由 CP-09/10 在同一
+ * 声明上补实例，registry 随之扩展并升版）。
+ */
+const g4TaskTraceValidator = createTaskTraceValidator({
+  fieldRegistry: g4FieldRegistry,
+  contentRegistry: g4ContentRegistry,
+  schemaVersionLiteral: G4_SCHEMA_VERSION_LITERAL,
+});
+
+const createSubmitAttemptId = () =>
+  `submit_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+const isRecordValue = value =>
+  Boolean(value && typeof value === 'object' && !Array.isArray(value));
+
+/** blocked missing 键（G4Context getCurrentMissingFields）→ L2 fieldId */
+const L2_MISSING_FIELD_BY_KEY = {
+  问题输入框: 'input_question_1',
+  选中因素: 'factor_selection',
+  路线1路程: 'route_map_analysis__mileage_route_1',
+  路线5路程: 'route_map_analysis__mileage_route_5',
+  推荐出发站: 'station_selection',
+  推荐理由: 'station_reason',
+};
+
+const mapMissingFieldsForL2 = missing =>
+  (missing || [])
+    .map(key => L2_MISSING_FIELD_BY_KEY[key])
+    .filter(Boolean);
+
+/** L2 页 blocked 提示文案（页 5/6 保留旧文案分支；页 3/4 为缺陷修复配套新增提示） */
+const buildL2BlockedMessage = (pageId, state) => {
+  if (pageId === 'route-analysis') {
+    const route1Empty = String(state.routeInputs?.route1 ?? '').trim().length === 0;
+    const route5Empty = String(state.routeInputs?.route5 ?? '').trim().length === 0;
+    return route1Empty || route5Empty
+      ? '请填写线路1、线路5里程'
+      : '请输入线路1、线路5的有效数字里程';
+  }
+  if (pageId === 'station-recommendation') {
+    const hasStation = Boolean(state.selectedStation);
+    const hasReason = String(state.stationReason || '').trim().length > 0;
+    if (!hasStation && !hasReason) return '请先选择推荐出发站，并填写推荐理由。';
+    if (!hasStation) return '请先选择推荐出发站。';
+    return '请先填写推荐理由。';
+  }
+  if (pageId === 'problem-identification') {
+    return '请先回答科学问题';
+  }
+  if (pageId === 'factor-analysis') {
+    return '请至少选择一个购票需要考虑的因素';
+  }
+  return '请完成当前页面必填项';
+};
+
+const withSequentialOperationCodes = operations =>
+  operations.map((operation, index) => ({
+    ...operation,
+    code: index + 1,
+  }));
+
+/** START_PAGE 事件的 metadata 补 flow_context（蜂蜜同款） */
+const withStartPageFlowContext = (operation, tracePageConfig, traceFlowContext) => {
+  if (
+    !tracePageConfig ||
+    !traceFlowContext ||
+    operation.eventType !== 'START_PAGE' ||
+    !isRecordValue(operation.value)
+  ) {
+    return operation;
+  }
+  return {
+    ...operation,
+    value: {
+      ...operation.value,
+      metadata: {
+        ...(isRecordValue(operation.value.metadata) ? operation.value.metadata : {}),
+        flow_context: traceFlowContext,
+      },
+    },
+  };
+};
+
+function G4ExperimentFrame({ userContext, flowContext, traceCaptureHarness }) {
+  const {
+    state,
+    navigateToPage,
+    clearOperations,
+    collectAnswer,
+    pageNumber,
+    subPageNum,
+    validateCurrentPage,
+    getCurrentMissingFields,
+    flushTraceCollectors,
+    validationError,
+    setValidationError,
+  } = useG4Context();
 
   const currentPageId = state.currentPageId;
   const stepIndex = getStepIndex(currentPageId);
   const totalSteps = getTotalSteps();
   const navigationMode = getNavigationMode(currentPageId);
+  const tracePageConfig = getTracePageConfigByLegacyPageId(currentPageId);
+  const isL2TracePage = Boolean(tracePageConfig);
 
   const collectedAnswerSource = useMemo(
     () =>
@@ -131,14 +248,88 @@ function G4ExperimentFrame({ userContext, flowContext }) {
     [flowContext?.flowId, flowContext?.stepIndex, flowContext?.submoduleId, pageTitle]
   );
 
-  const pageMeta = useMemo(
-    () => ({
-      pageId: currentPageId,
+  const traceFlowContext = useMemo(
+    () =>
+      flowContext
+        ? {
+            flowId: flowContext.flowId,
+            submoduleId: flowContext.submoduleId,
+            stepIndex: flowContext.stepIndex,
+            moduleName: DISPLAY_NAME,
+            pageId: currentPageId,
+          }
+        : null,
+    [
+      currentPageId,
+      flowContext?.flowId,
+      flowContext?.stepIndex,
+      flowContext?.submoduleId,
+    ]
+  );
+
+  // Component 级 trace logger：handleFrameNext 的 blocked/success SUBMIT_ATTEMPT
+  // 与 START_PAGE 合并（emit:false）用；页面挂载 START_PAGE 由各页面
+  // useG4TracePageStart 发出（进 operations）。
+  const frameTraceLogger = useG4TraceLogger({
+    pageId: currentPageId,
+    pageNumber,
+    flowContext: traceFlowContext,
+    ...(traceCaptureHarness?.now ? { now: traceCaptureHarness.now } : {}),
+    ...(traceCaptureHarness?.idFactory ? { idFactory: traceCaptureHarness.idFactory } : {}),
+  });
+
+  /** L2 页提交操作：当前页 L2 事件（过滤+flow_context 注入+code 重排） */
+  const getL2OperationsForSubmission = useCallback(() => {
+    if (!tracePageConfig) {
+      return [];
+    }
+    return state.operations
+      .filter(operation => {
+        const value = operation?.value;
+        return (
+          isRecordValue(value) &&
+          typeof value.trace_id === 'string' &&
+          value.page_id === tracePageConfig.standardPageId
+        );
+      })
+      .map(operation => withStartPageFlowContext(operation, tracePageConfig, traceFlowContext));
+  }, [state.operations, traceFlowContext, tracePageConfig]);
+
+  /** L2 页提交 mark（flush 收尾 + L2 操作流 + 既有 answerList 管线） */
+  const buildL2SubmissionMark = useCallback(() => {
+    flushTraceCollectors();
+    let operations = getL2OperationsForSubmission();
+    // START_PAGE 兜底：极端时序（如挂载期超时先于页面 passive effect）下
+    // START_PAGE 尚未落账——校验器要求 mark 必含 START_PAGE，此处补系统
+    // 事件（emit:false，不重复入 operations）。与 handleFrameNext success
+    // 路径的合并逻辑同源。
+    const hasStartPage = operations.some(operation => operation.eventType === 'START_PAGE');
+    if (!hasStartPage && frameTraceLogger) {
+      const startPageOperation = frameTraceLogger.emit(
+        'START_PAGE',
+        {},
+        {
+          targetId: 'page',
+          targetType: 'page',
+          metadata: {
+            actor: 'system',
+            flow_context: traceFlowContext,
+          },
+          emit: false,
+        }
+      );
+      operations = [startPageOperation, ...operations];
+    }
+    return {
       pageNumber,
       pageDesc,
-    }),
-    [currentPageId, pageDesc, pageNumber]
-  );
+      operationList: withSequentialOperationCodes(operations),
+      answerList,
+      beginTime: formatTimestamp(new Date(state.pageBeginTime)),
+      endTime: formatTimestamp(new Date()),
+      imgList: [],
+    };
+  }, [answerList, flushTraceCollectors, frameTraceLogger, getL2OperationsForSubmission, pageDesc, pageNumber, state.pageBeginTime, traceFlowContext]);
 
   const submissionConfig = useMemo(() => {
     const getUserContext = () => {
@@ -152,15 +343,20 @@ function G4ExperimentFrame({ userContext, flowContext }) {
       };
     };
 
-    const buildMark = () => ({
-      pageNumber,
-      pageDesc,
-      operationList: state.operations,
-      answerList,
-      beginTime: formatTimestamp(new Date(state.pageBeginTime)),
-      endTime: formatTimestamp(new Date()),
-      imgList: [],
-    });
+    const buildMark = () => {
+      if (isL2TracePage) {
+        return buildL2SubmissionMark();
+      }
+      return {
+        pageNumber,
+        pageDesc,
+        operationList: state.operations,
+        answerList,
+        beginTime: formatTimestamp(new Date(state.pageBeginTime)),
+        endTime: formatTimestamp(new Date()),
+        imgList: [],
+      };
+    };
 
     const getFlowContext = flowContext?.flowId
       ? () => ({
@@ -176,12 +372,18 @@ function G4ExperimentFrame({ userContext, flowContext }) {
       getUserContext,
       buildMark,
       getFlowContext,
+      // L2 页走任务级校验器（含超时 submitOnTimeout 通道）；legacy 页
+      // 保持 legacy 校验（validateMarkObject）
+      lifecycleMode: isL2TracePage ? 'l2-trace' : 'legacy',
+      ...(isL2TracePage ? { traceValidator: g4TaskTraceValidator } : {}),
       allowProceedOnFailureInDev: true,
     };
   }, [
     answerList,
+    buildL2SubmissionMark,
     currentPageId,
     flowContext,
+    isL2TracePage,
     pageDesc,
     pageNumber,
     state.operations,
@@ -208,7 +410,89 @@ function G4ExperimentFrame({ userContext, flowContext }) {
   }, [currentPageId, flowContext, navigateToPage]);
 
   const handleFrameNext = useCallback(
-    async ({ defaultSubmit }) => {
+    async ({ defaultSubmit, submit }) => {
+      if (isL2TracePage && tracePageConfig && frameTraceLogger) {
+        // L2 页（逻辑页 2-6）：Frame 层统一校验/提交（蜂蜜先例管线）
+        flushTraceCollectors();
+
+        if (!canProceed) {
+          const missing = getCurrentMissingFields();
+          setValidationError(buildL2BlockedMessage(currentPageId, state));
+          frameTraceLogger.submitAttempt({
+            validationStatus: 'blocked',
+            missingFields: mapMissingFieldsForL2(missing),
+            targetId: 'next_button',
+            submitTrigger: 'next_button',
+            // 合同 actor_convention：用户发起的提交尝试 actor=student
+            metadata: { actor: 'student' },
+          });
+          return false;
+        }
+
+        setValidationError('');
+        const startPageOperation = frameTraceLogger.emit(
+          'START_PAGE',
+          {},
+          {
+            targetId: 'page',
+            targetType: 'page',
+            metadata: {
+              actor: 'system',
+              flow_context: traceFlowContext,
+            },
+            emit: false,
+          }
+        );
+        const submitAttemptOperation = frameTraceLogger.emit(
+          'SUBMIT_ATTEMPT',
+          {
+            submit_attempt_id:
+              traceCaptureHarness?.idFactory?.submitAttemptId?.() ?? createSubmitAttemptId(),
+            validation_status: 'success',
+          },
+          {
+            targetId: 'next_button',
+            targetType: 'button',
+            metadata: {
+              missing_fields: [],
+              submit_trigger: 'next_button',
+              actor: 'student',
+            },
+            emit: false,
+          }
+        );
+        const baseMark = buildL2SubmissionMark();
+        // 保留此前的 blocked SUBMIT_ATTEMPT（操作链完整保留是设计行为）；
+        // 仅排除不应存在的 success 形态（由下方显式追加，防重复）
+        const l2Operations = baseMark.operationList.filter(
+          operation =>
+            !(
+              operation.eventType === 'SUBMIT_ATTEMPT' &&
+              operation.value?.validation_status === 'success' &&
+              operation.value?.target_id === 'next_button'
+            )
+        );
+        const hasStartPage = l2Operations.some(operation => operation.eventType === 'START_PAGE');
+        const operationList = withSequentialOperationCodes([
+          ...(!hasStartPage ? [startPageOperation] : []),
+          ...l2Operations,
+          submitAttemptOperation,
+        ]);
+        const ok = await submit({
+          markOverride: {
+            ...baseMark,
+            operationList,
+          },
+        });
+        if (!ok) {
+          return false;
+        }
+        clearOperations();
+        goToNextPage();
+        return true;
+      }
+
+      // legacy 页（注意事项 + 页 7-12）：原管线
       if (!canProceed) {
         const pageNextButton = document.querySelector('[data-testid="next-button"]');
         if (pageNextButton) {
@@ -228,7 +512,22 @@ function G4ExperimentFrame({ userContext, flowContext }) {
       goToNextPage();
       return true;
     },
-    [canProceed, clearOperations, goToNextPage]
+    [
+      buildL2SubmissionMark,
+      canProceed,
+      clearOperations,
+      currentPageId,
+      frameTraceLogger,
+      flushTraceCollectors,
+      getCurrentMissingFields,
+      goToNextPage,
+      isL2TracePage,
+      setValidationError,
+      state,
+      traceCaptureHarness,
+      traceFlowContext,
+      tracePageConfig,
+    ]
   );
 
   const timerScope = useMemo(() => {
@@ -245,6 +544,15 @@ function G4ExperimentFrame({ userContext, flowContext }) {
   }, [flowContext]);
 
   const showTimer = navigationMode !== 'hidden';
+
+  const pageMeta = useMemo(
+    () => ({
+      pageId: currentPageId,
+      pageNumber,
+      pageDesc,
+    }),
+    [currentPageId, pageDesc, pageNumber]
+  );
 
   return (
     <AssessmentPageFrame
@@ -264,13 +572,20 @@ function G4ExperimentFrame({ userContext, flowContext }) {
       timerOnTimeout={handleTimerTimeout}
       pageMeta={pageMeta}
       nextButtonProps={{ 'data-testid': 'frame-next-button' }}
+      footerSlot={
+        isL2TracePage && validationError ? (
+          <div style={{ color: '#d32f2f' }} data-testid="g4-l2-validation-error">
+            {validationError}
+          </div>
+        ) : null
+      }
     >
       <PageRouter />
     </AssessmentPageFrame>
   );
 }
 
-export function G4ExperimentComponent({ userContext, initialPageId, options, flowContext }) {
+export function G4ExperimentComponent({ userContext, initialPageId, options, flowContext, traceCaptureHarness }) {
   const resolvedFlowContext = flowContext || options?.flowContext;
 
   return (
@@ -279,7 +594,13 @@ export function G4ExperimentComponent({ userContext, initialPageId, options, flo
       userContext={userContext}
       flowContext={resolvedFlowContext}
     >
-      <G4ExperimentFrame userContext={userContext} flowContext={resolvedFlowContext} />
+      <TraceCaptureProvider value={traceCaptureHarness ?? null}>
+        <G4ExperimentFrame
+          userContext={userContext}
+          flowContext={resolvedFlowContext}
+          traceCaptureHarness={traceCaptureHarness ?? null}
+        />
+      </TraceCaptureProvider>
     </G4Provider>
   );
 }

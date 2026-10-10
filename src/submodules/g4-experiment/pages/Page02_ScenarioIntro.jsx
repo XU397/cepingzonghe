@@ -1,53 +1,44 @@
 import { useEffect } from 'react';
-import EventTypes from '@shared/services/submission/eventTypes.js';
 import { useG4Context } from '../context/G4Context';
-import useG4Navigation from '../hooks/useG4Navigation';
+import { useG4TracePageStart } from '../trace/useG4TracePageStart';
+import { G4AssemblyProvider, DeclarationInstructionText } from '../declarative/G4AssemblyPage';
 import styles from './Page02_ScenarioIntro.module.css';
 
-const SCENARIO_TEXT =
-  '小明一家住在四川省南充市。暑假快来了,住在成都的舅舅邀请小明一家到那里做客。请你帮小明一起规划出行方案吧!';
-
+/**
+ * 情景介绍（HCI-CP-08 声明式骨架，逻辑页 2 / 提交页码 1.02）。
+ *
+ * 正文唯一源自任务声明（scenario_content）；本页为自由推进页，无必答。
+ * 迁移披露：旧实现发 TIMER_START(global_timer) legacy 事件，任务计时器
+ * 实际由 Frame timerScope 统一承载，新骨架不再重复发该事件（采集边界
+ * 变化见票报告）。
+ */
 function Page02_ScenarioIntro() {
-  const { logOperation, flowContext } = useG4Context();
-  const { subPageNum } = useG4Navigation();
+  const { state, pageNumber, flowContext } = useG4Context();
 
   useEffect(() => {
-    logOperation({
-      targetElement: 'page_scenario_intro',
-      eventType: EventTypes.PAGE_ENTER,
-      value: 'Page_02_情景介绍',
-    });
-
-    return () => {
-      logOperation({
-        targetElement: 'page_scenario_intro',
-        eventType: EventTypes.PAGE_EXIT,
-        value: 'Page_02_情景介绍',
-      });
-    };
-  }, [logOperation]);
-
-  useEffect(() => {
-    if (flowContext?.updateModuleProgress && subPageNum) {
-      flowContext.updateModuleProgress(String(subPageNum));
+    if (flowContext?.updateModuleProgress && state.currentPageNum) {
+      flowContext.updateModuleProgress(String(state.currentPageNum));
     }
-    if (flowContext) {
-      logOperation({
-        targetElement: 'global_timer',
-        eventType: EventTypes.TIMER_START,
-        value: 'task_2400s',
-      });
-    }
-  }, [flowContext, logOperation, subPageNum]);
+  }, [flowContext, state.currentPageNum]);
+
+  const traceLogger = useG4TracePageStart({
+    pageId: 'scenario-intro',
+    pageNumber,
+    flowContext,
+  });
 
   return (
-    <div className={styles.introContainer}>
-      <div className={styles.introContent}>
-        <div className={styles.textBlock}>
-          <p className={styles.scenarioText}>{SCENARIO_TEXT}</p>
+    <G4AssemblyProvider pageId="scenario-intro" traceLogger={traceLogger}>
+      <div className={styles.introContainer}>
+        <div className={styles.introContent}>
+          <div className={styles.textBlock}>
+            <p className={styles.scenarioText}>
+              <DeclarationInstructionText pageId="scenario-intro" fieldId="scenario_content" />
+            </p>
+          </div>
         </div>
       </div>
-    </div>
+    </G4AssemblyProvider>
   );
 }
 

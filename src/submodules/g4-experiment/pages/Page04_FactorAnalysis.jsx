@@ -1,100 +1,68 @@
 import { useEffect } from 'react';
-import EventTypes from '@shared/services/submission/eventTypes.js';
-import factorOptions from '../constants/factorOptions';
+import { getDeclarationPage } from '../declaration';
 import { useG4Context } from '../context/G4Context';
-import useG4Navigation from '../hooks/useG4Navigation';
+import { useG4TracePageStart } from '../trace/useG4TracePageStart';
+import { G4AssemblyProvider, DeclarativeSlot } from '../declarative/G4AssemblyPage';
 import styles from './Page04_FactorAnalysis.module.css';
 import topBgImage from '../../../assets/images/g4_03_bg.jpg';
 
+/**
+ * 因素分析（HCI-CP-08 声明式骨架，逻辑页 4 / 提交页码 1.04）。
+ *
+ * - 背景素材图保留页面 import 渲染（图片型素材，materials 登记身份）；
+ * - 指令正文（提问+多选提示）唯一源自声明（factor_prompt，'|' 分节）；
+ * - 因素作答位 = 声明实例 inst_factor_selection（共享多选组件，6 选项，
+ *   optionId=factor id；CHECKBOX_TOGGLE 整组快照采集）；
+ * - 必答规则：至少一项（HCI-CP-08 缺陷修复——旧链路空选择可跳页，
+ *   前证据 baseBehaviorEvidence E-B；Frame 层统一拦截）。
+ */
+function promptSectionsFromDeclaration() {
+  const page = getDeclarationPage('factor-analysis');
+  const body =
+    page?.instances.find(instance => instance.fieldId === 'factor_prompt')?.content?.body || '';
+  const sections = body.split('|');
+  return {
+    prompt: sections[0] || '',
+    tip: sections[1] || '',
+  };
+}
+
 function Page04_FactorAnalysis() {
-  const { state, toggleFactor, logOperation, collectAnswer, flowContext } = useG4Context();
-  const { handleNextPage, isSubmitting, subPageNum } = useG4Navigation();
-  const selected = state.selectedFactors || [];
+  const { state, pageNumber, flowContext } = useG4Context();
+  const { prompt, tip } = promptSectionsFromDeclaration();
 
   useEffect(() => {
-    logOperation({
-      targetElement: 'page_factor_analysis',
-      eventType: EventTypes.PAGE_ENTER,
-      value: 'Page_04_因素分析',
-    });
-  }, [logOperation]);
-
-  useEffect(() => {
-    if (flowContext?.updateModuleProgress && subPageNum) {
-      flowContext.updateModuleProgress(String(subPageNum));
+    if (flowContext?.updateModuleProgress && state.currentPageNum) {
+      flowContext.updateModuleProgress(String(state.currentPageNum));
     }
-  }, [flowContext, subPageNum]);
+  }, [flowContext, state.currentPageNum]);
 
-  const handleToggle = (optionId) => {
-    const alreadySelected = selected.includes(optionId);
-    toggleFactor(optionId);
-    logOperation({
-      targetElement: `factor_${optionId}`,
-      eventType: alreadySelected ? EventTypes.CHECKBOX_UNCHECK : EventTypes.CHECKBOX_CHECK,
-      value: optionId,
-    });
-  };
-
-  const handleNext = async () => {
-    const hasSelection = selected.length > 0;
-    if (!hasSelection) {
-      logOperation({
-        targetElement: 'next_button',
-        eventType: EventTypes.CLICK_BLOCKED,
-        value: 'factor_not_selected',
-      });
-      return;
-    }
-    // 收集选中的因素答案
-    collectAnswer({
-      targetElement: '选中因素',
-      value: selected.join(','),
-    });
-    logOperation({
-      targetElement: 'next_button',
-      eventType: EventTypes.NEXT_CLICK,
-      value: 'factor_analysis_next',
-    });
-    logOperation({
-      targetElement: 'page_factor_analysis',
-      eventType: EventTypes.PAGE_EXIT,
-      value: 'Page_04_因素分析',
-    });
-    await handleNextPage({
-      validate: () => selected.length > 0,
-      nextPageId: 'route-analysis',
-    });
-  };
+  const traceLogger = useG4TracePageStart({
+    pageId: 'factor-analysis',
+    pageNumber,
+    flowContext,
+  });
 
   return (
-    <div className={styles.page}>
-      <div className={styles.imageContainer}>
-        <img src={topBgImage} alt="因素分析场景图" className={styles.topImage} />
-      </div>
-
-      <div className={styles.contentContainer}>
-        <p className={styles.prompt}>为解决上述问题,请问小明在购票时需要考虑以下哪些因素?</p>
-        <p className={styles.tip}>单击选择你认为正确的选项，再次单击可取消选择（可多选） 。
-        </p>
-
-        <div className={styles.options}>
-          {factorOptions.map((option) => {
-            const checked = selected.includes(option.id);
-            return (
-              <label key={option.id} className={`${styles.option} ${checked ? styles.checked : ''}`}>
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  onChange={() => handleToggle(option.id)}
-                />
-                <span>{option.label}</span>
-              </label>
-            );
-          })}
+    <G4AssemblyProvider pageId="factor-analysis" traceLogger={traceLogger}>
+      <div className={styles.page}>
+        <div className={styles.imageContainer}>
+          <img src={topBgImage} alt="因素分析场景图" className={styles.topImage} />
         </div>
 
+        <div className={styles.contentContainer}>
+          <p className={styles.prompt}>{prompt}</p>
+          <p className={styles.tip}>{tip}</p>
+
+          <div className={styles.options}>
+            <DeclarativeSlot
+              pageId="factor-analysis"
+              instanceId="inst_factor_selection"
+            />
+          </div>
+        </div>
       </div>
-    </div>
+    </G4AssemblyProvider>
   );
 }
 

@@ -1,28 +1,71 @@
 import { useEffect, useRef, useCallback } from 'react';
 import EventTypes from '@shared/services/submission/eventTypes.js';
 import { useG4Context } from '../context/G4Context';
+import { getTracePageConfigByLegacyPageId } from '../mapping';
 
 const TIMEOUT_PLACEHOLDER = '超时未回答';
 
 /**
  * Hook 监听全局计时器超时，自动提交当前页并跳转到完成页
  * FR-073/074: 完善超时提交流程
+ *
+ * HCI-CP-08 分流（不引入新计时规则——超时判定/跳转目标不变）：
+ * - L2 页（逻辑页 2-6）：经 Frame 的 submitOnTimeout 通道（l2-trace 模式
+ *   提交，appendL2TimeoutOperations 补 TIMER_COMPLETE/SUBMIT_ATTEMPT
+ *   (timeout, actor=system)），不再发 legacy TIMEOUT/PAGE_EXIT 操作与
+ *   占位答案（legacy 事件会被任务校验器拒绝；L2 超时语义经事件
+ *   metadata 与 missing_fields 表达）；
+ * - legacy 页（注意事项 + 页 7-12）：保持原 handleNextPage 路径
+ *   （legacy 超时事件 + 占位答案）。
+ *
  * @param {Object} options
- * @param {Function} options.handleNextPage - 导航函数
- * @param {Function} options.collectAnswer - 收集答案函数
+ * @param {Function} options.handleNextPage - legacy 导航提交函数
+ * @param {Function} options.collectAnswer - 收集答案函数（legacy 路径）
+ * @param {Function} [options.submitOnTimeout] - Frame 超时提交通道（L2 路径；
+ *   PageRouter 从 usePageSubmissionContext 注入；测试 harness 可不传）
+ * @param {Function} [options.onL2TimeoutNavigated] - L2 超时提交成功后的回调
+ *   （默认导航 task-completion；测试注入用）
  */
-export function useTimeoutHandler({ handleNextPage, collectAnswer }) {
-  const { flowContext, state, logOperation } = useG4Context();
+export function useTimeoutHandler({
+  handleNextPage,
+  collectAnswer,
+  submitOnTimeout,
+  onL2TimeoutNavigated,
+}) {
+  const { flowContext, state, logOperation, clearOperations, navigateToPage } = useG4Context();
   const hasTriggeredRef = useRef(false);
+
+  const isL2TracePage = Boolean(getTracePageConfigByLegacyPageId(state?.currentPageId));
 
   const handleTimeout = useCallback(async () => {
     if (hasTriggeredRef.current) return;
     hasTriggeredRef.current = true;
 
     const currentPageId = state?.currentPageId || 'unknown';
+
+    if (isL2TracePage && typeof submitOnTimeout === 'function') {
+      console.warn(`[g4-experiment] 超时处理（L2 通道）：页面 ${currentPageId} 自动提交并跳转到完成页`);
+      try {
+        const submitted = await submitOnTimeout();
+        if (submitted) {
+          clearOperations();
+          if (typeof onL2TimeoutNavigated === 'function') {
+            onL2TimeoutNavigated();
+          } else {
+            navigateToPage('task-completion');
+          }
+        }
+      } catch (error) {
+        console.error('[g4-experiment] 超时提交失败:', error);
+        // 即使提交失败也导航到完成页（与 legacy 路径口径一致）
+        navigateToPage('task-completion');
+      }
+      return;
+    }
+
     console.warn(`[g4-experiment] 超时处理：页面 ${currentPageId} 自动提交并跳转到完成页`);
 
-    // FR-073: 记录超时操作事件
+    // FR-073: 记录超时操作事件（legacy 路径）
     logOperation({
       targetElement: 'timeout_handler',
       eventType: EventTypes.TIMEOUT,
@@ -54,10 +97,20 @@ export function useTimeoutHandler({ handleNextPage, collectAnswer }) {
       console.error('[g4-experiment] 超时提交失败:', error);
       // 即使提交失败也导航到完成页
     }
-  }, [handleNextPage, collectAnswer, logOperation, state?.currentPageId]);
+  }, [
+    clearOperations,
+    collectAnswer,
+    handleNextPage,
+    isL2TracePage,
+    logOperation,
+    navigateToPage,
+    onL2TimeoutNavigated,
+    state?.currentPageId,
+    submitOnTimeout,
+  ]);
 
   useEffect(() => {
-    if (!flowContext?.getTimerSnapshot) return;
+    if (!flowContext?.getTimerSnapshot) return undefined;
 
     const checkTimeout = () => {
       const snapshot = flowContext.getTimerSnapshot();
