@@ -238,12 +238,15 @@ describe('validateTaskDeclaration', () => {
 });
 
 describe('builtin component declarations', () => {
-  it('exposes the HCI-CP-01 base interactive components plus the HCI-CP-02 experiment and HCI-CP-03 timeline components', () => {
+  it('exposes the HCI-CP-01 base interactive components plus experiment/timeline and HCI-CP-04 ticketing components', () => {
     const ids = BUILTIN_COMPONENT_DECLARATIONS.map(c => c.componentKind).sort();
     expect(ids).toEqual([
+      'condition_filter',
       'content',
       'experiment',
       'multi_choice',
+      'pricing_input',
+      'route_map',
       'single_choice',
       'text_input',
       'timeline_plan',

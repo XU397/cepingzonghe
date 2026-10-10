@@ -198,6 +198,109 @@ export const BUILTIN_COMPONENT_DECLARATIONS: ComponentDeclaration[] = [
     collectionBoundary:
       '每次尝试以 DRAG_START + DRAG_END 成对记录（drag_id 配对）；禁止逐帧 pointer/mousemove 记录；不把取消解释为主动放弃或操作错误；未放置（cancel/outside_target）不改变答案也不丢弃尝试事实；连续再次开始拖拽不被防抖吞掉。',
   },
+  {
+    componentId: 'hci.map.route',
+    componentKind: 'route_map',
+    version: '1.0.0',
+    displayName: '地图路线选择',
+    description:
+      '呈现任务配置的站点地图与路线集合（站点位置、途经关系、分段里程与全程里程均为任务材料）：学生点击路线按钮切换当前查看的路线（地图高亮该路线并展示分段里程），需要计算里程的路线在表格内填写数值。本组件只做展示、选择与采集，不校验里程对错、不重新设计地图。',
+    configKeys: ['routeMap.stations', 'routeMap.routes', 'questionText', 'required'],
+    valueStructure:
+      '值为该实例的结构化快照 { selectedRouteId, mileages }：selectedRouteId 为当前选中路线稳定 ID（null 表示未选择），mileages 为可编辑路线 ID → 学生输入文本；最终 answerList 与画面来自同一快照。里程输入的 TEXT 事件使用派生字段 ID "<fieldId>__mileage_<routeId>"。',
+    events: [
+      {
+        eventType: 'SELECT_ANSWER',
+        whenToEmit: '学生点击任一路线按钮时（含改选与重复点击同一路线）',
+        actor: 'student',
+        valueShape: {
+          question_id: '字段绑定的题目 ID',
+          option_id: '路线稳定 ID（来自 routeMap.routes 配置）',
+          value_before: '先前选中路线 ID（首次为 null）',
+          value_after: '新选中路线 ID',
+        },
+      },
+      {
+        eventType: 'TEXT_FOCUS',
+        whenToEmit: '里程输入框聚焦时',
+        actor: 'student',
+        valueShape: { field_id: '派生里程字段 ID', value_before: '聚焦前文本' },
+      },
+      {
+        eventType: 'TEXT_CHANGE',
+        whenToEmit: '里程输入按合并粒度（debounce/字符增量）落盘时',
+        actor: 'student',
+        valueShape: { field_id: '派生里程字段 ID', value_before: '上次已上报文本' },
+      },
+      {
+        eventType: 'TEXT_BLUR',
+        whenToEmit: '里程输入失焦或提交/销毁收尾时',
+        actor: 'student',
+        valueShape: { field_id: '派生里程字段 ID', value_before: '聚焦前文本', value_after: '最终文本' },
+      },
+    ],
+    collectionBoundary:
+      '路线选择每次点击记一条 SELECT_ANSWER（重复点击同一路线也如实记录，value_before=value_after，不吞并学生重复查看的事实）；里程输入复用文本合并粒度采集（composition 中不落 TEXT_CHANGE，blur/submit/dispose 补齐收尾），不逐字上报；地图上的里程标签是任务材料展示，不产生事件。',
+  },
+  {
+    componentId: 'hci.filter.condition',
+    componentKind: 'condition_filter',
+    version: '1.0.0',
+    displayName: '条件筛选',
+    description:
+      '呈现任务提供的筛选条件材料与候选条目表格（车次/条件均为任务材料）：学生通过点亮/取消条目标记自己判断的筛选结果。本组件不计算哪些条目符合条件——筛选判断本身是被测行为，只采集选择过程。',
+    configKeys: ['filter.columns', 'filter.items', 'filter.conditions', 'questionText', 'required'],
+    valueStructure:
+      '值为该实例的结构化快照 { selectedItemIds }（按点亮顺序的条目稳定 ID 数组）；最终 answerList 与画面来自同一快照。',
+    events: [
+      {
+        eventType: 'CHECKBOX_TOGGLE',
+        whenToEmit: '学生点亮或取消任一候选条目时',
+        actor: 'student',
+        valueShape: {
+          question_id: '字段绑定的题目 ID',
+          option_id: '条目稳定 ID（来自 filter.items 配置）',
+          value_before: '切换前整组已选条目 ID 快照',
+          value_after: '切换后整组已选条目 ID 快照',
+        },
+      },
+    ],
+    collectionBoundary:
+      '每次点亮/取消记一条 CHECKBOX_TOGGLE；取消也保留整组前后快照，不把取消解释为主动放弃或操作错误；条件材料只是展示文本，不产生事件、不做匹配计算。',
+  },
+  {
+    componentId: 'hci.pricing.keyboard',
+    componentKind: 'pricing_input',
+    version: '1.0.0',
+    displayName: '计价键盘',
+    description:
+      '虚拟键盘驱动的计价输入（沿用 g4 车票计价原键盘与规则）：按键把字符追加到计算过程、回车键换行；总价在独立数值输入框填写。键盘布局默认为原布局（数字 0-9、运算符 + - × ÷、小数点、等号、回车），可由任务配置覆盖。原键盘没有退格/清除键——修正通过另起一行（回车换行）或直接编辑总价输入完成，本组件不新增修正规则、不做数值计算或答案判断。',
+    configKeys: ['pricing.layout', 'pricing.totalLabel', 'pricing.unitLabel', 'questionText', 'required'],
+    valueStructure:
+      '值为该实例的结构化快照 { calculationProcess, totalPrice }：calculationProcess 为键盘追加的计算过程全文（含换行），totalPrice 为总价输入文本；最终 answerList 与画面来自同一快照。两类输入的 TEXT 事件使用派生字段 ID "<fieldId>__calc_process" 与 "<fieldId>__total_price"。',
+    events: [
+      {
+        eventType: 'TEXT_FOCUS',
+        whenToEmit: '计算过程首次按键（键盘会话开始）或总价输入聚焦时',
+        actor: 'student',
+        valueShape: { field_id: '派生计算/总价字段 ID', value_before: '此前文本' },
+      },
+      {
+        eventType: 'TEXT_CHANGE',
+        whenToEmit: '按键追加（含回车换行）或总价输入按合并粒度落盘时',
+        actor: 'student',
+        valueShape: { field_id: '派生计算/总价字段 ID', value_before: '上次已上报文本' },
+      },
+      {
+        eventType: 'TEXT_BLUR',
+        whenToEmit: '总价输入失焦或提交/销毁收尾时（计算过程在提交/销毁收尾补齐）',
+        actor: 'student',
+        valueShape: { field_id: '派生计算/总价字段 ID', value_before: '聚焦前文本', value_after: '最终文本' },
+      },
+    ],
+    collectionBoundary:
+      '计算过程与总价均复用文本合并粒度采集（不逐键上报原始点击，回车换行并入文本变更；总价输入保留输入法 composition 语义）；blur/submit/dispose 补齐收尾；键盘没有退格/清除键，不做重复按键去重或数值修正——学生按键如实进入文本；组件不计算总价对错。',
+  },
 ];
 
 const BUILTIN_COMPONENT_BY_ID = new Map(

@@ -1,7 +1,10 @@
 import { canonicalJsonStringify } from './canonicalJson.ts';
-import type {
-  ComponentDeclaration,
-  TaskDeclaration,
+import {
+  pricingCalcFieldId,
+  pricingTotalFieldId,
+  routeMileageFieldId,
+  type ComponentDeclaration,
+  type TaskDeclaration,
 } from '../types.ts';
 
 /**
@@ -77,7 +80,16 @@ const FIELD_ROLE_BY_KIND: Record<string, string> = {
   text_input: 'text_input',
   experiment: 'experiment_simulation',
   timeline_plan: 'timeline_plan_board',
+  route_map: 'route_map',
+  condition_filter: 'condition_filter',
+  pricing_input: 'pricing_input',
 };
+
+/** route_map 可编辑里程输入的派生子字段角色 */
+const ROUTE_MILEAGE_FIELD_ROLE = 'route_mileage_input';
+/** pricing_input 计算过程/总价输入的派生子字段角色 */
+const PRICING_CALC_FIELD_ROLE = 'pricing_calc_input';
+const PRICING_TOTAL_FIELD_ROLE = 'pricing_total_input';
 
 export function computeRegistryHash(
   registry: Omit<TaskFieldRegistry, 'registry_hash'> | Omit<TaskContentRegistry, 'registry_hash'>,
@@ -119,7 +131,29 @@ export function buildTaskFieldRegistry(
       if (instance.questionText) {
         entry.question_text = instance.questionText;
       }
-      if (instance.options && instance.options.length > 0) {
+      // HCI-CP-04：route_map 的路线与 condition_filter 的候选条目按选项注册
+      // （SELECT_ANSWER/CHECKBOX_TOGGLE 的 option_id 可被校验器定位）。
+      if (component?.componentKind === 'route_map' && instance.routeMap) {
+        if (instance.routeMap.routes.length > 0) {
+          entry.options = {};
+          instance.routeMap.routes.forEach((route, index) => {
+            entry.options![route.routeId] = {
+              option_index: index + 1,
+              label: route.name,
+            };
+          });
+        }
+      } else if (component?.componentKind === 'condition_filter' && instance.filter) {
+        if (instance.filter.items.length > 0) {
+          entry.options = {};
+          instance.filter.items.forEach((item, index) => {
+            entry.options![item.itemId] = {
+              option_index: index + 1,
+              label: item.displayName,
+            };
+          });
+        }
+      } else if (instance.options && instance.options.length > 0) {
         entry.options = {};
         instance.options.forEach((option, index) => {
           entry.options![option.optionId] = {
@@ -129,6 +163,39 @@ export function buildTaskFieldRegistry(
         });
       }
       fields[instance.fieldId] = entry;
+
+      // HCI-CP-04 派生子字段：route_map 的可编辑里程输入与 pricing_input 的
+      // 计算过程/总价输入以派生 field_id 进入 registry（TEXT 事件可定位、
+      // 校验器可注册）。子字段不承担必答（任务必答绑定在主字段上）。
+      if (component?.componentKind === 'route_map' && instance.routeMap) {
+        instance.routeMap.routes
+          .filter(route => route.mileageEditable)
+          .forEach(route => {
+            fields[routeMileageFieldId(instance.fieldId, route.routeId)] = {
+              field_role: ROUTE_MILEAGE_FIELD_ROLE,
+              required: false,
+              instance_id: instance.instanceId,
+              component_id: instance.componentId,
+              component_version: component?.version || 'unknown',
+            };
+          });
+      }
+      if (component?.componentKind === 'pricing_input') {
+        fields[pricingCalcFieldId(instance.fieldId)] = {
+          field_role: PRICING_CALC_FIELD_ROLE,
+          required: false,
+          instance_id: instance.instanceId,
+          component_id: instance.componentId,
+          component_version: component?.version || 'unknown',
+        };
+        fields[pricingTotalFieldId(instance.fieldId)] = {
+          field_role: PRICING_TOTAL_FIELD_ROLE,
+          required: false,
+          instance_id: instance.instanceId,
+          component_id: instance.componentId,
+          component_version: component?.version || 'unknown',
+        };
+      }
     });
 
     pages[page.pageId] = {

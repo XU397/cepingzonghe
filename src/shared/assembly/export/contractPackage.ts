@@ -102,6 +102,20 @@ interface TaskManifestInstanceEntry {
     items: Array<Record<string, unknown>>;
     tracks: Array<Record<string, unknown>>;
   };
+  route_map?: {
+    stations: Array<Record<string, unknown>>;
+    routes: Array<Record<string, unknown>>;
+  };
+  filter?: {
+    columns: Array<Record<string, unknown>>;
+    items: Array<Record<string, unknown>>;
+    conditions?: string[];
+  };
+  pricing?: {
+    layout?: string[][];
+    total_label?: string;
+    unit_label?: string;
+  };
   visible_when?: Record<string, unknown>;
   enabled_when?: Record<string, unknown>;
   relations?: Array<Record<string, unknown>>;
@@ -403,6 +417,40 @@ export function buildContractPackage(
                 timeline: {
                   items: instance.timeline.items.map(item => ({ ...item })),
                   tracks: instance.timeline.tracks.map(track => ({ ...track })),
+                },
+              }
+            : {}),
+          ...(instance.routeMap
+            ? {
+                route_map: {
+                  stations: instance.routeMap.stations.map(station => ({ ...station })),
+                  routes: instance.routeMap.routes.map(route => ({ ...route })),
+                },
+              }
+            : {}),
+          ...(instance.filter
+            ? {
+                filter: {
+                  columns: instance.filter.columns.map(column => ({ ...column })),
+                  items: instance.filter.items.map(item => ({ ...item })),
+                  ...(instance.filter.conditions
+                    ? { conditions: [...instance.filter.conditions] }
+                    : {}),
+                },
+              }
+            : {}),
+          ...(instance.pricing
+            ? {
+                pricing: {
+                  ...(instance.pricing.layout
+                    ? { layout: instance.pricing.layout.map(row => [...row]) }
+                    : {}),
+                  ...(instance.pricing.totalLabel
+                    ? { total_label: instance.pricing.totalLabel }
+                    : {}),
+                  ...(instance.pricing.unitLabel
+                    ? { unit_label: instance.pricing.unitLabel }
+                    : {}),
                 },
               }
             : {}),

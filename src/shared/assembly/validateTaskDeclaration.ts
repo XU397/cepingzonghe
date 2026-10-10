@@ -1,5 +1,8 @@
 import {
   SUBMISSION_PAGE_NUMBER_PATTERN,
+  pricingCalcFieldId,
+  pricingTotalFieldId,
+  routeMileageFieldId,
   type ComponentDeclaration,
   type InstanceDeclaration,
   type PageDeclaration,
@@ -9,6 +12,29 @@ import {
 
 const isNonEmptyString = (value: unknown): value is string =>
   typeof value === 'string' && value.trim().length > 0;
+
+const isFiniteNumber = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value);
+
+/**
+ * 实例派生子字段 ID（HCI-CP-04）：route_map 的可编辑里程输入与
+ * pricing_input 的计算过程/总价输入会以派生 field 进入任务 registry，
+ * 必须与页内其他实例的 fieldId 一起参与唯一性校验。
+ */
+const derivedSubFieldIds = (
+  instance: InstanceDeclaration,
+  kind: string | undefined
+): string[] => {
+  if (kind === 'route_map' && instance.routeMap) {
+    return instance.routeMap.routes
+      .filter(route => route.mileageEditable)
+      .map(route => routeMileageFieldId(instance.fieldId, route.routeId));
+  }
+  if (kind === 'pricing_input') {
+    return [pricingCalcFieldId(instance.fieldId), pricingTotalFieldId(instance.fieldId)];
+  }
+  return [];
+};
 
 const collectInstanceErrors = (
   page: PageDeclaration,
@@ -192,6 +218,246 @@ const collectInstanceErrors = (
     );
   }
 
+  // 地图路线配置（HCI-CP-04）：route_map 实例必填，其他组件禁止携带；
+  // 站点/路线/里程是任务材料（沿用既有任务规则，不重新设计测评）。
+  if (component.componentKind === 'route_map') {
+    const routeMap = instance.routeMap;
+    if (!routeMap) {
+      errors.push(
+        `page "${page.pageId}" 实例 "${instance.instanceId}" 为 route_map 组件，必须携带 routeMap 配置（stations/routes 来自任务材料）`
+      );
+    } else {
+      const stationIds = new Set<string>();
+      if (!Array.isArray(routeMap.stations) || routeMap.stations.length === 0) {
+        errors.push(
+          `page "${page.pageId}" 实例 "${instance.instanceId}" 的 routeMap.stations 至少需要一个站点`
+        );
+      } else {
+        routeMap.stations.forEach(station => {
+          if (!isNonEmptyString(station?.stationId)) {
+            errors.push(
+              `page "${page.pageId}" 实例 "${instance.instanceId}" 的 routeMap.stations 含空 stationId`
+            );
+            return;
+          }
+          if (stationIds.has(station.stationId)) {
+            errors.push(
+              `page "${page.pageId}" 实例 "${instance.instanceId}" 的 routeMap.stations stationId "${station.stationId}" 重复`
+            );
+          }
+          stationIds.add(station.stationId);
+          if (!isNonEmptyString(station?.name)) {
+            errors.push(
+              `page "${page.pageId}" 实例 "${instance.instanceId}" 的 routeMap.stations 站点 "${station.stationId}" 缺少非空 name`
+            );
+          }
+          if (
+            !isFiniteNumber(station?.x) ||
+            !isFiniteNumber(station?.y) ||
+            station.x < 0 ||
+            station.x > 100 ||
+            station.y < 0 ||
+            station.y > 100
+          ) {
+            errors.push(
+              `page "${page.pageId}" 实例 "${instance.instanceId}" 的 routeMap.stations 站点 "${station.stationId}" 的 x/y 必须是 0-100 的数字（地图百分比坐标）`
+            );
+          }
+        });
+      }
+      if (!Array.isArray(routeMap.routes) || routeMap.routes.length === 0) {
+        errors.push(
+          `page "${page.pageId}" 实例 "${instance.instanceId}" 的 routeMap.routes 至少需要一条路线`
+        );
+      } else {
+        const routeIds = new Set<string>();
+        routeMap.routes.forEach(route => {
+          if (!isNonEmptyString(route?.routeId)) {
+            errors.push(
+              `page "${page.pageId}" 实例 "${instance.instanceId}" 的 routeMap.routes 含空 routeId`
+            );
+            return;
+          }
+          if (routeIds.has(route.routeId)) {
+            errors.push(
+              `page "${page.pageId}" 实例 "${instance.instanceId}" 的 routeMap.routes routeId "${route.routeId}" 重复`
+            );
+          }
+          routeIds.add(route.routeId);
+          if (!isNonEmptyString(route?.name)) {
+            errors.push(
+              `page "${page.pageId}" 实例 "${instance.instanceId}" 的 routeMap.routes 路线 "${route.routeId}" 缺少非空 name`
+            );
+          }
+          if (!Array.isArray(route?.path) || route.path.length < 2) {
+            errors.push(
+              `page "${page.pageId}" 实例 "${instance.instanceId}" 的 routeMap.routes 路线 "${route.routeId}" 的 path 至少包含两个站点`
+            );
+          } else {
+            route.path.forEach(stationId => {
+              if (!stationIds.has(stationId)) {
+                errors.push(
+                  `page "${page.pageId}" 实例 "${instance.instanceId}" 的 routeMap.routes 路线 "${route.routeId}" 的 path 引用了不存在的站点 "${stationId}"`
+                );
+              }
+            });
+          }
+          if (
+            !Array.isArray(route?.segments) ||
+            route.segments.length !== (route.path?.length ?? 0) - 1
+          ) {
+            errors.push(
+              `page "${page.pageId}" 实例 "${instance.instanceId}" 的 routeMap.routes 路线 "${route.routeId}" 的 segments 数量必须等于 path 段数（path.length - 1）`
+            );
+          } else if (!route.segments.every(segment => isFiniteNumber(segment) && segment > 0)) {
+            errors.push(
+              `page "${page.pageId}" 实例 "${instance.instanceId}" 的 routeMap.routes 路线 "${route.routeId}" 的 segments 各段必须为正数`
+            );
+          }
+          if (!isFiniteNumber(route?.totalDistance) || route.totalDistance <= 0) {
+            errors.push(
+              `page "${page.pageId}" 实例 "${instance.instanceId}" 的 routeMap.routes 路线 "${route.routeId}" 的 totalDistance 必须为正数`
+            );
+          }
+          if (route?.mileageEditable !== undefined && typeof route.mileageEditable !== 'boolean') {
+            errors.push(
+              `page "${page.pageId}" 实例 "${instance.instanceId}" 的 routeMap.routes 路线 "${route.routeId}" 的 mileageEditable 必须为布尔值`
+            );
+          }
+        });
+      }
+    }
+  } else if (instance.routeMap !== undefined) {
+    errors.push(
+      `page "${page.pageId}" 实例 "${instance.instanceId}" 的组件（${component.componentKind}）不允许携带 routeMap 配置（仅 route_map 组件可承载地图路线）`
+    );
+  }
+
+  // 条件筛选配置（HCI-CP-04）：condition_filter 实例必填，其他组件禁止携带；
+  // 筛选条件与候选条目是任务材料，是否符合由学生判断（组件不计算匹配）。
+  if (component.componentKind === 'condition_filter') {
+    const filter = instance.filter;
+    if (!filter) {
+      errors.push(
+        `page "${page.pageId}" 实例 "${instance.instanceId}" 为 condition_filter 组件，必须携带 filter 配置（columns/items 来自任务材料）`
+      );
+    } else {
+      const columnIds = new Set<string>();
+      if (!Array.isArray(filter.columns) || filter.columns.length === 0) {
+        errors.push(
+          `page "${page.pageId}" 实例 "${instance.instanceId}" 的 filter.columns 至少需要一列`
+        );
+      } else {
+        filter.columns.forEach(column => {
+          if (!isNonEmptyString(column?.columnId)) {
+            errors.push(
+              `page "${page.pageId}" 实例 "${instance.instanceId}" 的 filter.columns 含空 columnId`
+            );
+            return;
+          }
+          if (columnIds.has(column.columnId)) {
+            errors.push(
+              `page "${page.pageId}" 实例 "${instance.instanceId}" 的 filter.columns columnId "${column.columnId}" 重复`
+            );
+          }
+          columnIds.add(column.columnId);
+          if (!isNonEmptyString(column?.label)) {
+            errors.push(
+              `page "${page.pageId}" 实例 "${instance.instanceId}" 的 filter.columns 列 "${column.columnId}" 缺少非空 label`
+            );
+          }
+        });
+      }
+      if (!Array.isArray(filter.items) || filter.items.length === 0) {
+        errors.push(
+          `page "${page.pageId}" 实例 "${instance.instanceId}" 的 filter.items 至少需要一个候选条目`
+        );
+      } else {
+        const itemIds = new Set<string>();
+        filter.items.forEach(item => {
+          if (!isNonEmptyString(item?.itemId)) {
+            errors.push(
+              `page "${page.pageId}" 实例 "${instance.instanceId}" 的 filter.items 含空 itemId`
+            );
+            return;
+          }
+          if (itemIds.has(item.itemId)) {
+            errors.push(
+              `page "${page.pageId}" 实例 "${instance.instanceId}" 的 filter.items itemId "${item.itemId}" 重复`
+            );
+          }
+          itemIds.add(item.itemId);
+          if (!isNonEmptyString(item?.displayName)) {
+            errors.push(
+              `page "${page.pageId}" 实例 "${instance.instanceId}" 的 filter.items 条目 "${item.itemId}" 缺少非空 displayName`
+            );
+          }
+          columnIds.forEach(columnId => {
+            const value = item?.columnValues?.[columnId];
+            if (typeof value !== 'string') {
+              errors.push(
+                `page "${page.pageId}" 实例 "${instance.instanceId}" 的 filter.items 条目 "${item.itemId}" 缺少列 ${columnId} 的展示值`
+              );
+            }
+          });
+        });
+      }
+      if (filter.conditions !== undefined) {
+        if (!Array.isArray(filter.conditions)) {
+          errors.push(
+            `page "${page.pageId}" 实例 "${instance.instanceId}" 的 filter.conditions 必须是字符串数组`
+          );
+        } else {
+          filter.conditions.forEach(condition => {
+            if (!isNonEmptyString(condition)) {
+              errors.push(
+                `page "${page.pageId}" 实例 "${instance.instanceId}" 的 filter.conditions 每条必须为非空字符串`
+              );
+            }
+          });
+        }
+      }
+    }
+  } else if (instance.filter !== undefined) {
+    errors.push(
+      `page "${page.pageId}" 实例 "${instance.instanceId}" 的组件（${component.componentKind}）不允许携带 filter 配置（仅 condition_filter 组件可承载条件筛选）`
+    );
+  }
+
+  // 计价键盘配置（HCI-CP-04）：pricing_input 实例可选覆盖，其他组件禁止携带；
+  // 默认沿用 g4 原键盘布局与按键追加/回车换行规则，组件不新增修正键。
+  if (component.componentKind === 'pricing_input') {
+    const pricing = instance.pricing;
+    if (pricing !== undefined) {
+      if (pricing.layout !== undefined) {
+        const layout = pricing.layout;
+        const layoutInvalid =
+          !Array.isArray(layout) ||
+          layout.length === 0 ||
+          layout.some(row => !Array.isArray(row) || row.length === 0 || row.some(key => !isNonEmptyString(key)));
+        if (layoutInvalid) {
+          errors.push(
+            `page "${page.pageId}" 实例 "${instance.instanceId}" 的 pricing.layout 必须为非空二维按键数组（每行至少一个非空按键文本）`
+          );
+        }
+      }
+      if (pricing.totalLabel !== undefined && !isNonEmptyString(pricing.totalLabel)) {
+        errors.push(
+          `page "${page.pageId}" 实例 "${instance.instanceId}" 的 pricing.totalLabel 必须为非空字符串`
+        );
+      }
+      if (pricing.unitLabel !== undefined && !isNonEmptyString(pricing.unitLabel)) {
+        errors.push(
+          `page "${page.pageId}" 实例 "${instance.instanceId}" 的 pricing.unitLabel 必须为非空字符串`
+        );
+      }
+    }
+  } else if (instance.pricing !== undefined) {
+    errors.push(
+      `page "${page.pageId}" 实例 "${instance.instanceId}" 的组件（${component.componentKind}）不允许携带 pricing 配置（仅 pricing_input 组件可承载计价键盘）`
+    );
+  }
+
   // 实例可见/可操作条件与实例关系：出现即校验结构
   (['visibleWhen', 'enabledWhen'] as const).forEach(conditionKey => {
     const condition = instance[conditionKey];
@@ -264,14 +530,18 @@ const collectPageErrors = (
       }
       instanceIds.add(instance.instanceId);
     }
-    if (isNonEmptyString(instance.fieldId)) {
-      if (fieldIds.has(instance.fieldId)) {
-        errors.push(
-          `page "${page.pageId}" 的 fieldId "${instance.fieldId}" 重复`
-        );
+    const componentForInstance = componentById.get(instance.componentId);
+    const claimedFieldIds = [
+      ...(isNonEmptyString(instance.fieldId) ? [instance.fieldId] : []),
+      // 派生子字段（HCI-CP-04）与实例 fieldId 共享页内命名空间
+      ...derivedSubFieldIds(instance, componentForInstance?.componentKind),
+    ];
+    claimedFieldIds.forEach(fieldId => {
+      if (fieldIds.has(fieldId)) {
+        errors.push(`page "${page.pageId}" 的 fieldId "${fieldId}" 重复`);
       }
-      fieldIds.add(instance.fieldId);
-    }
+      fieldIds.add(fieldId);
+    });
     collectInstanceErrors(page, instance, componentById, errors);
   });
   collectRelationTargetErrors(page, errors);
