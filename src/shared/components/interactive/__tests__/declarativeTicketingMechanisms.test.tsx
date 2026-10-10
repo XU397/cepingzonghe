@@ -1,0 +1,771 @@
+import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import React from 'react';
+import {
+  AssemblyPageProvider,
+  useAssemblyPage,
+} from '@shared/assembly/runtime/AssemblyPageProvider';
+import DeclarativeRouteMap from '@shared/components/interactive/DeclarativeRouteMap';
+import DeclarativeConditionFilter from '@shared/components/interactive/DeclarativeConditionFilter';
+import DeclarativePricingKeyboard from '@shared/components/interactive/DeclarativePricingKeyboard';
+import {
+  DEFAULT_PRICING_KEYBOARD_LAYOUT,
+  pricingCalcFieldId,
+  pricingTotalFieldId,
+  routeMileageFieldId,
+  type InstanceDeclaration,
+  type PageDeclaration,
+} from '@shared/assembly/types';
+import type { TraceOperationDraft } from '@shared/services/submission/trace/types';
+
+/**
+ * HCI-CP-04 S2：三个共享机制组件（hci.map.route / hci.filter.condition /
+ * hci.pricing.keyboard）。
+ *
+ * （三个机制合并为单测试文件：降低全量并行时的 jsdom 环境数量，
+ *  缓解既有 banana 时敏用例的并行满载偶发——见票报告未解项。）
+ *
+ * - 地图路线：路线按钮切换当前查看（SELECT_ANSWER，重复点击如实记录）、
+ *   分段里程标签随选中路线展示、可编辑路线在表格内填写里程（TEXT 合并粒度）；
+ * - 条件筛选：条件材料与候选条目为任务材料（组件不计算匹配），点亮/取消
+ *   星标是筛选结果选择（CHECKBOX_TOGGLE 整组前后快照）；
+ * - 计价键盘：原键盘规则（按键追加、回车换行、无退格/清除、无重复去重或
+ *   数值修正）；总价独立输入（保留 composition 语义）；
+ * - 共同：快照与画面同源；多实例互不串用；disabled（提交等待窗口）只读、
+ *   零学生事件；keyed-scope 外壳按 pageId::instanceId::组件@version 重挂。
+ */
+
+const routeMapConfig: NonNullable<InstanceDeclaration['routeMap']> = {
+  stations: [
+    { stationId: 'north', name: '北站', x: 10, y: 15, isCore: true },
+    { stationId: 'mid', name: '中途站', x: 30, y: 30 },
+    { stationId: 'home', name: '家', x: 50, y: 50, isCore: true },
+  ],
+  routes: [
+    {
+      routeId: 'route_1',
+      name: '路线 1',
+      color: '#F59E0B',
+      path: ['north', 'mid', 'home'],
+      segments: [4.26, 3.64],
+      totalDistance: 7.9,
+      mileageEditable: true,
+    },
+    {
+      routeId: 'route_2',
+      name: '路线 2',
+      path: ['north', 'home'],
+      segments: [8.65],
+      totalDistance: 8.65,
+    },
+  ],
+};
+
+const filterConfig: NonNullable<InstanceDeclaration['filter']> = {
+  columns: [
+    { columnId: 'train_no', label: '车次' },
+    { columnId: 'depart_arrive', label: '出发时间(到达时间)' },
+    { columnId: 'duration', label: '乘车时长' },
+  ],
+  items: [
+    {
+      itemId: 'train_c769',
+      displayName: 'C769',
+      columnValues: {
+        train_no: 'C769',
+        depart_arrive: '11:15 → 12:58',
+        duration: '1小时43分',
+      },
+    },
+    {
+      itemId: 'train_d175',
+      displayName: 'D175',
+      columnValues: {
+        train_no: 'D175',
+        depart_arrive: '12:36 → 14:06',
+        duration: '1小时30分',
+      },
+    },
+    {
+      itemId: 'train_c751',
+      displayName: 'C751',
+      columnValues: {
+        train_no: 'C751',
+        depart_arrive: '14:38 → 16:25',
+        duration: '1小时47分',
+      },
+    },
+  ],
+  conditions: ['出发时间在11时后', '3张车票为同一车次', '到达时间在18时30分前'],
+};
+
+interface TestPageContext {
+  pageId: string;
+  pageType: string;
+}
+
+const buildPage = ({ pageId, pageType }: TestPageContext): PageDeclaration => ({
+  pageId,
+  pageType,
+  order: 1,
+  title: '机制组件测试页',
+  instances: [],
+  facts: [],
+});
+
+const buildRouteInstance = (overrides: Partial<InstanceDeclaration> = {}): InstanceDeclaration => ({
+  instanceId: 'inst_route',
+  componentId: 'hci.map.route',
+  fieldId: 'field_route',
+  questionText: '查看路线并计算里程',
+  routeMap: routeMapConfig,
+  ...overrides,
+});
+
+const buildFilterInstance = (overrides: Partial<InstanceDeclaration> = {}): InstanceDeclaration => ({
+  instanceId: 'inst_filter',
+  componentId: 'hci.filter.condition',
+  fieldId: 'field_filter',
+  questionText: '请选出符合条件的车次',
+  filter: filterConfig,
+  ...overrides,
+});
+
+const buildPricingInstance = (overrides: Partial<InstanceDeclaration> = {}): InstanceDeclaration => ({
+  instanceId: 'inst_pricing',
+  componentId: 'hci.pricing.keyboard',
+  fieldId: 'field_pricing',
+  questionText: '列出计算过程并填写总票价',
+  pricing: {},
+  ...overrides,
+});
+
+let operations: Array<Record<string, any>> = [];
+let values: Record<string, unknown> = {};
+
+const buildTraceLoggerStub = (context: TestPageContext) => {
+  const emit = vi.fn(
+    (
+      eventType: string,
+      patch: Partial<TraceOperationDraft['value']>,
+      emitOptions: { targetId: string; targetType: string; metadata?: Record<string, unknown> }
+    ) => {
+      const operation = {
+        targetElement: `P1.01_${emitOptions.targetId}`,
+        eventType,
+        value: {
+          trace_id: `trace_${operations.length + 1}`,
+          page_id: context.pageId,
+          page_type: context.pageType,
+          target_id: emitOptions.targetId,
+          target_type: emitOptions.targetType,
+          ...patch,
+          metadata: { ...(emitOptions.metadata || {}) },
+        },
+        time: '2026-10-10T10:00:00.000+08:00',
+      };
+      operations.push(operation);
+      return operation;
+    }
+  );
+  return {
+    emit,
+    textFocus: vi.fn(
+      (fieldId: string, valueBefore: unknown, metadata: Record<string, unknown> = {}) =>
+        emit('TEXT_FOCUS', { field_id: fieldId, value_before: String(valueBefore ?? '') }, {
+          targetId: fieldId,
+          targetType: 'text',
+          metadata,
+        })
+    ),
+    textChange: vi.fn(
+      (fieldId: string, before: string, after: string, metadata: Record<string, unknown>) =>
+        emit('TEXT_CHANGE', { field_id: fieldId, value_before: before }, {
+          targetId: fieldId,
+          targetType: 'text',
+          metadata: { char_count_after: after.length, ...metadata },
+        })
+    ),
+    textBlur: vi.fn(
+      (fieldId: string, before: string, after: string, metadata: Record<string, unknown>) =>
+        emit('TEXT_BLUR', { field_id: fieldId, value_before: before, value_after: after }, {
+          targetId: fieldId,
+          targetType: 'text',
+          metadata,
+        })
+    ),
+    selectAnswer: vi.fn((options: Record<string, any>) =>
+      emit(
+        'SELECT_ANSWER',
+        {
+          question_id: options.questionId,
+          option_id: options.optionId,
+          value_before: options.valueBefore ?? null,
+          value_after: options.optionId,
+        },
+        {
+          targetId: options.targetId,
+          targetType: 'radio',
+          metadata: { option_text: options.optionText, ...(options.metadata || {}) },
+        }
+      )
+    ),
+  };
+};
+
+type TraceLoggerStub = ReturnType<typeof buildTraceLoggerStub>;
+
+const FlushBridge = ({ onReady }: { onReady: (flush: () => void) => void }) => {
+  const { flushCollectors } = useAssemblyPage();
+  onReady(flushCollectors);
+  return null;
+};
+
+const renderMechanism = (
+  children: React.ReactNode,
+  context: TestPageContext = { pageId: 'mechanism_test_page', pageType: 'HCI_MECHANISM_TEST' }
+) => {
+  const traceLogger = buildTraceLoggerStub(context);
+  render(
+    <AssemblyPageProvider
+      pageDeclaration={buildPage(context)}
+      pageNumber="1.01"
+      traceLogger={traceLogger as never}
+      onValueChange={(instanceId, value) => {
+        values[instanceId] = value;
+      }}
+    >
+      {children}
+    </AssemblyPageProvider>
+  );
+  return traceLogger;
+};
+
+const routeButton = (routeId: string) =>
+  screen.getByRole('button', { name: new RegExp(`选择路线 ${routeId}`) });
+
+const mileageInput = (routeId: string) =>
+  screen.getByLabelText(new RegExp(`填写路线 ${routeId} 的路程`)) as HTMLInputElement;
+
+const starOf = (itemId: string, index = 0) =>
+  screen.getAllByRole('button', { name: new RegExp(`选择条目 ${itemId}`) })[index];
+
+const unstarOf = (itemId: string, index = 0) =>
+  screen.getAllByRole('button', { name: new RegExp(`取消选择条目 ${itemId}`) })[index];
+
+const keyButton = (key: string, index = 0) =>
+  screen.getAllByRole('button', { name: `按键 ${key}` })[index];
+
+const totalInput = () => screen.getByLabelText('总票价（元）') as HTMLInputElement;
+
+const calcLines = () => screen.getAllByTestId('pricing-calc-line');
+
+beforeEach(() => {
+  operations = [];
+  values = {};
+});
+
+describe('DeclarativeRouteMap (hci.map.route, HCI-CP-04)', () => {
+  it('renders stations, route buttons, active-route mileage labels and the distance table', () => {
+    renderMechanism(<DeclarativeRouteMap instance={buildRouteInstance()} />);
+
+    // 路线按钮齐全，初始选中第一条路线（g4 语义：默认 ROUTES[0]）
+    expect(routeButton('route_1')).toHaveAttribute('aria-pressed', 'true');
+    expect(routeButton('route_2')).toHaveAttribute('aria-pressed', 'false');
+
+    // 站点渲染（核心站带名称标签）
+    expect(screen.getByText('北站')).toBeInTheDocument();
+    expect(screen.getByText('家')).toBeInTheDocument();
+
+    // 选中路线的分段里程标签展示（任务材料）
+    expect(screen.getByText('4.26km')).toBeInTheDocument();
+    expect(screen.getByText('3.64km')).toBeInTheDocument();
+    // 未选中路线的分段里程不展示（g4：仅活动路线展示分段标签）
+    expect(screen.queryByText('8.65km')).not.toBeInTheDocument();
+
+    // 里程表格：可编辑路线是输入框，非可编辑路线展示全程里程
+    expect(mileageInput('route_1')).toBeInTheDocument();
+    expect(screen.getByText('8.65')).toBeInTheDocument();
+  });
+
+  it('seeds the initial snapshot on mount without any student event', () => {
+    renderMechanism(<DeclarativeRouteMap instance={buildRouteInstance()} />);
+    expect(operations).toHaveLength(0);
+    expect(values.inst_route).toEqual({ selectedRouteId: 'route_1', mileages: {} });
+  });
+
+  it('records route selection as SELECT_ANSWER with before/after and updates highlight', () => {
+    renderMechanism(<DeclarativeRouteMap instance={buildRouteInstance()} />);
+
+    act(() => {
+      fireEvent.click(routeButton('route_2'));
+    });
+
+    const selects = operations.filter(op => op.eventType === 'SELECT_ANSWER');
+    expect(selects).toHaveLength(1);
+    expect(selects[0].value).toMatchObject({
+      question_id: 'field_route',
+      option_id: 'route_2',
+      value_before: 'route_1',
+      value_after: 'route_2',
+    });
+    expect(selects[0].value.metadata).toMatchObject({
+      actor: 'student',
+      source_instance_id: 'inst_route',
+    });
+    // 画面：路线 2 高亮，路线 1 分段标签被路线 2 的取代
+    expect(routeButton('route_2')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('8.65km')).toBeInTheDocument();
+    expect(screen.queryByText('4.26km')).not.toBeInTheDocument();
+    // 快照与画面同源
+    expect(values.inst_route).toEqual({ selectedRouteId: 'route_2', mileages: {} });
+  });
+
+  it('records repeated clicks on the same route honestly (value_before equals value_after)', () => {
+    renderMechanism(<DeclarativeRouteMap instance={buildRouteInstance()} />);
+
+    act(() => {
+      fireEvent.click(routeButton('route_1'));
+    });
+
+    const selects = operations.filter(op => op.eventType === 'SELECT_ANSWER');
+    expect(selects).toHaveLength(1);
+    expect(selects[0].value).toMatchObject({
+      option_id: 'route_1',
+      value_before: 'route_1',
+      value_after: 'route_1',
+    });
+  });
+
+  it('captures mileage input through the text collector on the derived mileage field id', () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      renderMechanism(<DeclarativeRouteMap instance={buildRouteInstance()} />);
+
+      const input = mileageInput('route_1');
+      act(() => {
+        fireEvent.focus(input);
+        fireEvent.change(input, { target: { value: '7.9' } });
+        fireEvent.blur(input);
+      });
+
+      const mileageField = routeMileageFieldId('field_route', 'route_1');
+      const textEvents = operations.filter(op => op.eventType.startsWith('TEXT_'));
+      expect(textEvents.map(op => op.eventType)).toEqual([
+        'TEXT_FOCUS',
+        'TEXT_CHANGE',
+        'TEXT_BLUR',
+      ]);
+      expect(textEvents[0].value.field_id).toBe(mileageField);
+      expect(textEvents[1].value).toMatchObject({ field_id: mileageField, value_before: '' });
+      expect(textEvents[1].value.metadata).toMatchObject({
+        actor: 'student',
+        source_instance_id: 'inst_route',
+        flush_reason: 'blur',
+      });
+      expect(textEvents[2].value).toMatchObject({ field_id: mileageField, value_after: '7.9' });
+
+      // 快照与画面一致
+      expect(values.inst_route).toEqual({
+        selectedRouteId: 'route_1',
+        mileages: { route_1: '7.9' },
+      });
+      expect(input.value).toBe('7.9');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('flushes pending mileage edits at page submit via registerFlush', () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      let flush: (() => void) | null = null;
+      const traceLogger = buildTraceLoggerStub({
+        pageId: 'mechanism_test_page',
+        pageType: 'HCI_MECHANISM_TEST',
+      });
+      render(
+        <AssemblyPageProvider
+          pageDeclaration={buildPage({ pageId: 'mechanism_test_page', pageType: 'HCI_MECHANISM_TEST' })}
+          pageNumber="1.01"
+          traceLogger={traceLogger as never}
+        >
+          <FlushBridge onReady={fn => { flush = fn; }} />
+          <DeclarativeRouteMap instance={buildRouteInstance()} />
+        </AssemblyPageProvider>
+      );
+
+      const input = mileageInput('route_1');
+      act(() => {
+        fireEvent.focus(input);
+        fireEvent.change(input, { target: { value: '8' } });
+      });
+      // 未 blur、未到 debounce 窗口：提交收尾必须补齐 TEXT_CHANGE/TEXT_BLUR
+      expect(operations.filter(op => op.eventType === 'TEXT_CHANGE')).toHaveLength(0);
+      act(() => {
+        flush!();
+      });
+      const flushed = operations.filter(op => op.eventType.startsWith('TEXT_'));
+      expect(flushed.map(op => op.eventType)).toEqual(['TEXT_FOCUS', 'TEXT_CHANGE', 'TEXT_BLUR']);
+      expect(flushed[1].value.metadata).toMatchObject({ flush_reason: 'submit' });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps two map instances independent (selection and mileages)', () => {
+    renderMechanism(
+      <>
+        <DeclarativeRouteMap instance={buildRouteInstance({ instanceId: 'inst_route_a', fieldId: 'field_route_a' })} />
+        <DeclarativeRouteMap instance={buildRouteInstance({ instanceId: 'inst_route_b', fieldId: 'field_route_b' })} />
+      </>
+    );
+
+    const buttonB2 = screen.getAllByRole('button', { name: /选择路线 route_2/ })[1];
+    act(() => {
+      fireEvent.click(buttonB2);
+    });
+    // 实例 B 改选，实例 A 保持初始
+    expect(values.inst_route_a).toEqual({ selectedRouteId: 'route_1', mileages: {} });
+    expect(values.inst_route_b).toEqual({ selectedRouteId: 'route_2', mileages: {} });
+    const selects = operations.filter(op => op.eventType === 'SELECT_ANSWER');
+    expect(selects[0].value.metadata.source_instance_id).toBe('inst_route_b');
+  });
+
+  it('locks route selection and mileage input while disabled (submit-wait window)', () => {
+    renderMechanism(<DeclarativeRouteMap instance={buildRouteInstance()} disabled />);
+
+    act(() => {
+      fireEvent.click(routeButton('route_2'));
+      fireEvent.focus(mileageInput('route_1'));
+      fireEvent.change(mileageInput('route_1'), { target: { value: '7.9' } });
+    });
+
+    expect(operations).toHaveLength(0);
+    expect(values.inst_route).toEqual({ selectedRouteId: 'route_1', mileages: {} });
+    expect(routeButton('route_1')).toHaveAttribute('aria-pressed', 'true');
+    // 锁定语义：输入框 disabled（DOM 层不可交互），组件层忽略任何事件
+    expect(mileageInput('route_1')).toBeDisabled();
+  });
+});
+
+describe('DeclarativeConditionFilter (hci.filter.condition, HCI-CP-04)', () => {
+  it('renders condition materials, column headers and item rows', () => {
+    renderMechanism(<DeclarativeConditionFilter instance={buildFilterInstance()} />);
+
+    // 筛选条件材料（任务提供，仅展示）
+    filterConfig.conditions!.forEach(condition => {
+      expect(screen.getByText(condition)).toBeInTheDocument();
+    });
+    // 列头与条目值
+    expect(screen.getByText('出发时间(到达时间)')).toBeInTheDocument();
+    expect(screen.getByText('11:15 → 12:58')).toBeInTheDocument();
+    expect(screen.getByText('1小时47分')).toBeInTheDocument();
+    expect(starOf('train_d175')).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('seeds the initial snapshot on mount without any student event', () => {
+    renderMechanism(<DeclarativeConditionFilter instance={buildFilterInstance()} />);
+    expect(operations).toHaveLength(0);
+    expect(values.inst_filter).toEqual({ selectedItemIds: [] });
+  });
+
+  it('records toggles with whole-set before/after snapshots and screen-consistent state', () => {
+    renderMechanism(<DeclarativeConditionFilter instance={buildFilterInstance()} />);
+
+    act(() => {
+      fireEvent.click(starOf('train_d175'));
+    });
+    act(() => {
+      fireEvent.click(starOf('train_c751'));
+    });
+
+    let toggles = operations.filter(op => op.eventType === 'CHECKBOX_TOGGLE');
+    expect(toggles).toHaveLength(2);
+    expect(toggles[0].value).toMatchObject({
+      question_id: 'field_filter',
+      option_id: 'train_d175',
+      value_before: [],
+      value_after: ['train_d175'],
+    });
+    expect(toggles[1].value).toMatchObject({
+      option_id: 'train_c751',
+      value_before: ['train_d175'],
+      value_after: ['train_d175', 'train_c751'],
+    });
+    toggles.forEach(toggle => {
+      expect(toggle.value.metadata).toMatchObject({
+        actor: 'student',
+        source_instance_id: 'inst_filter',
+      });
+    });
+    // 画面：两行点亮
+    expect(starOf('train_d175')).toHaveAttribute('aria-pressed', 'true');
+    expect(starOf('train_c751')).toHaveAttribute('aria-pressed', 'true');
+    expect(values.inst_filter).toEqual({
+      selectedItemIds: ['train_d175', 'train_c751'],
+    });
+
+    // 取消（边界路径）：整组快照回退，取消不解释为放弃
+    act(() => {
+      fireEvent.click(unstarOf('train_c751'));
+    });
+    toggles = operations.filter(op => op.eventType === 'CHECKBOX_TOGGLE');
+    expect(toggles[2].value).toMatchObject({
+      option_id: 'train_c751',
+      value_before: ['train_d175', 'train_c751'],
+      value_after: ['train_d175'],
+    });
+    expect(toggles[2].value.metadata).toMatchObject({ checked: false });
+    expect(values.inst_filter).toEqual({ selectedItemIds: ['train_d175'] });
+    expect(starOf('train_c751')).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('keeps two filter instances independent', () => {
+    renderMechanism(
+      <>
+        <DeclarativeConditionFilter instance={buildFilterInstance({ instanceId: 'inst_filter_a', fieldId: 'field_filter_a' })} />
+        <DeclarativeConditionFilter instance={buildFilterInstance({ instanceId: 'inst_filter_b', fieldId: 'field_filter_b' })} />
+      </>
+    );
+
+    act(() => {
+      fireEvent.click(starOf('train_c769', 0));
+      fireEvent.click(starOf('train_d175', 1));
+    });
+
+    expect(values.inst_filter_a).toEqual({ selectedItemIds: ['train_c769'] });
+    expect(values.inst_filter_b).toEqual({ selectedItemIds: ['train_d175'] });
+    const toggles = operations.filter(op => op.eventType === 'CHECKBOX_TOGGLE');
+    expect(toggles.map(toggle => toggle.value.metadata.source_instance_id)).toEqual([
+      'inst_filter_a',
+      'inst_filter_b',
+    ]);
+  });
+
+  it('locks toggling while disabled (submit-wait window)', () => {
+    renderMechanism(<DeclarativeConditionFilter instance={buildFilterInstance()} disabled />);
+
+    act(() => {
+      fireEvent.click(starOf('train_d175'));
+    });
+
+    expect(operations).toHaveLength(0);
+    expect(values.inst_filter).toEqual({ selectedItemIds: [] });
+    expect(starOf('train_d175')).toHaveAttribute('aria-pressed', 'false');
+    expect(starOf('train_d175')).toBeDisabled();
+  });
+});
+
+describe('DeclarativePricingKeyboard (hci.pricing.keyboard, HCI-CP-04)', () => {
+  it('renders the original g4 keyboard layout with keys and total input', () => {
+    renderMechanism(<DeclarativePricingKeyboard instance={buildPricingInstance()} />);
+
+    DEFAULT_PRICING_KEYBOARD_LAYOUT.forEach(row => {
+      row.forEach(key => {
+        expect(keyButton(key)).toBeInTheDocument();
+      });
+    });
+    expect(totalInput()).toBeInTheDocument();
+    expect(calcLines()).toHaveLength(1);
+  });
+
+  it('supports a custom keyboard layout from task config', () => {
+    renderMechanism(
+      <DeclarativePricingKeyboard
+        instance={buildPricingInstance({ pricing: { layout: [['1', '+'], ['2', '↵']], totalLabel: '合计', unitLabel: '分' } })}
+      />
+    );
+
+    expect(keyButton('1')).toBeInTheDocument();
+    expect(keyButton('+')).toBeInTheDocument();
+    expect(keyButton('2')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '按键 0' })).not.toBeInTheDocument();
+    expect(screen.getByLabelText('合计（分）')).toBeInTheDocument();
+  });
+
+  it('seeds the initial snapshot on mount without any student event', () => {
+    renderMechanism(<DeclarativePricingKeyboard instance={buildPricingInstance()} />);
+    expect(operations).toHaveLength(0);
+    expect(values.inst_pricing).toEqual({ calculationProcess: '', totalPrice: '' });
+  });
+
+  it('appends key presses, newline on enter and no invented correction (g4 rules)', () => {
+    renderMechanism(<DeclarativePricingKeyboard instance={buildPricingInstance()} />);
+
+    // 原键盘规则：按键追加
+    act(() => {
+      fireEvent.click(keyButton('1'));
+      fireEvent.click(keyButton('4'));
+      fireEvent.click(keyButton('8'));
+    });
+    expect(calcLines()[0].textContent).toBe('148');
+
+    // 回车换行（修正路径 = 另起一行）；空行展示占位提示（g4 语义）
+    act(() => {
+      fireEvent.click(keyButton('↵'));
+    });
+    expect(calcLines()).toHaveLength(2);
+    expect(calcLines()[1].textContent).toBe('请在此处输入你的回答。');
+
+    // 新行继续输入
+    act(() => {
+      fireEvent.click(keyButton('5'));
+      fireEvent.click(keyButton('6'));
+    });
+    expect(calcLines()[1].textContent).toBe('56');
+
+    // 无退格/清除键、无重复去重：连按两个小数点原样进入文本
+    act(() => {
+      fireEvent.click(keyButton('.'));
+      fireEvent.click(keyButton('.'));
+    });
+    expect(calcLines()[1].textContent).toBe('56..');
+
+    expect(values.inst_pricing).toEqual({ calculationProcess: '148\n56..', totalPrice: '' });
+  });
+
+  it('captures keyboard input as merged TEXT events on the derived calc field id', () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      let flush: (() => void) | null = null;
+      const traceLogger = buildTraceLoggerStub({
+        pageId: 'mechanism_test_page',
+        pageType: 'HCI_MECHANISM_TEST',
+      });
+      render(
+        <AssemblyPageProvider
+          pageDeclaration={buildPage({ pageId: 'mechanism_test_page', pageType: 'HCI_MECHANISM_TEST' })}
+          pageNumber="1.01"
+          traceLogger={traceLogger as never}
+        >
+          <FlushBridge onReady={fn => { flush = fn; }} />
+          <DeclarativePricingKeyboard instance={buildPricingInstance()} />
+        </AssemblyPageProvider>
+      );
+
+      act(() => {
+        fireEvent.click(keyButton('1'));
+        fireEvent.click(keyButton('4'));
+      });
+      // 首次按键 = 键盘会话开始（TEXT_FOCUS）
+      const calcField = pricingCalcFieldId('field_pricing');
+      const focusEvents = operations.filter(op => op.eventType === 'TEXT_FOCUS');
+      expect(focusEvents).toHaveLength(1);
+      expect(focusEvents[0].value.field_id).toBe(calcField);
+      expect(focusEvents[0].value.metadata).toMatchObject({ actor: 'student' });
+
+      // 未到合并阈值/收尾：无 TEXT_CHANGE（合并粒度，不逐键上报）
+      expect(operations.filter(op => op.eventType === 'TEXT_CHANGE')).toHaveLength(0);
+
+      // 提交收尾补齐 TEXT_CHANGE + TEXT_BLUR
+      act(() => {
+        flush!();
+      });
+      const changes = operations.filter(op => op.eventType === 'TEXT_CHANGE');
+      const blurs = operations.filter(op => op.eventType === 'TEXT_BLUR');
+      expect(changes).toHaveLength(1);
+      expect(changes[0].value).toMatchObject({ field_id: calcField, value_before: '' });
+      expect(changes[0].value.metadata).toMatchObject({
+        char_count_after: 2,
+        flush_reason: 'submit',
+      });
+      expect(blurs).toHaveLength(1);
+      expect(blurs[0].value).toMatchObject({ field_id: calcField, value_after: '14' });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('captures total price input with composition semantics on the derived total field id', () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      renderMechanism(<DeclarativePricingKeyboard instance={buildPricingInstance()} />);
+
+      const input = totalInput();
+      act(() => {
+        fireEvent.focus(input);
+        fireEvent.change(input, { target: { value: '352' } });
+        fireEvent.blur(input);
+      });
+
+      const totalField = pricingTotalFieldId('field_pricing');
+      const events = operations.filter(op => op.eventType.startsWith('TEXT_'));
+      expect(events.map(op => op.eventType)).toEqual(['TEXT_FOCUS', 'TEXT_CHANGE', 'TEXT_BLUR']);
+      events.forEach(event => {
+        expect(event.value.field_id).toBe(totalField);
+        expect(event.value.metadata).toMatchObject({
+          actor: 'student',
+          source_instance_id: 'inst_pricing',
+        });
+      });
+      expect(events[2].value.value_after).toBe('352');
+      expect(values.inst_pricing).toEqual({ calculationProcess: '', totalPrice: '352' });
+      expect(input.value).toBe('352');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('skips TEXT_CHANGE while composing in the total input (IME semantics preserved)', () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      renderMechanism(<DeclarativePricingKeyboard instance={buildPricingInstance()} />);
+
+      const input = totalInput();
+      act(() => {
+        fireEvent.focus(input);
+      });
+      const composingEvent = new Event('input', { bubbles: true });
+      Object.defineProperty(composingEvent, 'isComposing', { value: true });
+      act(() => {
+        input.value = '35';
+        input.dispatchEvent(composingEvent);
+      });
+      act(() => {
+        fireEvent.change(input, { target: { value: '352' } });
+        fireEvent.blur(input);
+      });
+
+      // composition 期间的中间态不落 TEXT_CHANGE；composition 结束后的最终值收尾
+      const changes = operations.filter(op => op.eventType === 'TEXT_CHANGE');
+      expect(changes).toHaveLength(1);
+      expect(changes[0].value.metadata).toMatchObject({ flush_reason: 'blur' });
+      expect(values.inst_pricing).toEqual({ calculationProcess: '', totalPrice: '352' });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps two pricing instances independent', () => {
+    renderMechanism(
+      <>
+        <DeclarativePricingKeyboard instance={buildPricingInstance({ instanceId: 'inst_pricing_a', fieldId: 'field_pricing_a' })} />
+        <DeclarativePricingKeyboard instance={buildPricingInstance({ instanceId: 'inst_pricing_b', fieldId: 'field_pricing_b' })} />
+      </>
+    );
+
+    act(() => {
+      fireEvent.click(keyButton('1', 0));
+      fireEvent.click(keyButton('9', 1));
+    });
+
+    expect(values.inst_pricing_a).toEqual({ calculationProcess: '1', totalPrice: '' });
+    expect(values.inst_pricing_b).toEqual({ calculationProcess: '9', totalPrice: '' });
+  });
+
+  it('locks keys and total input while disabled (submit-wait window)', () => {
+    renderMechanism(<DeclarativePricingKeyboard instance={buildPricingInstance()} disabled />);
+
+    act(() => {
+      fireEvent.click(keyButton('1'));
+      fireEvent.focus(totalInput());
+      fireEvent.change(totalInput(), { target: { value: '352' } });
+    });
+
+    expect(operations).toHaveLength(0);
+    expect(values.inst_pricing).toEqual({ calculationProcess: '', totalPrice: '' });
+    expect(keyButton('1')).toBeDisabled();
+    expect(totalInput()).toBeDisabled();
+  });
+});

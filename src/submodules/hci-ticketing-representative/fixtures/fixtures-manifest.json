@@ -16,9 +16,7 @@
       "sha256": "12c4fc4761a1205feebca0314777bd5943f94d8973203b8ae4b5cbd48c3e19f9",
       "component_test_source": [
         "src/submodules/hci-ticketing-representative/__tests__/operationFixtures.test.tsx",
-        "src/shared/components/interactive/__tests__/declarativeRouteMap.test.tsx",
-        "src/shared/components/interactive/__tests__/declarativeConditionFilter.test.tsx",
-        "src/shared/components/interactive/__tests__/declarativePricingKeyboard.test.tsx",
+        "src/shared/components/interactive/__tests__/declarativeTicketingMechanisms.test.tsx",
         "src/submodules/hci-ticketing-representative/__tests__/ticketingRepresentativePage.test.tsx"
       ]
     },
