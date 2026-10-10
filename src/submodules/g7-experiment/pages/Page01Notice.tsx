@@ -1,0 +1,220 @@
+import React, { useEffect, useRef, useState } from 'react';
+import EventTypes from '@shared/services/submission/eventTypes.js';
+import { usePageSubmissionContext } from '@shared/ui/PageFrame/AssessmentPageFrame.jsx';
+import { useG7BunContext } from '../context/G7BunContext';
+import { useBunDeclarationInstance, DeclarationInstructionText } from '../declarative/BunAssemblyPage';
+import styles from '../styles/SharedPage.module.css';
+
+/**
+ * HCI-CP-07 迁移：注意事项四条正文唯一源自任务声明（intro_notice 的
+ * 4 个 content 实例），高亮片段经 highlightTerms 呈现；
+ * {taskDurationMinutes} 占位符渲染时从 options.timers.task 派生插值。
+ * 倒计时（10s）/复选框/30s 超时自动提交为蒸馒头原实现（legacy 页，
+ * 无 L2 logger；超时占位答案=旧 handleTimeoutSubmit 语义）。
+ */
+const NOTICE_COUNTDOWN_SECONDS = 10;
+const NOTICE_TIMEOUT_SECONDS = 30;
+/** 旧 PrecautionsPage READING_TIME_SECONDS（reading_duration 答案值） */
+const READING_TIME_SECONDS = 10;
+
+const NOTICE_FIELDS: Array<{ fieldId: string; highlightTerms: string[] }> = [
+  { fieldId: 'notice_item_1', highlightTerms: ['{taskDurationMinutes}分钟', '30分钟'] },
+  { fieldId: 'notice_item_2', highlightTerms: ['上一页题目未完成作答，将无法点击进入下一页'] },
+  { fieldId: 'notice_item_3', highlightTerms: ['不要提前点击', '否则将无法返回上一页'] },
+  { fieldId: 'notice_item_4', highlightTerms: ['请举手示意老师'] },
+];
+
+const Page01Notice: React.FC = () => {
+  const {
+    logOperation,
+    setPageStartTime,
+    collectAnswer,
+    answers,
+    taskDurationMinutes,
+    navigateToPage,
+    getPagePrefix,
+  } = useG7BunContext();
+  const { submitPage } = usePageSubmissionContext();
+  const targetPrefix = getPagePrefix();
+  void useBunDeclarationInstance('intro_notice', 'inst_notice_item_1');
+
+  const [countdown, setCountdown] = useState(NOTICE_COUNTDOWN_SECONDS);
+  const [canCheck, setCanCheck] = useState(false);
+  const timerCompletedRef = useRef(false);
+  const pageInitializedRef = useRef(false);
+  const timeoutTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hasSubmittedRef = useRef(false);
+
+  const isAcknowledged = answers['确认：已阅读并同意注意事项？'] === 'A. 已阅读并同意';
+
+  useEffect(() => {
+    if (pageInitializedRef.current) {
+      return;
+    }
+
+    pageInitializedRef.current = true;
+    const startTime = new Date();
+    setPageStartTime(startTime);
+    logOperation({
+      targetElement: `${targetPrefix}倒计时`,
+      eventType: EventTypes.TIMER_START,
+      value: { duration: NOTICE_COUNTDOWN_SECONDS, unit: 'seconds' },
+      time: startTime.toISOString(),
+      pageId: 'Page_01_Precautions',
+    });
+  }, [logOperation, setPageStartTime, targetPrefix]);
+
+  // 倒计时结束：记录 TIMER_COMPLETE + 启动 30s 超时自动提交计时器
+  useEffect(() => {
+    if (countdown <= 0) {
+      if (!timerCompletedRef.current) {
+        timerCompletedRef.current = true;
+        logOperation({
+          targetElement: `${targetPrefix}倒计时`,
+          eventType: EventTypes.TIMER_COMPLETE,
+          value: { duration: NOTICE_COUNTDOWN_SECONDS, unit: 'seconds', remaining: 0 },
+          time: new Date().toISOString(),
+          pageId: 'Page_01_Precautions',
+        });
+        collectAnswer({ targetElement: 'timer_completed', value: 'true' });
+        // reading_duration 为提交时快照型答案（旧 PrecautionsPage 提交值
+        // 固定为 READING_TIME_SECONDS）；倒计时完成时即写入固定值
+        collectAnswer({ targetElement: 'reading_duration', value: String(READING_TIME_SECONDS) });
+        timeoutTimerRef.current = setTimeout(() => {
+          void handleTimeoutSubmit();
+        }, NOTICE_TIMEOUT_SECONDS * 1000);
+      }
+
+      setCanCheck(true);
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setCountdown(previous => previous - 1);
+    }, 1000);
+
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [countdown]);
+
+  useEffect(
+    () => () => {
+      if (timeoutTimerRef.current) {
+        clearTimeout(timeoutTimerRef.current);
+        timeoutTimerRef.current = null;
+      }
+    },
+    []
+  );
+
+  const handleTimeoutSubmit = async () => {
+    if (hasSubmittedRef.current) {
+      return;
+    }
+    hasSubmittedRef.current = true;
+
+    logOperation({
+      targetElement: `${targetPrefix}超时自动提交`,
+      eventType: EventTypes.AUTO_SUBMIT,
+      value: {
+        reason: '超时自动提交',
+        timeout: NOTICE_TIMEOUT_SECONDS,
+        readingDuration: READING_TIME_SECONDS,
+      },
+      time: new Date().toISOString(),
+      pageId: 'Page_01_Precautions',
+    });
+
+    const success = await submitPage({
+      answers: [
+        { targetElement: '确认：已阅读并同意注意事项？', value: '超时未确认' },
+        { targetElement: 'reading_duration', value: String(READING_TIME_SECONDS) },
+      ],
+      operations: [],
+    });
+
+    if (success) {
+      collectAnswer({ targetElement: '确认：已阅读并同意注意事项？', value: '超时未确认' });
+      collectAnswer({ targetElement: 'reading_duration', value: String(READING_TIME_SECONDS) });
+      navigateToPage('Page_02_Introduction');
+    }
+  };
+
+  const handleCheckboxChange = () => {
+    if (!canCheck) {
+      const timestamp = new Date().toISOString();
+      logOperation({
+        targetElement: `${targetPrefix}注意事项已确认`,
+        eventType: EventTypes.CLICK_BLOCKED,
+        value: {
+          reason: 'countdown_not_finished',
+          missing: ['timer_completed'],
+          timestamp,
+          remainingSeconds: countdown,
+        },
+        time: timestamp,
+        pageId: 'Page_01_Precautions',
+      });
+      return;
+    }
+
+    const newChecked = !isAcknowledged;
+    collectAnswer({
+      targetElement: '确认：已阅读并同意注意事项？',
+      value: newChecked ? 'A. 已阅读并同意' : '',
+    });
+    logOperation({
+      targetElement: `${targetPrefix}注意事项已确认`,
+      eventType: newChecked ? EventTypes.CHECKBOX_CHECK : EventTypes.CHECKBOX_UNCHECK,
+      value: newChecked ? 'true' : 'false',
+      time: new Date().toISOString(),
+      pageId: 'Page_01_Precautions',
+    });
+  };
+
+  return (
+    <div className={styles.pageContainer} style={{ textAlign: 'center' }}>
+      <h1 className={styles.pageTitle} style={{ fontSize: '28px' }}>注意事项</h1>
+
+      <div className={styles.noticeBox}>
+        <div className={styles.noticeBadge}>请仔细阅读</div>
+        {NOTICE_FIELDS.map(({ fieldId, highlightTerms }) => (
+          <p key={fieldId} className={styles.noticeItem}>
+            <span className={styles.noticeBullet}>•</span>
+            <span>
+              <DeclarationInstructionText
+                standardPageId="intro_notice"
+                fieldId={fieldId}
+                interpolations={{ taskDurationMinutes }}
+                highlightTerms={highlightTerms.map(term => ({
+                  term: term.replace('{taskDurationMinutes}', String(taskDurationMinutes)),
+                }))}
+                highlightClassName={styles.highlight}
+              />
+            </span>
+          </p>
+        ))}
+      </div>
+
+      <div className={styles.checkboxWrapper} style={{ justifyContent: 'center' }}>
+        <input
+          type="checkbox"
+          id="acknowledge-checkbox"
+          checked={isAcknowledged}
+          onChange={handleCheckboxChange}
+          disabled={!canCheck}
+          data-testid="notice-acknowledge-checkbox"
+        />
+        <label htmlFor="acknowledge-checkbox">我已阅读并理解上述注意事项</label>
+      </div>
+
+      <p className={styles.countdownText} data-testid="notice-countdown-text">
+        {countdown > 0
+          ? `请仔细阅读注意事项，${countdown} 秒后可勾选确认……`
+          : '倒计时已完成，请勾选确认后进入任务'}
+      </p>
+    </div>
+  );
+};
+
+export default Page01Notice;
