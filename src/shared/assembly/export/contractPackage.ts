@@ -5,6 +5,7 @@ import {
   type DigestFn,
 } from './taskRegistry.ts';
 import { validateTaskDeclaration } from '../validateTaskDeclaration.ts';
+import { encodeCompositePageNum } from '../../utils/pageMapping.ts';
 import type {
   ComponentDeclaration,
   PageFactEntry,
@@ -137,15 +138,80 @@ const artifactMeta = (
 const SUBMISSION_PAGE_NUMBER_PATTERN = /^[1-9]\d*\.\d{2}$/;
 
 /**
- * 构建前置校验（F6）：声明结构与页码绑定不合法时禁止生成包。
+ * 解析合同文件的自身身份（contract_id / contract_version）。
+ * 用于「引用身份与随包合同正文一致」检查（R2-1）。
+ */
+export interface ContractSelfIdentity {
+  contractId: string;
+  contractVersion: string;
+}
+
+export function parseContractSelfIdentity(fileName: string, text: string): ContractSelfIdentity {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new Error(`[contractPackage] 合同文件 ${fileName} 不是可解析的 JSON`);
+  }
+  const record = asRecordOrUndefined(parsed);
+  const contractId = record?.contract_id;
+  const contractVersion = record?.contract_version;
+  if (typeof contractId !== 'string' || !contractId) {
+    throw new Error(`[contractPackage] 合同文件 ${fileName} 缺少 contract_id`);
+  }
+  if (typeof contractVersion !== 'string' || !contractVersion) {
+    throw new Error(`[contractPackage] 合同文件 ${fileName} 缺少 contract_version`);
+  }
+  return { contractId, contractVersion };
+}
+
+const asRecordOrUndefined = (value: unknown): Record<string, unknown> | undefined =>
+  value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : undefined;
+
+/**
+ * 引用身份一致性（R2-1）：每个 contractRef 必须能匹配一个随包合同正文的
+ * {contract_id, contract_version}；引用不存在版本或与正文不一致均拒绝。
+ */
+export function assertContractRefsMatchContents(
+  contractRefs: TaskDeclaration['contractRefs'],
+  contractFileContents: Record<string, string>
+): void {
+  const identities = Object.entries(contractFileContents || {}).map(([fileName, text]) => ({
+    fileName,
+    ...parseContractSelfIdentity(fileName, text),
+  }));
+
+  (contractRefs || []).forEach(ref => {
+    const matched = identities.some(
+      identity => identity.contractId === ref.contractId && identity.contractVersion === ref.version
+    );
+    if (!matched) {
+      const carried = identities
+        .map(identity => `${identity.contractId}@${identity.contractVersion}(${identity.fileName})`)
+        .join(', ') || '（未提供任何合同正文）';
+      throw new Error(
+        `[contractPackage] 合同引用不匹配：contractRefs 声明 ${ref.contractId}@${ref.version}，但随包合同正文为 ${carried}；引用的版本必须存在且与正文一致`
+      );
+    }
+  });
+}
+
+/**
+ * 构建前置校验（F6/R2-5）：声明结构、页码绑定数值与合同引用身份不合法时
+ * 禁止生成包。
  * - 任务声明必须通过 validateTaskDeclaration（身份唯一、组件引用存在等）；
  * - 每个页面必须有页码绑定，绑定页必须存在；
- * - pageNumber 必须是 encodeCompositePageNum 产物形态，subPageNum/stepIndex 非负整数序。
+ * - pageNumber 必须等于 encodeCompositePageNum(stepIndex + 1, subPageNum)
+ *   （形态与数值一致，拒绝 '9.99'/'1.00' 等歧义绑定）；
+ * - contractRefs 必须与随包合同正文的自身身份一致（R2-1）。
  */
 export function assertBuildInputs(
   task: TaskDeclaration,
   components: ComponentDeclaration[],
-  pageNumberBindings: PageNumberBinding[]
+  pageNumberBindings: PageNumberBinding[],
+  contractFileContents: Record<string, string> = {}
 ): void {
   const declarationValidation = validateTaskDeclaration(task, components);
   if (!declarationValidation.ok) {
@@ -174,9 +240,18 @@ export function assertBuildInputs(
         `[contractPackage] 页面 "${page.pageId}" 的 stepIndex 必须为 ≥0 的整数`
       );
     }
-    if (typeof binding.pageNumber !== 'string' || !SUBMISSION_PAGE_NUMBER_PATTERN.test(binding.pageNumber)) {
+    const expectedPageNumber = encodeCompositePageNum(binding.stepIndex + 1, binding.subPageNum);
+    if (
+      typeof binding.pageNumber !== 'string' ||
+      !SUBMISSION_PAGE_NUMBER_PATTERN.test(binding.pageNumber)
+    ) {
       throw new Error(
         `[contractPackage] 页面 "${page.pageId}" 的 pageNumber "${binding.pageNumber}" 不符合提交页码形态（应由 encodeCompositePageNum 生成）`
+      );
+    }
+    if (binding.pageNumber !== expectedPageNumber) {
+      throw new Error(
+        `[contractPackage] 页面 "${page.pageId}" 的 pageNumber "${binding.pageNumber}" 与 encodeCompositePageNum(stepIndex+1=${binding.stepIndex + 1}, subPageNum=${binding.subPageNum}) 的正确值 "${expectedPageNumber}" 不一致，拒绝歧义绑定`
       );
     }
   });
@@ -188,6 +263,8 @@ export function assertBuildInputs(
       );
     }
   });
+
+  assertContractRefsMatchContents(task.contractRefs, contractFileContents);
 }
 
 export function buildContractPackage(
@@ -195,7 +272,7 @@ export function buildContractPackage(
 ): ContractPackageBuild {
   const { task, components, pageNumberBindings, contractFileContents, digest, generatorVersion } =
     options;
-  assertBuildInputs(task, components, pageNumberBindings);
+  assertBuildInputs(task, components, pageNumberBindings, contractFileContents);
   const componentById = new Map(
     components.map(component => [component.componentId, component])
   );
@@ -475,6 +552,13 @@ export function validateContractPackageManifest(
       );
     }
   });
+
+  // R2-1：引用身份与随包合同正文一致（引用版本必须存在且匹配）
+  try {
+    assertContractRefsMatchContents(manifest.contractRefs, contractFileContents);
+  } catch (error) {
+    errors.push(String((error as Error).message || error));
+  }
 
   const { bundleHash: _bundle, ...manifestPreImage } = manifest;
   const actualBundleHash = digest(canonicalJsonStringify(manifestPreImage));

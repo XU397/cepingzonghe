@@ -319,12 +319,12 @@ describe('createTaskTraceValidator (contract-sourced rules)', () => {
     // 孤立 DRAG_END（无配对 START）
     const orphanEnd: any = buildValidMark();
     orphanEnd.operationList.push(dragEndOp(10, 'drag_orphan'));
-    expect(validate(orphanEnd)).toMatch(/no matching DRAG_START/);
+    expect(validate(orphanEnd)).toMatch(/必须命中一个未闭合的 DRAG_START/);
 
     // 孤立 DRAG_START（无配对 END）
     const orphanStart: any = buildValidMark();
     orphanStart.operationList.push(dragStartOp(10, 'drag_orphan'));
-    expect(validate(orphanStart)).toMatch(/no matching DRAG_END/);
+    expect(validate(orphanStart)).toMatch(/没有配对的 DRAG_END/);
 
     // 完成结局缺 value_after
     const completeNoAfter: any = buildValidMark();
@@ -365,6 +365,116 @@ describe('createTaskTraceValidator (contract-sourced rules)', () => {
     const validPair: any = buildValidMark();
     validPair.operationList.push(dragStartOp(10, 'drag_1'), dragEndOp(11, 'drag_1'));
     expect(validate(validPair)).toBeNull();
+  });
+
+  it('rejects null identity fields instead of treating them as present (R2-2)', () => {
+    // SET_EXP_PARAM param_id = null
+    const nullParamId: any = buildValidMark();
+    nullParamId.operationList.push(
+      buildOp(10, 'SET_EXP_PARAM', {
+        param_id: null,
+        param_name: 'days',
+        value_before: 1,
+        value_after: 3,
+        target_id: 'exp_param_days',
+        target_type: 'experiment',
+        metadata: { actor: 'student' },
+      })
+    );
+    expect(validate(nullParamId)).toMatch(/param_id.*non-empty string/);
+
+    // SET_EXP_PARAM param_name = null
+    const nullParamName: any = buildValidMark();
+    nullParamName.operationList.push(
+      buildOp(10, 'SET_EXP_PARAM', {
+        param_id: 'exp_param_days',
+        param_name: null,
+        value_before: 1,
+        value_after: 3,
+        target_id: 'exp_param_days',
+        target_type: 'experiment',
+        metadata: { actor: 'student' },
+      })
+    );
+    expect(validate(nullParamName)).toMatch(/param_name.*non-empty string/);
+
+    // EXECUTE_EXP exp_run_id = null
+    const nullRunId: any = buildValidMark();
+    nullRunId.operationList.push(
+      buildOp(10, 'EXECUTE_EXP', {
+        exp_run_id: null,
+        target_id: 'execute_exp',
+        target_type: 'experiment',
+        metadata: {
+          actor: 'student',
+          param_snapshot: { days: 3 },
+          result_snapshot: { browning: 0.4 },
+          run_seq: 1,
+        },
+      })
+    );
+    expect(validate(nullRunId)).toMatch(/exp_run_id.*non-empty string/);
+
+    // 拖拽 item_id = null（起止成对也拒绝）
+    const nullDragItem: any = buildValidMark();
+    nullDragItem.operationList.push(dragStartOp(10, 'drag_n'));
+    nullDragItem.operationList[9].value.item_id = null;
+    nullDragItem.operationList.push(dragEndOp(11, 'drag_n'));
+    nullDragItem.operationList[10].value.item_id = null;
+    expect(validate(nullDragItem)).toMatch(/item_id.*non-empty string/);
+
+    // 对照：状态字段 value_before = null 合法（首设边界）
+    const nullStateOk: any = buildValidMark();
+    nullStateOk.operationList.push(
+      buildOp(10, 'SET_EXP_PARAM', {
+        param_id: 'exp_param_days',
+        param_name: 'days',
+        value_before: null,
+        value_after: 3,
+        target_id: 'exp_param_days',
+        target_type: 'experiment',
+        metadata: { actor: 'student' },
+      })
+    );
+    expect(validate(nullStateOk)).toBeNull();
+  });
+
+  it('enforces ordered one-attempt drag pairing (R2-3)', () => {
+    // END 先于 START
+    const endBeforeStart: any = buildValidMark();
+    endBeforeStart.operationList.push(dragEndOp(10, 'drag_x'));
+    endBeforeStart.operationList.push(dragStartOp(11, 'drag_x'));
+    expect(validate(endBeforeStart)).toMatch(/必须命中一个未闭合的 DRAG_START/);
+
+    // 一个 START 配两个 END
+    const doubleEnd: any = buildValidMark();
+    doubleEnd.operationList.push(dragStartOp(10, 'drag_y'));
+    doubleEnd.operationList.push(dragEndOp(11, 'drag_y'));
+    doubleEnd.operationList.push(dragEndOp(12, 'drag_y'));
+    expect(validate(doubleEnd)).toMatch(/必须命中一个未闭合的 DRAG_START|重复/);
+
+    // 同 drag_id 起止 item_id 不一致
+    const itemMismatch: any = buildValidMark();
+    itemMismatch.operationList.push(dragStartOp(10, 'drag_z'));
+    itemMismatch.operationList[9].value.item_id = 'item_left';
+    itemMismatch.operationList[9].value.target_id = 'item_left';
+    itemMismatch.operationList.push(dragEndOp(11, 'drag_z'));
+    itemMismatch.operationList[10].value.item_id = 'item_right';
+    itemMismatch.operationList[10].value.target_id = 'item_right';
+    expect(validate(itemMismatch)).toMatch(/item\/target 与其 DRAG_START 不一致/);
+
+    // 已闭合 drag_id 不可再 START（每个 drag_id 一次尝试）
+    const reopened: any = buildValidMark();
+    reopened.operationList.push(dragStartOp(10, 'drag_w'));
+    reopened.operationList.push(dragEndOp(11, 'drag_w'));
+    reopened.operationList.push(dragStartOp(12, 'drag_w'));
+    expect(validate(reopened)).toMatch(/重复/);
+
+    // 未闭合时不可重复 START
+    const doubleStart: any = buildValidMark();
+    doubleStart.operationList.push(dragStartOp(10, 'drag_v'));
+    doubleStart.operationList.push(dragStartOp(11, 'drag_v'));
+    expect(validate(doubleStart)).toMatch(/重复/);
   });
 
   it('requires submit attempts to carry attempt id, status and trigger', () => {

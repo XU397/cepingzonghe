@@ -83,6 +83,51 @@ describe('real export command path (F1)', () => {
     }
   });
 
+  it('exits non-zero and refuses to overwrite when same-version drift is injected', async () => {
+    const original = readFileSync(RUNTIME_ARTIFACTS_PATH, 'utf8');
+    try {
+      // 注入漂移：把已提交发布身份的 bundleHash 改成与当前构建必然不同的值
+      const tampered = JSON.parse(original);
+      tampered.bundleHash = 'f'.repeat(64);
+      await writeFile(RUNTIME_ARTIFACTS_PATH, JSON.stringify(tampered, null, 2), 'utf8');
+
+      const result = runExportCommand();
+      expect(result.status).not.toBe(0);
+      expect(result.stderr).toContain('同版本内容漂移');
+
+      // 拒绝导出时不得覆盖发布身份
+      const after = JSON.parse(readFileSync(RUNTIME_ARTIFACTS_PATH, 'utf8'));
+      expect(after.bundleHash).toBe('f'.repeat(64));
+    } finally {
+      await writeFile(RUNTIME_ARTIFACTS_PATH, original, 'utf8');
+    }
+  });
+
+  it('fails closed on a corrupted baseline without overwriting dist or runtime (R2-4)', async () => {
+    const original = readFileSync(RUNTIME_ARTIFACTS_PATH, 'utf8');
+    const distManifestPath = path.join(DIST_DIR, 'package-manifest.json');
+    const distBefore = existsSync(distManifestPath)
+      ? readFileSync(distManifestPath, 'utf8')
+      : null;
+    try {
+      // 写入损坏的身份基线（非法 JSON）
+      await writeFile(RUNTIME_ARTIFACTS_PATH, '{corrupted baseline', 'utf8');
+
+      const result = runExportCommand();
+      expect(result.status).not.toBe(0);
+      expect(result.stderr).toContain('fail-closed');
+
+      // 不覆盖 runtime 基线
+      expect(readFileSync(RUNTIME_ARTIFACTS_PATH, 'utf8')).toBe('{corrupted baseline');
+      // 不覆盖 dist（若存在）
+      if (distBefore !== null) {
+        expect(readFileSync(distManifestPath, 'utf8')).toBe(distBefore);
+      }
+    } finally {
+      await writeFile(RUNTIME_ARTIFACTS_PATH, original, 'utf8');
+    }
+  });
+
   it('exits zero and keeps identity when no drift exists', async () => {
     if (!existsSync(RUNTIME_ARTIFACTS_PATH)) {
       throw new Error('runtime artifacts must exist before this test');

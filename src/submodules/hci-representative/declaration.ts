@@ -17,10 +17,12 @@ import type { TaskDeclaration } from '../../shared/assembly/types.ts';
 export const HCI_REPRESENTATIVE_TASK: TaskDeclaration = {
   moduleId: 'hci-representative-page',
   moduleName: 'HCI 基础交互代表页',
-  // 1.0.0 → 1.1.0：合同升 v1.1.0（actor 映射/拖拽配对/实验必填表）+
-  // 合同包 manifest 记录完整实例配置（F7）+ inst_text_2 增加 initialText
-  // 恢复演示（F8）。同版本发布身份不可变，内容变化必须升版。
-  declarationVersion: '1.1.0',
+  // 版本纪要（同版本发布身份不可变，内容变化必须升版）：
+  // - 1.0.0 → 1.1.0：合同升 v1.1.0（actor 映射/拖拽配对/实验必填表）+
+  //   manifest 记录完整实例配置（F7）+ inst_text_2 initialText 恢复演示（F8）
+  // - 1.1.0 → 1.2.0（R2-1）：contractRefs 修正为与随包合同正文一致的
+  //   hci-common-l2-contract@1.1.0（原误留 1.0.0，旧文件已删除）
+  declarationVersion: '1.2.0',
   taskFamily: 'hci-representative',
   pages: [
     {
@@ -101,7 +103,7 @@ export const HCI_REPRESENTATIVE_TASK: TaskDeclaration = {
   contractRefs: [
     {
       contractId: 'hci-common-l2-contract',
-      version: '1.0.0',
+      version: '1.1.0',
       relationship: 'inherits',
     },
   ],

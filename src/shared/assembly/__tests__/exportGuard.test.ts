@@ -56,4 +56,38 @@ describe('assertExportAllowed (unit)', () => {
       assertExportAllowed(existing, buildManifest({ moduleId: 'other-module', bundleHash: 'b'.repeat(64) }))
     ).not.toThrow();
   });
+
+  it('fails closed on malformed existing baseline instead of treating it as absent (R2-4)', () => {
+    // 缺 bundleHash
+    expect(() =>
+      assertExportAllowed(
+        { moduleId: 'hci-representative-page', declarationVersion: '1.2.0' },
+        buildManifest()
+      )
+    ).toThrow(/不完整|损坏基线/);
+    // bundleHash 非字符串
+    expect(() =>
+      assertExportAllowed(
+        { moduleId: 'hci-representative-page', declarationVersion: '1.2.0', bundleHash: 123 },
+        buildManifest()
+      )
+    ).toThrow(/不完整|损坏基线/);
+    // 空 moduleId
+    expect(() =>
+      assertExportAllowed(
+        { moduleId: '', declarationVersion: '1.2.0', bundleHash: 'a'.repeat(64) },
+        buildManifest()
+      )
+    ).toThrow(/不完整|损坏基线/);
+    // 空 declarationVersion
+    expect(() =>
+      assertExportAllowed(
+        { moduleId: 'hci-representative-page', declarationVersion: '', bundleHash: 'a'.repeat(64) },
+        buildManifest()
+      )
+    ).toThrow(/不完整|损坏基线/);
+    // 对照：仅 null/undefined 才是无基线（首次导出）
+    expect(() => assertExportAllowed(null, buildManifest())).not.toThrow();
+    expect(() => assertExportAllowed(undefined, buildManifest())).not.toThrow();
+  });
 });

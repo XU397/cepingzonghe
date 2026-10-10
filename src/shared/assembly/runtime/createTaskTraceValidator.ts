@@ -41,6 +41,11 @@ const contractDrag = asRecord(asRecord(contract.behavior_boundaries)?.drag);
 const contractExperiment = asRecord(asRecord(contract.behavior_boundaries)?.experiment);
 const contractActor = asRecord(contract.actor_convention);
 const contractDragEvents = asRecord(asRecord(contract.event_families)?.increment_drag);
+const contractFieldKinds = asRecord(contract.validation_field_kinds);
+const IDENTITY_FIELDS = new Set<string>(
+  asStringArray(contractFieldKinds?.identity_fields)
+);
+const STATE_FIELDS = new Set<string>(asStringArray(contractFieldKinds?.state_fields));
 
 const DRAG_OUTCOME_SET = new Set<string>(
   asStringArray(contractDrag?.drag_outcome_enum)
@@ -104,6 +109,17 @@ interface ValidatableOperation extends Record<string, unknown> {
   value?: unknown;
 }
 
+/**
+ * 拖拽尝试配对状态（R2-3）：按 operationList 顺序维护。
+ * 每个 drag_id 只允许一次尝试（一次 START + 一次 END）；
+ * END 必须命中未闭合尝试且 item/target 一致。
+ */
+interface DragAttemptState {
+  status: 'open' | 'closed';
+  itemId: unknown;
+  targetId: unknown;
+}
+
 const assertCondition = (condition: unknown, message: string): asserts condition => {
   if (!condition) {
     throw new Error(`TaskTraceMark validation failed: ${message}`);
@@ -117,6 +133,13 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const hasOwnValue = (value: Record<string, unknown>, key: string): boolean =>
   Object.prototype.hasOwnProperty.call(value, key) && value[key] !== undefined;
 
+/**
+ * 类型感知的必填校验（R2-2，从合同 validation_field_kinds 同源消费）：
+ * - identity_fields（drag_id/item_id/param_id/param_name/exp_run_id/
+ *   target_instance_id/drop_zone_id 等）：必须为非空字符串，null 即身份缺失；
+ * - state_fields（value_before/value_after）：只要求存在，值可为 null；
+ * - 未列入两表的必填字段按 identity 口径处理（从严）。
+ */
 const requirePresentValueFields = (
   value: Record<string, any>,
   fields: Set<string> | string[],
@@ -124,9 +147,18 @@ const requirePresentValueFields = (
   context: string
 ) => {
   for (const field of fields) {
+    const fieldValue = value[field];
+    if (STATE_FIELDS.has(field)) {
+      assertCondition(
+        hasOwnValue(value, field),
+        `operationList[${index}].value.${field} is required for ${context}`
+      );
+      continue;
+    }
+    // identity 口径（含未列入 state_fields 的一切必填字段）
     assertCondition(
-      hasOwnValue(value, field),
-      `operationList[${index}].value.${field} is required for ${context}`
+      typeof fieldValue === 'string' && fieldValue.length > 0,
+      `operationList[${index}].value.${field} must be a non-empty string for ${context}`
     );
   }
 };
@@ -148,8 +180,7 @@ export function createTaskTraceValidator(options: TaskTraceValidatorOptions) {
     operation: unknown,
     index: number,
     operations: unknown[],
-    dragStartIds: Set<string>,
-    dragEndIds: Set<string>
+    dragAttempts: Map<string, DragAttemptState>
   ) => {
     assertCondition(isRecord(operation), `operationList[${index}] must be an object`);
     const eventType = operation.eventType as string;
@@ -362,7 +393,7 @@ export function createTaskTraceValidator(options: TaskTraceValidatorOptions) {
       );
     }
 
-    // 拖拽边界：结局枚举/必填/实例归属/配对，全部从合同同源读取
+    // 拖拽边界：结局枚举/必填/实例归属/有序配对状态机，全部从合同同源读取
     if (eventType === 'DRAG_START') {
       requirePresentValueFields(value, DRAG_START_VALUE_REQUIRED, index, 'DRAG_START');
       assertCondition(
@@ -380,7 +411,16 @@ export function createTaskTraceValidator(options: TaskTraceValidatorOptions) {
           value.metadata.source_instance_id
         )}" is not a registered instance on this page`
       );
-      dragStartIds.add(value.drag_id);
+      if (dragAttempts.has(value.drag_id)) {
+        throw new Error(
+          `TaskTraceMark validation failed: DRAG_START drag_id "${value.drag_id}" 重复：每个 drag_id 只允许一次尝试（起止各一条）`
+        );
+      }
+      dragAttempts.set(value.drag_id, {
+        status: 'open',
+        itemId: value.item_id,
+        targetId: value.target_id,
+      });
     }
     if (eventType === 'DRAG_END') {
       requirePresentValueFields(value, DRAG_END_VALUE_REQUIRED, index, 'DRAG_END');
@@ -412,7 +452,22 @@ export function createTaskTraceValidator(options: TaskTraceValidatorOptions) {
           `operationList[${index}].value.drop_zone_id is required when drag_outcome=outside_target`
         );
       }
-      dragEndIds.add(value.drag_id);
+      const attempt = dragAttempts.get(value.drag_id);
+      assertCondition(
+        Boolean(attempt) && attempt!.status === 'open',
+        `operationList[${index}].value.DRAG_END drag_id "${String(
+          value.drag_id
+        )}" 必须命中一个未闭合的 DRAG_START（END 先于 START、重复 END 或闭合后再 END 均拒绝）`
+      );
+      if (attempt) {
+        assertCondition(
+          value.item_id === attempt.itemId && value.target_id === attempt.targetId,
+          `operationList[${index}].value.DRAG_END drag_id "${String(
+            value.drag_id
+          )}" 的 item/target 与其 DRAG_START 不一致（起止必须指向同一拖拽对象）`
+        );
+        attempt.status = 'closed';
+      }
     }
 
     if (eventType === 'SUBMIT_ATTEMPT') {
@@ -437,10 +492,9 @@ export function createTaskTraceValidator(options: TaskTraceValidatorOptions) {
     assertCondition(isRecord(mark), 'mark must be an object');
     assertCondition(Array.isArray(mark.operationList), 'operationList must be an array');
     assertCondition(mark.operationList.length > 0, 'operationList must not be empty');
-    const dragStartIds = new Set<string>();
-    const dragEndIds = new Set<string>();
+    const dragAttempts = new Map<string, DragAttemptState>();
     (mark.operationList as unknown[]).forEach((operation, index) =>
-      validateOperation(operation, index, mark.operationList as unknown[], dragStartIds, dragEndIds)
+      validateOperation(operation, index, mark.operationList as unknown[], dragAttempts)
     );
     assertCondition(
       (mark.operationList as unknown[]).some(
@@ -449,16 +503,10 @@ export function createTaskTraceValidator(options: TaskTraceValidatorOptions) {
       'operationList must contain START_PAGE'
     );
     if (DRAG_PAIRING_REQUIRED) {
-      dragEndIds.forEach(dragId => {
+      dragAttempts.forEach((attempt, dragId) => {
         assertCondition(
-          dragStartIds.has(dragId),
-          `DRAG_END drag_id "${dragId}" has no matching DRAG_START in this submission`
-        );
-      });
-      dragStartIds.forEach(dragId => {
-        assertCondition(
-          dragEndIds.has(dragId),
-          `DRAG_START drag_id "${dragId}" has no matching DRAG_END in this submission`
+          attempt.status === 'closed',
+          `DRAG_START drag_id "${dragId}" 没有配对的 DRAG_END（每个开始尝试必须闭合）`
         );
       });
     }

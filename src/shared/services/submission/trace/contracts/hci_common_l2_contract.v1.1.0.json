@@ -200,6 +200,19 @@
     ],
     "note": "科学探究 13 页族必须沿用 KB canonical page_type；其他任务族在任务 registry 声明自身 page_type 并随合同包发布，消费者按任务身份加载对应定义，未知身份/不支持版本/hash 不一致必须明确诊断，不得回落成其他任务的规则。"
   },
+  "validation_field_kinds": {
+    "note": "必填字段的两类校验口径（任务校验器同源消费）：identity_fields 必须为非空字符串（null 即为身份缺失，拒绝）；state_fields 只要求字段存在（值可为 null，表达首设/无状态边界）。未列入两表的必填字段按 identity_fields 口径处理。",
+    "identity_fields": [
+      "drag_id",
+      "item_id",
+      "param_id",
+      "param_name",
+      "exp_run_id",
+      "target_instance_id",
+      "drop_zone_id"
+    ],
+    "state_fields": ["value_before", "value_after"]
+  },
   "consumer_contract": {
     "consumers": ["HCI-CP-02（香蕉/蜂蜜）", "HCI-CP-03（蒸馒头）", "HCI-CP-04（四年级火车购票）", "HCI-CP-11（四模块最终包）"],
     "backend_consumers": ["HCI-BE-01", "HCI-BE-07"],

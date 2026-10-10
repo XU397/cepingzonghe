@@ -72,12 +72,23 @@ const build = buildContractPackage({
   generatorVersion: GENERATOR_VERSION,
 });
 
-// F1：同版本漂移守卫——对照已提交的发布身份
+// F1/R2-4：同版本漂移守卫——对照已提交的发布身份（fail-closed）。
+// 仅当身份文件确定不存在（ENOENT）才视为首次导出；存在但损坏/读取失败/
+// 身份字段不完整 → 非零退出且不覆盖任何产物。
 let existingArtifacts: unknown = null;
 try {
   existingArtifacts = JSON.parse(await readFile(RUNTIME_ARTIFACTS_PATH, 'utf8'));
-} catch {
-  existingArtifacts = null; // 首次导出
+} catch (error) {
+  const code = (error as { code?: string })?.code;
+  if (code !== 'ENOENT') {
+    console.error(
+      `[export-hci-contract-package] 已提交的发布身份文件无法读取/解析（fail-closed，不覆盖任何产物）：${RUNTIME_ARTIFACTS_PATH}\n${
+        error instanceof Error ? error.message : String(error)
+      }`
+    );
+    process.exit(1);
+  }
+  existingArtifacts = null; // 确定不存在 → 首次导出
 }
 try {
   assertExportAllowed(existingArtifacts, build.manifest);

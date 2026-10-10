@@ -9,6 +9,7 @@ import {
   HCI_DECLARATION_PACKAGE_SCHEMA_VERSION,
   HCI_CONTRACT_GENERATOR_ID,
 } from '../export/contractPackage';
+import { canonicalJsonStringify } from '../export/canonicalJson';
 import {
   buildTaskFieldRegistry,
   buildTaskContentRegistry,
@@ -244,6 +245,31 @@ describe('contract file byte verification (F5)', () => {
     const build = buildContractPackage(buildOptions());
     expect(validate(build).ok).toBe(true);
   });
+
+  it('rejects reimport when manifest contract refs do not match carried contract identity (R2-1)', () => {
+    const build = buildContractPackage(buildOptions());
+    const staleRefManifest: typeof build.manifest = {
+      ...build.manifest,
+      contractRefs: [
+        { contractId: 'hci-common-l2-contract', version: '1.0.0', relationship: 'inherits' },
+      ],
+    };
+    // 用与构建器相同的方式重建 bundleHash，隔离出「引用一致性」这一个失败面
+    const { bundleHash: _omit, ...preImage } = staleRefManifest;
+    staleRefManifest.bundleHash = digest(canonicalJsonStringify(preImage));
+    const validation = validateContractPackageManifest(
+      staleRefManifest,
+      build.files,
+      digest,
+      { [CONTRACT_FILE_NAME]: readContractFileText() }
+    );
+    expect(validation.ok).toBe(false);
+    expect(
+      validation.errors.some(
+        e => e.includes('合同引用不匹配') && e.includes('1.0.0')
+      )
+    ).toBe(true);
+  });
 });
 
 describe('build input validation (F6)', () => {
@@ -319,6 +345,72 @@ describe('build input validation (F6)', () => {
     expect(() => buildContractPackage({ ...buildOptions(), task })).toThrow(
       /声明校验失败|inst_dup/
     );
+  });
+
+  it('refuses to build when contractRefs reference a version not carried in contents (R2-1)', () => {
+    const unknownVersion: TaskDeclaration = {
+      ...fixtureTask,
+      contractRefs: [
+        { contractId: 'hci-common-l2-contract', version: '9.9.9', relationship: 'inherits' },
+      ],
+    };
+    expect(() => buildContractPackage({ ...buildOptions(), task: unknownVersion })).toThrow(
+      /合同引用不匹配.*9\.9\.9/
+    );
+
+    // 引用旧版本（正文只有 1.1.0，旧 1.0.0 文件已删除）同样拒绝
+    const staleVersion: TaskDeclaration = {
+      ...fixtureTask,
+      contractRefs: [
+        { contractId: 'hci-common-l2-contract', version: '1.0.0', relationship: 'inherits' },
+      ],
+    };
+    expect(() => buildContractPackage({ ...buildOptions(), task: staleVersion })).toThrow(
+      /合同引用不匹配.*1\.0\.0/
+    );
+
+    // 引用不存在的合同 ID 拒绝
+    const unknownId: TaskDeclaration = {
+      ...fixtureTask,
+      contractRefs: [
+        { contractId: 'hci.unknown-contract', version: '1.1.0', relationship: 'inherits' },
+      ],
+    };
+    expect(() => buildContractPackage({ ...buildOptions(), task: unknownId })).toThrow(
+      /合同引用不匹配/
+    );
+  });
+
+  it('rejects ambiguous page number bindings even when the string shape is valid (R2-5)', () => {
+    // '9.99' 形态合法但与 stepIndex/subPageNum 的正确值 '1.01' 不一致
+    expect(() =>
+      buildContractPackage({
+        ...buildOptions(),
+        pageNumberBindings: [
+          { pageId: 'export_test_page', subPageNum: 1, stepIndex: 0, pageNumber: '9.99' },
+        ],
+      })
+    ).toThrow(/不一致，拒绝歧义绑定/);
+
+    // '1.00' 形态合法但补零值错误（正确值为 '1.01'）
+    expect(() =>
+      buildContractPackage({
+        ...buildOptions(),
+        pageNumberBindings: [
+          { pageId: 'export_test_page', subPageNum: 1, stepIndex: 0, pageNumber: '1.00' },
+        ],
+      })
+    ).toThrow(/不一致，拒绝歧义绑定/);
+
+    // stepIndex 与 pageNumber 不一致（正确值 '2.01'）
+    expect(() =>
+      buildContractPackage({
+        ...buildOptions(),
+        pageNumberBindings: [
+          { pageId: 'export_test_page', subPageNum: 1, stepIndex: 0, pageNumber: '2.01' },
+        ],
+      })
+    ).toThrow(/不一致，拒绝歧义绑定/);
   });
 });
 

@@ -116,7 +116,7 @@ export const fixtureTask: TaskDeclaration = {
     },
   ],
   contractRefs: [
-    { contractId: 'hci-common-l2-contract', version: '1.0.0', relationship: 'inherits' },
+    { contractId: 'hci-common-l2-contract', version: '1.1.0', relationship: 'inherits' },
   ],
   source: { repo: 'cp', path: 'src/submodules/hci-export-test/declaration.ts' },
 };

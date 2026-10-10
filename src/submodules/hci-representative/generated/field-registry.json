@@ -1,9 +1,9 @@
 {
   "registry_type": "field_registry",
-  "registry_version": "hci-representative-page-field-registry-1.1.0",
+  "registry_version": "hci-representative-page-field-registry-1.2.0",
   "task_family": "hci-representative",
   "module_id": "hci-representative-page",
-  "declaration_version": "1.1.0",
+  "declaration_version": "1.2.0",
   "source": {
     "repo": "cp",
     "path": "src/submodules/hci-representative/declaration.ts"
@@ -92,5 +92,5 @@
       }
     }
   },
-  "registry_hash": "4a497b2c9d9b7d72a2f312ff9efe7c5c836ca52ed6bb9b6dd3213ada1d90e41f"
+  "registry_hash": "19167ef62ad9e92c16931b36427ee938ad6ab01d5e33d0cdbef3f0b2e8629092"
 }
