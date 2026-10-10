@@ -17,7 +17,7 @@ import panelStyles from '../styles/ExperimentPanel.module.css';
  *   simulation_run_result 的 Results 载荷同构：每温度一体积）；
  * - expRunId 前缀 bun_fermentation（实例 instanceId），共享约定形态
  *   bun_fermentation_exp_run_N（迁移前 Run_ID 为页面 ID 拼接
- *   `run_Page_14_..._1`——跨页可重复，迁移后统一为实例前缀+运行序号）。
+ *   `run_Page_14_...` 形态，两真实页各含自身 PageId、跨页不重复【复审负对照证实；主控订正原「可重复」误述】，迁移后统一为实例前缀+运行序号）。
  *
  * 呈现说明（迁移前 InteractiveSimulationEnvironment + MeasuringCylinder）：
  * 一次运行 = 五量筒面团高度按各自目标体积以 CSS 过渡（1.5s）膨胀，
