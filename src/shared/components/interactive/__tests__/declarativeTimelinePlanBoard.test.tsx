@@ -1,7 +1,10 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
-import { AssemblyPageProvider } from '@shared/assembly/runtime/AssemblyPageProvider';
+import {
+  AssemblyPageProvider,
+  useAssemblyPage,
+} from '@shared/assembly/runtime/AssemblyPageProvider';
 import DeclarativeTimelinePlanBoard from '@shared/components/interactive/DeclarativeTimelinePlanBoard';
 import type { InstanceDeclaration, PageDeclaration } from '@shared/assembly/types';
 
@@ -302,5 +305,273 @@ describe('DeclarativeTimelinePlanBoard drag outcomes (HCI-CP-03 S2)', () => {
     expect(removal.value.value_before.placements).toHaveLength(1);
     expect(removal.value.value_after).toEqual({ placements: [], relationships: [] });
     expect(publishedValues.at(-1)?.value).toEqual({ placements: [], relationships: [] });
+  });
+});
+
+describe('DeclarativeTimelinePlanBoard isolation, debounce and scope (HCI-CP-03 S3)', () => {
+  it('keeps two plan instances fully isolated: drag ids, placements and resets do not cross', () => {
+    const loggerStub = buildTraceLoggerStub();
+    const planA = buildInstance('inst_plan_one', 'field_plan_one');
+    const planB = buildInstance('inst_plan_two', 'field_plan_two');
+    planB.questionText = '方案二：请拖动活动条安排时间';
+
+    const boardA = () =>
+      screen
+        .getAllByRole('region')
+        .find(el => el.dataset.declarativeInstance === 'inst_plan_one')!;
+    const boardB = () =>
+      screen
+        .getAllByRole('region')
+        .find(el => el.dataset.declarativeInstance === 'inst_plan_two')!;
+
+    render(
+      <AssemblyPageProvider
+        pageDeclaration={{
+          ...pageDeclaration,
+          instances: [planA, planB],
+        }}
+        pageNumber="1.01"
+        traceLogger={loggerStub as never}
+        onValueChange={(instanceId, value) => publishedValues.push({ instanceId, value })}
+      >
+        <DeclarativeTimelinePlanBoard instance={planA} />
+        <DeclarativeTimelinePlanBoard instance={planB} />
+      </AssemblyPageProvider>
+    );
+
+    // 在方案一放置洗水壶（minute 5 主线）
+    const itemInBoard = (board: HTMLElement, itemId: string) =>
+      board.querySelector(`[data-timeline-item="${itemId}"]`) as HTMLElement;
+    act(() => {
+      fireEvent.pointerDown(itemInBoard(boardA(), 'task_wash_kettle'), {
+        pointerId: 7,
+        clientX: 60,
+        clientY: 40,
+      });
+      fireEvent.pointerMove(itemInBoard(boardA(), 'task_wash_kettle'), {
+        pointerId: 7,
+        clientX: 250,
+        clientY: 150,
+      });
+      fireEvent.pointerUp(itemInBoard(boardA(), 'task_wash_kettle'), {
+        pointerId: 7,
+        clientX: 260,
+        clientY: 160,
+      });
+    });
+
+    // 方案一有放置、方案二保持空
+    expect(boardA().querySelectorAll('[data-timeline-placement]')).toHaveLength(1);
+    expect(boardB().querySelectorAll('[data-timeline-placement]')).toHaveLength(0);
+    const lastByInstance = (instanceId: string) =>
+      publishedValues.filter(entry => entry.instanceId === instanceId).at(-1)?.value;
+    expect(lastByInstance('inst_plan_one').placements).toHaveLength(1);
+    expect(lastByInstance('inst_plan_two')).toEqual({ placements: [], relationships: [] });
+
+    // 重置方案一不影响方案二（方案二无放置仍验证快照不被清写）
+    const resetA = screen.getByRole('button', { name: '重置方案 inst_plan_one' });
+    act(() => {
+      fireEvent.click(resetA);
+    });
+    expect(boardA().querySelectorAll('[data-timeline-placement]')).toHaveLength(0);
+    expect(lastByInstance('inst_plan_one')).toEqual({ placements: [], relationships: [] });
+    expect(lastByInstance('inst_plan_two')).toEqual({ placements: [], relationships: [] });
+    // 拖拽 ID 按实例前缀隔离
+    expect(loggerStub.dragEvents[0].value.drag_id).toMatch(/^inst_plan_one_drag_1$/);
+  });
+
+  it('does not suppress rapid consecutive attempts: cancel then immediately start and complete again', () => {
+    const loggerStub = buildTraceLoggerStub();
+    render(
+      <AssemblyPageProvider
+        pageDeclaration={{ ...pageDeclaration, instances: [buildInstance()] }}
+        pageNumber="1.01"
+        traceLogger={loggerStub as never}
+        onValueChange={(instanceId, value) => publishedValues.push({ instanceId, value })}
+      >
+        <DeclarativeTimelinePlanBoard instance={buildInstance()} />
+      </AssemblyPageProvider>
+    );
+
+    // 同一 act 批内：取消一次，紧接着再次开始并完成（防抖不得吞掉再次开始/有效放置）
+    act(() => {
+      const wash = paletteItem('task_wash_kettle');
+      fireEvent.pointerDown(wash, { pointerId: 7, clientX: 60, clientY: 40 });
+      fireEvent.pointerMove(wash, { pointerId: 7, clientX: 200, clientY: 40 });
+      fireEvent.pointerUp(wash, { pointerId: 7, clientX: 700, clientY: 40 });
+      // 立即再次拿起并放入主线
+      fireEvent.pointerDown(wash, { pointerId: 8, clientX: 60, clientY: 40 });
+      fireEvent.pointerMove(wash, { pointerId: 8, clientX: 250, clientY: 150 });
+      fireEvent.pointerUp(wash, { pointerId: 8, clientX: 260, clientY: 160 });
+    });
+
+    const outcomes = loggerStub.dragEvents.map(e => e.eventType + ':' + e.value.drag_outcome);
+    expect(outcomes).toEqual([
+      'DRAG_START:undefined',
+      'DRAG_END:cancel',
+      'DRAG_START:undefined',
+      'DRAG_END:complete',
+    ]);
+    const ids = loggerStub.dragEvents.map(e => e.value.drag_id);
+    expect(ids[0]).toBe(ids[1]);
+    expect(ids[2]).toBe(ids[3]);
+    expect(ids[0]).not.toBe(ids[2]);
+    // 第二次尝试的放置生效
+    expect(publishedValues.at(-1)?.value.placements).toHaveLength(1);
+  });
+
+  it('emits no per-frame events during pointer movement', () => {
+    const loggerStub = buildTraceLoggerStub();
+    render(
+      <AssemblyPageProvider
+        pageDeclaration={{ ...pageDeclaration, instances: [buildInstance()] }}
+        pageNumber="1.01"
+        traceLogger={loggerStub as never}
+        onValueChange={(instanceId, value) => publishedValues.push({ instanceId, value })}
+      >
+        <DeclarativeTimelinePlanBoard instance={buildInstance()} />
+      </AssemblyPageProvider>
+    );
+
+    const wash = paletteItem('task_wash_kettle');
+    act(() => {
+      fireEvent.pointerDown(wash, { pointerId: 7, clientX: 60, clientY: 40 });
+      for (let i = 1; i <= 25; i += 1) {
+        fireEvent.pointerMove(wash, {
+          pointerId: 7,
+          clientX: 60 + i * 8,
+          clientY: 40 + i * 4,
+        });
+      }
+      fireEvent.pointerUp(wash, { pointerId: 7, clientX: 260, clientY: 160 });
+    });
+
+    expect(loggerStub.dragEvents).toHaveLength(2);
+    expect(loggerStub.dragStart).toHaveBeenCalledTimes(1);
+    expect(loggerStub.dragEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes an open drag with cancel at collector flush so submissions keep pairing intact', () => {
+    const loggerStub = buildTraceLoggerStub();
+    const providerValueRef: { current: any } = { current: null };
+    const FlushProbe = () => {
+      // 通过 Provider 暴露的上下文读取 flushCollectors（公共缝隙）
+      const { flushCollectors } = useAssemblyPage();
+      providerValueRef.current = { flushCollectors };
+      return null;
+    };
+    render(
+      <AssemblyPageProvider
+        pageDeclaration={{ ...pageDeclaration, instances: [buildInstance()] }}
+        pageNumber="1.01"
+        traceLogger={loggerStub as never}
+        onValueChange={(instanceId, value) => publishedValues.push({ instanceId, value })}
+      >
+        <FlushProbe />
+        <DeclarativeTimelinePlanBoard instance={buildInstance()} />
+      </AssemblyPageProvider>
+    );
+
+    act(() => {
+      fireEvent.pointerDown(paletteItem('task_wash_kettle'), {
+        pointerId: 7,
+        clientX: 60,
+        clientY: 40,
+      });
+    });
+    expect(loggerStub.dragEvents).toHaveLength(1);
+    act(() => {
+      providerValueRef.current.flushCollectors();
+    });
+    expect(loggerStub.dragEvents).toHaveLength(2);
+    expect(loggerStub.dragEvents[1].value.drag_outcome).toBe('cancel');
+    expect(loggerStub.dragEvents[1].value.drag_id).toBe(loggerStub.dragEvents[0].value.drag_id);
+  });
+
+  it('closes an open drag with cancel on unmount', () => {
+    const loggerStub = buildTraceLoggerStub();
+    const view = render(
+      <AssemblyPageProvider
+        pageDeclaration={{ ...pageDeclaration, instances: [buildInstance()] }}
+        pageNumber="1.01"
+        traceLogger={loggerStub as never}
+        onValueChange={(instanceId, value) => publishedValues.push({ instanceId, value })}
+      >
+        <DeclarativeTimelinePlanBoard instance={buildInstance()} />
+      </AssemblyPageProvider>
+    );
+
+    act(() => {
+      fireEvent.pointerDown(paletteItem('task_wash_kettle'), {
+        pointerId: 7,
+        clientX: 60,
+        clientY: 40,
+      });
+    });
+    view.unmount();
+    expect(loggerStub.dragEvents).toHaveLength(2);
+    expect(loggerStub.dragEvents[1].value.drag_outcome).toBe('cancel');
+  });
+
+  it('records exactly one pair per attempt under StrictMode double rendering', () => {
+    const loggerStub = buildTraceLoggerStub();
+    render(
+      <React.StrictMode>
+        <AssemblyPageProvider
+          pageDeclaration={{ ...pageDeclaration, instances: [buildInstance()] }}
+          pageNumber="1.01"
+          traceLogger={loggerStub as never}
+          onValueChange={(instanceId, value) => publishedValues.push({ instanceId, value })}
+        >
+          <DeclarativeTimelinePlanBoard instance={buildInstance()} />
+        </AssemblyPageProvider>
+      </React.StrictMode>
+    );
+
+    driveDrag(paletteItem('task_wash_kettle'), { x: 60, y: 40 }, { x: 260, y: 160 });
+
+    expect(loggerStub.dragEvents).toHaveLength(2);
+    expect(loggerStub.dragEvents[1].value.drag_outcome).toBe('complete');
+    expect(publishedValues.at(-1)?.value.placements).toHaveLength(1);
+    // StrictMode 双渲染不产生重复的种子化值发布以外的副作用：无学生事件
+    const studentEventCount = loggerStub.dragEvents.length;
+    expect(studentEventCount).toBe(2);
+  });
+
+  it('remounts a fresh scope when the page identity changes (no cross-page placement leak)', () => {
+    const loggerStub = buildTraceLoggerStub();
+    const instance = buildInstance();
+    const view = render(
+      <AssemblyPageProvider
+        pageDeclaration={{ ...pageDeclaration, pageId: 'timeline_page_a', instances: [instance] }}
+        pageNumber="1.01"
+        traceLogger={loggerStub as never}
+        onValueChange={(instanceId, value) => publishedValues.push({ instanceId, value })}
+      >
+        <DeclarativeTimelinePlanBoard instance={instance} />
+      </AssemblyPageProvider>
+    );
+
+    driveDrag(paletteItem('task_wash_kettle'), { x: 60, y: 40 }, { x: 260, y: 160 });
+    expect(
+      publishedValues.filter(entry => entry.instanceId === 'inst_plan_one').at(-1)?.value
+        .placements
+    ).toHaveLength(1);
+
+    // 换页（同实例 ID）：keyed 重挂 → 全新方案会话，旧页放置不泄入新页
+    view.rerender(
+      <AssemblyPageProvider
+        pageDeclaration={{ ...pageDeclaration, pageId: 'timeline_page_b', instances: [instance] }}
+        pageNumber="2.01"
+        traceLogger={loggerStub as never}
+        onValueChange={(instanceId, value) => publishedValues.push({ instanceId, value })}
+      >
+        <DeclarativeTimelinePlanBoard instance={instance} />
+      </AssemblyPageProvider>
+    );
+
+    expect(screen.queryAllByText(/已放置/)).toHaveLength(0);
+    const afterRemount = publishedValues.at(-1);
+    expect(afterRemount?.value).toEqual({ placements: [], relationships: [] });
   });
 });
