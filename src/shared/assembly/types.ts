@@ -16,7 +16,8 @@ export type InteractiveComponentKind =
   | 'content'
   | 'single_choice'
   | 'multi_choice'
-  | 'text_input';
+  | 'text_input'
+  | 'experiment';
 
 export type TraceEventActor = 'student' | 'system';
 
@@ -80,6 +81,17 @@ export interface InstanceRelationDeclaration {
   [key: string]: unknown;
 }
 
+/**
+ * 实验模型引用（HCI-CP-02）：声明只携带任务模型身份，
+ * 参数定义/计算/结果渲染的实现归任务侧代码（见 src/shared/experiment）。
+ */
+export interface ExperimentModelReference {
+  /** 任务模型稳定 ID（任务侧模型目录键） */
+  modelId: string;
+  /** 任务模型语义化版本 */
+  modelVersion: string;
+}
+
 export interface InstanceDeclaration {
   /** 页内唯一实例 ID；事件与答案按它定位 */
   instanceId: string;
@@ -104,6 +116,8 @@ export interface InstanceDeclaration {
   enabledWhen?: InstanceConditionDeclaration;
   /** 实例关系（可选；出现即校验目标实例存在于同页） */
   relations?: InstanceRelationDeclaration[];
+  /** 实验模型引用（experiment 组件必填；其他组件禁止携带） */
+  experimentModel?: ExperimentModelReference;
 }
 
 export type PageFactKind =

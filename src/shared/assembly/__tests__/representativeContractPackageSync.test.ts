@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it, beforeAll, afterAll } from 'vitest';
 
+import { readContractTextNormalized } from '../export/contractText';
 import { BUILTIN_COMPONENT_DECLARATIONS } from '../builtinComponentDeclarations';
 import {
   buildContractPackage,
@@ -169,7 +170,7 @@ describe('real export command path (F1/R3-1)', () => {
 });
 
 const buildRealPackage = async () => {
-  const contractText = await readFile(CONTRACT_PATH, 'utf8');
+  const contractText = await readContractTextNormalized(CONTRACT_PATH);
   const pageNumberBindings = HCI_REPRESENTATIVE_TASK.pages.map(page => {
     const config = PAGE_CONFIGS.find(item => item.pageId === page.pageId);
     if (!config) {
@@ -225,7 +226,7 @@ describe('hci representative contract package sync (declaration = artifacts)', (
         ),
       })),
     };
-    const contractText = await readFile(CONTRACT_PATH, 'utf8');
+    const contractText = await readContractTextNormalized(CONTRACT_PATH);
     const drifted = buildContractPackage({
       task: driftedTask,
       components: BUILTIN_COMPONENT_DECLARATIONS,
@@ -259,7 +260,7 @@ describe('export/reimport round trip (AC07)', () => {
         'utf8'
       );
     }
-    await writeFile(path.join(tempDir, CONTRACT_FILE_NAME), await readFile(CONTRACT_PATH, 'utf8'), 'utf8');
+    await writeFile(path.join(tempDir, CONTRACT_FILE_NAME), await readContractTextNormalized(CONTRACT_PATH), 'utf8');
   });
 
   afterAll(async () => {

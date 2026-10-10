@@ -101,6 +101,10 @@ interface TaskManifestInstanceEntry {
   visible_when?: Record<string, unknown>;
   enabled_when?: Record<string, unknown>;
   relations?: Array<Record<string, unknown>>;
+  experiment_model?: {
+    model_id: string;
+    model_version: string;
+  };
 }
 
 interface TaskManifestPageEntry {
@@ -380,6 +384,14 @@ export function buildContractPackage(
                 relations: instance.relations.map(relation => ({
                   ...relation,
                 })) as Array<Record<string, unknown>>,
+              }
+            : {}),
+          ...(instance.experimentModel
+            ? {
+                experiment_model: {
+                  model_id: instance.experimentModel.modelId,
+                  model_version: instance.experimentModel.modelVersion,
+                },
               }
             : {}),
         })),

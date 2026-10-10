@@ -80,6 +80,31 @@ const collectInstanceErrors = (
     }
   }
 
+  // 实验模型引用（HCI-CP-02）：experiment 实例必填，其他组件禁止携带
+  if (component.componentKind === 'experiment') {
+    const modelRef = instance.experimentModel;
+    if (!modelRef) {
+      errors.push(
+        `page "${page.pageId}" 实例 "${instance.instanceId}" 为 experiment 组件，必须携带 experimentModel 引用（modelId/modelVersion）`
+      );
+    } else {
+      if (!isNonEmptyString(modelRef.modelId)) {
+        errors.push(
+          `page "${page.pageId}" 实例 "${instance.instanceId}" 的 experimentModel.modelId 必须为非空字符串`
+        );
+      }
+      if (!isNonEmptyString(modelRef.modelVersion)) {
+        errors.push(
+          `page "${page.pageId}" 实例 "${instance.instanceId}" 的 experimentModel.modelVersion 必须为非空字符串`
+        );
+      }
+    }
+  } else if (instance.experimentModel !== undefined) {
+    errors.push(
+      `page "${page.pageId}" 实例 "${instance.instanceId}" 的组件（${component.componentKind}）不允许携带 experimentModel（仅 experiment 组件可引用任务实验模型）`
+    );
+  }
+
   // 实例可见/可操作条件与实例关系：出现即校验结构
   (['visibleWhen', 'enabledWhen'] as const).forEach(conditionKey => {
     const condition = instance[conditionKey];

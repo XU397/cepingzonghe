@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { readContractTextNormalized } from '../src/shared/assembly/export/contractText.ts';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -54,13 +55,14 @@ const pageNumberBindings = HCI_REPRESENTATIVE_TASK.pages.map(page => {
   };
 });
 
-const contractText = await readFile(
+// EOL 归一化读取：CRLF 检出恢复为发布 LF 字节（HCI-CP-02），
+// 已冻结发布身份在任何检出形态下可复现。
+const contractText = await readContractTextNormalized(
   resolve(
     REPO_ROOT,
     'src/shared/services/submission/trace/contracts',
     CONTRACT_FILE
-  ),
-  'utf8'
+  )
 );
 
 const build = buildContractPackage({

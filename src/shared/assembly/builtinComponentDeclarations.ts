@@ -119,6 +119,46 @@ export const BUILTIN_COMPONENT_DECLARATIONS: ComponentDeclaration[] = [
     collectionBoundary:
       '合并粒度采集，不逐字上报；composition 输入中不产生中间事件；blur/submit/dispose 均触发收尾 flush。',
   },
+  {
+    componentId: 'hci.experiment.simulation',
+    componentKind: 'experiment',
+    version: '1.0.0',
+    displayName: '共享实验流程',
+    description:
+      '可装载任务实验模型的共享操作流程：任务提供参数定义、计算与结果渲染（task-provided），本组件只编排"修改参数 → 运行 → 比较结果 → 重置"的操作与采集，不复制任务计算模型。内部复用既有 createExperimentEventCollector 保留确认过的重复运行抑制。',
+    configKeys: ['experimentModel', 'questionText'],
+    valueStructure:
+      '值为该实例的实验状态快照 { paramValues, runs, resetCount }；运行记录含 runIndex/expRunId/params/result，与 EXECUTE_EXP 的 param_snapshot/result_snapshot/run_seq 一一对应。不产出 answerList 答案。',
+    events: [
+      {
+        eventType: 'SET_EXP_PARAM',
+        whenToEmit: '学生修改任一实验参数且取值实际变化时',
+        actor: 'student',
+        valueShape: {
+          param_id: '参数稳定 ID',
+          param_name: '参数名',
+          value_before: '修改前取值（首次为 null）',
+          value_after: '修改后取值',
+        },
+      },
+      {
+        eventType: 'EXECUTE_EXP',
+        whenToEmit: '学生点击运行且未被重复运行抑制时',
+        actor: 'student',
+        valueShape: {
+          exp_run_id: '本次运行 ID（实例内按 run_seq 递增）',
+        },
+      },
+      {
+        eventType: 'RESET_EXP',
+        whenToEmit: '学生点击重置时',
+        actor: 'student',
+        valueShape: {},
+      },
+    ],
+    collectionBoundary:
+      '相同参数在 expRunDebounceMs 抑制窗口内的重复运行不产生新 EXECUTE_EXP（已确认的防双击抑制）；重置把重置前参数状态保留在 param_snapshot_before_reset；系统呈现（初始状态/结果画面）不产生实验事件，不冒充学生操作；禁止逐帧记录。',
+  },
 ];
 
 const BUILTIN_COMPONENT_BY_ID = new Map(
