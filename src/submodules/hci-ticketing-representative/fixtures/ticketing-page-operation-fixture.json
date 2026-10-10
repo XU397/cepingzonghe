@@ -1,0 +1,835 @@
+{
+  "fixture_id": "hci-ticketing-page-operation-fixture-1",
+  "description": "购票代表页：三个机制的完整学生旅程（路线查看/改选/重复查看、里程填写与修正、筛选点亮/取消/多选、推荐车次、键盘计价与总价修正），经统一提交链（l2-trace + 任务级校验器）捕获的真实 mark",
+  "capture": {
+    "batchCode": "HCI_TK_BATCH",
+    "examNo": "HCI_TK_001",
+    "mark": {
+      "pageNumber": "1.01",
+      "pageDesc": "火车购票代表页",
+      "operationList": [
+        {
+          "code": 1,
+          "targetElement": "P1.01_ticketing_intro_content",
+          "eventType": "CONTENT_EXPOSE",
+          "value": {
+            "trace_id": "trace_fixture_001",
+            "page_id": "hci_ticketing_page",
+            "page_type": "HCI_TICKETING_INTERACTION",
+            "target_id": "ticketing_intro_content",
+            "target_type": "content",
+            "content_id": "ticketing_intro_content",
+            "metadata": {
+              "actor": "system",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-ticketing-representative-field-registry-1.0.0",
+              "field_registry_hash": "656014d34a8ecb94d49c350361b132e7994d11e98688d03b23460f029c036eb3",
+              "content_registry_version": "hci-ticketing-representative-content-registry-1.0.0",
+              "content_registry_hash": "c97e870c4ee42c79e4219293e0c57c2d41aabd8d47258ac0da304ef824f33565",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_ticketing_page"
+            }
+          },
+          "time": "2026-10-10T10:00:01.000+08:00",
+          "pageId": "hci_ticketing_page"
+        },
+        {
+          "code": 2,
+          "targetElement": "P1.01_page",
+          "eventType": "START_PAGE",
+          "value": {
+            "trace_id": "trace_fixture_002",
+            "page_id": "hci_ticketing_page",
+            "page_type": "HCI_TICKETING_INTERACTION",
+            "target_id": "page",
+            "target_type": "page",
+            "metadata": {
+              "actor": "system",
+              "initial_visible_content_ids": [
+                "ticketing_intro_content"
+              ],
+              "flow_context": null,
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-ticketing-representative-field-registry-1.0.0",
+              "field_registry_hash": "656014d34a8ecb94d49c350361b132e7994d11e98688d03b23460f029c036eb3",
+              "content_registry_version": "hci-ticketing-representative-content-registry-1.0.0",
+              "content_registry_hash": "c97e870c4ee42c79e4219293e0c57c2d41aabd8d47258ac0da304ef824f33565",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_ticketing_page"
+            }
+          },
+          "time": "2026-10-10T10:00:02.000+08:00",
+          "pageId": "hci_ticketing_page"
+        },
+        {
+          "code": 3,
+          "targetElement": "P1.01_inst_route_map_route_route_2",
+          "eventType": "SELECT_ANSWER",
+          "value": {
+            "trace_id": "trace_fixture_003",
+            "page_id": "hci_ticketing_page",
+            "page_type": "HCI_TICKETING_INTERACTION",
+            "target_id": "inst_route_map_route_route_2",
+            "target_type": "radio",
+            "question_id": "field_route_map",
+            "option_id": "route_2",
+            "value_before": "route_1",
+            "value_after": "route_2",
+            "metadata": {
+              "option_text": "路线 2",
+              "actor": "student",
+              "source_instance_id": "inst_route_map",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-ticketing-representative-field-registry-1.0.0",
+              "field_registry_hash": "656014d34a8ecb94d49c350361b132e7994d11e98688d03b23460f029c036eb3",
+              "content_registry_version": "hci-ticketing-representative-content-registry-1.0.0",
+              "content_registry_hash": "c97e870c4ee42c79e4219293e0c57c2d41aabd8d47258ac0da304ef824f33565",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_ticketing_page"
+            }
+          },
+          "time": "2026-10-10T10:00:03.000+08:00",
+          "pageId": "hci_ticketing_page"
+        },
+        {
+          "code": 4,
+          "targetElement": "P1.01_inst_route_map_route_route_5",
+          "eventType": "SELECT_ANSWER",
+          "value": {
+            "trace_id": "trace_fixture_004",
+            "page_id": "hci_ticketing_page",
+            "page_type": "HCI_TICKETING_INTERACTION",
+            "target_id": "inst_route_map_route_route_5",
+            "target_type": "radio",
+            "question_id": "field_route_map",
+            "option_id": "route_5",
+            "value_before": "route_2",
+            "value_after": "route_5",
+            "metadata": {
+              "option_text": "路线 5",
+              "actor": "student",
+              "source_instance_id": "inst_route_map",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-ticketing-representative-field-registry-1.0.0",
+              "field_registry_hash": "656014d34a8ecb94d49c350361b132e7994d11e98688d03b23460f029c036eb3",
+              "content_registry_version": "hci-ticketing-representative-content-registry-1.0.0",
+              "content_registry_hash": "c97e870c4ee42c79e4219293e0c57c2d41aabd8d47258ac0da304ef824f33565",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_ticketing_page"
+            }
+          },
+          "time": "2026-10-10T10:00:04.000+08:00",
+          "pageId": "hci_ticketing_page"
+        },
+        {
+          "code": 5,
+          "targetElement": "P1.01_inst_route_map_route_route_1",
+          "eventType": "SELECT_ANSWER",
+          "value": {
+            "trace_id": "trace_fixture_005",
+            "page_id": "hci_ticketing_page",
+            "page_type": "HCI_TICKETING_INTERACTION",
+            "target_id": "inst_route_map_route_route_1",
+            "target_type": "radio",
+            "question_id": "field_route_map",
+            "option_id": "route_1",
+            "value_before": "route_5",
+            "value_after": "route_1",
+            "metadata": {
+              "option_text": "路线 1",
+              "actor": "student",
+              "source_instance_id": "inst_route_map",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-ticketing-representative-field-registry-1.0.0",
+              "field_registry_hash": "656014d34a8ecb94d49c350361b132e7994d11e98688d03b23460f029c036eb3",
+              "content_registry_version": "hci-ticketing-representative-content-registry-1.0.0",
+              "content_registry_hash": "c97e870c4ee42c79e4219293e0c57c2d41aabd8d47258ac0da304ef824f33565",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_ticketing_page"
+            }
+          },
+          "time": "2026-10-10T10:00:05.000+08:00",
+          "pageId": "hci_ticketing_page"
+        },
+        {
+          "code": 6,
+          "targetElement": "P1.01_field_route_map__mileage_route_1",
+          "eventType": "TEXT_FOCUS",
+          "value": {
+            "trace_id": "trace_fixture_006",
+            "page_id": "hci_ticketing_page",
+            "page_type": "HCI_TICKETING_INTERACTION",
+            "target_id": "field_route_map__mileage_route_1",
+            "target_type": "text",
+            "field_id": "field_route_map__mileage_route_1",
+            "value_before": "",
+            "metadata": {
+              "char_count_before": 0,
+              "actor": "student",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-ticketing-representative-field-registry-1.0.0",
+              "field_registry_hash": "656014d34a8ecb94d49c350361b132e7994d11e98688d03b23460f029c036eb3",
+              "content_registry_version": "hci-ticketing-representative-content-registry-1.0.0",
+              "content_registry_hash": "c97e870c4ee42c79e4219293e0c57c2d41aabd8d47258ac0da304ef824f33565",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_ticketing_page"
+            }
+          },
+          "time": "2026-10-10T10:00:06.000+08:00",
+          "pageId": "hci_ticketing_page"
+        },
+        {
+          "code": 7,
+          "targetElement": "P1.01_field_route_map__mileage_route_1",
+          "eventType": "TEXT_CHANGE",
+          "value": {
+            "trace_id": "trace_fixture_007",
+            "page_id": "hci_ticketing_page",
+            "page_type": "HCI_TICKETING_INTERACTION",
+            "target_id": "field_route_map__mileage_route_1",
+            "target_type": "text",
+            "field_id": "field_route_map__mileage_route_1",
+            "value_before": "",
+            "value_after": null,
+            "metadata": {
+              "char_count_before": 0,
+              "char_count_after": 3,
+              "char_delta": 3,
+              "actor": "student",
+              "source_instance_id": "inst_route_map",
+              "flush_reason": "blur",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-ticketing-representative-field-registry-1.0.0",
+              "field_registry_hash": "656014d34a8ecb94d49c350361b132e7994d11e98688d03b23460f029c036eb3",
+              "content_registry_version": "hci-ticketing-representative-content-registry-1.0.0",
+              "content_registry_hash": "c97e870c4ee42c79e4219293e0c57c2d41aabd8d47258ac0da304ef824f33565",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_ticketing_page"
+            }
+          },
+          "time": "2026-10-10T10:00:07.000+08:00",
+          "pageId": "hci_ticketing_page"
+        },
+        {
+          "code": 8,
+          "targetElement": "P1.01_field_route_map__mileage_route_1",
+          "eventType": "TEXT_BLUR",
+          "value": {
+            "trace_id": "trace_fixture_008",
+            "page_id": "hci_ticketing_page",
+            "page_type": "HCI_TICKETING_INTERACTION",
+            "target_id": "field_route_map__mileage_route_1",
+            "target_type": "text",
+            "field_id": "field_route_map__mileage_route_1",
+            "value_before": "",
+            "value_after": "7.9",
+            "metadata": {
+              "char_count_before": 0,
+              "char_count_after": 3,
+              "char_delta": 3,
+              "actor": "student",
+              "source_instance_id": "inst_route_map",
+              "flush_reason": "blur",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-ticketing-representative-field-registry-1.0.0",
+              "field_registry_hash": "656014d34a8ecb94d49c350361b132e7994d11e98688d03b23460f029c036eb3",
+              "content_registry_version": "hci-ticketing-representative-content-registry-1.0.0",
+              "content_registry_hash": "c97e870c4ee42c79e4219293e0c57c2d41aabd8d47258ac0da304ef824f33565",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_ticketing_page"
+            }
+          },
+          "time": "2026-10-10T10:00:08.000+08:00",
+          "pageId": "hci_ticketing_page"
+        },
+        {
+          "code": 9,
+          "targetElement": "P1.01_field_route_map__mileage_route_5",
+          "eventType": "TEXT_FOCUS",
+          "value": {
+            "trace_id": "trace_fixture_009",
+            "page_id": "hci_ticketing_page",
+            "page_type": "HCI_TICKETING_INTERACTION",
+            "target_id": "field_route_map__mileage_route_5",
+            "target_type": "text",
+            "field_id": "field_route_map__mileage_route_5",
+            "value_before": "",
+            "metadata": {
+              "char_count_before": 0,
+              "actor": "student",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-ticketing-representative-field-registry-1.0.0",
+              "field_registry_hash": "656014d34a8ecb94d49c350361b132e7994d11e98688d03b23460f029c036eb3",
+              "content_registry_version": "hci-ticketing-representative-content-registry-1.0.0",
+              "content_registry_hash": "c97e870c4ee42c79e4219293e0c57c2d41aabd8d47258ac0da304ef824f33565",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_ticketing_page"
+            }
+          },
+          "time": "2026-10-10T10:00:09.000+08:00",
+          "pageId": "hci_ticketing_page"
+        },
+        {
+          "code": 10,
+          "targetElement": "P1.01_field_route_map__mileage_route_5",
+          "eventType": "TEXT_CHANGE",
+          "value": {
+            "trace_id": "trace_fixture_010",
+            "page_id": "hci_ticketing_page",
+            "page_type": "HCI_TICKETING_INTERACTION",
+            "target_id": "field_route_map__mileage_route_5",
+            "target_type": "text",
+            "field_id": "field_route_map__mileage_route_5",
+            "value_before": "",
+            "value_after": null,
+            "metadata": {
+              "char_count_before": 0,
+              "char_count_after": 4,
+              "char_delta": 4,
+              "actor": "student",
+              "source_instance_id": "inst_route_map",
+              "flush_reason": "blur",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-ticketing-representative-field-registry-1.0.0",
+              "field_registry_hash": "656014d34a8ecb94d49c350361b132e7994d11e98688d03b23460f029c036eb3",
+              "content_registry_version": "hci-ticketing-representative-content-registry-1.0.0",
+              "content_registry_hash": "c97e870c4ee42c79e4219293e0c57c2d41aabd8d47258ac0da304ef824f33565",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_ticketing_page"
+            }
+          },
+          "time": "2026-10-10T10:00:10.000+08:00",
+          "pageId": "hci_ticketing_page"
+        },
+        {
+          "code": 11,
+          "targetElement": "P1.01_field_route_map__mileage_route_5",
+          "eventType": "TEXT_BLUR",
+          "value": {
+            "trace_id": "trace_fixture_011",
+            "page_id": "hci_ticketing_page",
+            "page_type": "HCI_TICKETING_INTERACTION",
+            "target_id": "field_route_map__mileage_route_5",
+            "target_type": "text",
+            "field_id": "field_route_map__mileage_route_5",
+            "value_before": "",
+            "value_after": "7.88",
+            "metadata": {
+              "char_count_before": 0,
+              "char_count_after": 4,
+              "char_delta": 4,
+              "actor": "student",
+              "source_instance_id": "inst_route_map",
+              "flush_reason": "blur",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-ticketing-representative-field-registry-1.0.0",
+              "field_registry_hash": "656014d34a8ecb94d49c350361b132e7994d11e98688d03b23460f029c036eb3",
+              "content_registry_version": "hci-ticketing-representative-content-registry-1.0.0",
+              "content_registry_hash": "c97e870c4ee42c79e4219293e0c57c2d41aabd8d47258ac0da304ef824f33565",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_ticketing_page"
+            }
+          },
+          "time": "2026-10-10T10:00:11.000+08:00",
+          "pageId": "hci_ticketing_page"
+        },
+        {
+          "code": 12,
+          "targetElement": "P1.01_inst_filter_all_train_d175",
+          "eventType": "CHECKBOX_TOGGLE",
+          "value": {
+            "trace_id": "trace_fixture_012",
+            "page_id": "hci_ticketing_page",
+            "page_type": "HCI_TICKETING_INTERACTION",
+            "target_id": "inst_filter_all_train_d175",
+            "target_type": "checkbox",
+            "field_id": "field_filter_all",
+            "question_id": "field_filter_all",
+            "option_id": "train_d175",
+            "value_before": [],
+            "value_after": [
+              "train_d175"
+            ],
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "inst_filter_all",
+              "item_label": "D175",
+              "checked": true,
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-ticketing-representative-field-registry-1.0.0",
+              "field_registry_hash": "656014d34a8ecb94d49c350361b132e7994d11e98688d03b23460f029c036eb3",
+              "content_registry_version": "hci-ticketing-representative-content-registry-1.0.0",
+              "content_registry_hash": "c97e870c4ee42c79e4219293e0c57c2d41aabd8d47258ac0da304ef824f33565",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_ticketing_page"
+            }
+          },
+          "time": "2026-10-10T10:00:12.000+08:00",
+          "pageId": "hci_ticketing_page"
+        },
+        {
+          "code": 13,
+          "targetElement": "P1.01_inst_filter_all_train_c751",
+          "eventType": "CHECKBOX_TOGGLE",
+          "value": {
+            "trace_id": "trace_fixture_013",
+            "page_id": "hci_ticketing_page",
+            "page_type": "HCI_TICKETING_INTERACTION",
+            "target_id": "inst_filter_all_train_c751",
+            "target_type": "checkbox",
+            "field_id": "field_filter_all",
+            "question_id": "field_filter_all",
+            "option_id": "train_c751",
+            "value_before": [
+              "train_d175"
+            ],
+            "value_after": [
+              "train_d175",
+              "train_c751"
+            ],
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "inst_filter_all",
+              "item_label": "C751",
+              "checked": true,
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-ticketing-representative-field-registry-1.0.0",
+              "field_registry_hash": "656014d34a8ecb94d49c350361b132e7994d11e98688d03b23460f029c036eb3",
+              "content_registry_version": "hci-ticketing-representative-content-registry-1.0.0",
+              "content_registry_hash": "c97e870c4ee42c79e4219293e0c57c2d41aabd8d47258ac0da304ef824f33565",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_ticketing_page"
+            }
+          },
+          "time": "2026-10-10T10:00:13.000+08:00",
+          "pageId": "hci_ticketing_page"
+        },
+        {
+          "code": 14,
+          "targetElement": "P1.01_inst_filter_all_train_c751",
+          "eventType": "CHECKBOX_TOGGLE",
+          "value": {
+            "trace_id": "trace_fixture_014",
+            "page_id": "hci_ticketing_page",
+            "page_type": "HCI_TICKETING_INTERACTION",
+            "target_id": "inst_filter_all_train_c751",
+            "target_type": "checkbox",
+            "field_id": "field_filter_all",
+            "question_id": "field_filter_all",
+            "option_id": "train_c751",
+            "value_before": [
+              "train_d175",
+              "train_c751"
+            ],
+            "value_after": [
+              "train_d175"
+            ],
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "inst_filter_all",
+              "item_label": "C751",
+              "checked": false,
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-ticketing-representative-field-registry-1.0.0",
+              "field_registry_hash": "656014d34a8ecb94d49c350361b132e7994d11e98688d03b23460f029c036eb3",
+              "content_registry_version": "hci-ticketing-representative-content-registry-1.0.0",
+              "content_registry_hash": "c97e870c4ee42c79e4219293e0c57c2d41aabd8d47258ac0da304ef824f33565",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_ticketing_page"
+            }
+          },
+          "time": "2026-10-10T10:00:14.000+08:00",
+          "pageId": "hci_ticketing_page"
+        },
+        {
+          "code": 15,
+          "targetElement": "P1.01_inst_filter_all_train_d163",
+          "eventType": "CHECKBOX_TOGGLE",
+          "value": {
+            "trace_id": "trace_fixture_015",
+            "page_id": "hci_ticketing_page",
+            "page_type": "HCI_TICKETING_INTERACTION",
+            "target_id": "inst_filter_all_train_d163",
+            "target_type": "checkbox",
+            "field_id": "field_filter_all",
+            "question_id": "field_filter_all",
+            "option_id": "train_d163",
+            "value_before": [
+              "train_d175"
+            ],
+            "value_after": [
+              "train_d175",
+              "train_d163"
+            ],
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "inst_filter_all",
+              "item_label": "D163",
+              "checked": true,
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-ticketing-representative-field-registry-1.0.0",
+              "field_registry_hash": "656014d34a8ecb94d49c350361b132e7994d11e98688d03b23460f029c036eb3",
+              "content_registry_version": "hci-ticketing-representative-content-registry-1.0.0",
+              "content_registry_hash": "c97e870c4ee42c79e4219293e0c57c2d41aabd8d47258ac0da304ef824f33565",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_ticketing_page"
+            }
+          },
+          "time": "2026-10-10T10:00:15.000+08:00",
+          "pageId": "hci_ticketing_page"
+        },
+        {
+          "code": 16,
+          "targetElement": "P1.01_inst_filter_final_train_d175",
+          "eventType": "CHECKBOX_TOGGLE",
+          "value": {
+            "trace_id": "trace_fixture_016",
+            "page_id": "hci_ticketing_page",
+            "page_type": "HCI_TICKETING_INTERACTION",
+            "target_id": "inst_filter_final_train_d175",
+            "target_type": "checkbox",
+            "field_id": "field_filter_final",
+            "question_id": "field_filter_final",
+            "option_id": "train_d175",
+            "value_before": [],
+            "value_after": [
+              "train_d175"
+            ],
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "inst_filter_final",
+              "item_label": "D175",
+              "checked": true,
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-ticketing-representative-field-registry-1.0.0",
+              "field_registry_hash": "656014d34a8ecb94d49c350361b132e7994d11e98688d03b23460f029c036eb3",
+              "content_registry_version": "hci-ticketing-representative-content-registry-1.0.0",
+              "content_registry_hash": "c97e870c4ee42c79e4219293e0c57c2d41aabd8d47258ac0da304ef824f33565",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_ticketing_page"
+            }
+          },
+          "time": "2026-10-10T10:00:16.000+08:00",
+          "pageId": "hci_ticketing_page"
+        },
+        {
+          "code": 17,
+          "targetElement": "P1.01_field_pricing__calc_process",
+          "eventType": "TEXT_FOCUS",
+          "value": {
+            "trace_id": "trace_fixture_017",
+            "page_id": "hci_ticketing_page",
+            "page_type": "HCI_TICKETING_INTERACTION",
+            "target_id": "field_pricing__calc_process",
+            "target_type": "text",
+            "field_id": "field_pricing__calc_process",
+            "value_before": "",
+            "metadata": {
+              "char_count_before": 0,
+              "actor": "student",
+              "source_instance_id": "inst_pricing",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-ticketing-representative-field-registry-1.0.0",
+              "field_registry_hash": "656014d34a8ecb94d49c350361b132e7994d11e98688d03b23460f029c036eb3",
+              "content_registry_version": "hci-ticketing-representative-content-registry-1.0.0",
+              "content_registry_hash": "c97e870c4ee42c79e4219293e0c57c2d41aabd8d47258ac0da304ef824f33565",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_ticketing_page"
+            }
+          },
+          "time": "2026-10-10T10:00:17.000+08:00",
+          "pageId": "hci_ticketing_page"
+        },
+        {
+          "code": 18,
+          "targetElement": "P1.01_field_pricing__calc_process",
+          "eventType": "TEXT_CHANGE",
+          "value": {
+            "trace_id": "trace_fixture_018",
+            "page_id": "hci_ticketing_page",
+            "page_type": "HCI_TICKETING_INTERACTION",
+            "target_id": "field_pricing__calc_process",
+            "target_type": "text",
+            "field_id": "field_pricing__calc_process",
+            "value_before": "",
+            "value_after": null,
+            "metadata": {
+              "char_count_before": 0,
+              "char_count_after": 10,
+              "char_delta": 10,
+              "actor": "student",
+              "source_instance_id": "inst_pricing",
+              "flush_reason": "char_delta",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-ticketing-representative-field-registry-1.0.0",
+              "field_registry_hash": "656014d34a8ecb94d49c350361b132e7994d11e98688d03b23460f029c036eb3",
+              "content_registry_version": "hci-ticketing-representative-content-registry-1.0.0",
+              "content_registry_hash": "c97e870c4ee42c79e4219293e0c57c2d41aabd8d47258ac0da304ef824f33565",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_ticketing_page"
+            }
+          },
+          "time": "2026-10-10T10:00:18.000+08:00",
+          "pageId": "hci_ticketing_page"
+        },
+        {
+          "code": 19,
+          "targetElement": "P1.01_field_pricing__total_price",
+          "eventType": "TEXT_FOCUS",
+          "value": {
+            "trace_id": "trace_fixture_019",
+            "page_id": "hci_ticketing_page",
+            "page_type": "HCI_TICKETING_INTERACTION",
+            "target_id": "field_pricing__total_price",
+            "target_type": "text",
+            "field_id": "field_pricing__total_price",
+            "value_before": "",
+            "metadata": {
+              "char_count_before": 0,
+              "actor": "student",
+              "source_instance_id": "inst_pricing",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-ticketing-representative-field-registry-1.0.0",
+              "field_registry_hash": "656014d34a8ecb94d49c350361b132e7994d11e98688d03b23460f029c036eb3",
+              "content_registry_version": "hci-ticketing-representative-content-registry-1.0.0",
+              "content_registry_hash": "c97e870c4ee42c79e4219293e0c57c2d41aabd8d47258ac0da304ef824f33565",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_ticketing_page"
+            }
+          },
+          "time": "2026-10-10T10:00:19.000+08:00",
+          "pageId": "hci_ticketing_page"
+        },
+        {
+          "code": 20,
+          "targetElement": "P1.01_field_pricing__total_price",
+          "eventType": "TEXT_CHANGE",
+          "value": {
+            "trace_id": "trace_fixture_020",
+            "page_id": "hci_ticketing_page",
+            "page_type": "HCI_TICKETING_INTERACTION",
+            "target_id": "field_pricing__total_price",
+            "target_type": "text",
+            "field_id": "field_pricing__total_price",
+            "value_before": "",
+            "value_after": null,
+            "metadata": {
+              "char_count_before": 0,
+              "char_count_after": 3,
+              "char_delta": 3,
+              "actor": "student",
+              "source_instance_id": "inst_pricing",
+              "flush_reason": "blur",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-ticketing-representative-field-registry-1.0.0",
+              "field_registry_hash": "656014d34a8ecb94d49c350361b132e7994d11e98688d03b23460f029c036eb3",
+              "content_registry_version": "hci-ticketing-representative-content-registry-1.0.0",
+              "content_registry_hash": "c97e870c4ee42c79e4219293e0c57c2d41aabd8d47258ac0da304ef824f33565",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_ticketing_page"
+            }
+          },
+          "time": "2026-10-10T10:00:20.000+08:00",
+          "pageId": "hci_ticketing_page"
+        },
+        {
+          "code": 21,
+          "targetElement": "P1.01_field_pricing__total_price",
+          "eventType": "TEXT_BLUR",
+          "value": {
+            "trace_id": "trace_fixture_021",
+            "page_id": "hci_ticketing_page",
+            "page_type": "HCI_TICKETING_INTERACTION",
+            "target_id": "field_pricing__total_price",
+            "target_type": "text",
+            "field_id": "field_pricing__total_price",
+            "value_before": "",
+            "value_after": "353",
+            "metadata": {
+              "char_count_before": 0,
+              "char_count_after": 3,
+              "char_delta": 3,
+              "actor": "student",
+              "source_instance_id": "inst_pricing",
+              "flush_reason": "blur",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-ticketing-representative-field-registry-1.0.0",
+              "field_registry_hash": "656014d34a8ecb94d49c350361b132e7994d11e98688d03b23460f029c036eb3",
+              "content_registry_version": "hci-ticketing-representative-content-registry-1.0.0",
+              "content_registry_hash": "c97e870c4ee42c79e4219293e0c57c2d41aabd8d47258ac0da304ef824f33565",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_ticketing_page"
+            }
+          },
+          "time": "2026-10-10T10:00:21.000+08:00",
+          "pageId": "hci_ticketing_page"
+        },
+        {
+          "code": 22,
+          "targetElement": "P1.01_field_pricing__calc_process",
+          "eventType": "TEXT_CHANGE",
+          "value": {
+            "trace_id": "trace_fixture_022",
+            "page_id": "hci_ticketing_page",
+            "page_type": "HCI_TICKETING_INTERACTION",
+            "target_id": "field_pricing__calc_process",
+            "target_type": "text",
+            "field_id": "field_pricing__calc_process",
+            "value_before": "148×2+56\n1",
+            "value_after": null,
+            "metadata": {
+              "char_count_before": 10,
+              "char_count_after": 14,
+              "char_delta": 4,
+              "actor": "student",
+              "source_instance_id": "inst_pricing",
+              "flush_reason": "submit",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-ticketing-representative-field-registry-1.0.0",
+              "field_registry_hash": "656014d34a8ecb94d49c350361b132e7994d11e98688d03b23460f029c036eb3",
+              "content_registry_version": "hci-ticketing-representative-content-registry-1.0.0",
+              "content_registry_hash": "c97e870c4ee42c79e4219293e0c57c2d41aabd8d47258ac0da304ef824f33565",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_ticketing_page"
+            }
+          },
+          "time": "2026-10-10T10:00:22.000+08:00",
+          "pageId": "hci_ticketing_page"
+        },
+        {
+          "code": 23,
+          "targetElement": "P1.01_field_pricing__calc_process",
+          "eventType": "TEXT_BLUR",
+          "value": {
+            "trace_id": "trace_fixture_023",
+            "page_id": "hci_ticketing_page",
+            "page_type": "HCI_TICKETING_INTERACTION",
+            "target_id": "field_pricing__calc_process",
+            "target_type": "text",
+            "field_id": "field_pricing__calc_process",
+            "value_before": "",
+            "value_after": "148×2+56\n112÷2",
+            "metadata": {
+              "char_count_before": 0,
+              "char_count_after": 14,
+              "char_delta": 14,
+              "actor": "student",
+              "source_instance_id": "inst_pricing",
+              "flush_reason": "submit",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-ticketing-representative-field-registry-1.0.0",
+              "field_registry_hash": "656014d34a8ecb94d49c350361b132e7994d11e98688d03b23460f029c036eb3",
+              "content_registry_version": "hci-ticketing-representative-content-registry-1.0.0",
+              "content_registry_hash": "c97e870c4ee42c79e4219293e0c57c2d41aabd8d47258ac0da304ef824f33565",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_ticketing_page"
+            }
+          },
+          "time": "2026-10-10T10:00:23.000+08:00",
+          "pageId": "hci_ticketing_page"
+        },
+        {
+          "code": 24,
+          "targetElement": "P1.01_next_button",
+          "eventType": "SUBMIT_ATTEMPT",
+          "value": {
+            "trace_id": "trace_fixture_024",
+            "page_id": "hci_ticketing_page",
+            "page_type": "HCI_TICKETING_INTERACTION",
+            "target_id": "next_button",
+            "target_type": "button",
+            "submit_attempt_id": "submit_fixture_001",
+            "validation_status": "success",
+            "metadata": {
+              "missing_fields": [],
+              "submit_trigger": "next_button",
+              "actor": "student",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-ticketing-representative-field-registry-1.0.0",
+              "field_registry_hash": "656014d34a8ecb94d49c350361b132e7994d11e98688d03b23460f029c036eb3",
+              "content_registry_version": "hci-ticketing-representative-content-registry-1.0.0",
+              "content_registry_hash": "c97e870c4ee42c79e4219293e0c57c2d41aabd8d47258ac0da304ef824f33565",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_ticketing_page"
+            }
+          },
+          "time": "2026-10-10T10:00:25.000+08:00",
+          "pageId": "hci_ticketing_page"
+        }
+      ],
+      "answerList": [
+        {
+          "code": 1,
+          "targetElement": "P1.01_请依次查看 5 条路线，并计算路线 1、路线 5 的路程（km）",
+          "value": "{\"selectedRouteId\":\"route_1\",\"mileages\":{\"route_1\":\"7.9\",\"route_5\":\"7.88\"}}"
+        },
+        {
+          "code": 2,
+          "targetElement": "P1.01_请从列车表中选出符合小明和妈妈要求的车次（可多选）",
+          "value": "{\"selectedItemIds\":[\"train_d175\",\"train_d163\"]}"
+        },
+        {
+          "code": 3,
+          "targetElement": "P1.01_请为小明推荐一个合适的车次（点亮车次前的星标）",
+          "value": "{\"selectedItemIds\":[\"train_d175\"]}"
+        },
+        {
+          "code": 4,
+          "targetElement": "P1.01_请用键盘列出三人总票价的计算过程，并填写总票价",
+          "value": "{\"calculationProcess\":\"148×2+56\\n112÷2\",\"totalPrice\":\"353\"}"
+        }
+      ],
+      "beginTime": "2026-10-10 10:00:00",
+      "endTime": "2026-10-10 10:00:24",
+      "imgList": []
+    }
+  }
+}
