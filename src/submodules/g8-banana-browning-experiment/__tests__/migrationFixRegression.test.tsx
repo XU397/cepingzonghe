@@ -300,6 +300,52 @@ describe('C2R1-F5 experiment run lock during 1200ms presentation window', () => 
       vi.useRealTimers();
     }
   });
+
+  it('R3-2: 重置在锁窗内立即可用并解除锁窗（Base 序列 SET×2/EXECUTE×2/RESET×1）', async () => {
+    vi.useFakeTimers();
+    try {
+      const { readOperations } = renderJourney({
+        initialPageId: 'simulation_question_1',
+        pages: {
+          simulation_question_1: <Page10SimulationQuestion1 />,
+          __away__: <div>away</div>,
+        },
+      });
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(500);
+      });
+      const increment = screen.getByRole('button', { name: '增加储存天数' });
+      const run = screen.getByRole('button', { name: '开始实验' });
+      const reset = screen.getByRole('button', { name: '重置' });
+
+      // 复审序列（分拍）：加天数 → 运行（锁窗开启）→ 重置（锁窗立即解除）→ 加天数 → 运行
+      act(() => {
+        fireEvent.click(increment); // SET 0→3
+      });
+      act(() => {
+        fireEvent.click(run); // EXECUTE day3，进入 1200ms 锁窗
+      });
+      act(() => {
+        fireEvent.click(reset); // RESET：锁窗立即解除（Base 行为）
+      });
+      act(() => {
+        fireEvent.click(increment); // SET 0→3（重置后天数回 0）
+      });
+      act(() => {
+        fireEvent.click(run); // EXECUTE day3
+      });
+
+      const paramEvents = readOperations.filter(op => op.eventType === 'SET_EXP_PARAM');
+      const executeEvents = readOperations.filter(op => op.eventType === 'EXECUTE_EXP');
+      const resetEvents = readOperations.filter(op => op.eventType === 'RESET_EXP');
+      expect(paramEvents).toHaveLength(2);
+      expect(executeEvents).toHaveLength(2);
+      expect(resetEvents).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe('C2R1-F7 notice duration derives from options.timers.task', () => {

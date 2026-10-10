@@ -237,6 +237,59 @@ describe('validateTaskDeclaration', () => {
   });
 });
 
+describe('presentation validation (HCI-CP-05 F3 / R3-3)', () => {
+  const buildPresentationTask = (presentation: unknown) => {
+    const task = buildTask();
+    return {
+      ...task,
+      pages: [
+        {
+          ...task.pages[0],
+          instances: [
+            { ...task.pages[0].instances[0], presentation },
+          ],
+        },
+      ],
+    } as TaskDeclaration;
+  };
+
+  it('accepts legal presentation values', () => {
+    const result = validateTaskDeclaration(
+      buildPresentationTask({ multiline: true, rows: 4, maxLength: 200 }),
+      [baseComponent]
+    );
+    expect(result.errors).toEqual([]);
+    expect(result.ok).toBe(true);
+  });
+
+  it('rejects fractional rows', () => {
+    const result = validateTaskDeclaration(buildPresentationTask({ rows: 1.5 }), [baseComponent]);
+    expect(result.ok).toBe(false);
+    expect(result.errors.some(e => e.includes('presentation.rows 必须为正整数'))).toBe(true);
+  });
+
+  it('rejects fractional maxLength', () => {
+    const result = validateTaskDeclaration(buildPresentationTask({ maxLength: 20.5 }), [baseComponent]);
+    expect(result.ok).toBe(false);
+    expect(result.errors.some(e => e.includes('presentation.maxLength 必须为正整数'))).toBe(true);
+  });
+
+  it('rejects non-boolean multiline (string "false")', () => {
+    const result = validateTaskDeclaration(
+      buildPresentationTask({ multiline: 'false' }),
+      [baseComponent]
+    );
+    expect(result.ok).toBe(false);
+    expect(result.errors.some(e => e.includes('presentation.multiline 必须为布尔值'))).toBe(true);
+  });
+
+  it('rejects null multiline', () => {
+    const result = validateTaskDeclaration(buildPresentationTask({ multiline: null }), [baseComponent]);
+    expect(result.ok).toBe(false);
+    expect(result.errors.some(e => e.includes('presentation.multiline 必须为布尔值'))).toBe(true);
+  });
+});
+
 describe('builtin component declarations', () => {
   it('exposes the HCI-CP-01 base interactive components plus experiment/timeline and HCI-CP-04 ticketing components', () => {
     const ids = BUILTIN_COMPONENT_DECLARATIONS.map(c => c.componentKind).sort();

@@ -6,13 +6,13 @@
     "regeneratedByCommand": "npm run export:hci-contract-package"
   },
   "moduleId": "g8-banana-browning-experiment",
-  "declarationVersion": "1.1.0",
+  "declarationVersion": "1.2.0",
   "schemaVersionLiteral": "hci-common-l2-contract-1.1.0",
-  "fieldRegistryVersion": "g8-banana-browning-experiment-field-registry-1.1.0",
-  "fieldRegistryHash": "be1d80ddb821b23077b2ae22b09e3cc50c749482c5f0e3dce222d7e4f5e2e92c",
-  "contentRegistryVersion": "g8-banana-browning-experiment-content-registry-1.1.0",
-  "contentRegistryHash": "2da69dcd43ed5f72e2de746217040907bcc22b9e299e3fe7e451b3de7b5320b2",
-  "bundleHash": "3c7cdd8b39c5e58c1391d6128dac9514dbc18dd6a9a4f7489f497051cd29ac53",
+  "fieldRegistryVersion": "g8-banana-browning-experiment-field-registry-1.2.0",
+  "fieldRegistryHash": "bc46858e5cd0305e4968ce0690b7f4b8164be747792000bfee4850404ecd5c8d",
+  "contentRegistryVersion": "g8-banana-browning-experiment-content-registry-1.2.0",
+  "contentRegistryHash": "a5c4535dcddbb3c3446d57955620717540d8689789879b13a27502b989d05152",
+  "bundleHash": "bf438fc518ca6dabfe348fdb014269917a8981a74a81be2043827fd9aefa61ae",
   "contractCopies": {
     "hci_common_l2_contract.v1.1.0.json": "e70b13bb7bb49ca7ebba6ad537b141f76118eb2619c85a6b3aa7b78d15b5ff75"
   },

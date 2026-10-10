@@ -34,6 +34,26 @@ function DeclarationSteps() {
   );
 }
 
+/** R3-1：操作说明正文唯一源自任务声明（experiment_operation_guide） */
+function OperationGuide() {
+  const guideInstance = useBananaDeclarationInstance('page_08_simulation_explore', 'inst_experiment_operation_guide');
+  const title = guideInstance?.content?.title || '';
+  const items = (guideInstance?.content?.body || '')
+    .split('\n')
+    .map(item => item.trim())
+    .filter(Boolean);
+  return (
+    <>
+      <h3 className={styles.instructionsSectionTitle}>{title}</h3>
+      <ul className={styles.instructionsList}>
+        {items.map(item => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 const Page09BananaBrowningSimulationMain: React.FC = () => {
   const { answers, getPagePrefix } = useG8BananaBrowningContext();
   const pageNumber = getPagePrefix().replace(/^P/, '').replace(/_$/, '');
@@ -74,20 +94,7 @@ const Page09BananaBrowningSimulationMain: React.FC = () => {
 
             <hr className={styles.divider} />
 
-            <h3 className={styles.instructionsSectionTitle}>【说明】右侧为实验互动界面：</h3>
-            <ul className={styles.instructionsList}>
-              <li>
-                单击<span className={styles.inlineBtnDayAdjust}>+</span>
-                <span className={styles.inlineBtnDayAdjust}>−</span>按钮可调整香蕉储存天数。
-              </li>
-              <li>
-                设好天数后，单击<span className={styles.inlineBtnStart}>开始实验</span>
-                ，恒温箱下方框内显示黑变百分比。
-              </li>
-              <li>
-                单击<span className={styles.inlineBtnReset}>重置</span>可重新开始。
-              </li>
-            </ul>
+            <OperationGuide />
           </div>
 
           {/* 右侧：模拟实验面板（共享实验流程 + banana 专属模型） */}

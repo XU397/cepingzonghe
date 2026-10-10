@@ -157,14 +157,26 @@ function ExperimentSlotWithRunLock({
     if (runsTotal > prevRunsTotalRef.current) {
       prevRunsTotalRef.current = runsTotal;
       setLocked(true);
+      if (lockTimerRef.current !== null) {
+        clearTimeout(lockTimerRef.current);
+      }
       lockTimerRef.current = setTimeout(() => {
         lockTimerRef.current = null;
         setLocked(false);
       }, EXPERIMENT_RUN_LOCK_MS);
-    } else {
-      prevRunsTotalRef.current = runsTotal;
+      return;
     }
-  }, [runsTotal]);
+    // R3-2：runs 清空（重置）= 学生主动中断呈现窗口——立即取消当前
+    // 锁窗并恢复参数/运行操作（Base 行为：重置后可立即再次调整并运行）
+    if (runsTotal < prevRunsTotalRef.current && locked) {
+      if (lockTimerRef.current !== null) {
+        clearTimeout(lockTimerRef.current);
+        lockTimerRef.current = null;
+      }
+      setLocked(false);
+    }
+    prevRunsTotalRef.current = runsTotal;
+  }, [runsTotal, locked]);
 
   useEffect(
     () => () => {

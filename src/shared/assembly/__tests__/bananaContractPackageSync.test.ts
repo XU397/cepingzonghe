@@ -172,11 +172,11 @@ describe('g8-banana-browning-experiment contract package sync (declaration = art
       catalog.components.find(component => component.componentId === componentId)?.usage.instanceCount;
 
     // 口径（C2R1-F9 订正）：catalog instanceCount = 声明登记实例数
-    // （content 24 = 22 素材/正文身份登记 + Page01 注意事项正文 + 修复轮新增
-    //  reading_instruction/method_evaluation_instruction）。运行时实际消费
+    // （content 25 = 22 素材/正文身份登记 + Page01 注意事项正文 + 修复轮
+    //  reading_instruction/method_evaluation_instruction + R3-1 experiment_operation_guide）。运行时实际消费
     // （渲染位）由 banana 模块 runtimeConsumption 测试逐页证明：
     // experiment×4 / text×11 / multi×1 / single×3 / content×1（Page01）。
-    expect(componentCount('hci.content.block')).toBe(24);
+    expect(componentCount('hci.content.block')).toBe(25);
     expect(componentCount('hci.text.input')).toBe(11);
     expect(componentCount('hci.choice.multi')).toBe(1);
     expect(componentCount('hci.choice.single')).toBe(3);
@@ -246,6 +246,88 @@ describe('g8-banana-browning-experiment contract package sync (declaration = art
     expect(() => assertNoSameVersionContentDrift(current.manifest, drifted.manifest)).toThrow(
       /declarationVersion 后重新导出/
     );
+  });
+
+  it('R3-1: mutating guide-preservation science text changes task identity', async () => {
+    const committed = await buildBananaPackage();
+    const mutated = buildContractPackage({
+      task: {
+        ...G8_BANANA_TASK_DECLARATION,
+        pages: G8_BANANA_TASK_DECLARATION.pages.map(page =>
+          page.pageId === 'page_03_factor_selection'
+            ? {
+                ...page,
+                instances: page.instances.map(instance =>
+                  instance.fieldId === 'factor_card_4'
+                    ? {
+                        ...instance,
+                        content: {
+                          ...instance.content!,
+                          body: instance.content!.body.replace('太冷会冻伤', '太冷能保鲜'),
+                        },
+                      }
+                    : instance
+                ),
+              }
+            : page
+        ),
+      },
+      components: BUILTIN_COMPONENT_DECLARATIONS,
+      pageNumberBindings: committed.manifest.pageNumberBindings,
+      contractFileContents: {
+        [CONTRACT_FILE_NAME]: await readContractTextNormalized(CONTRACT_PATH),
+      },
+      digest,
+      generatorVersion: '1.0.0',
+    });
+
+    expect(mutated.manifest.bundleHash).not.toBe(committed.manifest.bundleHash);
+    expect(() =>
+      assertNoSameVersionContentDrift(committed.manifest, mutated.manifest)
+    ).toThrow(/content drift/);
+    const mutatedContentRegistry = mutated.files['content-registry.json'] as Record<string, unknown>;
+    expect(JSON.stringify(mutatedContentRegistry)).not.toBe(JSON.stringify(committedContentRegistry));
+  });
+
+  it('R3-1: mutating operation-guide science text changes task identity', async () => {
+    const committed = await buildBananaPackage();
+    const mutated = buildContractPackage({
+      task: {
+        ...G8_BANANA_TASK_DECLARATION,
+        pages: G8_BANANA_TASK_DECLARATION.pages.map(page =>
+          page.pageId === 'page_08_simulation_explore'
+            ? {
+                ...page,
+                instances: page.instances.map(instance =>
+                  instance.fieldId === 'experiment_operation_guide'
+                    ? {
+                        ...instance,
+                        content: {
+                          ...instance.content!,
+                          body: instance.content!.body.replace('黑变百分比', '黑变重量'),
+                        },
+                      }
+                    : instance
+                ),
+              }
+            : page
+        ),
+      },
+      components: BUILTIN_COMPONENT_DECLARATIONS,
+      pageNumberBindings: committed.manifest.pageNumberBindings,
+      contractFileContents: {
+        [CONTRACT_FILE_NAME]: await readContractTextNormalized(CONTRACT_PATH),
+      },
+      digest,
+      generatorVersion: '1.0.0',
+    });
+
+    expect(mutated.manifest.bundleHash).not.toBe(committed.manifest.bundleHash);
+    expect(() =>
+      assertNoSameVersionContentDrift(committed.manifest, mutated.manifest)
+    ).toThrow(/content drift/);
+    const mutatedContentRegistry = mutated.files['content-registry.json'] as Record<string, unknown>;
+    expect(JSON.stringify(mutatedContentRegistry)).not.toBe(JSON.stringify(committedContentRegistry));
   });
 
   it('C2R1-F8 negative control: identical content does not throw', async () => {

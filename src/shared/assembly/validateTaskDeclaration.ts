@@ -491,7 +491,8 @@ const collectInstanceErrors = (
       }
     }
   });
-  // 呈现约束（HCI-CP-05 F3）：出现即校验结构（畸形以 errors 报告，不抛异常）
+  // 呈现约束（HCI-CP-05 F3；R3-3 收紧）：出现即校验结构与类型
+  // （整数/布尔），畸形以 errors 报告不抛异常
   const presentation = instance.presentation;
   if (presentation !== undefined) {
     if (!presentation || typeof presentation !== 'object' || Array.isArray(presentation)) {
@@ -500,8 +501,16 @@ const collectInstanceErrors = (
       );
     } else {
       if (
+        presentation.multiline !== undefined &&
+        typeof presentation.multiline !== 'boolean'
+      ) {
+        errors.push(
+          `page "${page.pageId}" 实例 "${instance.instanceId}" 的 presentation.multiline 必须为布尔值`
+        );
+      }
+      if (
         presentation.rows !== undefined &&
-        (!isFiniteNumber(presentation.rows) || presentation.rows < 1)
+        (!Number.isInteger(presentation.rows) || presentation.rows < 1)
       ) {
         errors.push(
           `page "${page.pageId}" 实例 "${instance.instanceId}" 的 presentation.rows 必须为正整数`
@@ -509,7 +518,7 @@ const collectInstanceErrors = (
       }
       if (
         presentation.maxLength !== undefined &&
-        (!isFiniteNumber(presentation.maxLength) || presentation.maxLength < 1)
+        (!Number.isInteger(presentation.maxLength) || presentation.maxLength < 1)
       ) {
         errors.push(
           `page "${page.pageId}" 实例 "${instance.instanceId}" 的 presentation.maxLength 必须为正整数`

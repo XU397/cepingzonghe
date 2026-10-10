@@ -4,7 +4,12 @@ import type { PageId } from '../mapping';
 import styles from '../styles/Page04BananaBrowningReading.module.css';
 import BananaDistributionMap from '../components/BananaDistributionMap';
 import { useTracePageStart } from '../trace/useTracePageStart';
-import { BananaAssemblyProvider, DeclarativeSlot, DeclarationInstructionText } from '../declarative/BananaAssemblyPage';
+import {
+  BananaAssemblyProvider,
+  DeclarativeSlot,
+  DeclarationInstructionText,
+  useBananaDeclarationInstance,
+} from '../declarative/BananaAssemblyPage';
 
 import xjbs01 from '@assets/images/xjbs01.jpg';
 import xjbs02 from '@assets/images/xjbs02.jpg';
@@ -84,43 +89,38 @@ function OverlayContentLayer3() {
   );
 }
 
+/**
+ * R3-1：保存方法正文唯一源自任务声明（factor_card_4 content.body，
+ * "标题：正文"以换行分节）；本组件只做结构与素材（图片/序号）呈现，
+ * 不得维护第二份正文副本。
+ */
 function OverlayContentLayer4() {
+  const materialInstance = useBananaDeclarationInstance('page_03_factor_selection', 'inst_factor_card_4');
+  const sections = (materialInstance?.content?.body || '')
+    .split('\n')
+    .map(section => section.trim())
+    .filter(Boolean)
+    .map(section => {
+      const separator = section.indexOf('：');
+      return separator === -1
+        ? { title: '', text: section }
+        : { title: section.slice(0, separator), text: section.slice(separator + 1) };
+    });
+
   return (
     <div className={styles.guideContainer}>
       <img src={xjbs04} alt="保鲜膜包裹香蕉" className={styles.guideImage} />
-      <div className={styles.guideSection}>
-        <span className={styles.guideSectionIcon} aria-hidden="true">
-          1
-        </span>
-        <div className={styles.guideSectionContent}>
-          <h4 className={styles.guideSectionTitle}>保鲜膜包一包</h4>
-          <p className={styles.guideSectionText}>
-            包上保鲜膜能隔绝空气，香蕉熟得慢，皮也没那么容易变黑。
-          </p>
+      {sections.map((section, index) => (
+        <div className={styles.guideSection} key={section.title || index}>
+          <span className={styles.guideSectionIcon} aria-hidden="true">
+            {index + 1}
+          </span>
+          <div className={styles.guideSectionContent}>
+            <h4 className={styles.guideSectionTitle}>{section.title}</h4>
+            <p className={styles.guideSectionText}>{section.text}</p>
+          </div>
         </div>
-      </div>
-      <div className={styles.guideSection}>
-        <span className={styles.guideSectionIcon} aria-hidden="true">
-          2
-        </span>
-        <div className={styles.guideSectionContent}>
-          <h4 className={styles.guideSectionTitle}>皮上喷点水</h4>
-          <p className={styles.guideSectionText}>
-            太干会使香蕉失水，口感变差，甜度下降。喷点水保持湿度更好。
-          </p>
-        </div>
-      </div>
-      <div className={styles.guideSection}>
-        <span className={styles.guideSectionIcon} aria-hidden="true">
-          3
-        </span>
-        <div className={styles.guideSectionContent}>
-          <h4 className={styles.guideSectionTitle}>温度别太冷也别太热</h4>
-          <p className={styles.guideSectionText}>
-            太冷会冻伤，果肉变黑变硬；太热熟得快，也容易发黑。常温阴凉处最适合。
-          </p>
-        </div>
-      </div>
+      ))}
       <img src={xjbs05} alt="香蕉保存示意" className={styles.guideImage} />
     </div>
   );

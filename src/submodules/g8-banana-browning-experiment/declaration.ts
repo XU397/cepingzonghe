@@ -29,7 +29,7 @@ const BANANA_TASK_DECLARATION_SOURCE = {
 export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
   moduleId: 'g8-banana-browning-experiment',
   moduleName: '8年级香蕉变黑科学探究',
-  declarationVersion: '1.1.0',
+  declarationVersion: '1.2.0',
   taskFamily: 'science_inquiry_13page',
   pages: [
     // 逻辑页 1：注意事项（legacy 计时器/复选框页，无 L2 trace 配置）
@@ -160,7 +160,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
           instanceId: 'inst_factor_card_4',
           componentId: 'hci.content.block',
           fieldId: 'factor_card_4',
-          content: { title: '果店员工宝典', body: '保鲜膜包裹、保持湿度、温度适宜等保存方法（素材 xjbs04/xjbs05）。' },
+          content: { title: '果店员工宝典', body: '保鲜膜包一包：包上保鲜膜能隔绝空气，香蕉熟得慢，皮也没那么容易变黑。\n皮上喷点水：太干会使香蕉失水，口感变差，甜度下降。喷点水保持湿度更好。\n温度别太冷也别太热：太冷会冻伤，果肉变黑变硬；太热熟得快，也容易发黑。常温阴凉处最适合。' },
         },
         {
           instanceId: 'inst_factor_card_5',
@@ -429,6 +429,15 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
             title: '模拟实验步骤如下：',
             body: '准备产自菲律宾和海南的香蕉各3根，确保成熟度相近、表皮完好，分别放入6个恒温箱中；\n将恒温箱分为三组，温度分别设为2℃、10℃、18℃，每组各放一根菲律宾香蕉和一根海南香蕉；\n每隔三天为香蕉拍照，用软件计算并记录香蕉黑变比例。',
 
+          },
+        },
+        {
+          instanceId: 'inst_experiment_operation_guide',
+          componentId: 'hci.content.block',
+          fieldId: 'experiment_operation_guide',
+          content: {
+            title: '【说明】右侧为实验互动界面：',
+            body: '单击+/-按钮可调整香蕉储存天数。\n设好天数后，单击开始实验，恒温箱下方框内显示黑变百分比。\n单击重置可重新开始。',
           },
         },
         {
