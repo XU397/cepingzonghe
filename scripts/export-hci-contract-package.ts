@@ -30,6 +30,10 @@ import { PAGE_CONFIGS as EXPERIMENT_PAGE_CONFIGS } from '../src/submodules/hci-e
  * （不可变发布身份）。同 moduleId + 同 declarationVersion 下 bundleHash 变化
  * 直接非零退出拒绝且不覆盖任何产物；只有升版后才允许内容变化。
  *
+ * HCI-CP-02 F3：两阶段导出——阶段一完成全部模块的「构建 + 基线读取 +
+ * 守卫预检」，任一模块失败即非零退出且不写任何产物（杜绝部分发布：
+ * 后续模块被拒时先序模块的 dist/runtime 不被改写）；阶段二统一写入。
+ *
  * 注意：`npm run build`（vite）会清空 dist/，本命令需在 build 之后重跑；
  * 输出确定性（相同声明与合同得到相同 bundleHash）。合同文件以 EOL 归一化
  * （CRLF→LF）读取，保证发布身份在任意检出形态下可复现（HCI-CP-02）。
@@ -72,10 +76,28 @@ const contractText = await readContractTextNormalized(
   resolve(REPO_ROOT, 'src/shared/services/submission/trace/contracts', CONTRACT_FILE)
 );
 
+interface PageNumberBinding {
+  pageId: string;
+  subPageNum: number;
+  stepIndex: number;
+  pageNumber: string;
+}
+
+interface PlannedModule {
+  moduleId: string;
+  build: ReturnType<typeof buildContractPackage>;
+  pageNumberBindings: PageNumberBinding[];
+  distDir: string;
+  runtimeArtifactsPath: string;
+}
+
+const plannedModules: PlannedModule[] = [];
+
+// ---- 阶段一：构建 + 预检（零写入，fail-closed）----
 for (const moduleConfig of MODULE_EXPORTS) {
   const { task, runtimeArtifactsPath } = moduleConfig;
 
-  const pageNumberBindings = task.pages.map(page => {
+  const pageNumberBindings: PageNumberBinding[] = task.pages.map(page => {
     const config = moduleConfig.pageConfigs.find(item => item.pageId === page.pageId);
     if (!config) {
       throw new Error(`页面 ${page.pageId} 缺少 mapping 提交页码绑定`);
@@ -88,14 +110,24 @@ for (const moduleConfig of MODULE_EXPORTS) {
     };
   });
 
-  const build = buildContractPackage({
-    task,
-    components: BUILTIN_COMPONENT_DECLARATIONS,
-    pageNumberBindings,
-    contractFileContents: { [CONTRACT_FILE]: contractText },
-    digest,
-    generatorVersion: GENERATOR_VERSION,
-  });
+  let build: ReturnType<typeof buildContractPackage>;
+  try {
+    build = buildContractPackage({
+      task,
+      components: BUILTIN_COMPONENT_DECLARATIONS,
+      pageNumberBindings,
+      contractFileContents: { [CONTRACT_FILE]: contractText },
+      digest,
+      generatorVersion: GENERATOR_VERSION,
+    });
+  } catch (error) {
+    console.error(
+      `[export-hci-contract-package] 模块 ${task.moduleId} 构建失败（声明校验/页码绑定/合同引用不合法，零写入）：\n${
+        error instanceof Error ? error.message : String(error)
+      }`
+    );
+    process.exit(1);
+  }
 
   // F1/R2-4/R3-1：同版本漂移守卫——对照已提交的发布身份（fail-closed）。
   // 「首次导出」只能由确定不存在（ENOENT）表示；读取/解析失败、解析结果
@@ -130,7 +162,17 @@ for (const moduleConfig of MODULE_EXPORTS) {
     process.exit(1);
   }
 
-  const distDir = resolve(REPO_ROOT, 'dist/hci-contract-package', task.moduleId);
+  plannedModules.push({
+    moduleId: task.moduleId,
+    build,
+    pageNumberBindings,
+    distDir: resolve(REPO_ROOT, 'dist/hci-contract-package', task.moduleId),
+    runtimeArtifactsPath,
+  });
+}
+
+// ---- 阶段二：统一写入（全部模块预检通过后才开始）----
+for (const { build, pageNumberBindings, distDir, runtimeArtifactsPath } of plannedModules) {
   await mkdir(distDir, { recursive: true });
 
   // 包身份清单（消费者按 manifest 校验各文件 hash 与 bundleHash）

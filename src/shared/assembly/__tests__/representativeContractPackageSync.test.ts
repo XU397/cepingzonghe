@@ -155,6 +155,83 @@ describe('real export command path (F1/R3-1)', () => {
     );
   });
 
+  /**
+   * HCI-CP-02 F3：多模块导出不得部分发布——第二模块守卫拒绝时，
+   * 第一模块（以及任何模块）的 dist 与 runtime 输出都必须字节不变。
+   * sentinel 只预置在非基线输入的输出上（两模块的 registry 副本与
+   * dist manifest）；两份 runtime 基线分别断言：模块一保持原字节、
+   * 模块二保持注入的漂移内容（破坏方式 = 合法对象 + 同版本错误
+   * bundleHash → 守卫走同版本漂移分支）。
+   */
+  it('refuses to publish any module when a later module guard rejects (F3)', async () => {
+    const moduleRuntimeDirs = [
+      path.join(REPO_ROOT, 'src/submodules/hci-representative/generated'),
+      path.join(REPO_ROOT, 'src/submodules/hci-experiment-representative/generated'),
+    ];
+    const sentinelPaths: string[] = [];
+    moduleRuntimeDirs.forEach(dir => {
+      sentinelPaths.push(
+        path.join(dir, 'field-registry.json'),
+        path.join(dir, 'content-registry.json')
+      );
+    });
+    const distManifestPaths = [
+      path.join(DIST_DIR, 'package-manifest.json'),
+      path.join(
+        REPO_ROOT,
+        'dist/hci-contract-package/hci-experiment-representative/package-manifest.json'
+      ),
+    ];
+    distManifestPaths.forEach(p => sentinelPaths.push(p));
+    for (const p of distManifestPaths) {
+      await mkdir(path.dirname(p), { recursive: true });
+    }
+
+    // 模块一基线保持原字节；模块二基线注入同版本漂移
+    const firstBaselinePath = path.join(moduleRuntimeDirs[0], 'task-contract-artifacts.json');
+    const secondBaselinePath = path.join(moduleRuntimeDirs[1], 'task-contract-artifacts.json');
+    const firstBaselineOriginal = readFileSync(firstBaselinePath, 'utf8');
+    const secondBaselineOriginal = readFileSync(secondBaselinePath, 'utf8');
+    const tamperedBaseline = JSON.parse(secondBaselineOriginal);
+    tamperedBaseline.bundleHash = 'f'.repeat(64);
+    const tamperedBaselineText = JSON.stringify(tamperedBaseline, null, 2);
+
+    const originals = new Map<string, string | null>();
+    const sentinels = new Map<string, string>();
+    try {
+      for (const filePath of sentinelPaths) {
+        originals.set(filePath, existsSync(filePath) ? readFileSync(filePath, 'utf8') : null);
+        const sentinel = `SENTINEL-F3-${path.basename(filePath)}-${Date.now()}-${Math.random()
+          .toString(36)
+          .slice(2)}`;
+        sentinels.set(filePath, sentinel);
+        await writeFile(filePath, sentinel, 'utf8');
+      }
+      await writeFile(secondBaselinePath, tamperedBaselineText, 'utf8');
+
+      const result = runExportCommand();
+      expect(result.status).not.toBe(0);
+      expect(result.stderr).toContain('同版本内容漂移');
+      expect(result.stderr).toContain('hci-experiment-representative');
+
+      // 零部分发布：模块一基线原字节、模块二基线保持漂移内容、全部 sentinel 不变
+      expect(readFileSync(firstBaselinePath, 'utf8')).toBe(firstBaselineOriginal);
+      expect(readFileSync(secondBaselinePath, 'utf8')).toBe(tamperedBaselineText);
+      for (const filePath of sentinelPaths) {
+        expect(readFileSync(filePath, 'utf8')).toBe(sentinels.get(filePath));
+      }
+    } finally {
+      for (const [filePath, original] of originals) {
+        if (original === null) {
+          await rm(filePath, { force: true });
+        } else {
+          await writeFile(filePath, original, 'utf8');
+        }
+      }
+      await writeFile(secondBaselinePath, secondBaselineOriginal, 'utf8');
+    }
+  });
+
   it('exits zero and keeps identity when no drift exists', async () => {
     if (!existsSync(RUNTIME_ARTIFACTS_PATH)) {
       throw new Error('runtime artifacts must exist before this test');
