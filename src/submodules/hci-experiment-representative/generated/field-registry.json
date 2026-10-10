@@ -1,0 +1,45 @@
+{
+  "registry_type": "field_registry",
+  "registry_version": "hci-experiment-representative-field-registry-1.0.0",
+  "task_family": "hci-experiment-representative",
+  "module_id": "hci-experiment-representative",
+  "declaration_version": "1.0.0",
+  "source": {
+    "repo": "cp",
+    "path": "src/submodules/hci-experiment-representative/declaration.ts"
+  },
+  "pages": {
+    "hci_exp_simulation_page": {
+      "page_index": 1,
+      "page_type": "HCI_EXPERIMENT_SIMULATION",
+      "title": "共享实验流程代表页",
+      "required_fields": [],
+      "fields": {
+        "experiment_intro_content": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_experiment_intro",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "field_exp_kettle": {
+          "field_role": "experiment_simulation",
+          "required": false,
+          "instance_id": "inst_exp_kettle",
+          "component_id": "hci.experiment.simulation",
+          "component_version": "1.0.0",
+          "question_text": "实验一：电热水壶加热——选择档位并调节水量，观察烧开时间"
+        },
+        "field_exp_ramp": {
+          "field_role": "experiment_simulation",
+          "required": false,
+          "instance_id": "inst_exp_ramp",
+          "component_id": "hci.experiment.simulation",
+          "component_version": "1.0.0",
+          "question_text": "实验二：斜面小车下滑——调节斜面角度与小车质量，观察滑行距离"
+        }
+      }
+    }
+  },
+  "registry_hash": "24d47c67975d56dc0f72f7a23a2880e8539b7f35fa8c6be055ff3bc188fca1d5"
+}

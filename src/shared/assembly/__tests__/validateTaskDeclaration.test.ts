@@ -238,9 +238,15 @@ describe('validateTaskDeclaration', () => {
 });
 
 describe('builtin component declarations', () => {
-  it('exposes the four HCI-CP-01 base interactive components', () => {
+  it('exposes the HCI-CP-01 base interactive components plus the HCI-CP-02 experiment component', () => {
     const ids = BUILTIN_COMPONENT_DECLARATIONS.map(c => c.componentKind).sort();
-    expect(ids).toEqual(['content', 'multi_choice', 'single_choice', 'text_input']);
+    expect(ids).toEqual([
+      'content',
+      'experiment',
+      'multi_choice',
+      'single_choice',
+      'text_input',
+    ]);
   });
 
   it('gives each builtin declaration stable ids, versions and collection boundaries', () => {

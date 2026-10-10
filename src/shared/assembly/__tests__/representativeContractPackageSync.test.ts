@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it, beforeAll, afterAll } from 'vitest';
 
+import { readContractTextNormalized } from '../export/contractText';
 import { BUILTIN_COMPONENT_DECLARATIONS } from '../builtinComponentDeclarations';
 import {
   buildContractPackage,
@@ -154,22 +155,152 @@ describe('real export command path (F1/R3-1)', () => {
     );
   });
 
+  /**
+   * HCI-CP-02 R2c：多模块导出不得部分发布——第二模块守卫拒绝时，
+   * 第一模块（以及任何模块）的输出都必须未被写入。
+   *
+   * 复现介质隔离：`git archive HEAD` 复制导出脚本+依赖到 mkdtemp 独立
+   * 目录，改副本中模块二 declaration title（同版本内容漂移），预置两
+   * 模块全部 dist sentinel、记录六份 runtime 原始字节，Node 跑副本脚本
+   * 断言 exit=1 且全部输出零变化。副本方案对原缺陷敏感（已在临时提交
+   * 上验证：逐模块提前写出 → 模块一 dist sentinel 被覆盖即 RED），
+   * 且全程不触碰工作树共享文件，无跨文件竞态。
+   *
+   * Windows 细节：GNU tar 需 --force-local（"C:" 会被当远程主机）；
+   * 归档限定 scripts + src/shared + 两个代表模块路径（仓库其余内容含
+   * tracked symlink，tar 无法物化）。注意：本测试锁定的是已提交实现
+   * （git archive HEAD），工作树未提交改动不参与。
+   */
+  it('refuses to publish any module when a later module guard rejects (R2c archive-isolated)', async () => {
+    const tmp = await mkdtemp(path.join(tmpdir(), 'hci-export-r2c-'));
+    try {
+      const tarPath = path.join(tmp, 'head.tar');
+      execFileSync(
+        'git',
+        [
+          'archive',
+          '--format=tar',
+          '-o',
+          tarPath,
+          'HEAD',
+          'scripts',
+          'src/shared',
+          'src/submodules/hci-representative',
+          'src/submodules/hci-experiment-representative',
+        ],
+        { cwd: REPO_ROOT }
+      );
+      execFileSync('tar', ['--force-local', '-C', tmp, '-xf', tarPath]);
+
+      // 副本内对模块二 declaration 注入同版本内容漂移（title 变化、版本不变）
+      const declarationPath = path.join(
+        tmp,
+        'src/submodules/hci-experiment-representative/declaration.ts'
+      );
+      const declarationText = await readFile(declarationPath, 'utf8');
+      const driftedText = declarationText.replace(
+        "title: '共享实验流程代表页'",
+        "title: '共享实验流程代表页（R2c 漂移注入）'"
+      );
+      expect(driftedText).not.toBe(declarationText);
+      await writeFile(declarationPath, driftedText, 'utf8');
+
+      // 记录六份 runtime 原始字节（两模块 × 基线 + 双 registry 副本）
+      const runtimeFiles = [
+        'src/submodules/hci-representative/generated/task-contract-artifacts.json',
+        'src/submodules/hci-representative/generated/field-registry.json',
+        'src/submodules/hci-representative/generated/content-registry.json',
+        'src/submodules/hci-experiment-representative/generated/task-contract-artifacts.json',
+        'src/submodules/hci-experiment-representative/generated/field-registry.json',
+        'src/submodules/hci-experiment-representative/generated/content-registry.json',
+      ].map(rel => path.join(tmp, rel));
+      const runtimeOriginals = new Map(
+        runtimeFiles.map(filePath => [filePath, readFileSync(filePath, 'utf8')])
+      );
+
+      // 预置两模块全部 dist 输出 sentinel（副本内，不被任何测试 import）
+      const distSentinels = new Map<string, string>();
+      for (const moduleId of ['hci-representative-page', 'hci-experiment-representative']) {
+        const distDir = path.join(tmp, 'dist/hci-contract-package', moduleId);
+        await mkdir(distDir, { recursive: true });
+        for (const fileName of [
+          'package-manifest.json',
+          'component-catalog.json',
+          'task-manifest.json',
+          'page-facts.json',
+          'field-registry.json',
+          'content-registry.json',
+          'hci_common_l2_contract.v1.1.0.json',
+        ]) {
+          const filePath = path.join(distDir, fileName);
+          const sentinel = `SENTINEL-R2C-${moduleId}-${fileName}-${Date.now()}`;
+          distSentinels.set(filePath, sentinel);
+          await writeFile(filePath, sentinel, 'utf8');
+        }
+      }
+
+      // 跑副本导出命令：模块二漂移应在阶段一被拒（exit=1，零写入）
+      let status = 0;
+      let stderr = '';
+      try {
+        execFileSync(process.execPath, ['scripts/export-hci-contract-package.ts'], {
+          cwd: tmp,
+          encoding: 'utf8',
+          stdio: ['ignore', 'pipe', 'pipe'],
+        });
+      } catch (error) {
+        const err = error as { status?: number; stderr?: string };
+        status = err.status ?? 1;
+        stderr = err.stderr || '';
+      }
+      expect(status).not.toBe(0);
+      expect(stderr).toContain('同版本内容漂移');
+      expect(stderr).toContain('hci-experiment-representative');
+
+      // 零部分发布：两模块 dist sentinel 全部保持；六份 runtime 字节不变
+      for (const [filePath, sentinel] of distSentinels) {
+        expect(readFileSync(filePath, 'utf8')).toBe(sentinel);
+      }
+      for (const [filePath, original] of runtimeOriginals) {
+        expect(readFileSync(filePath, 'utf8')).toBe(original);
+      }
+    } finally {
+      await rm(tmp, { recursive: true, force: true });
+    }
+  });
+
   it('exits zero and keeps identity when no drift exists', async () => {
     if (!existsSync(RUNTIME_ARTIFACTS_PATH)) {
       throw new Error('runtime artifacts must exist before this test');
     }
     const before = readFileSync(RUNTIME_ARTIFACTS_PATH, 'utf8');
+    // HCI-CP-02：同一命令按模块循环导出；跨模块断言放在本文件内串行执行，
+    // 避免与实验模块 sync 测试文件并行运行导出命令产生写竞态。
+    const EXPERIMENT_RUNTIME_ARTIFACTS_PATH = path.join(
+      REPO_ROOT,
+      'src/submodules/hci-experiment-representative/generated/task-contract-artifacts.json'
+    );
+    const experimentBefore = existsSync(EXPERIMENT_RUNTIME_ARTIFACTS_PATH)
+      ? readFileSync(EXPERIMENT_RUNTIME_ARTIFACTS_PATH, 'utf8')
+      : null;
     const result = runExportCommand();
     expect(result.status).toBe(0);
     expect(result.stdout).toContain('bundleHash=');
     const after = readFileSync(RUNTIME_ARTIFACTS_PATH, 'utf8');
     // 按解析内容比较（EOL 归一化后身份不变）
     expect(JSON.parse(after)).toEqual(JSON.parse(before));
+    // 多模块循环：实验模块同样被重写且身份不变
+    expect(result.stdout).toContain('moduleId=hci-experiment-representative');
+    expect(existsSync(EXPERIMENT_RUNTIME_ARTIFACTS_PATH)).toBe(true);
+    const experimentAfter = readFileSync(EXPERIMENT_RUNTIME_ARTIFACTS_PATH, 'utf8');
+    if (experimentBefore !== null) {
+      expect(JSON.parse(experimentAfter)).toEqual(JSON.parse(experimentBefore));
+    }
   });
 });
 
 const buildRealPackage = async () => {
-  const contractText = await readFile(CONTRACT_PATH, 'utf8');
+  const contractText = await readContractTextNormalized(CONTRACT_PATH);
   const pageNumberBindings = HCI_REPRESENTATIVE_TASK.pages.map(page => {
     const config = PAGE_CONFIGS.find(item => item.pageId === page.pageId);
     if (!config) {
@@ -225,7 +356,7 @@ describe('hci representative contract package sync (declaration = artifacts)', (
         ),
       })),
     };
-    const contractText = await readFile(CONTRACT_PATH, 'utf8');
+    const contractText = await readContractTextNormalized(CONTRACT_PATH);
     const drifted = buildContractPackage({
       task: driftedTask,
       components: BUILTIN_COMPONENT_DECLARATIONS,
@@ -259,7 +390,7 @@ describe('export/reimport round trip (AC07)', () => {
         'utf8'
       );
     }
-    await writeFile(path.join(tempDir, CONTRACT_FILE_NAME), await readFile(CONTRACT_PATH, 'utf8'), 'utf8');
+    await writeFile(path.join(tempDir, CONTRACT_FILE_NAME), await readContractTextNormalized(CONTRACT_PATH), 'utf8');
   });
 
   afterAll(async () => {

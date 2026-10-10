@@ -18,6 +18,10 @@ const collectInstanceErrors = (
 ) => {
   if (!isNonEmptyString(instance.instanceId)) {
     errors.push(`page "${page.pageId}" 含空 instanceId`);
+  } else if (instance.instanceId.includes('::')) {
+    errors.push(
+      `page "${page.pageId}" 实例 "${instance.instanceId}" 的 instanceId 不得包含作用域分隔符 "::"（页面+实例复合作用域键约定）`
+    );
   }
   if (!isNonEmptyString(instance.fieldId)) {
     errors.push(
@@ -80,6 +84,31 @@ const collectInstanceErrors = (
     }
   }
 
+  // 实验模型引用（HCI-CP-02）：experiment 实例必填，其他组件禁止携带
+  if (component.componentKind === 'experiment') {
+    const modelRef = instance.experimentModel;
+    if (!modelRef) {
+      errors.push(
+        `page "${page.pageId}" 实例 "${instance.instanceId}" 为 experiment 组件，必须携带 experimentModel 引用（modelId/modelVersion）`
+      );
+    } else {
+      if (!isNonEmptyString(modelRef.modelId)) {
+        errors.push(
+          `page "${page.pageId}" 实例 "${instance.instanceId}" 的 experimentModel.modelId 必须为非空字符串`
+        );
+      }
+      if (!isNonEmptyString(modelRef.modelVersion)) {
+        errors.push(
+          `page "${page.pageId}" 实例 "${instance.instanceId}" 的 experimentModel.modelVersion 必须为非空字符串`
+        );
+      }
+    }
+  } else if (instance.experimentModel !== undefined) {
+    errors.push(
+      `page "${page.pageId}" 实例 "${instance.instanceId}" 的组件（${component.componentKind}）不允许携带 experimentModel（仅 experiment 组件可引用任务实验模型）`
+    );
+  }
+
   // 实例可见/可操作条件与实例关系：出现即校验结构
   (['visibleWhen', 'enabledWhen'] as const).forEach(conditionKey => {
     const condition = instance[conditionKey];
@@ -127,6 +156,11 @@ const collectPageErrors = (
   } else if (SUBMISSION_PAGE_NUMBER_PATTERN.test(page.pageId)) {
     errors.push(
       `pageId "${page.pageId}" 使用了提交页码形态；稳定逻辑页 ID 必须与提交页码（mapping/helper 生成）区分`
+    );
+  } else if (page.pageId.includes('::')) {
+    // R2b：AssemblyPageProvider 以 "pageId::instanceId" 复合键存储值快照作用域
+    errors.push(
+      `pageId "${page.pageId}" 不得包含作用域分隔符 "::"（页面+实例复合作用域键约定）`
     );
   }
   if (!isNonEmptyString(page.pageType)) {
