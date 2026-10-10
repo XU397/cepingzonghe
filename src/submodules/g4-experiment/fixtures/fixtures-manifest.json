@@ -1,0 +1,25 @@
+{
+  "fixture_set": "g4-experiment HCI-CP-08 (declarative skeleton, pages 2-6)",
+  "declaration_version": "1.0.0",
+  "module_id": "g4-experiment",
+  "field_registry_version": "g4-experiment-field-registry-1.0.0",
+  "field_registry_hash": "4daf1bbf51d65d71849afd1f69298f5406b7a5c192b1a3c4f50e7bffb753f1b6",
+  "content_registry_version": "g4-experiment-content-registry-1.0.0",
+  "content_registry_hash": "51aec0735c3c0cfb5e89a312b2c207e45e55dc236880654608284b3c09f198cb",
+  "contract_sha256": "17b4abaf839cf4173c222ff2102786f265ffe25403b6dd47fa3eef8b56c55141",
+  "fixtures": [
+    {
+      "file": "g4-page5-operation-fixture.json",
+      "sha256_lf": "d3c0049db8337d06634fbc0d51de6e93896fed7f4baff29a914fdae85a73e292",
+      "journey": "Page05 出发站交互完整旅程：START_PAGE → SELECT_ANSWER 改选链（route_1→route_2→route_1 返回查看）→ 里程 route_1（窗内 79→7.9 修正，TEXT 合并）+ route_5（7.88）→ SUBMIT_ATTEMPT(success)"
+    },
+    {
+      "file": "g4-page3-boundary-fixture.json",
+      "sha256_lf": "cf1663163e4001a11718bcce7e88b0e8a33f11e260c4bbcbe1b688383ff7460d",
+      "journey": "Page03 边界两段：空答案 SUBMIT_ATTEMPT(blocked, missing_fields=[input_question_1]) 留痕不请求 → 补答 TEXT 链 → SUBMIT_ATTEMPT(success)（成功 mark 保留 blocked 操作链）"
+    }
+  ],
+  "hash_definition": "真实组件旅程捕获（traceCaptureHarness 固定时钟/ID 工厂）；beginTime/endTime 为真实系统时钟无缝隙——比对经掩码（<MASKED_CLOCK>）；文件字节为 LF（再生成与比对均 LF 归一）",
+  "regenerate_command": "HCI_UPDATE_FIXTURES=1 npx vitest run src/submodules/g4-experiment/__tests__/operationFixtures.test.tsx",
+  "scope_note": "覆盖 g4 声明式骨架页 2-6 的代表性交互（地图/文本/blocked 边界）；页 7-12 保留 legacy 实现（HCI-CP-09/10 迁移范围），不在本 fixture 集内"
+}
