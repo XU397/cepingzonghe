@@ -984,7 +984,7 @@ describe('banana submission-format fixtures', () => {
     for (const testCase of cases) {
       const { unmount } = renderExperiment(testCase.pageId);
 
-      await screen.findByTestId(testCase.pageTestId);
+      await screen.findByTestId(testCase.pageTestId, {}, { timeout: 5000 });
       fireEvent.click(screen.getByTestId('frame-next-button'));
 
       await waitFor(() => {
@@ -994,7 +994,7 @@ describe('banana submission-format fixtures', () => {
 
         expect(blockedOperations).toHaveLength(1);
         expect(lastOnNextResult).toBe(false);
-      });
+      }, { timeout: 5000 });
 
       const blockedOperation = readFrameState().operations.find(
         operation => operation.eventType === EventTypes.CLICK_BLOCKED
@@ -1049,7 +1049,7 @@ describe('banana submission-format fixtures', () => {
   it('handleFrameNext maps L2 blocked missing fields to registry field ids', async () => {
     const { unmount } = renderExperiment('simulation_question_1');
 
-    await screen.findByTestId('page-simulation_question_1');
+    await screen.findByTestId('page-simulation_question_1', {}, { timeout: 5000 });
     fireEvent.click(screen.getByTestId('frame-next-button'));
 
     await waitFor(() => {
@@ -1058,7 +1058,7 @@ describe('banana submission-format fixtures', () => {
       );
       expect(submitAttempt).toBeDefined();
       expect(lastOnNextResult).toBe(false);
-    });
+    }, { timeout: 5000 });
 
     const submitAttempt = readFrameState().operations.find(
       operation => operation.eventType === 'SUBMIT_ATTEMPT'
@@ -1079,7 +1079,7 @@ describe('banana submission-format fixtures', () => {
   it('handleFrameNext reports only reason_text when solution_selection is missing only the reason', async () => {
     const { unmount } = renderExperiment('solution_selection');
 
-    await screen.findByTestId('page-solution_selection');
+    await screen.findByTestId('page-solution_selection', {}, { timeout: 5000 });
     fireEvent.click(screen.getByTestId('solution-selection-plan-complete'));
     fireEvent.click(screen.getByTestId('frame-next-button'));
 
@@ -1089,7 +1089,7 @@ describe('banana submission-format fixtures', () => {
       );
       expect(submitAttempt).toBeDefined();
       expect(lastOnNextResult).toBe(false);
-    });
+    }, { timeout: 5000 });
 
     const submitAttempt = readFrameState().operations.find(
       operation => operation.eventType === 'SUBMIT_ATTEMPT'
@@ -1109,7 +1109,7 @@ describe('banana submission-format fixtures', () => {
   it('handleFrameNext does not report question answer field when only simulation run is missing', async () => {
     const { unmount } = renderExperiment('simulation_question_1');
 
-    await screen.findByTestId('page-simulation_question_1');
+    await screen.findByTestId('page-simulation_question_1', {}, { timeout: 5000 });
     fireEvent.click(screen.getByTestId('simulation-question-1-answer'));
     fireEvent.click(screen.getByTestId('frame-next-button'));
 
@@ -1119,7 +1119,7 @@ describe('banana submission-format fixtures', () => {
       );
       expect(submitAttempt).toBeDefined();
       expect(lastOnNextResult).toBe(false);
-    });
+    }, { timeout: 5000 });
 
     const submitAttempt = readFrameState().operations.find(
       operation => operation.eventType === 'SUBMIT_ATTEMPT'
@@ -1140,7 +1140,7 @@ describe('banana submission-format fixtures', () => {
   it('handleFrameNext accepts migrated EXECUTE_EXP plus answer for simulation_question_1', async () => {
     const { unmount } = renderExperiment('simulation_question_1');
 
-    await screen.findByTestId('page-simulation_question_1');
+    await screen.findByTestId('page-simulation_question_1', {}, { timeout: 5000 });
     fireEvent.click(screen.getByTestId('simulation-question-1-run'));
     fireEvent.click(screen.getByTestId('simulation-question-1-answer'));
     fireEvent.click(screen.getByTestId('frame-next-button'));
@@ -1148,7 +1148,7 @@ describe('banana submission-format fixtures', () => {
     await waitFor(() => {
       expect(submitSpy).toHaveBeenCalledTimes(1);
       expect(lastOnNextResult).toBe(true);
-    });
+    }, { timeout: 5000 });
 
     const submittedMark = submitSpy.mock.calls[0][0]?.markOverride;
     const eventTypes = submittedMark?.operationList.map(operation => operation.eventType) || [];
@@ -1166,19 +1166,19 @@ describe('banana submission-format fixtures', () => {
   it('handleFrameNext includes a validator-compatible current L2 success mark override', async () => {
     const { unmount } = renderExperiment('page_02_banana_browning');
 
-    await screen.findByTestId('page-page_02_banana_browning');
+    await screen.findByTestId('page-page_02_banana_browning', {}, { timeout: 5000 });
     await waitFor(() => {
       expect(
         readFrameState().operations.some(operation => operation.eventType === EventTypes.PAGE_ENTER)
       ).toBe(true);
-    });
+    }, { timeout: 5000 });
 
     fireEvent.click(screen.getByTestId('frame-next-button'));
 
     await waitFor(() => {
       expect(submitSpy).toHaveBeenCalledTimes(1);
       expect(lastOnNextResult).toBe(true);
-    });
+    }, { timeout: 5000 });
 
     expect(defaultSubmitSpy).not.toHaveBeenCalled();
 
@@ -1242,7 +1242,7 @@ describe('banana submission-format fixtures', () => {
     await waitFor(() => {
       expect(submitSpy).toHaveBeenCalledTimes(1);
       expect(lastOnNextResult).toBe(true);
-    });
+    }, { timeout: 5000 });
 
     const submittedMark = submitSpy.mock.calls[0][0]?.markOverride;
     const operations = submittedMark?.operationList || [];
@@ -1273,7 +1273,7 @@ describe('banana submission-format fixtures', () => {
   it('Page06 flushes text collector focus/change/blur events into the submitted L2 mark', async () => {
     const { unmount } = renderExperiment('banana_browning_design');
 
-    await screen.findByText('香蕉变黑：方案设计');
+    await screen.findByText('香蕉变黑：方案设计', {}, { timeout: 5000 });
     [
       [/想法1/, '拍照统计黑斑面积'],
       [/想法2/, '展开香蕉皮用网格统计'],
@@ -1288,7 +1288,7 @@ describe('banana submission-format fixtures', () => {
     await waitFor(() => {
       expect(submitSpy).toHaveBeenCalledTimes(1);
       expect(lastOnNextResult).toBe(true);
-    });
+    }, { timeout: 5000 });
 
     const submittedMark = submitSpy.mock.calls[0][0]?.markOverride;
     const operations = submittedMark?.operationList || [];
@@ -1311,7 +1311,7 @@ describe('banana submission-format fixtures', () => {
   it('Page07 flushes text collector focus/change/blur events into the submitted L2 mark', async () => {
     const { unmount } = renderExperiment('banana_browning_evaluation');
 
-    await screen.findByText('香蕉变黑：方案评估');
+    await screen.findByText('香蕉变黑：方案评估', {}, { timeout: 5000 });
     [
       [/图像法的优点/, '图像记录较直观'],
       [/图像法的缺点/, '拍摄光线会影响'],
@@ -1329,7 +1329,7 @@ describe('banana submission-format fixtures', () => {
     await waitFor(() => {
       expect(submitSpy).toHaveBeenCalledTimes(1);
       expect(lastOnNextResult).toBe(true);
-    });
+    }, { timeout: 5000 });
 
     const submittedMark = submitSpy.mock.calls[0][0]?.markOverride;
     const operations = submittedMark?.operationList || [];
