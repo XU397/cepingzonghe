@@ -247,6 +247,7 @@ function HCIRepresentativePage({
           missingFields: missing,
           targetId: 'next_button',
           submitTrigger: 'next_button',
+          metadata: { actor: 'student' },
         });
         return false;
       }

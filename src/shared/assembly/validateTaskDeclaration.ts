@@ -5,7 +5,7 @@ import {
   type PageDeclaration,
   type TaskDeclaration,
   type DeclarationValidationResult,
-} from './types';
+} from './types.ts';
 
 const isNonEmptyString = (value: unknown): value is string =>
   typeof value === 'string' && value.trim().length > 0;
@@ -79,6 +79,42 @@ const collectInstanceErrors = (
       );
     }
   }
+
+  // 实例可见/可操作条件与实例关系：出现即校验结构
+  (['visibleWhen', 'enabledWhen'] as const).forEach(conditionKey => {
+    const condition = instance[conditionKey];
+    if (condition !== undefined) {
+      if (!isNonEmptyString(condition?.type)) {
+        errors.push(
+          `page "${page.pageId}" 实例 "${instance.instanceId}" 的 ${conditionKey} 缺少非空 type`
+        );
+      }
+    }
+  });
+  (instance.relations || []).forEach(relation => {
+    if (!isNonEmptyString(relation?.kind)) {
+      errors.push(
+        `page "${page.pageId}" 实例 "${instance.instanceId}" 含缺少 kind 的 relation`
+      );
+    }
+  });
+};
+
+const collectRelationTargetErrors = (page: PageDeclaration, errors: string[]) => {
+  const instanceIds = new Set(
+    (page.instances || [])
+      .map(instance => instance.instanceId)
+      .filter(isNonEmptyString)
+  );
+  (page.instances || []).forEach(instance => {
+    (instance.relations || []).forEach(relation => {
+      if (!instanceIds.has(relation.toInstanceId)) {
+        errors.push(
+          `page "${page.pageId}" 实例 "${instance.instanceId}" 的 relation 指向同页不存在的实例 "${relation.toInstanceId}"`
+        );
+      }
+    });
+  });
 };
 
 const collectPageErrors = (
@@ -121,6 +157,7 @@ const collectPageErrors = (
     }
     collectInstanceErrors(page, instance, componentById, errors);
   });
+  collectRelationTargetErrors(page, errors);
 
   const factIds = new Set<string>();
   (page.facts || []).forEach(fact => {

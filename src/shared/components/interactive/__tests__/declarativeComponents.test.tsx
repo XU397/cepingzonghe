@@ -286,10 +286,12 @@ describe('DeclarativeTextInput', () => {
       ),
       'value'
     )?.set;
-    setter?.call(element, value);
-    const event = new Event('input', { bubbles: true });
-    Object.defineProperty(event, 'isComposing', { value: isComposing });
-    element.dispatchEvent(event);
+    act(() => {
+      setter?.call(element, value);
+      const event = new Event('input', { bubbles: true });
+      Object.defineProperty(event, 'isComposing', { value: isComposing });
+      element.dispatchEvent(event);
+    });
   };
 
   it('emits TEXT_FOCUS and merged TEXT_CHANGE (debounce granularity, not per keystroke)', async () => {
@@ -381,6 +383,44 @@ describe('DeclarativeTextInput', () => {
     ).toHaveLength(1);
     expect(operations.length).toBeGreaterThanOrEqual(before);
   });
+
+  it('seeds restored initialText into the provider value without student trace events (F8)', () => {
+    const logger = buildTraceLoggerStub();
+    const onAnswer = vi.fn();
+    const restoredInstance = {
+      ...instance,
+      instanceId: 'inst_restored',
+      fieldId: 'field_restored',
+      initialText: 'restored answer',
+    } as typeof instance & { initialText: string };
+
+    let snapshot: Record<string, unknown> = {};
+    const CaptureSnapshot = () => {
+      const page = useAssemblyPage();
+      snapshot = page.getValuesSnapshot();
+      return null;
+    };
+
+    act(() => {
+      render(
+        <Harness traceLogger={logger} onAnswer={onAnswer}>
+          <DeclarativeTextInput instance={restoredInstance} />
+          <CaptureSnapshot />
+        </Harness>
+      );
+    });
+
+    // UI 显示恢复值
+    expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('restored answer');
+    // 提交状态（快照）与 UI 一致——不再出现"显示恢复值而快照 undefined"
+    expect(snapshot.inst_restored).toBe('restored answer');
+    expect(onAnswer).toHaveBeenCalledWith('inst_restored', 'restored answer');
+
+    // 恢复初始化不是学生操作：无任何 TEXT_* 事件
+    expect(
+      operations.filter(op => String(op.eventType || '').startsWith('TEXT_'))
+    ).toHaveLength(0);
+  });
 });
 
 describe('assembly page provider value isolation', () => {
@@ -434,8 +474,10 @@ function changeWithCompositionFn(
       ? window.HTMLTextAreaElement.prototype
       : window.HTMLInputElement.prototype;
   const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
-  setter?.call(element, value);
-  const event = new Event('input', { bubbles: true });
-  Object.defineProperty(event, 'isComposing', { value: isComposing });
-  element.dispatchEvent(event);
+  act(() => {
+    setter?.call(element, value);
+    const event = new Event('input', { bubbles: true });
+    Object.defineProperty(event, 'isComposing', { value: isComposing });
+    element.dispatchEvent(event);
+  });
 }

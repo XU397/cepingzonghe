@@ -4,6 +4,7 @@ import {
   buildTaskFieldRegistry,
   type DigestFn,
 } from './taskRegistry.ts';
+import { validateTaskDeclaration } from '../validateTaskDeclaration.ts';
 import type {
   ComponentDeclaration,
   PageFactEntry,
@@ -93,6 +94,12 @@ interface TaskManifestInstanceEntry {
   question_text?: string;
   required: boolean;
   option_ids?: string[];
+  option_labels?: Record<string, string>;
+  placeholder?: string;
+  initial_text?: string;
+  visible_when?: Record<string, unknown>;
+  enabled_when?: Record<string, unknown>;
+  relations?: Array<Record<string, unknown>>;
 }
 
 interface TaskManifestPageEntry {
@@ -127,11 +134,68 @@ const artifactMeta = (
   compatibility: 'immutable-within-version',
 });
 
+const SUBMISSION_PAGE_NUMBER_PATTERN = /^[1-9]\d*\.\d{2}$/;
+
+/**
+ * 构建前置校验（F6）：声明结构与页码绑定不合法时禁止生成包。
+ * - 任务声明必须通过 validateTaskDeclaration（身份唯一、组件引用存在等）；
+ * - 每个页面必须有页码绑定，绑定页必须存在；
+ * - pageNumber 必须是 encodeCompositePageNum 产物形态，subPageNum/stepIndex 非负整数序。
+ */
+export function assertBuildInputs(
+  task: TaskDeclaration,
+  components: ComponentDeclaration[],
+  pageNumberBindings: PageNumberBinding[]
+): void {
+  const declarationValidation = validateTaskDeclaration(task, components);
+  if (!declarationValidation.ok) {
+    throw new Error(
+      `[contractPackage] 任务声明校验失败，拒绝生成合同包：\n${declarationValidation.errors.join(
+        '\n'
+      )}`
+    );
+  }
+
+  const bindingByPageId = new Map(pageNumberBindings.map(binding => [binding.pageId, binding]));
+  task.pages.forEach(page => {
+    const binding = bindingByPageId.get(page.pageId);
+    if (!binding) {
+      throw new Error(
+        `[contractPackage] 页面 "${page.pageId}" 缺少提交页码绑定（pageNumberBindings）`
+      );
+    }
+    if (!Number.isInteger(binding.subPageNum) || binding.subPageNum < 1) {
+      throw new Error(
+        `[contractPackage] 页面 "${page.pageId}" 的 subPageNum 必须为 ≥1 的整数`
+      );
+    }
+    if (!Number.isInteger(binding.stepIndex) || binding.stepIndex < 0) {
+      throw new Error(
+        `[contractPackage] 页面 "${page.pageId}" 的 stepIndex 必须为 ≥0 的整数`
+      );
+    }
+    if (typeof binding.pageNumber !== 'string' || !SUBMISSION_PAGE_NUMBER_PATTERN.test(binding.pageNumber)) {
+      throw new Error(
+        `[contractPackage] 页面 "${page.pageId}" 的 pageNumber "${binding.pageNumber}" 不符合提交页码形态（应由 encodeCompositePageNum 生成）`
+      );
+    }
+  });
+  const pageIds = new Set(task.pages.map(page => page.pageId));
+  pageNumberBindings.forEach(binding => {
+    if (!pageIds.has(binding.pageId)) {
+      throw new Error(
+        `[contractPackage] 页码绑定指向任务中不存在的页面 "${binding.pageId}"`
+      );
+    }
+  });
+}
+
 export function buildContractPackage(
   options: BuildContractPackageOptions
 ): ContractPackageBuild {
   const { task, components, pageNumberBindings, contractFileContents, digest, generatorVersion } =
     options;
+  assertBuildInputs(task, components, pageNumberBindings);
   const componentById = new Map(
     components.map(component => [component.componentId, component])
   );
@@ -192,26 +256,54 @@ export function buildContractPackage(
     contract_refs: task.contractRefs.map(ref => ({ ...ref })),
     pages: task.pages.map<TaskManifestPageEntry>(page => {
       const binding = bindingByPageId.get(page.pageId);
+      if (!binding) {
+        throw new Error(`[contractPackage] 页面 "${page.pageId}" 缺少提交页码绑定`);
+      }
       return {
         page_id: page.pageId,
         page_type: page.pageType,
         order: page.order,
         title: page.title,
-        page_number_binding: binding || {
-          pageId: page.pageId,
-          subPageNum: -1,
-          stepIndex: -1,
-          pageNumber: '',
-        },
+        page_number_binding: binding,
         instances: page.instances.map<TaskManifestInstanceEntry>(instance => ({
           instance_id: instance.instanceId,
           component_id: instance.componentId,
-          component_version: componentById.get(instance.componentId)?.version || 'unknown',
+          component_version:
+            componentById.get(instance.componentId)?.version ||
+            (() => {
+              throw new Error(
+                `[contractPackage] 实例 "${instance.instanceId}" 引用未注册组件 "${instance.componentId}"`
+              );
+            })(),
           field_id: instance.fieldId,
           ...(instance.questionText ? { question_text: instance.questionText } : {}),
           required: Boolean(instance.required),
           ...(instance.options && instance.options.length > 0
-            ? { option_ids: instance.options.map(option => option.optionId) }
+            ? {
+                option_ids: instance.options.map(option => option.optionId),
+                option_labels: instance.options.reduce<Record<string, string>>(
+                  (acc, option) => {
+                    acc[option.optionId] = option.label;
+                    return acc;
+                  },
+                  {}
+                ),
+              }
+            : {}),
+          ...(instance.placeholder ? { placeholder: instance.placeholder } : {}),
+          ...(instance.initialText ? { initial_text: instance.initialText } : {}),
+          ...(instance.visibleWhen
+            ? { visible_when: instance.visibleWhen as Record<string, unknown> }
+            : {}),
+          ...(instance.enabledWhen
+            ? { enabled_when: instance.enabledWhen as Record<string, unknown> }
+            : {}),
+          ...(instance.relations && instance.relations.length > 0
+            ? {
+                relations: instance.relations.map(relation => ({
+                  ...relation,
+                })) as Array<Record<string, unknown>>,
+              }
             : {}),
         })),
         fact_ids: page.facts.map(fact => fact.id),
@@ -331,10 +423,18 @@ export function buildContractPackage(
   return { manifest: { ...manifestWithoutHash, bundleHash }, files };
 }
 
+/**
+ * 重导入校验（F5）：除产物与 bundle hash 外，还必须逐项核验
+ * manifest.contractCopies 声明的合同文件原文字节（缺失/篡改均拒绝）。
+ *
+ * @param files 产物文件内容（fileName → 解析后的 JSON）
+ * @param contractFileContents 合同文件原文（fileName → 原始文本）
+ */
 export function validateContractPackageManifest(
   manifest: ContractPackageManifest,
   files: Record<string, unknown>,
-  digest: DigestFn
+  digest: DigestFn,
+  contractFileContents: Record<string, string>
 ): ContractPackageValidationResult {
   const errors: string[] = [];
 
@@ -358,6 +458,20 @@ export function validateContractPackageManifest(
     if (actualHash !== meta.contentHash) {
       errors.push(
         `产物 ${name}（${meta.fileName}）内容 hash 不一致：期望 ${meta.contentHash}，实际 ${actualHash}`
+      );
+    }
+  });
+
+  Object.entries(manifest.contractCopies || {}).forEach(([fileName, expectedHash]) => {
+    const text = contractFileContents[fileName];
+    if (typeof text !== 'string') {
+      errors.push(`合同文件 ${fileName} 缺失（contractCopies 声明了它但未提供原文）`);
+      return;
+    }
+    const actualHash = digest(text);
+    if (actualHash !== expectedHash) {
+      errors.push(
+        `合同文件 ${fileName} 字节 hash 不一致：期望 ${expectedHash}，实际 ${actualHash}`
       );
     }
   });

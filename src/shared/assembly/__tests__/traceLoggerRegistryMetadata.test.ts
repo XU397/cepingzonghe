@@ -33,6 +33,7 @@ describe('createPageTraceLogger registryMetadata extension', () => {
     const { operations, logOperation } = collectOperations();
     const logger = createPageTraceLogger({ page, pageNumber: '1.01', logOperation });
     logger.startPage();
+    expect(operations).toHaveLength(1);
     const metadata = operations[0].value.metadata;
     expect(metadata.schema_version).toBe(TRACE_SCHEMA_VERSION);
     expect(metadata.field_registry_version).toBe(FIELD_REGISTRY_VERSION);
@@ -50,31 +51,38 @@ describe('createPageTraceLogger registryMetadata extension', () => {
       pageNumber: '1.01',
       logOperation,
       registryMetadata: {
-        schemaVersion: 'hci-common-l2-contract-1.0.0',
-        fieldRegistryVersion: 'hci-representative-field-registry-1.0.0',
+        schemaVersion: 'hci-common-l2-contract-1.1.0',
+        fieldRegistryVersion: 'hci-representative-field-registry-1.1.0',
         fieldRegistryHash: 'a'.repeat(64),
-        contentRegistryVersion: 'hci-representative-content-registry-1.0.0',
+        contentRegistryVersion: 'hci-representative-content-registry-1.1.0',
         contentRegistryHash: 'b'.repeat(64),
         ruleConfigVersion: RULE_CONFIG_VERSION,
         ruleConfigHash: RULE_CONFIG_HASH,
       },
     });
     logger.startPage();
+    expect(operations).toHaveLength(1);
     const metadata = operations[0].value.metadata;
-    expect(metadata.schema_version).toBe('hci-common-l2-contract-1.0.0');
-    expect(metadata.field_registry_version).toBe('hci-representative-field-registry-1.0.0');
+    expect(metadata.schema_version).toBe('hci-common-l2-contract-1.1.0');
+    expect(metadata.field_registry_version).toBe('hci-representative-field-registry-1.1.0');
     expect(metadata.field_registry_hash).toBe('a'.repeat(64));
-    expect(metadata.content_registry_version).toBe('hci-representative-content-registry-1.0.0');
+    expect(metadata.content_registry_version).toBe('hci-representative-content-registry-1.1.0');
     expect(metadata.content_registry_hash).toBe('b'.repeat(64));
     // 未覆盖的字段保持默认
     expect(metadata.rule_config_version).toBe(RULE_CONFIG_VERSION);
   });
 
-  it('does not emit pageIdle when options are absent and logger is unused', () => {
-    const { logOperation } = collectOperations();
+  it('emit:false returns the operation draft without dispatching to logOperation', () => {
+    const logOperation = vi.fn();
     const logger = createPageTraceLogger({ page, pageNumber: '1.01', logOperation });
-    const spy = vi.fn();
-    logger.emit('START_PAGE', {}, { targetId: 'page', targetType: 'page', emit: false });
-    expect(spy).not.toHaveBeenCalled();
+    const draft = logger.emit(
+      'START_PAGE',
+      {},
+      { targetId: 'page', targetType: 'page', emit: false }
+    );
+    expect(logOperation).not.toHaveBeenCalled();
+    expect(draft.eventType).toBe('START_PAGE');
+    expect(draft.targetElement).toBe('P1.01_page');
+    expect(draft.value.page_id).toBe('standard_page');
   });
 });

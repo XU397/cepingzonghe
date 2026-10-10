@@ -8,7 +8,6 @@ import {
 import { fixtureComponents, fixtureTask } from './testFixtures';
 
 const digest = (value: string) => {
-  // 测试内确定性摘要（仅用于构造 registry 字面量，不参与断言语义）
   let hash = 0;
   for (let index = 0; index < value.length; index += 1) {
     hash = (hash * 31 + value.charCodeAt(index)) >>> 0;
@@ -19,7 +18,7 @@ const digest = (value: string) => {
 const fieldRegistry = buildTaskFieldRegistry(fixtureTask, fixtureComponents, digest);
 const contentRegistry = buildTaskContentRegistry(fixtureTask, fixtureComponents, digest);
 
-const schemaLiteral = 'hci-common-l2-contract-1.0.0';
+const schemaLiteral = 'hci-common-l2-contract-1.1.0';
 
 const validator = createTaskTraceValidator({
   fieldRegistry,
@@ -63,11 +62,51 @@ const buildOp = (index: number, eventType: string, value: Record<string, any>): 
   },
 });
 
+const cloneOps = (ops: Op[]) => ops.map(op => JSON.parse(JSON.stringify(op)));
+
+const startPageOp = (index: number) =>
+  buildOp(index, 'START_PAGE', {
+    target_id: 'page',
+    target_type: 'page',
+    metadata: { actor: 'system' },
+  });
+
+const submitOp = (index: number) =>
+  buildOp(index, 'SUBMIT_ATTEMPT', {
+    submit_attempt_id: 'submit_1',
+    validation_status: 'success',
+    target_id: 'next_button',
+    target_type: 'button',
+    metadata: { submit_trigger: 'next_button', actor: 'student' },
+  });
+
+const dragStartOp = (index: number, dragId: string) =>
+  buildOp(index, 'DRAG_START', {
+    drag_id: dragId,
+    item_id: 'item_1',
+    target_id: 'item_1',
+    target_type: 'drag_item',
+    value_before: { zone: 'source' },
+    metadata: { actor: 'student', source_instance_id: 'inst_multi' },
+  });
+
+const dragEndOp = (index: number, dragId: string, extra: Record<string, any> = {}) =>
+  buildOp(index, 'DRAG_END', {
+    drag_id: dragId,
+    item_id: 'item_1',
+    drag_outcome: 'cancel',
+    target_id: 'item_1',
+    target_type: 'drag_item',
+    value_before: { zone: 'source' },
+    metadata: { actor: 'student' },
+    ...extra,
+  });
+
 const buildValidMark = () => ({
   pageNumber: '1.01',
   pageDesc: '导出测试页',
   operationList: [
-    buildOp(1, 'START_PAGE', { target_id: 'page', target_type: 'page' }),
+    startPageOp(1),
     buildOp(2, 'CONTENT_EXPOSE', {
       content_id: 'intro_content',
       target_id: 'intro_content',
@@ -81,6 +120,7 @@ const buildValidMark = () => ({
       value_after: 'option_a',
       target_id: 'inst_single',
       target_type: 'radio',
+      metadata: { actor: 'student' },
     }),
     buildOp(4, 'SELECT_ANSWER', {
       question_id: 'field_single',
@@ -89,6 +129,7 @@ const buildValidMark = () => ({
       value_after: 'option_b',
       target_id: 'inst_single',
       target_type: 'radio',
+      metadata: { actor: 'student' },
     }),
     buildOp(5, 'CHECKBOX_TOGGLE', {
       question_id: 'field_multi',
@@ -97,6 +138,7 @@ const buildValidMark = () => ({
       value_after: ['option_a'],
       target_id: 'inst_multi_option_a',
       target_type: 'checkbox',
+      metadata: { actor: 'student' },
     }),
     buildOp(6, 'CHECKBOX_TOGGLE', {
       question_id: 'field_multi',
@@ -105,12 +147,14 @@ const buildValidMark = () => ({
       value_after: [],
       target_id: 'inst_multi_option_a',
       target_type: 'checkbox',
+      metadata: { actor: 'student' },
     }),
     buildOp(7, 'TEXT_FOCUS', {
       field_id: 'field_text_1',
       value_before: '',
       target_id: 'field_text_1',
       target_type: 'text',
+      metadata: { actor: 'student' },
     }),
     buildOp(8, 'TEXT_BLUR', {
       field_id: 'field_text_1',
@@ -118,14 +162,9 @@ const buildValidMark = () => ({
       value_after: '想法一内容',
       target_id: 'field_text_1',
       target_type: 'text',
+      metadata: { actor: 'student' },
     }),
-    buildOp(9, 'SUBMIT_ATTEMPT', {
-      submit_attempt_id: 'submit_1',
-      validation_status: 'success',
-      target_id: 'next_button',
-      target_type: 'button',
-      metadata: { submit_trigger: 'next_button' },
-    }),
+    submitOp(9),
   ],
   answerList: [],
   beginTime: '2026-10-10 10:00:00',
@@ -133,43 +172,52 @@ const buildValidMark = () => ({
   imgList: [],
 });
 
-describe('createTaskTraceValidator', () => {
+const validate = (mark: unknown) => {
+  try {
+    validator(mark);
+    return null;
+  } catch (error) {
+    return (error as Error).message;
+  }
+};
+
+describe('createTaskTraceValidator (contract-sourced rules)', () => {
   it('accepts a valid task-scoped L2 mark', () => {
-    expect(() => validator(buildValidMark())).not.toThrow();
+    expect(validate(buildValidMark())).toBeNull();
   });
 
   it('rejects operations whose page_id is not in the task registry', () => {
     const mark: any = buildValidMark();
     mark.operationList[1].value.page_id = 'unknown_page';
-    expect(() => validator(mark)).toThrow(/not found in task registry|page_id/i);
+    expect(validate(mark)).toMatch(/not found in task registry|page_id/i);
   });
 
   it('rejects wrong task registry literals in metadata (drift diagnostics)', () => {
     const mark: any = buildValidMark();
     mark.operationList[0].value.metadata.field_registry_hash = 'f'.repeat(64);
-    expect(() => validator(mark)).toThrow(/field_registry_hash/);
+    expect(validate(mark)).toMatch(/field_registry_hash/);
   });
 
   it('rejects text events whose field_id is not registered on the page', () => {
     const mark: any = buildValidMark();
     mark.operationList[6].value.field_id = 'field_text_missing';
-    expect(() => validator(mark)).toThrow(/field_text_missing|Field Registry/i);
+    expect(validate(mark)).toMatch(/field_text_missing|Field Registry/i);
   });
 
   it('rejects answer events with unregistered question or option ids', () => {
     const unknownQuestion: any = buildValidMark();
     unknownQuestion.operationList[2].value.question_id = 'field_missing';
-    expect(() => validator(unknownQuestion)).toThrow(/question_id/);
+    expect(validate(unknownQuestion)).toMatch(/question_id/);
 
     const unknownOption: any = buildValidMark();
     unknownOption.operationList[2].value.option_id = 'option_z';
-    expect(() => validator(unknownOption)).toThrow(/option/);
+    expect(validate(unknownOption)).toMatch(/option/);
   });
 
   it('rejects legacy event types and marks missing START_PAGE', () => {
     const legacy: any = buildValidMark();
     legacy.operationList[3].eventType = 'radio_select';
-    expect(() => validator(legacy)).toThrow(/legacy/i);
+    expect(validate(legacy)).toMatch(/legacy/i);
 
     const noStart: any = buildValidMark();
     noStart.operationList = noStart.operationList.filter(
@@ -178,77 +226,150 @@ describe('createTaskTraceValidator', () => {
     noStart.operationList.forEach((op: any, index: number) => {
       op.code = index + 1;
     });
-    expect(() => validator(noStart)).toThrow(/START_PAGE/);
+    expect(validate(noStart)).toMatch(/START_PAGE/);
   });
 
-  it('enforces the drag boundary from the common contract when drag events appear', () => {
-    const validDrag: any = buildValidMark();
-    validDrag.operationList.push(
-      buildOp(10, 'DRAG_START', {
-        target_id: 'drag_item_1',
-        target_type: 'drag_item',
+  it('requires actor per event type: missing actor and mislabeled system exposure are rejected', () => {
+    // 缺 actor 的学生事件
+    const missingActor: any = buildValidMark();
+    delete missingActor.operationList[2].value.metadata.actor;
+    expect(validate(missingActor)).toMatch(/actor.*student.*SELECT_ANSWER|SELECT_ANSWER.*actor/i);
+
+    // 系统曝光错标 student
+    const mislabeled: any = buildValidMark();
+    mislabeled.operationList[1].value.metadata.actor = 'student';
+    expect(validate(mislabeled)).toMatch(/actor.*system.*CONTENT_EXPOSE|CONTENT_EXPOSE.*actor/i);
+
+    // START_PAGE 缺 actor
+    const startNoActor: any = buildValidMark();
+    delete startNoActor.operationList[0].value.metadata.actor;
+    expect(validate(startNoActor)).toMatch(/actor.*system.*START_PAGE|START_PAGE.*actor/i);
+
+    // SUBMIT_ATTEMPT(success) 缺 actor
+    const submitNoActor: any = buildValidMark();
+    delete submitNoActor.operationList[8].value.metadata.actor;
+    expect(validate(submitNoActor)).toMatch(/actor.*student.*SUBMIT_ATTEMPT|SUBMIT_ATTEMPT.*actor/i);
+
+    // SUBMIT_ATTEMPT(timeout) 允许缺省，但不得为 student
+    const timeoutSubmit: any = buildValidMark();
+    timeoutSubmit.operationList[8].value.validation_status = 'timeout';
+    timeoutSubmit.operationList[8].value.metadata.actor = 'student';
+    expect(validate(timeoutSubmit)).toMatch(/actor/i);
+    timeoutSubmit.operationList[8].value.metadata.actor = 'system';
+    expect(validate(timeoutSubmit)).toBeNull();
+  });
+
+  it('enforces experiment required boundaries sourced from the contract', () => {
+    // SET_EXP_PARAM 缺前后值
+    const noBeforeAfter: any = buildValidMark();
+    noBeforeAfter.operationList.push(
+      buildOp(10, 'SET_EXP_PARAM', {
+        param_id: 'exp_param_days',
+        param_name: 'days',
+        target_id: 'exp_param_days',
+        target_type: 'experiment',
+        metadata: { actor: 'student' },
+      })
+    );
+    expect(validate(noBeforeAfter)).toMatch(/value_before.*SET_EXP_PARAM|SET_EXP_PARAM.*value_before/i);
+
+    // EXECUTE_EXP 缺快照与 run_seq
+    const noSnapshots: any = buildValidMark();
+    noSnapshots.operationList.push(
+      buildOp(10, 'EXECUTE_EXP', {
+        exp_run_id: 'run_1',
+        target_id: 'execute_exp',
+        target_type: 'experiment',
+        metadata: { actor: 'student' },
+      })
+    );
+    const message = validate(noSnapshots);
+    expect(message).toMatch(/param_snapshot|result_snapshot|run_seq/);
+
+    // 完整 EXECUTE_EXP 通过
+    const validExecute: any = buildValidMark();
+    validExecute.operationList.push(
+      buildOp(10, 'EXECUTE_EXP', {
+        exp_run_id: 'run_1',
+        target_id: 'execute_exp',
+        target_type: 'experiment',
         metadata: {
           actor: 'student',
-          source_instance_id: 'inst_multi',
+          param_snapshot: { days: 3 },
+          result_snapshot: { browning: 0.4 },
+          run_seq: 1,
         },
       })
     );
-    validDrag.operationList[9].value.drag_id = 'drag_1';
-    validDrag.operationList[9].value.item_id = 'item_1';
-    validDrag.operationList.push(
-      buildOp(11, 'DRAG_END', {
-        drag_id: 'drag_1',
-        item_id: 'item_1',
-        drag_outcome: 'outside_target',
-        value_before: { zone: 'source' },
-        target_id: 'drag_item_1',
-        target_type: 'drag_item',
-        metadata: { actor: 'student', drop_zone_id: 'zone_outside' },
-      })
-    );
-    expect(() => validator(validDrag)).not.toThrow();
+    expect(validate(validExecute)).toBeNull();
 
-    const missingOutcome: any = buildValidMark();
-    missingOutcome.operationList.push(
-      buildOp(10, 'DRAG_END', {
-        drag_id: 'drag_1',
-        item_id: 'item_1',
-        target_id: 'drag_item_1',
-        target_type: 'drag_item',
+    // RESET_EXP 缺重置前状态
+    const noResetState: any = buildValidMark();
+    noResetState.operationList.push(
+      buildOp(10, 'RESET_EXP', {
+        target_id: 'reset_exp',
+        target_type: 'experiment',
         metadata: { actor: 'student' },
       })
     );
-    expect(() => validator(missingOutcome)).toThrow(/drag_outcome/);
+    expect(validate(noResetState)).toMatch(/param_snapshot_before_reset|reset_count/);
+  });
 
-    const badOutcome: any = buildValidMark();
-    badOutcome.operationList.push(
-      buildOp(10, 'DRAG_END', {
-        drag_id: 'drag_1',
-        item_id: 'item_1',
-        drag_outcome: 'dropped_somewhere',
-        target_id: 'drag_item_1',
-        target_type: 'drag_item',
-        metadata: { actor: 'student' },
+  it('enforces drag pairing, outcome requirements and instance attribution', () => {
+    // 孤立 DRAG_END（无配对 START）
+    const orphanEnd: any = buildValidMark();
+    orphanEnd.operationList.push(dragEndOp(10, 'drag_orphan'));
+    expect(validate(orphanEnd)).toMatch(/no matching DRAG_START/);
+
+    // 孤立 DRAG_START（无配对 END）
+    const orphanStart: any = buildValidMark();
+    orphanStart.operationList.push(dragStartOp(10, 'drag_orphan'));
+    expect(validate(orphanStart)).toMatch(/no matching DRAG_END/);
+
+    // 完成结局缺 value_after
+    const completeNoAfter: any = buildValidMark();
+    completeNoAfter.operationList.push(
+      dragStartOp(10, 'drag_1'),
+      dragEndOp(11, 'drag_1', {
+        drag_outcome: 'complete',
+        target_instance_id: 'inst_multi',
       })
     );
-    expect(() => validator(badOutcome)).toThrow(/drag_outcome/);
+    expect(validate(completeNoAfter)).toMatch(/value_after/);
 
-    const startWithoutInstance: any = buildValidMark();
-    startWithoutInstance.operationList.push(
-      buildOp(10, 'DRAG_START', {
-        drag_id: 'drag_1',
-        item_id: 'item_1',
-        target_id: 'drag_item_1',
-        target_type: 'drag_item',
-        metadata: { actor: 'student' },
+    // 完成结局目标实例未注册
+    const completeUnknownTarget: any = buildValidMark();
+    completeUnknownTarget.operationList.push(
+      dragStartOp(10, 'drag_1'),
+      dragEndOp(11, 'drag_1', {
+        drag_outcome: 'complete',
+        target_instance_id: 'inst_not_registered',
+        value_after: { zone: 'target' },
       })
     );
-    expect(() => validator(startWithoutInstance)).toThrow(/source_instance_id/);
+    expect(validate(completeUnknownTarget)).toMatch(/target_instance_id/);
+
+    // 区域外结束：drop_zone_id 为 value 字段，缺失拒绝
+    const outsideMissingZone: any = buildValidMark();
+    outsideMissingZone.operationList.push(dragStartOp(10, 'drag_1'), dragEndOp(11, 'drag_1'));
+    outsideMissingZone.operationList[10].value.drag_outcome = 'outside_target';
+    expect(validate(outsideMissingZone)).toMatch(/drop_zone_id/);
+
+    // 起点所属实例未注册
+    const startUnknownInstance: any = buildValidMark();
+    startUnknownInstance.operationList.push(dragStartOp(10, 'drag_1'), dragEndOp(11, 'drag_1'));
+    startUnknownInstance.operationList[9].value.metadata.source_instance_id = 'inst_unknown';
+    expect(validate(startUnknownInstance)).toMatch(/source_instance_id/);
+
+    // 合法成对拖拽（cancel 结局）通过
+    const validPair: any = buildValidMark();
+    validPair.operationList.push(dragStartOp(10, 'drag_1'), dragEndOp(11, 'drag_1'));
+    expect(validate(validPair)).toBeNull();
   });
 
   it('requires submit attempts to carry attempt id, status and trigger', () => {
     const mark: any = buildValidMark();
     delete mark.operationList[8].value.submit_attempt_id;
-    expect(() => validator(mark)).toThrow(/submit_attempt_id/);
+    expect(validate(mark)).toMatch(/submit_attempt_id/);
   });
 });

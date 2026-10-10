@@ -71,6 +71,32 @@ export interface SubmitAttemptOptions {
   missingFields?: string[];
   targetId?: string;
   submitTrigger?: string;
+  /** 可选附加元数据（如 actor 约定），与既有字段合并 */
+  metadata?: Record<string, unknown>;
+}
+
+export type DragOutcome = 'complete' | 'cancel' | 'outside_target';
+
+export interface DragStartOptions {
+  dragId: string;
+  itemId: string;
+  /** 拖拽对象所属实例/方案（合同 metadata.source_instance_id） */
+  sourceInstanceId: string;
+  valueBefore?: unknown;
+  metadata?: Record<string, unknown>;
+}
+
+export interface DragEndOptions {
+  dragId: string;
+  itemId: string;
+  outcome: DragOutcome;
+  /** 结局为 complete 时落入的目标实例/方案 ID */
+  targetInstanceId?: string;
+  /** 结局为 outside_target 时实际落点区域 ID（value 字段） */
+  dropZoneId?: string;
+  valueBefore?: unknown;
+  valueAfter?: unknown;
+  metadata?: Record<string, unknown>;
 }
 
 export const DEFAULT_TRACE_TIMEZONE_OFFSET_MINUTES = 8 * 60;
@@ -135,6 +161,11 @@ export function createPageTraceLogger(options: TraceLoggerOptions) {
     point_id: patch.point_id,
     exp_run_id: patch.exp_run_id,
     submit_attempt_id: patch.submit_attempt_id,
+    drag_id: patch.drag_id,
+    item_id: patch.item_id,
+    drag_outcome: patch.drag_outcome,
+    target_instance_id: patch.target_instance_id,
+    drop_zone_id: patch.drop_zone_id,
     value_before: patch.value_before,
     value_after: patch.value_after,
     validation_status: patch.validation_status,
@@ -425,6 +456,48 @@ export function createPageTraceLogger(options: TraceLoggerOptions) {
           metadata: {
             missing_fields: options.missingFields || [],
             submit_trigger: submitTrigger,
+            ...(options.metadata || {}),
+          },
+        }
+      );
+    },
+    dragStart(options: DragStartOptions) {
+      return emit(
+        'DRAG_START',
+        {
+          drag_id: options.dragId,
+          item_id: options.itemId,
+          value_before: options.valueBefore,
+        },
+        {
+          targetId: options.itemId,
+          targetType: 'drag_item',
+          metadata: {
+            actor: 'student',
+            source_instance_id: options.sourceInstanceId,
+            ...(options.metadata || {}),
+          },
+        }
+      );
+    },
+    dragEnd(options: DragEndOptions) {
+      return emit(
+        'DRAG_END',
+        {
+          drag_id: options.dragId,
+          item_id: options.itemId,
+          drag_outcome: options.outcome,
+          target_instance_id: options.targetInstanceId,
+          drop_zone_id: options.dropZoneId,
+          value_before: options.valueBefore,
+          value_after: options.valueAfter,
+        },
+        {
+          targetId: options.itemId,
+          targetType: 'drag_item',
+          metadata: {
+            actor: 'student',
+            ...(options.metadata || {}),
           },
         }
       );

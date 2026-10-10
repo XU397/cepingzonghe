@@ -17,151 +17,44 @@ import type {
   ComponentDeclaration,
   TaskDeclaration,
 } from '../types';
+import { fixtureComponents, fixtureTask, fixturePageNumberBindings } from './testFixtures';
 
 const digest = (value: string) => createHash('sha256').update(value, 'utf8').digest('hex');
+
+const CONTRACT_FILE_NAME = 'hci_common_l2_contract.v1.1.0.json';
 
 const readContractFileText = () =>
   readFileSync(
     resolve(
       process.cwd(),
-      'src/shared/services/submission/trace/contracts/hci_common_l2_contract.v1.0.json'
+      'src/shared/services/submission/trace/contracts',
+      CONTRACT_FILE_NAME
     ),
     'utf8'
   );
 
-const components: ComponentDeclaration[] = [
-  {
-    componentId: 'hci.content.block',
-    componentKind: 'content',
-    version: '1.0.0',
-    displayName: '内容呈现块',
-    description: '内容',
-    configKeys: ['content.body'],
-    valueStructure: '无答案值',
-    events: [{ eventType: 'CONTENT_EXPOSE', whenToEmit: '挂载', actor: 'system' }],
-    collectionBoundary: '仅边界事件',
-  },
-  {
-    componentId: 'hci.choice.single',
-    componentKind: 'single_choice',
-    version: '1.0.0',
-    displayName: '单选组',
-    description: '单选',
-    configKeys: ['options'],
-    valueStructure: 'optionId',
-    events: [{ eventType: 'SELECT_ANSWER', whenToEmit: '点击选项', actor: 'student' }],
-    collectionBoundary: '每次有效点击一条',
-  },
-  {
-    componentId: 'hci.choice.multi',
-    componentKind: 'multi_choice',
-    version: '1.0.0',
-    displayName: '多选组',
-    description: '多选',
-    configKeys: ['options'],
-    valueStructure: 'optionId 数组',
-    events: [{ eventType: 'CHECKBOX_TOGGLE', whenToEmit: '勾选/取消', actor: 'student' }],
-    collectionBoundary: '每次勾选/取消一条',
-  },
-  {
-    componentId: 'hci.text.input',
-    componentKind: 'text_input',
-    version: '1.0.0',
-    displayName: '文本输入',
-    description: '文本',
-    configKeys: ['placeholder'],
-    valueStructure: 'string',
-    events: [{ eventType: 'TEXT_FOCUS', whenToEmit: '聚焦', actor: 'student' }],
-    collectionBoundary: '合并粒度',
-  },
-];
-
-const task: TaskDeclaration = {
-  moduleId: 'hci-export-test',
-  moduleName: '导出测试模块',
-  declarationVersion: '1.0.0',
-  taskFamily: 'hci-export-test-family',
-  pages: [
-    {
-      pageId: 'export_test_page',
-      pageType: 'HCI_EXPORT_TEST_PAGE',
-      order: 1,
-      title: '导出测试页',
-      instances: [
-        {
-          instanceId: 'inst_content',
-          componentId: 'hci.content.block',
-          fieldId: 'intro_content',
-          content: {
-            title: '情景',
-            body: '请阅读以下材料完成作答。',
-            materials: ['material_intro.png'],
-          },
-        },
-        {
-          instanceId: 'inst_single',
-          componentId: 'hci.choice.single',
-          fieldId: 'field_single',
-          questionText: '选择一个答案',
-          required: true,
-          options: [
-            { optionId: 'option_a', label: '甲' },
-            { optionId: 'option_b', label: '乙' },
-          ],
-        },
-        {
-          instanceId: 'inst_multi',
-          componentId: 'hci.choice.multi',
-          fieldId: 'field_multi',
-          questionText: '选择多个因素',
-          options: [
-            { optionId: 'option_a', label: '温度' },
-            { optionId: 'option_b', label: '湿度' },
-          ],
-        },
-        {
-          instanceId: 'inst_text_1',
-          componentId: 'hci.text.input',
-          fieldId: 'field_text_1',
-          questionText: '想法一',
-          required: true,
-        },
-        {
-          instanceId: 'inst_text_2',
-          componentId: 'hci.text.input',
-          fieldId: 'field_text_2',
-          questionText: '想法二',
-        },
-      ],
-      facts: [
-        { kind: 'constraint', id: 'fact_require_text1', description: '想法一必答', sourceInstanceId: 'inst_text_1' },
-      ],
-    },
-  ],
-  contractRefs: [
-    { contractId: 'hci-common-l2-contract', version: '1.0.0', relationship: 'inherits' },
-  ],
-  source: { repo: 'cp', path: 'src/submodules/hci-export-test/declaration.ts' },
-};
-
-const pageNumberBindings = [
-  { pageId: 'export_test_page', subPageNum: 1, stepIndex: 0, pageNumber: '1.01' },
-];
-
 const buildOptions = () => ({
-  task,
-  components,
-  pageNumberBindings,
+  task: fixtureTask,
+  components: fixtureComponents,
+  pageNumberBindings: fixturePageNumberBindings,
   contractFileContents: {
-    'hci_common_l2_contract.v1.0.json': readContractFileText(),
+    [CONTRACT_FILE_NAME]: readContractFileText(),
   },
   digest,
   generatorVersion: '1.0.0',
 });
 
+const validate = (build: ReturnType<typeof buildContractPackage>, contractTexts?: Record<string, string>) =>
+  validateContractPackageManifest(
+    build.manifest,
+    build.files,
+    digest,
+    contractTexts ?? { [CONTRACT_FILE_NAME]: readContractFileText() }
+  );
+
 describe('task registry derivation (same source as runtime)', () => {
   it('derives a field registry with pages, required fields, instance and option linkage', () => {
-    const registry = buildTaskFieldRegistry(task, components, digest);
+    const registry = buildTaskFieldRegistry(fixtureTask, fixtureComponents, digest);
     expect(registry.registry_type).toBe('field_registry');
     expect(registry.registry_version).toBe('hci-export-test-field-registry-1.0.0');
     expect(registry.task_family).toBe('hci-export-test-family');
@@ -183,14 +76,14 @@ describe('task registry derivation (same source as runtime)', () => {
   });
 
   it('computes a stable registry hash over canonical JSON excluding the hash field', () => {
-    const first = buildTaskFieldRegistry(task, components, digest);
-    const second = buildTaskFieldRegistry(task, components, digest);
+    const first = buildTaskFieldRegistry(fixtureTask, fixtureComponents, digest);
+    const second = buildTaskFieldRegistry(fixtureTask, fixtureComponents, digest);
     expect(first.registry_hash).toBe(second.registry_hash);
     expect(first.registry_hash).toMatch(/^[0-9a-f]{64}$/);
   });
 
   it('derives a content registry from content instances', () => {
-    const registry = buildTaskContentRegistry(task, components, digest);
+    const registry = buildTaskContentRegistry(fixtureTask, fixtureComponents, digest);
     expect(registry.registry_type).toBe('content_registry');
     const block = registry.pages.export_test_page.content_blocks.intro_content;
     expect(block.title).toBe('情景');
@@ -214,21 +107,18 @@ describe('contract package build & validate', () => {
       ['componentCatalog', 'contentRegistry', 'fieldRegistry', 'pageFacts', 'taskManifest'].sort()
     );
 
-    expect(first.manifest.contractCopies['hci_common_l2_contract.v1.0.json']).toMatch(
-      /^[0-9a-f]{64}$/
-    );
+    expect(first.manifest.contractCopies[CONTRACT_FILE_NAME]).toMatch(/^[0-9a-f]{64}$/);
 
     expect(first.manifest.bundleHash).toMatch(/^[0-9a-f]{64}$/);
     expect(first.manifest.bundleHash).toBe(second.manifest.bundleHash);
 
-    // 每个产物文件都在 files 输出中
     artifactNames.forEach(name => {
       expect(first.files[first.manifest.artifacts[name].fileName]).toBeDefined();
     });
 
-    const validation = validateContractPackageManifest(first.manifest, first.files, digest);
-    expect(validation.ok).toBe(true);
+    const validation = validate(first);
     expect(validation.errors).toEqual([]);
+    expect(validation.ok).toBe(true);
   });
 
   it('task manifest keeps logical pageId distinct from submission page number binding', () => {
@@ -282,7 +172,12 @@ describe('contract package build & validate', () => {
         tampered: true,
       },
     };
-    const validation = validateContractPackageManifest(build.manifest, tamperedFiles, digest);
+    const validation = validateContractPackageManifest(
+      build.manifest,
+      tamperedFiles,
+      digest,
+      { [CONTRACT_FILE_NAME]: readContractFileText() }
+    );
     expect(validation.ok).toBe(false);
     expect(
       validation.errors.some(e => e.includes('fieldRegistry') || e.includes('hash'))
@@ -292,7 +187,9 @@ describe('contract package build & validate', () => {
   it('rejects an unsupported schema version explicitly', () => {
     const build = buildContractPackage(buildOptions());
     const manifest = { ...build.manifest, schemaVersion: 'hci-declaration-package/0.9' };
-    const validation = validateContractPackageManifest(manifest, build.files, digest);
+    const validation = validateContractPackageManifest(manifest, build.files, digest, {
+      [CONTRACT_FILE_NAME]: readContractFileText(),
+    });
     expect(validation.ok).toBe(false);
     expect(validation.errors.some(e => e.includes('schemaVersion'))).toBe(true);
   });
@@ -305,11 +202,11 @@ describe('contract package build & validate', () => {
     const rebuilt = buildContractPackage({
       ...buildOptions(),
       task: {
-        ...task,
+        ...fixtureTask,
         pages: [
           {
-            ...task.pages[0],
-            instances: task.pages[0].instances.map(instance =>
+            ...fixtureTask.pages[0],
+            instances: fixtureTask.pages[0].instances.map(instance =>
               instance.instanceId === 'inst_text_1'
                 ? { ...instance, questionText: '想法一（改）' }
                 : instance
@@ -321,6 +218,165 @@ describe('contract package build & validate', () => {
     expect(() =>
       assertNoSameVersionContentDrift(original.manifest, rebuilt.manifest)
     ).toThrow(/同版本|drift/i);
+  });
+});
+
+describe('contract file byte verification (F5)', () => {
+  it('rejects when a declared contract file is missing from provided contents', () => {
+    const build = buildContractPackage(buildOptions());
+    const validation = validateContractPackageManifest(build.manifest, build.files, digest, {});
+    expect(validation.ok).toBe(false);
+    expect(validation.errors.some(e => e.includes(CONTRACT_FILE_NAME) && e.includes('缺失'))).toBe(true);
+  });
+
+  it('rejects tampered contract file bytes', () => {
+    const build = buildContractPackage(buildOptions());
+    const validation = validate(build, {
+      [CONTRACT_FILE_NAME]: `${readContractFileText()}\n// tampered`,
+    });
+    expect(validation.ok).toBe(false);
+    expect(
+      validation.errors.some(e => e.includes(CONTRACT_FILE_NAME) && e.includes('字节 hash 不一致'))
+    ).toBe(true);
+  });
+
+  it('accepts byte-identical contract file content', () => {
+    const build = buildContractPackage(buildOptions());
+    expect(validate(build).ok).toBe(true);
+  });
+});
+
+describe('build input validation (F6)', () => {
+  it('refuses to build when the declaration references an unknown component', () => {
+    const task: TaskDeclaration = {
+      ...fixtureTask,
+      pages: [
+        {
+          ...fixtureTask.pages[0],
+          instances: [
+            { ...fixtureTask.pages[0].instances[0], componentId: 'hci.missing.component' },
+          ],
+        },
+      ],
+    };
+    expect(() => buildContractPackage({ ...buildOptions(), task })).toThrow(
+      /声明校验失败|hci\.missing\.component/
+    );
+  });
+
+  it('refuses to build when a page lacks a submission page number binding', () => {
+    expect(() =>
+      buildContractPackage({ ...buildOptions(), pageNumberBindings: [] })
+    ).toThrow(/缺少提交页码绑定/);
+  });
+
+  it('refuses to build when page number binding has invalid shape', () => {
+    expect(() =>
+      buildContractPackage({
+        ...buildOptions(),
+        pageNumberBindings: [
+          { pageId: 'export_test_page', subPageNum: 1, stepIndex: 0, pageNumber: '1.1' },
+        ],
+      })
+    ).toThrow(/pageNumber.*提交页码形态/);
+
+    expect(() =>
+      buildContractPackage({
+        ...buildOptions(),
+        pageNumberBindings: [
+          { pageId: 'export_test_page', subPageNum: 0, stepIndex: 0, pageNumber: '1.01' },
+        ],
+      })
+    ).toThrow(/subPageNum/);
+  });
+
+  it('refuses to build when binding points to an unknown page', () => {
+    expect(() =>
+      buildContractPackage({
+        ...buildOptions(),
+        pageNumberBindings: [
+          ...fixturePageNumberBindings,
+          { pageId: 'unknown_page', subPageNum: 2, stepIndex: 0, pageNumber: '1.02' },
+        ],
+      })
+    ).toThrow(/不存在的页面/);
+  });
+
+  it('refuses to build with duplicate instance ids (via declaration validation)', () => {
+    const page = fixtureTask.pages[0];
+    const task: TaskDeclaration = {
+      ...fixtureTask,
+      pages: [
+        {
+          ...page,
+          instances: [
+            { ...page.instances[0], instanceId: 'inst_dup', fieldId: 'field_a' },
+            { ...page.instances[1], instanceId: 'inst_dup', fieldId: 'field_b' },
+          ],
+        },
+      ],
+    };
+    expect(() => buildContractPackage({ ...buildOptions(), task })).toThrow(
+      /声明校验失败|inst_dup/
+    );
+  });
+});
+
+describe('instance configuration identity (F7)', () => {
+  const withInstancePatch = (patch: (instance: any) => any) =>
+    buildContractPackage({
+      ...buildOptions(),
+      task: {
+        ...fixtureTask,
+        pages: [
+          {
+            ...fixtureTask.pages[0],
+            instances: fixtureTask.pages[0].instances.map(instance =>
+              instance.instanceId === 'inst_text_1' ? patch(instance) : instance
+            ),
+          },
+        ],
+      },
+    });
+
+  it('exports placeholder/initialText/conditions/relations into the task manifest', () => {
+    const build = withInstancePatch(instance => ({
+      ...instance,
+      placeholder: '提示语',
+      initialText: '恢复文本',
+      visibleWhen: { type: 'after_content_exposed' },
+      enabledWhen: { type: 'always' },
+      relations: [{ kind: 'explains', toInstanceId: 'inst_single' }],
+    }));
+    const taskManifest = build.files['task-manifest.json'] as Record<string, any>;
+    const entry = taskManifest.pages[0].instances.find(
+      (i: any) => i.instance_id === 'inst_text_1'
+    );
+    expect(entry.placeholder).toBe('提示语');
+    expect(entry.initial_text).toBe('恢复文本');
+    expect(entry.visible_when).toEqual({ type: 'after_content_exposed' });
+    expect(entry.enabled_when).toEqual({ type: 'always' });
+    expect(entry.relations).toEqual([{ kind: 'explains', toInstanceId: 'inst_single' }]);
+  });
+
+  it('changes bundle identity when behavior-affecting instance config changes', () => {
+    const base = buildContractPackage(buildOptions());
+
+    const withPlaceholder = withInstancePatch(instance => ({ ...instance, placeholder: '提示语' }));
+    expect(withPlaceholder.manifest.bundleHash).not.toBe(base.manifest.bundleHash);
+
+    const withInitialText = withInstancePatch(instance => ({
+      ...instance,
+      initialText: '恢复文本',
+    }));
+    expect(withInitialText.manifest.bundleHash).not.toBe(base.manifest.bundleHash);
+    expect(withInitialText.manifest.bundleHash).not.toBe(withPlaceholder.manifest.bundleHash);
+
+    const withCondition = withInstancePatch(instance => ({
+      ...instance,
+      visibleWhen: { type: 'after_content_exposed' },
+    }));
+    expect(withCondition.manifest.bundleHash).not.toBe(base.manifest.bundleHash);
   });
 });
 

@@ -36,10 +36,12 @@ const changeWithComposition = (
   isComposing = false
 ) => {
   const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')?.set;
-  setter?.call(element, value);
-  const event = new Event('input', { bubbles: true });
-  Object.defineProperty(event, 'isComposing', { value: isComposing });
-  element.dispatchEvent(event);
+  act(() => {
+    setter?.call(element, value);
+    const event = new Event('input', { bubbles: true });
+    Object.defineProperty(event, 'isComposing', { value: isComposing });
+    element.dispatchEvent(event);
+  });
 };
 
 beforeEach(() => {
@@ -61,7 +63,7 @@ describe('HCI representative interactive page (AC01/AC02/AC07)', () => {
     expect(screen.getByRole('checkbox', { name: /样本数量/ })).toBeDefined();
   });
 
-  it('blocks submission when required instances are missing (SUBMIT_ATTEMPT blocked)', async () => {
+  it('blocks submission when required instances are missing (SUBMIT_ATTEMPT blocked with actor=student)', async () => {
     const { captured, submitImpl } = renderRepresentativePage();
     const nextButton = screen.getByRole('button', { name: /下一步/ });
     await act(async () => {
@@ -73,6 +75,43 @@ describe('HCI representative interactive page (AC01/AC02/AC07)', () => {
     expect(
       screen.getByText(/请完成当前页面必填项/)
     ).toBeDefined();
+  });
+
+  it('keeps the blocked SUBMIT_ATTEMPT (actor=student) as trace evidence in the next successful mark (F4)', async () => {
+    const { captured, submitImpl } = renderRepresentativePage();
+    const nextButton = screen.getByRole('button', { name: /下一步/ });
+
+    // 先触发一次阻断
+    await act(async () => {
+      fireEvent.click(nextButton);
+    });
+    expect(submitImpl).not.toHaveBeenCalled();
+
+    // 补齐必填后重新提交
+    fireEvent.click(screen.getByRole('radio', { name: /按类别整理/ }));
+    const [textA] = screen.getAllByRole('textbox') as HTMLInputElement[];
+    fireEvent.focus(textA);
+    changeWithComposition(textA, '补齐后的理由一。');
+    fireEvent.blur(textA);
+    await act(async () => {
+      vi.advanceTimersByTime(2500);
+    });
+    await act(async () => {
+      fireEvent.click(nextButton);
+    });
+    await waitFor(() => expect(submitImpl).toHaveBeenCalledTimes(1));
+
+    const attempts = (captured.mark.operationList as Array<Record<string, any>>).filter(
+      op => op.eventType === 'SUBMIT_ATTEMPT'
+    );
+    expect(attempts).toHaveLength(2);
+    expect(attempts[0].value.validation_status).toBe('blocked');
+    expect(attempts[0].value.metadata.actor).toBe('student');
+    expect(attempts[0].value.metadata.missing_fields).toEqual(
+      expect.arrayContaining(['field_single', 'field_reason_1'])
+    );
+    expect(attempts[1].value.validation_status).toBe('success');
+    expect(attempts[1].value.metadata.actor).toBe('student');
   });
 
   it('submits assembled answers and trace through the unified pipeline', async () => {
@@ -195,5 +234,39 @@ describe('HCI representative interactive page (AC01/AC02/AC07)', () => {
       fireEvent.click(screen.getByRole('button', { name: /下一步/ }));
     });
     await waitFor(() => expect(submitImpl).toHaveBeenCalledTimes(1));
+  });
+
+  it('submits the unedited restored text as an answer without recording it as student input (F8)', async () => {
+    const { captured, submitImpl } = renderRepresentativePage();
+    // 只填必填（单选 + 文本一）；文本二保持恢复值不编辑
+    fireEvent.click(screen.getByRole('radio', { name: /按时间顺序整理/ }));
+    const [textA] = screen.getAllByRole('textbox') as HTMLInputElement[];
+    fireEvent.focus(textA);
+    changeWithComposition(textA, '理由一。');
+    fireEvent.blur(textA);
+    await act(async () => {
+      vi.advanceTimersByTime(2500);
+    });
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /下一步/ }));
+    });
+    await waitFor(() => expect(submitImpl).toHaveBeenCalledTimes(1));
+
+    // 恢复值进入 answerList（提交状态与 UI 一致）
+    const answerList = captured.mark.answerList as Array<Record<string, any>>;
+    const answerByText = new Map(answerList.map(a => [a.targetElement, a.value]));
+    expect(answerByText.get('P1.01_问题3：请说明你的理由（要点二）')).toBe(
+      '（已恢复）上一场次的理由二草稿'
+    );
+
+    // 恢复初始化不记为学生操作：无 field_reason_2 的 TEXT_* 事件
+    const operationList = captured.mark.operationList as Array<Record<string, any>>;
+    const restoredTextEvents = operationList.filter(
+      op => String(op.eventType || '').startsWith('TEXT_') && op.value.field_id === 'field_reason_2'
+    );
+    expect(restoredTextEvents).toHaveLength(0);
+    // 且整份 mark 通过任务级校验（隐含于提交成功）
+    expect(operationList.some(op => op.eventType === 'SUBMIT_ATTEMPT')).toBe(true);
   });
 });

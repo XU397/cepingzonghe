@@ -3,6 +3,7 @@ import {
   RULE_CONFIG_VERSION,
   TRACE_EVENT_TYPES,
 } from '@shared/services/submission/trace/contracts';
+import hciContractJson from '@shared/services/submission/trace/contracts/hci_common_l2_contract.v1.1.0.json';
 import type {
   TaskContentRegistry,
   TaskFieldRegistry,
@@ -13,24 +14,68 @@ import type {
  *
  * 与既有 validateTraceMark（banana 硬编码 registry）并行存在、互不影响：
  * 本校验器按任务自身的 field/content registry（从同一任务声明派生）校验
- * page_id/field_id/option_id，并强制 hci-common-l2-contract 的行为边界
- * （含拖拽事件族与 actor 约定）。rule_config 仍指向全局 v2.2 合同。
+ * page_id/field_id/option_id，并强制 hci-common-l2-contract 的行为边界。
+ *
+ * 必填字段表、拖拽结局枚举、配对要求、实例归属与 actor 映射均从
+ * hci-common-l2-contract JSON 同源读取，禁止在此手写第二份副本。
+ * rule_config 仍指向全局 v2.2 合同。
  */
 
 export interface TaskTraceValidatorOptions {
   fieldRegistry: TaskFieldRegistry;
   contentRegistry: TaskContentRegistry;
-  /** 任务 logger 发出的 schema_version 字面量（如 hci-common-l2-contract-1.0.0） */
+  /** 任务 logger 发出的 schema_version 字面量（如 hci-common-l2-contract-1.1.0） */
   schemaVersionLiteral: string;
 }
 
+type JsonRecord = Record<string, unknown>;
+
+const asRecord = (value: unknown): JsonRecord | undefined =>
+  value && typeof value === 'object' && !Array.isArray(value) ? (value as JsonRecord) : undefined;
+
+const asStringArray = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
+
+const contract = hciContractJson as unknown as JsonRecord;
+const contractDrag = asRecord(asRecord(contract.behavior_boundaries)?.drag);
+const contractExperiment = asRecord(asRecord(contract.behavior_boundaries)?.experiment);
+const contractActor = asRecord(contract.actor_convention);
+const contractDragEvents = asRecord(asRecord(contract.event_families)?.increment_drag);
+
+const DRAG_OUTCOME_SET = new Set<string>(
+  asStringArray(contractDrag?.drag_outcome_enum)
+);
+const DRAG_PAIRING_REQUIRED = contractDrag?.pairing_required === true;
+const DRAG_START_VALUE_REQUIRED = new Set(
+  asStringArray(asRecord(contractDrag?.required_value_fields)?.start)
+);
+const DRAG_END_VALUE_REQUIRED = new Set(
+  asStringArray(asRecord(contractDrag?.required_value_fields)?.end)
+);
+const DRAG_OUTCOME_REQUIREMENTS = asRecord(contractDrag?.outcome_requirements);
+const EXPERIMENT_REQUIRED_VALUE_FIELDS = asRecord(
+  contractExperiment?.required_value_fields
+);
+const EXPERIMENT_EXECUTE_METADATA_REQUIRED = new Set(
+  asStringArray(contractExperiment?.execute_metadata_required)
+);
+const EXPERIMENT_RESET_METADATA_REQUIRED = new Set(
+  asStringArray(contractExperiment?.reset_metadata_required)
+);
+const STUDENT_ACTOR_EVENTS = new Set(
+  asStringArray(contractActor?.student_required_events)
+);
+const SYSTEM_ACTOR_EVENTS = new Set(asStringArray(contractActor?.system_required_events));
+const ACTOR_VALUES = new Set(asStringArray(contractActor?.values));
+
 const TRACE_TIMESTAMP_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}(Z|[+-]\d{2}:\d{2})$/;
 const VALIDATION_STATUS_SET = new Set(['success', 'blocked', 'auto', 'timeout', 'none']);
-const DRAG_OUTCOME_SET = new Set(['complete', 'cancel', 'outside_target']);
-const ACTOR_SET = new Set(['student', 'system']);
+const USER_INITIATED_SUBMIT_STATUS = new Set(['success', 'blocked']);
 
 const INHERITED_EVENT_SET = new Set<string>(TRACE_EVENT_TYPES);
-const CONTRACT_INCREMENT_EVENTS = new Set<string>(['DRAG_START', 'DRAG_END']);
+const CONTRACT_INCREMENT_EVENTS = new Set<string>(
+  Object.keys({ ...(asRecord(contractDragEvents) || {}) })
+);
 
 const TEXT_EVENTS = new Set(['TEXT_FOCUS', 'TEXT_CHANGE', 'TEXT_BLUR']);
 const CONTENT_EVENTS = new Set(['CONTENT_EXPOSE', 'CONTENT_ACTIVATE', 'CONTENT_VIEW']);
@@ -68,20 +113,44 @@ const assertCondition = (condition: unknown, message: string): asserts condition
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   Boolean(value && typeof value === 'object' && !Array.isArray(value));
 
+/** 字段存在（值可为 null，但不得为 undefined/缺失） */
+const hasOwnValue = (value: Record<string, unknown>, key: string): boolean =>
+  Object.prototype.hasOwnProperty.call(value, key) && value[key] !== undefined;
+
+const requirePresentValueFields = (
+  value: Record<string, any>,
+  fields: Set<string> | string[],
+  index: number,
+  context: string
+) => {
+  for (const field of fields) {
+    assertCondition(
+      hasOwnValue(value, field),
+      `operationList[${index}].value.${field} is required for ${context}`
+    );
+  }
+};
+
 export function createTaskTraceValidator(options: TaskTraceValidatorOptions) {
   const { fieldRegistry, contentRegistry, schemaVersionLiteral } = options;
 
-  const fieldPageById = new Map(
-    Object.entries(fieldRegistry.pages).map(([pageId, page]) => [pageId, {
-      page_type: page.page_type,
-      fields: page.fields,
-    }])
-  );
+  const registryPagesById = new Map<string, { page_type: string; fields: Record<string, any> }>();
+  const instanceIdsByPageId = new Map<string, Set<string>>();
+  Object.entries(fieldRegistry.pages).forEach(([pageId, page]) => {
+    registryPagesById.set(pageId, { page_type: page.page_type, fields: page.fields });
+    const instanceIds = new Set<string>();
+    Object.values(page.fields).forEach(field => instanceIds.add(field.instance_id));
+    instanceIdsByPageId.set(pageId, instanceIds);
+  });
   const contentPageById = new Map(Object.entries(contentRegistry.pages));
 
-  const getRegistryPage = (pageId: string) => fieldPageById.get(pageId);
-
-  const validateOperation = (operation: unknown, index: number, operations: unknown[]) => {
+  const validateOperation = (
+    operation: unknown,
+    index: number,
+    operations: unknown[],
+    dragStartIds: Set<string>,
+    dragEndIds: Set<string>
+  ) => {
     assertCondition(isRecord(operation), `operationList[${index}] must be an object`);
     const eventType = operation.eventType as string;
     assertCondition(
@@ -126,7 +195,7 @@ export function createTaskTraceValidator(options: TaskTraceValidatorOptions) {
       typeof value.page_id === 'string' && value.page_id.length > 0,
       `operationList[${index}].value.page_id is required`
     );
-    const registryPage = getRegistryPage(value.page_id);
+    const registryPage = registryPagesById.get(value.page_id);
     assertCondition(
       Boolean(registryPage),
       `operationList[${index}].value.page_id "${value.page_id}" is not found in task registry`
@@ -139,6 +208,12 @@ export function createTaskTraceValidator(options: TaskTraceValidatorOptions) {
       assertCondition(
         value.page_type === registryPage.page_type,
         `operationList[${index}].value.page_type does not match task registry`
+      );
+    }
+    if (eventType === 'DRAG_START' || eventType === 'DRAG_END') {
+      assertCondition(
+        value.target_type === 'drag_item',
+        `operationList[${index}].value.target_type must be drag_item for ${eventType}`
       );
     }
     assertCondition(isRecord(value.metadata), `operationList[${index}].value.metadata is required`);
@@ -168,6 +243,38 @@ export function createTaskTraceValidator(options: TaskTraceValidatorOptions) {
           `operationList[${index}].value.metadata.${key} must be ${expected}`
         );
       });
+    }
+
+    // actor 约定（从合同同源消费映射；按事件类型核对语义）
+    const actor = value.metadata.actor;
+    if (eventType === 'SUBMIT_ATTEMPT') {
+      const status = value.validation_status;
+      if (USER_INITIATED_SUBMIT_STATUS.has(status)) {
+        assertCondition(
+          actor === 'student',
+          `operationList[${index}].value.metadata.actor must be student for user-initiated SUBMIT_ATTEMPT`
+        );
+      } else {
+        assertCondition(
+          actor === undefined || actor === 'system',
+          `operationList[${index}].value.metadata.actor must be system (or absent) for auto/timeout SUBMIT_ATTEMPT`
+        );
+      }
+    } else if (STUDENT_ACTOR_EVENTS.has(eventType)) {
+      assertCondition(
+        actor === 'student',
+        `operationList[${index}].value.metadata.actor must be student for ${eventType}`
+      );
+    } else if (SYSTEM_ACTOR_EVENTS.has(eventType)) {
+      assertCondition(
+        actor === 'system',
+        `operationList[${index}].value.metadata.actor must be system for ${eventType}`
+      );
+    } else if (actor !== undefined) {
+      assertCondition(
+        ACTOR_VALUES.has(actor),
+        `operationList[${index}].value.metadata.actor "${String(actor)}" is not in contract actor enum`
+      );
     }
 
     if (TEXT_EVENTS.has(eventType)) {
@@ -207,27 +314,60 @@ export function createTaskTraceValidator(options: TaskTraceValidatorOptions) {
       }
     }
 
+    // 实验边界：必填字段表从合同同源读取
     if (eventType === 'SET_EXP_PARAM') {
-      ['param_id', 'param_name'].forEach(key =>
-        assertCondition(
-          typeof value[key] === 'string' && value[key].length > 0,
-          `operationList[${index}].value.${key} is required`
-        )
+      requirePresentValueFields(
+        value,
+        asStringArray(EXPERIMENT_REQUIRED_VALUE_FIELDS?.set_param),
+        index,
+        'SET_EXP_PARAM'
       );
     }
     if (eventType === 'EXECUTE_EXP') {
+      requirePresentValueFields(
+        value,
+        asStringArray(EXPERIMENT_REQUIRED_VALUE_FIELDS?.execute),
+        index,
+        'EXECUTE_EXP'
+      );
+      EXPERIMENT_EXECUTE_METADATA_REQUIRED.forEach(key => {
+        assertCondition(
+          hasOwnValue(value.metadata, key),
+          `operationList[${index}].value.metadata.${key} is required for EXECUTE_EXP`
+        );
+      });
       assertCondition(
-        typeof value.exp_run_id === 'string' && value.exp_run_id.length > 0,
-        `operationList[${index}].value.exp_run_id is required`
+        isRecord(value.metadata.param_snapshot) && isRecord(value.metadata.result_snapshot),
+        `operationList[${index}].value.metadata.param_snapshot/result_snapshot must be objects`
+      );
+      assertCondition(
+        typeof value.metadata.run_seq === 'number' && Number.isFinite(value.metadata.run_seq),
+        `operationList[${index}].value.metadata.run_seq must be a number`
+      );
+    }
+    if (eventType === 'RESET_EXP') {
+      EXPERIMENT_RESET_METADATA_REQUIRED.forEach(key => {
+        assertCondition(
+          hasOwnValue(value.metadata, key),
+          `operationList[${index}].value.metadata.${key} is required for RESET_EXP`
+        );
+      });
+      assertCondition(
+        isRecord(value.metadata.param_snapshot_before_reset),
+        `operationList[${index}].value.metadata.param_snapshot_before_reset must be an object`
+      );
+      assertCondition(
+        typeof value.metadata.reset_count === 'number' && Number.isFinite(value.metadata.reset_count),
+        `operationList[${index}].value.metadata.reset_count must be a number`
       );
     }
 
+    // 拖拽边界：结局枚举/必填/实例归属/配对，全部从合同同源读取
     if (eventType === 'DRAG_START') {
-      ['drag_id', 'item_id'].forEach(key =>
-        assertCondition(
-          typeof value[key] === 'string' && value[key].length > 0,
-          `operationList[${index}].value.${key} is required for DRAG_START`
-        )
+      requirePresentValueFields(value, DRAG_START_VALUE_REQUIRED, index, 'DRAG_START');
+      assertCondition(
+        typeof value.drag_id === 'string' && value.drag_id.length > 0,
+        `operationList[${index}].value.drag_id is required for DRAG_START`
       );
       assertCondition(
         typeof value.metadata.source_instance_id === 'string' &&
@@ -235,41 +375,44 @@ export function createTaskTraceValidator(options: TaskTraceValidatorOptions) {
         `operationList[${index}].value.metadata.source_instance_id is required for DRAG_START`
       );
       assertCondition(
-        ACTOR_SET.has(value.metadata.actor),
-        `operationList[${index}].value.metadata.actor is required for DRAG_START`
+        instanceIdsByPageId.get(value.page_id)?.has(value.metadata.source_instance_id as string),
+        `operationList[${index}].value.metadata.source_instance_id "${String(
+          value.metadata.source_instance_id
+        )}" is not a registered instance on this page`
       );
+      dragStartIds.add(value.drag_id);
     }
     if (eventType === 'DRAG_END') {
-      ['drag_id', 'item_id'].forEach(key =>
-        assertCondition(
-          typeof value[key] === 'string' && value[key].length > 0,
-          `operationList[${index}].value.${key} is required for DRAG_END`
-        )
-      );
+      requirePresentValueFields(value, DRAG_END_VALUE_REQUIRED, index, 'DRAG_END');
       assertCondition(
         typeof value.drag_outcome === 'string' && DRAG_OUTCOME_SET.has(value.drag_outcome),
-        `operationList[${index}].value.drag_outcome must be one of complete|cancel|outside_target`
+        `operationList[${index}].value.drag_outcome must be one of ${[...DRAG_OUTCOME_SET].join('|')}`
+      );
+      const outcomeRequirements = asStringArray(DRAG_OUTCOME_REQUIREMENTS?.[value.drag_outcome]);
+      requirePresentValueFields(
+        value,
+        outcomeRequirements,
+        index,
+        `DRAG_END(${value.drag_outcome})`
       );
       if (value.drag_outcome === 'complete') {
+        const targetInstanceId = value.target_instance_id;
         assertCondition(
-          typeof value.target_instance_id === 'string' && value.target_instance_id.length > 0,
+          typeof targetInstanceId === 'string' && targetInstanceId.length > 0,
           `operationList[${index}].value.target_instance_id is required when drag_outcome=complete`
+        );
+        assertCondition(
+          instanceIdsByPageId.get(value.page_id)?.has(targetInstanceId),
+          `operationList[${index}].value.target_instance_id "${targetInstanceId}" is not a registered instance on this page`
         );
       }
       if (value.drag_outcome === 'outside_target') {
         assertCondition(
-          typeof value.metadata.drop_zone_id === 'string' && value.metadata.drop_zone_id.length > 0,
-          `operationList[${index}].value.metadata.drop_zone_id is required when drag_outcome=outside_target`
+          typeof value.drop_zone_id === 'string' && value.drop_zone_id.length > 0,
+          `operationList[${index}].value.drop_zone_id is required when drag_outcome=outside_target`
         );
       }
-      assertCondition(
-        value.value_before !== undefined,
-        `operationList[${index}].value.value_before (drag 前状态) is required for DRAG_END`
-      );
-      assertCondition(
-        ACTOR_SET.has(value.metadata.actor),
-        `operationList[${index}].value.metadata.actor is required for DRAG_END`
-      );
+      dragEndIds.add(value.drag_id);
     }
 
     if (eventType === 'SUBMIT_ATTEMPT') {
@@ -294,12 +437,30 @@ export function createTaskTraceValidator(options: TaskTraceValidatorOptions) {
     assertCondition(isRecord(mark), 'mark must be an object');
     assertCondition(Array.isArray(mark.operationList), 'operationList must be an array');
     assertCondition(mark.operationList.length > 0, 'operationList must not be empty');
-    (mark.operationList as unknown[]).forEach(validateOperation);
+    const dragStartIds = new Set<string>();
+    const dragEndIds = new Set<string>();
+    (mark.operationList as unknown[]).forEach((operation, index) =>
+      validateOperation(operation, index, mark.operationList as unknown[], dragStartIds, dragEndIds)
+    );
     assertCondition(
       (mark.operationList as unknown[]).some(
         operation => isRecord(operation) && operation.eventType === 'START_PAGE'
       ),
       'operationList must contain START_PAGE'
     );
+    if (DRAG_PAIRING_REQUIRED) {
+      dragEndIds.forEach(dragId => {
+        assertCondition(
+          dragStartIds.has(dragId),
+          `DRAG_END drag_id "${dragId}" has no matching DRAG_START in this submission`
+        );
+      });
+      dragStartIds.forEach(dragId => {
+        assertCondition(
+          dragEndIds.has(dragId),
+          `DRAG_START drag_id "${dragId}" has no matching DRAG_END in this submission`
+        );
+      });
+    }
   };
 }

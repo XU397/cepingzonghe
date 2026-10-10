@@ -8,6 +8,7 @@ import {
   buildContractPackage,
   HCI_CONTRACT_GENERATOR_ID,
 } from '../src/shared/assembly/export/contractPackage.ts';
+import { assertExportAllowed } from '../src/shared/assembly/export/exportGuard.ts';
 import { encodeCompositePageNum } from '../src/shared/utils/pageMapping.ts';
 import { HCI_REPRESENTATIVE_TASK } from '../src/submodules/hci-representative/declaration.ts';
 import { PAGE_CONFIGS } from '../src/submodules/hci-representative/mapping.ts';
@@ -15,20 +16,28 @@ import { PAGE_CONFIGS } from '../src/submodules/hci-representative/mapping.ts';
 /**
  * HCI 声明合同包生成命令（npm run export:hci-contract-package）。
  *
- * 从同一声明导出：组件目录、任务清单（含提交页码绑定）、页面事实、
- * field/content registry、合同文件 hash 与 bundleHash。
+ * 从同一声明导出：组件目录、任务清单（含提交页码绑定与完整实例配置）、
+ * 页面事实、field/content registry、合同文件 hash 与 bundleHash。
  * 输出：
  * - dist/hci-contract-package/<moduleId>/*.json（发布产物，gitignored）
- * - src/submodules/hci-representative/generated/task-contract-artifacts.json
- *   （运行时元数据副本，随仓提交；由 sync 测试保护防漂移）
+ * - src/submodules/hci-representative/generated/*.json（运行时元数据副本，
+ *   随仓提交；由 sync 测试保护防漂移）
  *
- * 更新是受控的：声明变更后必须重跑本命令并通过 sync 测试，
- * 而不是代码一改即自动发布。
+ * 发布纪律（F1）：导出前对照已提交的 generated/task-contract-artifacts.json
+ * （不可变发布身份）。同 moduleId + 同 declarationVersion 下 bundleHash 变化
+ * 直接非零退出拒绝；只有升版后才允许内容变化。
+ *
+ * 注意：`npm run build`（vite）会清空 dist/，本命令需在 build 之后重跑；
+ * 输出确定性（相同声明与合同得到相同 bundleHash）。
  */
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const GENERATOR_VERSION = '1.0.0';
-const CONTRACT_FILE = 'hci_common_l2_contract.v1.0.json';
+const CONTRACT_FILE = 'hci_common_l2_contract.v1.1.0.json';
+const RUNTIME_ARTIFACTS_PATH = resolve(
+  REPO_ROOT,
+  'src/submodules/hci-representative/generated/task-contract-artifacts.json'
+);
 
 const digest = (value: string) => createHash('sha256').update(value, 'utf8').digest('hex');
 
@@ -63,6 +72,20 @@ const build = buildContractPackage({
   generatorVersion: GENERATOR_VERSION,
 });
 
+// F1：同版本漂移守卫——对照已提交的发布身份
+let existingArtifacts: unknown = null;
+try {
+  existingArtifacts = JSON.parse(await readFile(RUNTIME_ARTIFACTS_PATH, 'utf8'));
+} catch {
+  existingArtifacts = null; // 首次导出
+}
+try {
+  assertExportAllowed(existingArtifacts, build.manifest);
+} catch (error) {
+  console.error(String(error instanceof Error ? error.message : error));
+  process.exit(1);
+}
+
 const distDir = resolve(REPO_ROOT, 'dist/hci-contract-package', HCI_REPRESENTATIVE_TASK.moduleId);
 await mkdir(distDir, { recursive: true });
 
@@ -95,7 +118,7 @@ const runtimeArtifacts = {
   },
   moduleId: build.manifest.moduleId,
   declarationVersion: build.manifest.declarationVersion,
-  schemaVersionLiteral: 'hci-common-l2-contract-1.0.0',
+  schemaVersionLiteral: 'hci-common-l2-contract-1.1.0',
   fieldRegistryVersion: (build.files['field-registry.json']).registry_version,
   fieldRegistryHash: (build.files['field-registry.json']).registry_hash,
   contentRegistryVersion: (build.files['content-registry.json']).registry_version,
@@ -104,24 +127,20 @@ const runtimeArtifacts = {
   contractCopies: build.manifest.contractCopies,
   pageNumberBindings,
 };
-const runtimeArtifactsPath = resolve(
-  REPO_ROOT,
-  'src/submodules/hci-representative/generated/task-contract-artifacts.json'
-);
-await mkdir(dirname(runtimeArtifactsPath), { recursive: true });
+await mkdir(dirname(RUNTIME_ARTIFACTS_PATH), { recursive: true });
 await writeFile(
-  runtimeArtifactsPath,
+  RUNTIME_ARTIFACTS_PATH,
   `${JSON.stringify(runtimeArtifacts, null, 2)}\n`,
   'utf8'
 );
 // 运行时 registry 副本（浏览器侧任务校验器直接消费，同源导出）
 await writeFile(
-  resolve(runtimeArtifactsPath, '..', 'field-registry.json'),
+  resolve(RUNTIME_ARTIFACTS_PATH, '..', 'field-registry.json'),
   `${JSON.stringify(build.files['field-registry.json'], null, 2)}\n`,
   'utf8'
 );
 await writeFile(
-  resolve(runtimeArtifactsPath, '..', 'content-registry.json'),
+  resolve(RUNTIME_ARTIFACTS_PATH, '..', 'content-registry.json'),
   `${JSON.stringify(build.files['content-registry.json'], null, 2)}\n`,
   'utf8'
 );
@@ -134,4 +153,4 @@ artifactEntries.forEach(meta => {
 });
 console.log(`[export-hci-contract-package] contract ${CONTRACT_FILE} sha256=${build.manifest.contractCopies[CONTRACT_FILE]}`);
 console.log(`[export-hci-contract-package] dist: ${distDir}`);
-console.log(`[export-hci-contract-package] runtime artifacts: ${runtimeArtifactsPath}`);
+console.log(`[export-hci-contract-package] runtime artifacts: ${RUNTIME_ARTIFACTS_PATH}`);

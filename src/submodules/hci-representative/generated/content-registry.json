@@ -1,9 +1,9 @@
 {
   "registry_type": "content_registry",
-  "registry_version": "hci-representative-page-content-registry-1.0.0",
+  "registry_version": "hci-representative-page-content-registry-1.1.0",
   "task_family": "hci-representative",
   "module_id": "hci-representative-page",
-  "declaration_version": "1.0.0",
+  "declaration_version": "1.1.0",
   "source": {
     "repo": "cp",
     "path": "src/submodules/hci-representative/declaration.ts"
@@ -22,5 +22,5 @@
       }
     }
   },
-  "registry_hash": "f449fe22af01feb7f298921032a32f5e1069f4bb81056afa6f6e8355ed2b590c"
+  "registry_hash": "e8dba91e6e98b6e38f15ddc3910c560311da4b40b8b24ab5dfcd34be2089ed94"
 }

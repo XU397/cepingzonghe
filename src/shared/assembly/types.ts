@@ -64,6 +64,22 @@ export interface ContentBlockPayload {
   materials?: string[];
 }
 
+/** 实例可见/可操作条件（C01 声明能力；深度语义由消费票扩展） */
+export interface InstanceConditionDeclaration {
+  /** 条件类型（非空标识；语义解释归任务族/消费方） */
+  type: string;
+  [key: string]: unknown;
+}
+
+/** 实例间关系声明（C01；出现即校验目标实例存在） */
+export interface InstanceRelationDeclaration {
+  /** 关系类型（非空标识） */
+  kind: string;
+  /** 指向同页实例 ID */
+  toInstanceId: string;
+  [key: string]: unknown;
+}
+
 export interface InstanceDeclaration {
   /** 页内唯一实例 ID；事件与答案按它定位 */
   instanceId: string;
@@ -82,6 +98,12 @@ export interface InstanceDeclaration {
   placeholder?: string;
   /** 文本输入初始值（恢复场景用，默认空） */
   initialText?: string;
+  /** 可见条件（可选；出现即校验结构） */
+  visibleWhen?: InstanceConditionDeclaration;
+  /** 可操作条件（可选；出现即校验结构） */
+  enabledWhen?: InstanceConditionDeclaration;
+  /** 实例关系（可选；出现即校验目标实例存在于同页） */
+  relations?: InstanceRelationDeclaration[];
 }
 
 export type PageFactKind =

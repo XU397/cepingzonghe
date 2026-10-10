@@ -67,6 +67,21 @@ export default function DeclarativeTextInput({
 
   useEffect(() => registerFlush(flushForSubmit), [flushForSubmit, registerFlush]);
 
+  // 恢复场景（F8）：未编辑的恢复值必须进入提交状态（getValuesSnapshot），
+  // 与 UI 显示一致；恢复初始化不是学生操作，不产生任何 trace 事件。
+  useEffect(() => {
+    const restored = instance.initialText;
+    if (
+      typeof restored === 'string' &&
+      restored.length > 0 &&
+      getInstanceValue(instance.instanceId) === undefined
+    ) {
+      updateInstanceValue(instance.instanceId, restored);
+    }
+    // 仅挂载时执行一次恢复种子化
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(
     () => () => {
       collectorRef.current?.dispose();
