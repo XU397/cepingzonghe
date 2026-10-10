@@ -9,6 +9,12 @@ interface UseBananaTraceLoggerOptions {
   pageId: PageId;
   pageNumber: string;
   flowContext?: TraceFlowContext | null;
+  /**
+   * fixture 注入缝隙（HCI-CP-05）：真实组件操作 fixture 注入固定
+   * 时钟/ID 工厂后事件字节可复现；生产路径不传（真实时间与 ID）。
+   */
+  now?: () => Date;
+  idFactory?: { traceId?: () => string; submitAttemptId?: () => string };
 }
 
 const adaptTraceOperation = (operation: TraceOperationDraft): Omit<OperationLog, 'code'> => ({
@@ -23,6 +29,8 @@ export function useBananaTraceLogger({
   pageId,
   pageNumber,
   flowContext,
+  now,
+  idFactory,
 }: UseBananaTraceLoggerOptions) {
   const { logOperation } = useG8BananaBrowningContext();
   const page = getTracePageConfigByLegacyPageId(pageId);
@@ -57,8 +65,10 @@ export function useBananaTraceLogger({
       logOperation: (operation: TraceOperationDraft) => {
         logOperation(adaptTraceOperation(operation));
       },
+      ...(now ? { now } : {}),
+      ...(idFactory ? { idFactory } : {}),
     });
-  }, [stableFlowContext, logOperation, page, pageNumber]);
+  }, [stableFlowContext, logOperation, page, pageNumber, now, idFactory]);
 }
 
 export { validateTraceMark };

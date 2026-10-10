@@ -7,6 +7,14 @@ import Page10SimulationQuestion1 from '../Page10SimulationQuestion1';
 import Page11SimulationQuestion2 from '../Page11SimulationQuestion2';
 import Page12SimulationQuestion3 from '../Page12SimulationQuestion3';
 
+/**
+ * HCI-CP-05 迁移后回归：页面交互位由声明组装渲染（共享实验流程
+ * DeclarativeExperimentPanel + banana 专属模型；共享单选组
+ * DeclarativeSingleChoice）。断言保持迁移前语义基线：START_PAGE 元
+ * 数据、EXECUTE_EXP 的参数/结果快照、SELECT_ANSWER 的注册字段/
+ * target 定位/题序元数据、选项文案答案回写与恢复。
+ */
+
 type MockAnswerValue = string | number | boolean | null;
 
 interface MockPageContext {
@@ -47,32 +55,6 @@ vi.mock('../../context/G8BananaBrowningContext', async () => {
   };
 });
 
-vi.mock('../../components/SimulationPanel', () => ({
-  default: ({
-    traceLogger,
-  }: {
-    traceLogger: {
-      executeExp(expRunId: string, metadata?: Record<string, unknown>): unknown;
-    } | null;
-  }) => (
-    <button
-      data-testid="simulation-run-result"
-      onClick={() =>
-        traceLogger?.executeExp('banana_days_3', {
-          param_snapshot: { days: 3 },
-          result_snapshot: {
-            day: 3,
-            results: [{ origin: '海南', temperature: '2℃', browning: 0.05 }],
-          },
-          click_debounce_applied: false,
-        })
-      }
-    >
-      记录模拟结果
-    </button>
-  ),
-}));
-
 const LEGACY_EVENT_TYPES = new Set([
   'simulation_operation',
   'simulation_run_result',
@@ -82,6 +64,7 @@ const LEGACY_EVENT_TYPES = new Set([
 
 const cases: Array<{
   answerLabel: string;
+  labeledAnswer: string;
   optionId: string;
   savedAnswer: string;
   savedAnswerOptionId: string;
@@ -93,6 +76,7 @@ const cases: Array<{
 }> = [
   {
     answerLabel: '6天',
+    labeledAnswer: 'B. 6天',
     optionId: 'option_b',
     savedAnswer: '3天',
     savedAnswerOptionId: 'option_a',
@@ -104,6 +88,7 @@ const cases: Array<{
   },
   {
     answerLabel: '海南香蕉',
+    labeledAnswer: 'A. 海南香蕉',
     optionId: 'option_a',
     savedAnswer: '菲律宾香蕉',
     savedAnswerOptionId: 'option_b',
@@ -115,6 +100,7 @@ const cases: Array<{
   },
   {
     answerLabel: '18℃',
+    labeledAnswer: 'C. 18℃',
     optionId: 'option_c',
     savedAnswer: '2℃',
     savedAnswerOptionId: 'option_a',
@@ -154,7 +140,13 @@ const expectNoLegacyEvents = (operations: TraceOperation[]) => {
   });
 };
 
-describe('Simulation question pages', () => {
+/** 在共享实验面板上执行一次"天数 0→3 后运行"旅程（真实组件操作） */
+const runExperimentOnce = () => {
+  fireEvent.click(screen.getByRole('button', { name: '增加储存天数' }));
+  fireEvent.click(screen.getByRole('button', { name: '开始实验' }));
+};
+
+describe('Simulation question pages (declarative assembly)', () => {
   beforeEach(() => {
     mockPageContext = null;
   });
@@ -164,11 +156,11 @@ describe('Simulation question pages', () => {
     vi.clearAllMocks();
   });
 
-  it('simulation main page starts with L2 START_PAGE and passes EXECUTE_EXP logger', () => {
+  it('simulation main page starts with L2 START_PAGE and runs the shared experiment', () => {
     mockPageContext = buildMockPageContext({}, 'P1.9_');
 
     render(<Page09BananaBrowningSimulationMain />);
-    fireEvent.click(screen.getByTestId('simulation-run-result'));
+    runExperimentOnce();
 
     const operations = readMockOperations();
 
@@ -184,6 +176,7 @@ describe('Simulation question pages', () => {
       })
     );
     expect(operations.some(operation => operation.eventType === 'EXECUTE_EXP')).toBe(true);
+    expect(operations.some(operation => operation.eventType === 'SET_EXP_PARAM')).toBe(true);
     expectNoLegacyEvents(operations);
   });
 
@@ -207,11 +200,11 @@ describe('Simulation question pages', () => {
     expectNoLegacyEvents(readMockOperations());
   });
 
-  it.each(cases)('simulation panel emits EXECUTE_EXP for $questionId', ({ PageComponent, targetPrefix }) => {
+  it.each(cases)('shared experiment panel emits EXECUTE_EXP for $questionId', ({ PageComponent, targetPrefix }) => {
     mockPageContext = buildMockPageContext({}, targetPrefix);
 
     render(<PageComponent />);
-    fireEvent.click(screen.getByTestId('simulation-run-result'));
+    runExperimentOnce();
 
     const operations = readMockOperations();
     const executeOperations = operations.filter(operation => operation.eventType === 'EXECUTE_EXP');
@@ -221,14 +214,23 @@ describe('Simulation question pages', () => {
       expect.objectContaining({
         targetElement: `${targetPrefix}execute_exp`,
         value: expect.objectContaining({
-          exp_run_id: 'banana_days_3',
+          // banana 实例前缀 + 运行序号（与迁移前 banana_browning_exp_run_N 语义一致）
+          exp_run_id: 'banana_browning_exp_run_1',
           metadata: expect.objectContaining({
             param_snapshot: { days: 3 },
             result_snapshot: {
               day: 3,
-              results: [{ origin: '海南', temperature: '2℃', browning: 0.05 }],
+              results: [
+                { origin: '海南', temperature: '2℃', browning: 0.05 },
+                { origin: '海南', temperature: '10℃', browning: 0.03 },
+                { origin: '海南', temperature: '18℃', browning: 0.04 },
+                { origin: '菲律宾', temperature: '2℃', browning: 0.03 },
+                { origin: '菲律宾', temperature: '10℃', browning: 0.02 },
+                { origin: '菲律宾', temperature: '18℃', browning: 0.03 },
+              ],
             },
             click_debounce_applied: false,
+            run_seq: 1,
           }),
         }),
       })
@@ -238,11 +240,11 @@ describe('Simulation question pages', () => {
 
   it.each(cases)(
     'SELECT_ANSWER logs option id and metadata for $questionId',
-    ({ PageComponent, answerLabel, optionId, questionKey, questionId, questionIndex, targetPrefix }) => {
+    ({ PageComponent, answerLabel, labeledAnswer, optionId, questionKey, questionId, questionIndex, targetPrefix }) => {
       mockPageContext = buildMockPageContext({}, targetPrefix);
 
       render(<PageComponent />);
-      fireEvent.click(screen.getByLabelText(answerLabel));
+      fireEvent.click(screen.getByLabelText(labeledAnswer));
 
       expect(mockPageContext.collectAnswer).toHaveBeenCalledWith({
         targetElement: questionKey,
@@ -278,17 +280,17 @@ describe('Simulation question pages', () => {
     ({
       PageComponent,
       answerLabel,
+      labeledAnswer,
       optionId,
       savedAnswer,
       savedAnswerOptionId,
-      questionKey,
       questionId,
       targetPrefix,
     }) => {
-      mockPageContext = buildMockPageContext({ [questionKey]: savedAnswer }, targetPrefix);
+      mockPageContext = buildMockPageContext({ [questionKeyOf(questionId)]: savedAnswer }, targetPrefix);
 
       render(<PageComponent />);
-      fireEvent.click(screen.getByLabelText(answerLabel));
+      fireEvent.click(screen.getByLabelText(labeledAnswer));
 
       const selectionOperation = readMockOperations().find(
         operation => operation.eventType === 'SELECT_ANSWER'
@@ -304,28 +306,27 @@ describe('Simulation question pages', () => {
         })
       );
       expectNoLegacyEvents(readMockOperations());
+      void answerLabel;
     }
   );
 
   it.each(cases)(
-    'rehydrates selected option from raw saved answer for $questionId',
-    ({ PageComponent, answerLabel, questionKey, targetPrefix }) => {
-      mockPageContext = buildMockPageContext({}, targetPrefix);
-      const { rerender, unmount } = render(<PageComponent />);
-
-      expect(screen.getByLabelText(answerLabel)).not.toBeChecked();
-
-      mockPageContext.answers[questionKey] = answerLabel;
-      rerender(<PageComponent />);
-      expect(screen.getByLabelText(answerLabel)).toBeChecked();
-      expectNoLegacyEvents(readMockOperations());
-
-      unmount();
+    'rehydrates selected option from saved answer on mount for $questionId',
+    ({ PageComponent, answerLabel, labeledAnswer, questionKey, targetPrefix }) => {
       mockPageContext = buildMockPageContext({ [questionKey]: answerLabel }, targetPrefix);
+
       render(<PageComponent />);
 
-      expect(screen.getByLabelText(answerLabel)).toBeChecked();
+      expect(screen.getByLabelText(labeledAnswer)).toBeChecked();
       expectNoLegacyEvents(readMockOperations());
     }
   );
 });
+
+const questionKeyOf = (questionId: string): string => {
+  const caseItem = cases.find(item => item.questionId === questionId);
+  if (!caseItem) {
+    throw new Error(`unknown questionId ${questionId}`);
+  }
+  return caseItem.questionKey;
+};

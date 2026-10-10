@@ -27,6 +27,7 @@ import {
   type PageId,
   type TracePageConfig,
 } from './mapping';
+import { TraceCaptureProvider, type TraceCaptureHarness } from './trace/traceCaptureContext';
 
 const Page01Notice = lazy(() => import('./pages/Page01Notice'));
 const Page02BananaBrowning = lazy(() => import('./pages/Page02BananaBrowning'));
@@ -353,8 +354,10 @@ const validatePage = (
   }
 };
 
-function G8BananaBrowningFrame(props: Omit<SubmoduleProps, 'initialPageId'>) {
-  const { flowContext, userContext } = props;
+function G8BananaBrowningFrame(
+  props: Omit<SubmoduleProps, 'initialPageId'> & { traceCaptureHarness?: TraceCaptureHarness | null }
+) {
+  const { flowContext, userContext, traceCaptureHarness } = props;
   const {
     currentPageId,
     navigateToPage,
@@ -413,6 +416,8 @@ function G8BananaBrowningFrame(props: Omit<SubmoduleProps, 'initialPageId'>) {
     pageId: currentPageId as PageId,
     pageNumber,
     flowContext: traceFlowContext,
+    ...(traceCaptureHarness?.now ? { now: traceCaptureHarness.now } : {}),
+    ...(traceCaptureHarness?.idFactory ? { idFactory: traceCaptureHarness.idFactory } : {}),
   });
   const pageDesc = pageConfig?.pageDesc ?? currentPageId;
   const showTimer = navigationMode !== 'hidden';
@@ -606,7 +611,8 @@ function G8BananaBrowningFrame(props: Omit<SubmoduleProps, 'initialPageId'>) {
         const submitAttemptOperation = frameTraceLogger.emit(
           'SUBMIT_ATTEMPT',
           {
-            submit_attempt_id: createSubmitAttemptId(),
+            submit_attempt_id:
+              traceCaptureHarness?.idFactory?.submitAttemptId?.() ?? createSubmitAttemptId(),
             validation_status: 'success',
           },
           {
@@ -714,11 +720,14 @@ function G8BananaBrowningFrame(props: Omit<SubmoduleProps, 'initialPageId'>) {
   );
 }
 
-const G8BananaBrowningExperiment: React.FC<SubmoduleProps> = ({
+const G8BananaBrowningExperiment: React.FC<
+  SubmoduleProps & { traceCaptureHarness?: TraceCaptureHarness | null }
+> = ({
   userContext,
   initialPageId,
   options,
   flowContext,
+  traceCaptureHarness,
 }) => {
   const validPageId = (initialPageId as PageId) || 'intro_notice';
   const initialFlowContext = flowContext
@@ -749,11 +758,14 @@ const G8BananaBrowningExperiment: React.FC<SubmoduleProps> = ({
           </div>
         }
       >
-        <G8BananaBrowningFrame
-          userContext={userContext}
-          flowContext={flowContext}
-          options={options}
-        />
+        <TraceCaptureProvider value={traceCaptureHarness ?? null}>
+          <G8BananaBrowningFrame
+            userContext={userContext}
+            flowContext={flowContext}
+            options={options}
+            traceCaptureHarness={traceCaptureHarness ?? null}
+          />
+        </TraceCaptureProvider>
       </Suspense>
     </G8BananaBrowningProvider>
   );

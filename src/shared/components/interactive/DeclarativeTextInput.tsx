@@ -15,12 +15,28 @@ import styles from './declarative.module.css';
  * - 输入法 composition 期间不落 TEXT_CHANGE；
  * - 按 debounce/字符增量合并，不逐字上报；
  * - blur / 提交 flush / 卸载 dispose 均补齐收尾。
+ *
+ * 呈现层可选 props（HCI-CP-05 真实模块迁移）：multiline/rows/maxLength
+ * 只影响输入控件形态与浏览器级长度约束，不改变采集语义、值结构与
+ * 组件声明（configKeys/版本不变，任务包身份不受影响）；调用方按任务
+ * 原有呈现规则提供（如 banana Q1 多行 200 字上限）。
  */
+export interface DeclarativeTextInputProps {
+  instance: InstanceDeclaration;
+  /** 多行文本（textarea）；默认单行 input */
+  multiline?: boolean;
+  /** multiline 时的可视行数 */
+  rows?: number;
+  /** 浏览器级最大长度（任务原有字数上限规则） */
+  maxLength?: number;
+}
+
 export default function DeclarativeTextInput({
   instance,
-}: {
-  instance: InstanceDeclaration;
-}) {
+  multiline = false,
+  rows,
+  maxLength,
+}: DeclarativeTextInputProps) {
   const { traceLogger, getInstanceValue, updateInstanceValue, registerFlush } =
     useAssemblyPage();
 
@@ -94,7 +110,7 @@ export default function DeclarativeTextInput({
     getCollector()?.onFocus(text);
   };
 
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const nextValue = event.target.value;
     getCollector()?.onChange(nextValue, {
       isComposing: Boolean((event.nativeEvent as InputEvent).isComposing),
@@ -108,6 +124,17 @@ export default function DeclarativeTextInput({
     getCollector()?.onBlur(text, { source_instance_id: instance.instanceId });
   };
 
+  const sharedControlProps = {
+    id: instance.instanceId,
+    className: styles.textInput,
+    value: text,
+    placeholder: instance.placeholder || '',
+    onFocus: handleFocus,
+    onChange: handleChange,
+    onBlur: handleBlur,
+    ...(maxLength !== undefined ? { maxLength } : {}),
+  };
+
   return (
     <div
       className={styles.declarativeBlock}
@@ -117,16 +144,11 @@ export default function DeclarativeTextInput({
         {instance.questionText || instance.fieldId}
         {instance.required && <span className={styles.requiredMark}>*</span>}
       </label>
-      <input
-        id={instance.instanceId}
-        type="text"
-        className={styles.textInput}
-        value={text}
-        placeholder={instance.placeholder || ''}
-        onFocus={handleFocus}
-        onChange={handleChange}
-        onBlur={handleBlur}
-      />
+      {multiline ? (
+        <textarea {...sharedControlProps} rows={rows} className={styles.textArea} />
+      ) : (
+        <input {...sharedControlProps} type="text" />
+      )}
     </div>
   );
 }

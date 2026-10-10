@@ -352,6 +352,40 @@ describe('banana page trace event boundaries', () => {
     );
   });
 
+  it('C2R1-F6: chat scroll during question input logs phase during_input', () => {
+    vi.useFakeTimers();
+    renderPage('banana_mystery', <Page03BananaMystery />);
+
+    const chatBody = screen.getByTestId('page02-chat-body');
+    Object.defineProperty(chatBody, 'scrollHeight', {
+      configurable: true,
+      value: 900,
+    });
+
+    act(() => {
+      vi.runAllTimers();
+    });
+    setVisibleChatRects(chatBody);
+
+    // 学生聚焦科学问题输入框（共享文本组件）→ 焦点状态经 TEXT_FOCUS
+    // 事件流恢复（C2R1-F6），此后用户滚动记 during_input
+    const textarea = screen.getByPlaceholderText('请在此处输入你的回答。');
+    fireEvent.focus(textarea);
+
+    fireEvent.wheel(chatBody, { deltaY: -420 });
+    chatBody.scrollTop = 0;
+    fireEvent.scroll(chatBody);
+
+    expect(traceLogger.chatScroll).toHaveBeenCalledTimes(1);
+    expect(traceLogger.chatScroll).toHaveBeenCalledWith(
+      expect.objectContaining({
+        scrollDirection: 'up',
+        phase: 'during_input',
+      })
+    );
+    vi.useRealTimers();
+  });
+
   it('Page03 ignores programmatic dialogue auto-scrolls without user scroll intent', () => {
     vi.useFakeTimers();
     renderPage('banana_mystery', <Page03BananaMystery />);
@@ -381,7 +415,14 @@ describe('banana page trace event boundaries', () => {
     fireEvent.change(textarea, { target: { value: '香蕉为什么会变黑' } });
     fireEvent.click(screen.getByTestId('flush-trace-collectors'));
 
-    expect(traceLogger.textFocus).toHaveBeenCalledWith('input_question_1', '');
+    expect(traceLogger.textFocus).toHaveBeenCalledWith(
+      'input_question_1',
+      '',
+      expect.objectContaining({
+        actor: 'student',
+        source_answer_key: 'Q1_科学问题',
+      })
+    );
     expect(traceLogger.textChange).toHaveBeenCalledWith(
       'input_question_1',
       '',
@@ -587,7 +628,14 @@ describe('banana page trace event boundaries', () => {
     fireEvent.change(textarea, { target: { value: '适合储存12天' } });
     fireEvent.click(screen.getByTestId('flush-trace-collectors'));
 
-    expect(traceLogger.textFocus).toHaveBeenCalledWith('reason_text', '');
+    expect(traceLogger.textFocus).toHaveBeenCalledWith(
+      'reason_text',
+      '',
+      expect.objectContaining({
+        actor: 'student',
+        source_answer_key: 'Q8_理由',
+      })
+    );
     expect(traceLogger.textChange).toHaveBeenCalledWith(
       'reason_text',
       '',

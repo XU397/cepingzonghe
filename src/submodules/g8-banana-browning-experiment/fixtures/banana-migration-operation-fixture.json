@@ -1,0 +1,384 @@
+{
+  "fixture_id": "banana-migration-operation-fixture-1",
+  "description": "HCI-CP-05 迁移后 Page10（page_09_experiment_question_1）：共享实验流程参数修改（0→3→6）/运行/重置/再运行 + 共享单选作答（option_d）+ 统一提交链捕获的完整 mark；事件族与注册字段与迁移前语义等价（validateTraceMark 通过）",
+  "capture": {
+    "batchCode": "BANANA_MIG_BATCH",
+    "examNo": "BANANA_MIG_001",
+    "mark": {
+      "pageNumber": "10.10",
+      "pageDesc": "模拟实验 + 问题1",
+      "operationList": [
+        {
+          "targetElement": "P1.10_page",
+          "eventType": "START_PAGE",
+          "value": {
+            "trace_id": "trace_fixture_001",
+            "page_id": "page_09_experiment_question_1",
+            "page_type": "D2_SIMULATION_QUESTION",
+            "target_id": "page",
+            "target_type": "page",
+            "metadata": {
+              "initial_state": {
+                "selected_option": null
+              },
+              "flow_context": null,
+              "schema_version": "science-inquiry-trace-v2.2",
+              "field_registry_version": "science-inquiry-field-registry-v2.2",
+              "field_registry_hash": "74dd8696b347e8c1f14fb8e8804492f588fa3a6431ad309a6c9563dffdbe64ce",
+              "content_registry_version": "science-inquiry-content-registry-banana-v2.2",
+              "content_registry_hash": "2460fbe2bfea3036543ed10377f795d494797eea0cdcc8f0767843951cc97d35",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 9,
+              "legacy_page_id": "simulation_question_1"
+            }
+          },
+          "time": "2026-10-10T10:00:00.000+08:00",
+          "pageId": "simulation_question_1",
+          "code": 1
+        },
+        {
+          "targetElement": "P1.10_exp_param_days",
+          "eventType": "SET_EXP_PARAM",
+          "value": {
+            "trace_id": "trace_fixture_002",
+            "page_id": "page_09_experiment_question_1",
+            "page_type": "D2_SIMULATION_QUESTION",
+            "target_id": "exp_param_days",
+            "target_type": "experiment",
+            "param_id": "exp_param_days",
+            "param_name": "days",
+            "value_before": 0,
+            "value_after": 3,
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "banana_browning",
+              "param_snapshot": {
+                "days": 3
+              },
+              "schema_version": "science-inquiry-trace-v2.2",
+              "field_registry_version": "science-inquiry-field-registry-v2.2",
+              "field_registry_hash": "74dd8696b347e8c1f14fb8e8804492f588fa3a6431ad309a6c9563dffdbe64ce",
+              "content_registry_version": "science-inquiry-content-registry-banana-v2.2",
+              "content_registry_hash": "2460fbe2bfea3036543ed10377f795d494797eea0cdcc8f0767843951cc97d35",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 9,
+              "legacy_page_id": "simulation_question_1"
+            }
+          },
+          "time": "2026-10-10T10:00:01.000+08:00",
+          "pageId": "simulation_question_1",
+          "code": 2
+        },
+        {
+          "targetElement": "P1.10_exp_param_days",
+          "eventType": "SET_EXP_PARAM",
+          "value": {
+            "trace_id": "trace_fixture_003",
+            "page_id": "page_09_experiment_question_1",
+            "page_type": "D2_SIMULATION_QUESTION",
+            "target_id": "exp_param_days",
+            "target_type": "experiment",
+            "param_id": "exp_param_days",
+            "param_name": "days",
+            "value_before": 3,
+            "value_after": 6,
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "banana_browning",
+              "param_snapshot": {
+                "days": 6
+              },
+              "schema_version": "science-inquiry-trace-v2.2",
+              "field_registry_version": "science-inquiry-field-registry-v2.2",
+              "field_registry_hash": "74dd8696b347e8c1f14fb8e8804492f588fa3a6431ad309a6c9563dffdbe64ce",
+              "content_registry_version": "science-inquiry-content-registry-banana-v2.2",
+              "content_registry_hash": "2460fbe2bfea3036543ed10377f795d494797eea0cdcc8f0767843951cc97d35",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 9,
+              "legacy_page_id": "simulation_question_1"
+            }
+          },
+          "time": "2026-10-10T10:00:02.000+08:00",
+          "pageId": "simulation_question_1",
+          "code": 3
+        },
+        {
+          "targetElement": "P1.10_execute_exp",
+          "eventType": "EXECUTE_EXP",
+          "value": {
+            "trace_id": "trace_fixture_004",
+            "page_id": "page_09_experiment_question_1",
+            "page_type": "D2_SIMULATION_QUESTION",
+            "target_id": "execute_exp",
+            "target_type": "experiment",
+            "exp_run_id": "banana_browning_exp_run_1",
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "banana_browning",
+              "param_snapshot": {
+                "days": 6
+              },
+              "result_snapshot": {
+                "day": 6,
+                "results": [
+                  {
+                    "origin": "海南",
+                    "temperature": "2℃",
+                    "browning": 0.35
+                  },
+                  {
+                    "origin": "海南",
+                    "temperature": "10℃",
+                    "browning": 0.04
+                  },
+                  {
+                    "origin": "海南",
+                    "temperature": "18℃",
+                    "browning": 0.06
+                  },
+                  {
+                    "origin": "菲律宾",
+                    "temperature": "2℃",
+                    "browning": 0.65
+                  },
+                  {
+                    "origin": "菲律宾",
+                    "temperature": "10℃",
+                    "browning": 0.03
+                  },
+                  {
+                    "origin": "菲律宾",
+                    "temperature": "18℃",
+                    "browning": 0.05
+                  }
+                ]
+              },
+              "click_debounce_applied": false,
+              "run_seq": 1,
+              "schema_version": "science-inquiry-trace-v2.2",
+              "field_registry_version": "science-inquiry-field-registry-v2.2",
+              "field_registry_hash": "74dd8696b347e8c1f14fb8e8804492f588fa3a6431ad309a6c9563dffdbe64ce",
+              "content_registry_version": "science-inquiry-content-registry-banana-v2.2",
+              "content_registry_hash": "2460fbe2bfea3036543ed10377f795d494797eea0cdcc8f0767843951cc97d35",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 9,
+              "legacy_page_id": "simulation_question_1"
+            }
+          },
+          "time": "2026-10-10T10:00:03.000+08:00",
+          "pageId": "simulation_question_1",
+          "code": 4
+        },
+        {
+          "targetElement": "P1.10_reset_exp",
+          "eventType": "RESET_EXP",
+          "value": {
+            "trace_id": "trace_fixture_005",
+            "page_id": "page_09_experiment_question_1",
+            "page_type": "D2_SIMULATION_QUESTION",
+            "target_id": "reset_exp",
+            "target_type": "experiment",
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "banana_browning",
+              "param_snapshot_before_reset": {
+                "days": 6
+              },
+              "reset_count": 1,
+              "schema_version": "science-inquiry-trace-v2.2",
+              "field_registry_version": "science-inquiry-field-registry-v2.2",
+              "field_registry_hash": "74dd8696b347e8c1f14fb8e8804492f588fa3a6431ad309a6c9563dffdbe64ce",
+              "content_registry_version": "science-inquiry-content-registry-banana-v2.2",
+              "content_registry_hash": "2460fbe2bfea3036543ed10377f795d494797eea0cdcc8f0767843951cc97d35",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 9,
+              "legacy_page_id": "simulation_question_1"
+            }
+          },
+          "time": "2026-10-10T10:00:04.000+08:00",
+          "pageId": "simulation_question_1",
+          "code": 5
+        },
+        {
+          "targetElement": "P1.10_exp_param_days",
+          "eventType": "SET_EXP_PARAM",
+          "value": {
+            "trace_id": "trace_fixture_006",
+            "page_id": "page_09_experiment_question_1",
+            "page_type": "D2_SIMULATION_QUESTION",
+            "target_id": "exp_param_days",
+            "target_type": "experiment",
+            "param_id": "exp_param_days",
+            "param_name": "days",
+            "value_before": 0,
+            "value_after": 3,
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "banana_browning",
+              "param_snapshot": {
+                "days": 3
+              },
+              "schema_version": "science-inquiry-trace-v2.2",
+              "field_registry_version": "science-inquiry-field-registry-v2.2",
+              "field_registry_hash": "74dd8696b347e8c1f14fb8e8804492f588fa3a6431ad309a6c9563dffdbe64ce",
+              "content_registry_version": "science-inquiry-content-registry-banana-v2.2",
+              "content_registry_hash": "2460fbe2bfea3036543ed10377f795d494797eea0cdcc8f0767843951cc97d35",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 9,
+              "legacy_page_id": "simulation_question_1"
+            }
+          },
+          "time": "2026-10-10T10:00:05.000+08:00",
+          "pageId": "simulation_question_1",
+          "code": 6
+        },
+        {
+          "targetElement": "P1.10_execute_exp",
+          "eventType": "EXECUTE_EXP",
+          "value": {
+            "trace_id": "trace_fixture_007",
+            "page_id": "page_09_experiment_question_1",
+            "page_type": "D2_SIMULATION_QUESTION",
+            "target_id": "execute_exp",
+            "target_type": "experiment",
+            "exp_run_id": "banana_browning_exp_run_2",
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "banana_browning",
+              "param_snapshot": {
+                "days": 3
+              },
+              "result_snapshot": {
+                "day": 3,
+                "results": [
+                  {
+                    "origin": "海南",
+                    "temperature": "2℃",
+                    "browning": 0.05
+                  },
+                  {
+                    "origin": "海南",
+                    "temperature": "10℃",
+                    "browning": 0.03
+                  },
+                  {
+                    "origin": "海南",
+                    "temperature": "18℃",
+                    "browning": 0.04
+                  },
+                  {
+                    "origin": "菲律宾",
+                    "temperature": "2℃",
+                    "browning": 0.03
+                  },
+                  {
+                    "origin": "菲律宾",
+                    "temperature": "10℃",
+                    "browning": 0.02
+                  },
+                  {
+                    "origin": "菲律宾",
+                    "temperature": "18℃",
+                    "browning": 0.03
+                  }
+                ]
+              },
+              "click_debounce_applied": false,
+              "run_seq": 2,
+              "schema_version": "science-inquiry-trace-v2.2",
+              "field_registry_version": "science-inquiry-field-registry-v2.2",
+              "field_registry_hash": "74dd8696b347e8c1f14fb8e8804492f588fa3a6431ad309a6c9563dffdbe64ce",
+              "content_registry_version": "science-inquiry-content-registry-banana-v2.2",
+              "content_registry_hash": "2460fbe2bfea3036543ed10377f795d494797eea0cdcc8f0767843951cc97d35",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 9,
+              "legacy_page_id": "simulation_question_1"
+            }
+          },
+          "time": "2026-10-10T10:00:06.000+08:00",
+          "pageId": "simulation_question_1",
+          "code": 7
+        },
+        {
+          "targetElement": "P1.10_question_1_option_d",
+          "eventType": "SELECT_ANSWER",
+          "value": {
+            "trace_id": "trace_fixture_008",
+            "page_id": "page_09_experiment_question_1",
+            "page_type": "D2_SIMULATION_QUESTION",
+            "target_id": "question_1_option_d",
+            "target_type": "radio",
+            "question_id": "question_1",
+            "option_id": "option_d",
+            "value_before": null,
+            "value_after": "option_d",
+            "metadata": {
+              "option_text": "12天",
+              "question_index": 1,
+              "total_question_count": 3,
+              "actor": "student",
+              "schema_version": "science-inquiry-trace-v2.2",
+              "field_registry_version": "science-inquiry-field-registry-v2.2",
+              "field_registry_hash": "74dd8696b347e8c1f14fb8e8804492f588fa3a6431ad309a6c9563dffdbe64ce",
+              "content_registry_version": "science-inquiry-content-registry-banana-v2.2",
+              "content_registry_hash": "2460fbe2bfea3036543ed10377f795d494797eea0cdcc8f0767843951cc97d35",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 9,
+              "legacy_page_id": "simulation_question_1"
+            }
+          },
+          "time": "2026-10-10T10:00:07.000+08:00",
+          "pageId": "simulation_question_1",
+          "code": 8
+        },
+        {
+          "targetElement": "P10.10_next_button",
+          "eventType": "SUBMIT_ATTEMPT",
+          "value": {
+            "trace_id": "trace_fixture_010",
+            "page_id": "page_09_experiment_question_1",
+            "page_type": "D2_SIMULATION_QUESTION",
+            "target_id": "next_button",
+            "target_type": "button",
+            "submit_attempt_id": "submit_fixture_001",
+            "validation_status": "success",
+            "metadata": {
+              "missing_fields": [],
+              "submit_trigger": "next_button",
+              "schema_version": "science-inquiry-trace-v2.2",
+              "field_registry_version": "science-inquiry-field-registry-v2.2",
+              "field_registry_hash": "74dd8696b347e8c1f14fb8e8804492f588fa3a6431ad309a6c9563dffdbe64ce",
+              "content_registry_version": "science-inquiry-content-registry-banana-v2.2",
+              "content_registry_hash": "2460fbe2bfea3036543ed10377f795d494797eea0cdcc8f0767843951cc97d35",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 9,
+              "legacy_page_id": "simulation_question_1"
+            }
+          },
+          "time": "2026-10-10T10:00:09.000+08:00",
+          "pageId": "simulation_question_1",
+          "code": 9
+        }
+      ],
+      "answerList": [
+        {
+          "code": 12,
+          "targetElement": "在模拟实验中，2℃条件下储存的海南香蕉，从开始到完全变黑需要多长时间？",
+          "value": "D. 12天"
+        }
+      ],
+      "beginTime": "<MASKED_REAL_CLOCK>",
+      "endTime": "<MASKED_REAL_CLOCK>",
+      "imgList": []
+    }
+  }
+}

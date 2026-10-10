@@ -69,6 +69,19 @@ export interface ContentBlockPayload {
   materials?: string[];
 }
 
+/**
+ * 实例呈现约束声明（HCI-CP-05 F3）：多行/行数/字数上限。
+ * 全部可选；出现即结构校验（正整数形态）。
+ */
+export interface InstancePresentationDeclaration {
+  /** 多行文本（textarea）；默认单行 */
+  multiline?: boolean;
+  /** multiline 时的可视行数（正整数） */
+  rows?: number;
+  /** 浏览器级最大长度（正整数；任务原有字数上限规则） */
+  maxLength?: number;
+}
+
 /** 实例可见/可操作条件（C01 声明能力；深度语义由消费票扩展） */
 export interface InstanceConditionDeclaration {
   /** 条件类型（非空标识；语义解释归任务族/消费方） */
@@ -266,6 +279,14 @@ export interface InstanceDeclaration {
   placeholder?: string;
   /** 文本输入初始值（恢复场景用，默认空） */
   initialText?: string;
+  /**
+   * 呈现约束（HCI-CP-05 F3）：任务原有的输入形态/字数上限等运行时
+   * 约束（如 banana Q1 多行 200 字、Q4 六字段多行）。进声明的意义：
+   * 这些约束是任务内容的一部分——变更必须升 declarationVersion 并被
+   * sync 捕获（不得只改页面运行时代码）。组件呈现层消费，不改变
+   * 采集语义与值结构。
+   */
+  presentation?: InstancePresentationDeclaration;
   /** 可见条件（可选；出现即校验结构） */
   visibleWhen?: InstanceConditionDeclaration;
   /** 可操作条件（可选；出现即校验结构） */

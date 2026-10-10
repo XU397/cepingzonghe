@@ -1,0 +1,17 @@
+{
+  "fixture_ids": [
+    "banana-migration-operation-fixture-1",
+    "banana-migration-boundary-fixture-1"
+  ],
+  "declaration": {
+    "moduleId": "g8-banana-browning-experiment",
+    "declarationVersion": "1.2.0"
+  },
+  "files": {
+    "banana-migration-operation-fixture.json": "533f8c53cc5f4bae21d4d88dd0cca28387111589d4487f7cb06315b9d0532bfb",
+    "banana-migration-boundary-fixture.json": "9ceff67e048d9ede6ee358988f53f218c7e2f10befc6c09f6a01e8ae0314a754"
+  },
+  "regeneration": "HCI_UPDATE_FIXTURES=1 npx vitest run src/submodules/g8-banana-browning-experiment/__tests__/operationFixtures.test.tsx",
+  "hash_definition": "生成器写出的 LF 字节 sha256（beginTime/endTime 为真实系统时钟，无注入缝隙，已掩码为 <MASKED_REAL_CLOCK>）",
+  "scope_note": "fixture 覆盖迁移后 Page10 的共享实验流程+共享单选+提交链旅程（真实组件操作）；其余 13 页的页面级行为由模块内既有测试（trace-page-events/SimulationQuestionPages/submission-format 等 121 例）覆盖"
+}
