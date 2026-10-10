@@ -578,6 +578,10 @@ const appendL2TimeoutOperations = (operations, { pageNumber, timeoutOptions, ans
 
   const timeoutSeconds = timeoutOptions.timeoutSeconds ?? timeoutOptions.timeout ?? null;
   const timeoutMetadata = {
+    // HCI-CP-02：系统触发的超时收尾显式标记 actor=system，
+    // 不再依赖基座（START_PAGE 等）元数据继承——即使基座是
+    // actor=student 的学生事件也不得让学生标识进入超时操作。
+    actor: 'system',
     trigger: 'timer_timeout',
     timeout_seconds: timeoutSeconds,
     auto_submit_reason: timeoutOptions.autoSubmitReason || 'timeout_auto_submit',
