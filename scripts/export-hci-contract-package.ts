@@ -21,6 +21,7 @@ import { HCI_TICKETING_REPRESENTATIVE_TASK } from '../src/submodules/hci-ticketi
 import { PAGE_CONFIGS as TICKETING_PAGE_CONFIGS } from '../src/submodules/hci-ticketing-representative/mapping.ts';
 import { G8_BANANA_TASK_DECLARATION, BANANA_DECLARATION_PAGE_CONFIGS } from '../src/submodules/g8-banana-browning-experiment/declaration.ts';
 import { G7_HONEY_TASK_DECLARATION, HONEY_DECLARATION_PAGE_CONFIGS } from '../src/submodules/g7-honey-viscosity-experiment/declaration.ts';
+import { G7_BUN_TASK_DECLARATION, G7_BUN_DECLARATION_PAGE_CONFIGS } from '../src/submodules/g7-experiment/declaration.ts';
 
 /**
  * HCI 声明合同包生成命令（npm run export:hci-contract-package）。
@@ -106,6 +107,17 @@ const MODULE_EXPORTS: ModuleExportConfig[] = [
     runtimeArtifactsPath: resolve(
       REPO_ROOT,
       'src/submodules/g7-honey-viscosity-experiment/generated/task-contract-artifacts.json'
+    ),
+  },
+  {
+    // HCI-CP-07：第三个真实模块迁移（蒸馒头）——声明/页码绑定与
+    // mapping 契约同源（G7_BUN_DECLARATION_PAGE_CONFIGS 从 mapping 派生；
+    // 13 页=1 注意事项+12 流程页，Page_18 提交页码 1.13、Flow 进度压缩 12）。
+    task: G7_BUN_TASK_DECLARATION,
+    pageConfigs: G7_BUN_DECLARATION_PAGE_CONFIGS,
+    runtimeArtifactsPath: resolve(
+      REPO_ROOT,
+      'src/submodules/g7-experiment/generated/task-contract-artifacts.json'
     ),
   },
 ];
