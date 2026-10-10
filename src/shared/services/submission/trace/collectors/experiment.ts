@@ -73,10 +73,18 @@ export function createExperimentEventCollector(options: ExperimentEventCollector
       });
       return true;
     },
-    reset() {
+    /**
+     * 重置。可选 retainedParams（HCI-CP-06 C6R7）：任务语义为"重置保留
+     * 参数选择"时，重置后事件侧参数源同步保留（后续 SET 的 value_before
+     * 与再次 RESET 的 before 快照与 UI/ref 一致）；不传时行为与既有
+     * 调用字节一致（参数源回滚 initialParamSnapshot）。
+     */
+    reset(retainedParams?: Record<string, unknown>) {
       resetCount += 1;
       const beforeReset = cloneJsonLike(paramSnapshot);
-      paramSnapshot = cloneJsonLike(initialParamSnapshot);
+      paramSnapshot = retainedParams
+        ? cloneJsonLike(retainedParams)
+        : cloneJsonLike(initialParamSnapshot);
       lastRunAt = 0;
       lastParamKey = '';
       options.logger.resetExp({

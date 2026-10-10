@@ -116,13 +116,16 @@ describe('g7 honey trace page config', () => {
     ]);
   });
 
-  it('page_08 simulation_explore is D1_SIMULATION_ONLY with no requiredExperimentCount value (skeleton)', () => {
+  it('page_08 simulation_explore is D1_SIMULATION_ONLY with requiredExperimentCount=1（HCI-CP-06 声明同源取代旧 skeleton 断言）', () => {
+    // 旧 skeleton 断言（requiredExperimentCount 为 undefined）在 D1 变更落地
+    // mapping+Component 后即失配（基线已知失败）。HCI-CP-06 迁移后按真实
+    // 配置取代：蜂蜜 D1 页必做 1 次实验（KB v2.3 §15，蜂蜜任务自有规则；
+    // banana 为 0 可跳过）。声明的 fact_required_experiment_count 与此一致
+    // （declaration.test.ts 断言）。
     const page08 = getTracePageConfigByLegacyPageId('honey_simulation_explore');
     expect(page08?.pageType).toBe('D1_SIMULATION_ONLY');
     expect(page08?.requiredFields).toEqual([]);
-    // SKELETON ONLY: requiredExperimentCount is intentionally unset (default 0).
-    // The D1 change sets this to 1 and adds the EXECUTE_EXP count branch to validatePage.
-    expect(page08?.requiredExperimentCount).toBeUndefined();
+    expect(page08?.requiredExperimentCount).toBe(1);
   });
 
   it('keeps honey local registry docs byte-for-byte synced with runtime contracts', () => {

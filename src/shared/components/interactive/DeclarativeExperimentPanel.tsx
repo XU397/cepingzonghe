@@ -34,28 +34,57 @@ import styles from './declarative.module.css';
  * 组件（R2a）。keyed 重挂是唯一的状态重建机制——不使用渲染期 ref 改写
  * （该方案在 StrictMode 二渲与并发挂起切页下会丢弃渲染/跳过 state 重建，
  * 导致显示与记录失配）。身份变化 = 全新实验会话。
+ *
+ * 呈现层可选 props（HCI-CP-06，承接 CP-05 multiline/maxLength 先例）：
+ * runLabel/resetLabel 只影响运行/重置按钮文案，不改变采集语义、值结构
+ * 与组件声明（configKeys/版本不变，任务包身份不受影响）；调用方按任务
+ * 原有按钮文字提供（如蜂蜜原面板"计时开始"），任务侧经声明
+ * presentation.runLabel 同源覆盖（变更升 declarationVersion 被 sync 捕获）。
  */
+export interface DeclarativeExperimentPanelProps {
+  instance: InstanceDeclaration;
+  experiment: ExperimentModel;
+  /** 运行按钮文案（默认"开始实验"） */
+  runLabel?: string;
+  /** 重置按钮文案（默认"重置"） */
+  resetLabel?: string;
+  /**
+   * 重置时保留当前参数选择（默认 false=重置同时回到初始参数——
+   * 现行共享行为，既有模块不受影响）。HCI-CP-06：蜂蜜任务原面板的
+   * 重置语义为"只清实验结果不改已选温度"，经蜂蜜适配层启用本开关；
+   * RESET_EXP 事件语义不变（param_snapshot_before_reset 记重置前参数）。
+   */
+  preserveParamsOnReset?: boolean;
+}
+
 export default function DeclarativeExperimentPanel({
   instance,
   experiment,
-}: {
-  instance: InstanceDeclaration;
-  experiment: ExperimentModel;
-}) {
+  runLabel = '开始实验',
+  resetLabel = '重置',
+  preserveParamsOnReset = false,
+}: DeclarativeExperimentPanelProps) {
   const { pageDeclaration } = useAssemblyPage();
   const scopeKey = `${pageDeclaration.pageId}::${instance.instanceId}::${experiment.modelId}@${experiment.modelVersion}`;
   return (
-    <ExperimentPanelScope key={scopeKey} instance={instance} experiment={experiment} />
+    <ExperimentPanelScope
+      key={scopeKey}
+      instance={instance}
+      experiment={experiment}
+      runLabel={runLabel}
+      resetLabel={resetLabel}
+      preserveParamsOnReset={preserveParamsOnReset}
+    />
   );
 }
 
 function ExperimentPanelScope({
   instance,
   experiment,
-}: {
-  instance: InstanceDeclaration;
-  experiment: ExperimentModel;
-}) {
+  runLabel,
+  resetLabel,
+  preserveParamsOnReset,
+}: DeclarativeExperimentPanelProps) {
   const { pageDeclaration, traceLogger, updateInstanceValue } = useAssemblyPage();
   const instanceId = instance.instanceId;
 
@@ -175,15 +204,23 @@ function ExperimentPanelScope({
   }, [collector, experiment, instanceId, publishSnapshot]);
 
   const handleReset = useCallback(() => {
-    collector?.reset();
-    paramValuesRef.current = initialParamValues;
+    // preserveParamsOnReset（HCI-CP-06/C6R7）：保留学生当前参数选择，
+    // 只清运行历史（蜂蜜原面板语义）——UI/ref 与 collector 事件侧参数
+    // 源两层一致保留（C6R7 修复：此前仅 UI/ref 保留，collector.reset
+    // 仍把事件源回滚 initial，SET.value_before/再 RESET 快照与 UI 分叉）；
+    // 默认路径保持共享现行行为（回初始参数），collector 收 undefined
+    const nextParams = preserveParamsOnReset
+      ? { ...paramValuesRef.current }
+      : initialParamValues;
+    collector?.reset(preserveParamsOnReset ? nextParams : undefined);
+    paramValuesRef.current = nextParams;
     runsRef.current = [];
     resetCountRef.current += 1;
-    setParamValues(initialParamValues);
+    setParamValues(nextParams);
     setRuns([]);
     setResetCount(resetCountRef.current);
-    publishSnapshot(initialParamValues, [], resetCountRef.current);
-  }, [collector, initialParamValues, publishSnapshot]);
+    publishSnapshot(nextParams, [], resetCountRef.current);
+  }, [collector, initialParamValues, preserveParamsOnReset, publishSnapshot]);
 
   /**
    * 区间步进（F1）：目标值基于 ref 当前值计算并钳制（同一 React 批内
@@ -264,10 +301,10 @@ function ExperimentPanelScope({
           </div>
         ))}
         <button type="button" onClick={handleRun}>
-          开始实验
+          {runLabel}
         </button>
         <button type="button" onClick={handleReset}>
-          重置
+          {resetLabel}
         </button>
       </div>
       <div data-experiment-result>

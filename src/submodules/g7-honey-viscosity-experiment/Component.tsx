@@ -9,6 +9,32 @@ import {
 import { encodeCompositePageNum } from '@shared/utils/pageMapping';
 import type { OperationLog, SubmoduleProps } from './types';
 import { validateTraceMark, useHoneyTraceLogger } from './trace/useHoneyTraceLogger';
+import { createTaskTraceValidator } from '@shared/assembly/runtime/createTaskTraceValidator';
+import type {
+  TaskFieldRegistry,
+  TaskContentRegistry,
+} from '@shared/assembly/export/taskRegistry';
+import fieldRegistryJson from './generated/field-registry.json';
+import contentRegistryJson from './generated/content-registry.json';
+import runtimeArtifacts from './generated/task-contract-artifacts.json';
+import { TraceCaptureProvider, type TraceCaptureHarness } from './trace/traceCaptureContext';
+
+/**
+ * HCI-CP-06：运行时 trace 校验器切换为蜂蜜任务自身的 registry
+ * （createTaskTraceValidator + generated/ 同源导出产物）。
+ *
+ * 旧骨架借用 banana v2.2 registry 字面量与校验器（design Decision 2
+ * 过渡形态）：蜂蜜 6 选项因素选择（option_e/f）与蜂蜜专属素材身份
+ * （resource_card_* 等）在 banana 绑定校验器下无法合法提交——
+ * mapping 注释明示等待共享多模块 registry 抽象（CP-01 已交付）。
+ * 本迁移补齐该遗留：事件/校验均使用蜂蜜任务 registry（AC04 不串用
+ * 香蕉定义）；banana 模块的 validateTraceMark 路径不受影响。
+ */
+const honeyTaskTraceValidator = createTaskTraceValidator({
+  fieldRegistry: fieldRegistryJson as unknown as TaskFieldRegistry,
+  contentRegistry: contentRegistryJson as unknown as TaskContentRegistry,
+  schemaVersionLiteral: runtimeArtifacts.schemaVersionLiteral,
+});
 import {
   HONEY_QUESTION_BY_ANSWER_KEY,
   HONEY_TEXT_FIELD_BY_ANSWER_KEY,
@@ -365,8 +391,10 @@ const validatePage = (
   }
 };
 
-function G7HoneyViscosityFrame(props: Omit<SubmoduleProps, 'initialPageId'>) {
-  const { flowContext, userContext } = props;
+function G7HoneyViscosityFrame(
+  props: Omit<SubmoduleProps, 'initialPageId'> & { traceCaptureHarness?: TraceCaptureHarness | null }
+) {
+  const { flowContext, userContext, traceCaptureHarness } = props;
   const {
     currentPageId,
     navigateToPage,
@@ -425,6 +453,8 @@ function G7HoneyViscosityFrame(props: Omit<SubmoduleProps, 'initialPageId'>) {
     pageId: currentPageId as PageId,
     pageNumber,
     flowContext: traceFlowContext,
+    ...(traceCaptureHarness?.now ? { now: traceCaptureHarness.now } : {}),
+    ...(traceCaptureHarness?.idFactory ? { idFactory: traceCaptureHarness.idFactory } : {}),
   });
   const pageDesc = pageConfig?.pageDesc ?? currentPageId;
   const showTimer = navigationMode !== 'hidden';
@@ -526,7 +556,7 @@ function G7HoneyViscosityFrame(props: Omit<SubmoduleProps, 'initialPageId'>) {
       getFlowContext,
       buildMark: buildSubmissionMark,
       lifecycleMode: isL2TracePage ? 'l2-trace' : 'legacy',
-      traceValidator: isL2TracePage ? validateTraceMark : undefined,
+      traceValidator: isL2TracePage ? honeyTaskTraceValidator : undefined,
       allowProceedOnFailureInDev: Boolean(import.meta.env?.DEV),
       logOperation,
     };
@@ -583,6 +613,9 @@ function G7HoneyViscosityFrame(props: Omit<SubmoduleProps, 'initialPageId'>) {
             ),
             targetId: 'next_button',
             submitTrigger: 'next_button',
+            // 任务级校验器（合同 actor_convention）：用户发起的提交尝试
+            // （success/blocked）actor 必须为 student
+            metadata: { actor: 'student' },
           });
         } else {
           logOperation({
@@ -610,6 +643,8 @@ function G7HoneyViscosityFrame(props: Omit<SubmoduleProps, 'initialPageId'>) {
             targetId: 'page',
             targetType: 'page',
             metadata: {
+              // 任务级校验器（合同 actor_convention）：START_PAGE 为系统事件
+              actor: 'system',
               flow_context: traceFlowContext,
             },
             emit: false,
@@ -618,7 +653,10 @@ function G7HoneyViscosityFrame(props: Omit<SubmoduleProps, 'initialPageId'>) {
         const submitAttemptOperation = frameTraceLogger.emit(
           'SUBMIT_ATTEMPT',
           {
-            submit_attempt_id: createSubmitAttemptId(),
+            // fixture 捕获缝隙（CP-05 先例）：success 的 submit_attempt_id
+            // 本地生成不可注入，经 harness 注入后字节可复现
+            submit_attempt_id:
+              traceCaptureHarness?.idFactory?.submitAttemptId?.() ?? createSubmitAttemptId(),
             validation_status: 'success',
           },
           {
@@ -627,6 +665,9 @@ function G7HoneyViscosityFrame(props: Omit<SubmoduleProps, 'initialPageId'>) {
             metadata: {
               missing_fields: [],
               submit_trigger: 'next_button',
+              // 任务级校验器（合同 actor_convention）：用户发起的提交
+              // 尝试（success/blocked）actor 必须为 student
+              actor: 'student',
             },
             emit: false,
           }
@@ -726,11 +767,14 @@ function G7HoneyViscosityFrame(props: Omit<SubmoduleProps, 'initialPageId'>) {
   );
 }
 
-const G7HoneyViscosityExperiment: React.FC<SubmoduleProps> = ({
+const G7HoneyViscosityExperiment: React.FC<
+  SubmoduleProps & { traceCaptureHarness?: TraceCaptureHarness | null }
+> = ({
   userContext,
   initialPageId,
   options,
   flowContext,
+  traceCaptureHarness,
 }) => {
   const validPageId = (initialPageId as PageId) || 'intro_notice';
   const initialFlowContext = flowContext
@@ -761,11 +805,14 @@ const G7HoneyViscosityExperiment: React.FC<SubmoduleProps> = ({
           </div>
         }
       >
-        <G7HoneyViscosityFrame
-          userContext={userContext}
-          flowContext={flowContext}
-          options={options}
-        />
+        <TraceCaptureProvider value={traceCaptureHarness ?? null}>
+          <G7HoneyViscosityFrame
+            userContext={userContext}
+            flowContext={flowContext}
+            options={options}
+            traceCaptureHarness={traceCaptureHarness ?? null}
+          />
+        </TraceCaptureProvider>
       </Suspense>
     </G7HoneyViscosityProvider>
   );

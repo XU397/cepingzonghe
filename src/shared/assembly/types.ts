@@ -70,8 +70,8 @@ export interface ContentBlockPayload {
 }
 
 /**
- * 实例呈现约束声明（HCI-CP-05 F3）：多行/行数/字数上限。
- * 全部可选；出现即结构校验（正整数形态）。
+ * 实例呈现约束声明（HCI-CP-05 F3；CP-06 扩展 runLabel）：多行/行数/
+ * 字数上限与实验运行按钮文案。全部可选；出现即结构校验。
  */
 export interface InstancePresentationDeclaration {
   /** 多行文本（textarea）；默认单行 */
@@ -80,6 +80,14 @@ export interface InstancePresentationDeclaration {
   rows?: number;
   /** 浏览器级最大长度（正整数；任务原有字数上限规则） */
   maxLength?: number;
+  /**
+   * 实验运行按钮文案（非空字符串；HCI-CP-06 蜂蜜迁移扩展）。
+   * 任务原有按钮文字是任务内容的一部分（蜂蜜原面板为"计时开始"，
+   * 共享默认为"开始实验"）——变更必须升 declarationVersion 并被
+   * sync 捕获。仅影响呈现，不改变采集语义（EXECUTE_EXP 事件结构
+   * 与按钮文案无关）。
+   */
+  runLabel?: string;
 }
 
 /** 实例可见/可操作条件（C01 声明能力；深度语义由消费票扩展） */

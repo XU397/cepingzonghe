@@ -1,0 +1,105 @@
+{
+  "generatedBy": {
+    "repo": "cp",
+    "generator": "export-hci-contract-package",
+    "generatorVersion": "1.0.0",
+    "regeneratedByCommand": "npm run export:hci-contract-package"
+  },
+  "moduleId": "g7-honey-viscosity-experiment",
+  "declarationVersion": "1.4.0",
+  "schemaVersionLiteral": "hci-common-l2-contract-1.1.0",
+  "fieldRegistryVersion": "g7-honey-viscosity-experiment-field-registry-1.4.0",
+  "fieldRegistryHash": "9d70d78e0358637932ef55219f5853acaf5f0db83fd5d9fbd05ca1b0c62aed2d",
+  "contentRegistryVersion": "g7-honey-viscosity-experiment-content-registry-1.4.0",
+  "contentRegistryHash": "52c340fc75a4176f88b7c0c45194835f3292286c702d8dd5ee4d64545884d9ce",
+  "bundleHash": "a792b4fd9f58640f11e2ddf73c23a791d687d29f834dc27621edd79b276c9340",
+  "contractCopies": {
+    "hci_common_l2_contract.v1.1.0.json": "e70b13bb7bb49ca7ebba6ad537b141f76118eb2619c85a6b3aa7b78d15b5ff75"
+  },
+  "pageNumberBindings": [
+    {
+      "pageId": "intro_notice",
+      "subPageNum": 1,
+      "stepIndex": 0,
+      "pageNumber": "1.01"
+    },
+    {
+      "pageId": "page_01_intro",
+      "subPageNum": 2,
+      "stepIndex": 1,
+      "pageNumber": "2.02"
+    },
+    {
+      "pageId": "page_02_question_generation",
+      "subPageNum": 3,
+      "stepIndex": 2,
+      "pageNumber": "3.03"
+    },
+    {
+      "pageId": "page_03_factor_selection",
+      "subPageNum": 4,
+      "stepIndex": 3,
+      "pageNumber": "4.04"
+    },
+    {
+      "pageId": "page_04_transition",
+      "subPageNum": 5,
+      "stepIndex": 4,
+      "pageNumber": "5.05"
+    },
+    {
+      "pageId": "page_05_plan_generation",
+      "subPageNum": 6,
+      "stepIndex": 5,
+      "pageNumber": "6.06"
+    },
+    {
+      "pageId": "page_06_method_evaluation",
+      "subPageNum": 7,
+      "stepIndex": 6,
+      "pageNumber": "7.07"
+    },
+    {
+      "pageId": "page_07_experiment_intro",
+      "subPageNum": 8,
+      "stepIndex": 7,
+      "pageNumber": "8.08"
+    },
+    {
+      "pageId": "page_08_simulation_explore",
+      "subPageNum": 9,
+      "stepIndex": 8,
+      "pageNumber": "9.09"
+    },
+    {
+      "pageId": "page_09_experiment_question_1",
+      "subPageNum": 10,
+      "stepIndex": 9,
+      "pageNumber": "10.10"
+    },
+    {
+      "pageId": "page_10_experiment_question_2",
+      "subPageNum": 11,
+      "stepIndex": 10,
+      "pageNumber": "11.11"
+    },
+    {
+      "pageId": "page_11_experiment_question_3",
+      "subPageNum": 12,
+      "stepIndex": 11,
+      "pageNumber": "12.12"
+    },
+    {
+      "pageId": "page_12_solution_selection",
+      "subPageNum": 13,
+      "stepIndex": 12,
+      "pageNumber": "13.13"
+    },
+    {
+      "pageId": "page_13_task_finish",
+      "subPageNum": 14,
+      "stepIndex": 13,
+      "pageNumber": "14.14"
+    }
+  ]
+}

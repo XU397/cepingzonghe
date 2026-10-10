@@ -524,6 +524,14 @@ const collectInstanceErrors = (
           `page "${page.pageId}" 实例 "${instance.instanceId}" 的 presentation.maxLength 必须为正整数`
         );
       }
+      if (
+        presentation.runLabel !== undefined &&
+        (typeof presentation.runLabel !== 'string' || presentation.runLabel.trim().length === 0)
+      ) {
+        errors.push(
+          `page "${page.pageId}" 实例 "${instance.instanceId}" 的 presentation.runLabel 必须为非空字符串`
+        );
+      }
     }
   }
   (instance.relations || []).forEach(relation => {

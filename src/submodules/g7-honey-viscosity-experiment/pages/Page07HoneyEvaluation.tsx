@@ -3,10 +3,18 @@ import { useG7HoneyViscosityContext } from '../context/G7HoneyViscosityContext';
 import type { PageId } from '../mapping';
 import styles from '../styles/Page07HoneyEvaluation.module.css';
 import { useTracePageStart } from '../trace/useTracePageStart';
+import {
+  DeclarativeSlot,
+  DeclarationInstructionText,
+  HoneyAssemblyProvider,
+} from '../declarative/HoneyAssemblyPage';
 
-// honey page_06 (B3_TEXT_MATRIX_EVALUATION). 3 methods × (advantage, disadvantage) = 6 fields.
-// Layout mirrors legacy Page08_Evaluation: cardsContainer with 3 cards, each containing an
-// animated SVG illustration + method description + pros/cons textareas.
+/**
+ * HCI-CP-06 迁移：六个优缺点（Q4a-f）文本位由声明组装渲染共享文本
+ * 组件（DeclarativeTextInput ×6，多行无字数上限=蜂蜜原规则，值域按
+ * instanceId 隔离）；三方法名称与描述正文唯一源自声明
+ * method_material_1/2/3（R3-1 纪律）。方法示意 SVG 为蜂蜜原呈现。
+ */
 const ObservationSVG = () => (
   <svg viewBox="0 0 320 150" fill="none" xmlns="http://www.w3.org/2000/svg">
     <rect x="15" y="25" width="130" height="105" rx="4" fill="#fff" stroke="#ddd" strokeWidth="1.5" />
@@ -81,9 +89,9 @@ const FlowRateSVG = () => (
 type Method = {
   id: string;
   name: string;
-  description: string;
-  advantageKey: string;
-  disadvantageKey: string;
+  materialFieldId: string;
+  advantageSlotId: string;
+  disadvantageSlotId: string;
   SVGComponent: React.FC;
 };
 
@@ -91,98 +99,100 @@ const METHODS: Method[] = [
   {
     id: 'observation',
     name: '方法一：观察法',
-    description: '从两瓶蜂蜜中各取一滴，分别滴在纸上，观察形状。',
-    advantageKey: 'Q4a_观察法优点',
-    disadvantageKey: 'Q4b_观察法缺点',
+    materialFieldId: 'method_material_1',
+    advantageSlotId: 'inst_method_1_advantage',
+    disadvantageSlotId: 'inst_method_1_disadvantage',
     SVGComponent: ObservationSVG,
   },
   {
     id: 'ballFall',
     name: '方法二：落球法',
-    description: '从两瓶蜂蜜中各取 200ml，分别装入量筒。将小钢球垂直落入，测量落到底部的时间。',
-    advantageKey: 'Q4c_落球法优点',
-    disadvantageKey: 'Q4d_落球法缺点',
+    materialFieldId: 'method_material_2',
+    advantageSlotId: 'inst_method_2_advantage',
+    disadvantageSlotId: 'inst_method_2_disadvantage',
     SVGComponent: BallFallSVG,
   },
   {
     id: 'flowRate',
     name: '方法三：流速法',
-    description:
-      '用滴管从两瓶蜂蜜中各取一滴，滴到倾斜角度相同的试管内壁上，观察蜂蜜流到试管底部的时间。',
-    advantageKey: 'Q4e_流速法优点',
-    disadvantageKey: 'Q4f_流速法缺点',
+    materialFieldId: 'method_material_3',
+    advantageSlotId: 'inst_method_3_advantage',
+    disadvantageSlotId: 'inst_method_3_disadvantage',
     SVGComponent: FlowRateSVG,
   },
 ];
 
 const Page07HoneyEvaluation: React.FC = () => {
   const { getPagePrefix, collectAnswer, answers } = useG7HoneyViscosityContext();
-  useTracePageStart({
+  const pageNumber = getPagePrefix().replace(/^P/, '').replace(/_$/, '');
+  const traceLogger = useTracePageStart({
     pageId: 'honey_evaluation' as PageId,
-    pageNumber: getPagePrefix().replace(/^P/, '').replace(/_$/, ''),
+    pageNumber,
     flowContext: undefined,
     metadata: {
       initial_state: {},
     },
   });
 
-  const handleChange = (key: string, value: string) => {
-    collectAnswer({ targetElement: key, value });
-  };
-
   return (
-    <main className={styles.pageFrame}>
-      <header className={styles.header}>
-        <div className={styles.badge} aria-label="第6题">
-          6
-        </div>
-        <div className={styles.headerContent}>
-          <h1 className={styles.title}>蜂蜜变稀：方案评估</h1>
-          <p className={styles.description}>
-            小明提出了以下三种比较蜂蜜黏度的方法。请分析三种方法的优缺点，并写在相应的方框内。
-          </p>
-        </div>
-      </header>
+    <HoneyAssemblyProvider
+      standardPageId="page_06_method_evaluation"
+      pageNumber={pageNumber}
+      traceLogger={traceLogger}
+      answers={answers}
+      onCollectAnswer={(answerKey, value) => collectAnswer({ targetElement: answerKey, value })}
+    >
+      <main className={styles.pageFrame}>
+        <header className={styles.header}>
+          <div className={styles.badge} aria-label="第6题">
+            6
+          </div>
+          <div className={styles.headerContent}>
+            <h1 className={styles.title}>蜂蜜变稀：方案评估</h1>
+            <p className={styles.description}>
+              <DeclarationInstructionText
+                standardPageId="page_06_method_evaluation"
+                fieldId="method_evaluation_instruction"
+              />
+            </p>
+          </div>
+        </header>
 
-      <section className={styles.cardsContainer} aria-label="方案卡片区域">
-        {METHODS.map((method, index) => (
-          <article key={method.id} className={styles.card}>
-            <div className={styles.cardNumber}>
-              <span className={styles.num}>{index + 1}</span>
-              <span className={styles.methodName}>{method.name}</span>
-            </div>
-            <p className={styles.cardDescription}>{method.description}</p>
-            <div className={styles.imagePlaceholder} role="img" aria-label={`${method.name}示意图`}>
-              <method.SVGComponent />
-            </div>
-            <div className={styles.inputGroup}>
-              <label className={`${styles.inputLabel} ${styles.pros}`} htmlFor={`pros-${method.id}`}>
-                优点：
-              </label>
-              <textarea
-                id={`pros-${method.id}`}
-                className={styles.textarea}
-                value={(answers[method.advantageKey] as string) || ''}
-                onChange={e => handleChange(method.advantageKey, e.target.value)}
-                placeholder="请填写此方法的优点..."
-              />
-            </div>
-            <div className={styles.inputGroup}>
-              <label className={`${styles.inputLabel} ${styles.cons}`} htmlFor={`cons-${method.id}`}>
-                缺点：
-              </label>
-              <textarea
-                id={`cons-${method.id}`}
-                className={styles.textarea}
-                value={(answers[method.disadvantageKey] as string) || ''}
-                onChange={e => handleChange(method.disadvantageKey, e.target.value)}
-                placeholder="请填写此方法的缺点..."
-              />
-            </div>
-          </article>
-        ))}
-      </section>
-    </main>
+        <section className={styles.cardsContainer} aria-label="方案卡片区域">
+          {METHODS.map((method, index) => (
+            <article key={method.id} className={styles.card}>
+              <div className={styles.cardNumber}>
+                <span className={styles.num}>{index + 1}</span>
+                <span className={styles.methodName}>{method.name}</span>
+              </div>
+              <p className={styles.cardDescription}>
+                <DeclarationInstructionText
+                  standardPageId="page_06_method_evaluation"
+                  fieldId={method.materialFieldId}
+                />
+              </p>
+              <div className={styles.imagePlaceholder} role="img" aria-label={`${method.name}示意图`}>
+                <method.SVGComponent />
+              </div>
+              <div className={styles.inputGroup}>
+                <span className={`${styles.inputLabel} ${styles.pros}`}>优点：</span>
+                <DeclarativeSlot
+                  standardPageId="page_06_method_evaluation"
+                  instanceId={method.advantageSlotId}
+                />
+              </div>
+              <div className={styles.inputGroup}>
+                <span className={`${styles.inputLabel} ${styles.cons}`}>缺点：</span>
+                <DeclarativeSlot
+                  standardPageId="page_06_method_evaluation"
+                  instanceId={method.disadvantageSlotId}
+                />
+              </div>
+            </article>
+          ))}
+        </section>
+      </main>
+    </HoneyAssemblyProvider>
   );
 };
 

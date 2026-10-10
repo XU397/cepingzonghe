@@ -1,0 +1,17 @@
+{
+  "fixture_ids": [
+    "honey-migration-operation-fixture-1",
+    "honey-migration-boundary-fixture-1"
+  ],
+  "declaration": {
+    "moduleId": "g7-honey-viscosity-experiment",
+    "declarationVersion": "1.4.0"
+  },
+  "files": {
+    "honey-migration-operation-fixture.json": "3e9d013a9176754d0b33120fce1c970a30f3264992cd9d84218543518b716ad6",
+    "honey-migration-boundary-fixture.json": "e42cb3f2d6cfaa0853af1f7e7041867e41b16d93295c3f90bf8f4c0bd280ffbc"
+  },
+  "regeneration": "HCI_UPDATE_FIXTURES=1 npx vitest run src/submodules/g7-honey-viscosity-experiment/__tests__/operationFixtures.test.tsx",
+  "hash_definition": "生成器写出的 LF 字节 sha256（beginTime/endTime 为真实系统时钟，无注入缝隙，已掩码为 <MASKED_REAL_CLOCK>；读取按 LF 归一防 CRLF 检出误报）",
+  "scope_note": "fixture 覆盖迁移后 Page10 的共享实验流程（蜂蜜模型）+共享单选+提交链旅程（真实组件操作）；其余 13 页的页面级行为由模块内测试（honeyMigration 16 例+honeyPage08MustRun+honeyRuntimeConsumption+trace-page-events+submission-format 等）覆盖"
+}
