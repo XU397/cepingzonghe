@@ -751,6 +751,94 @@ describe('two-dimensional zone hit-testing (HCI-CP-03 F2)', () => {
   });
 });
 
+describe('actual DOM size drives hit-testing (HCI-CP-03 R2a)', () => {
+  /** 覆盖板元素的 getBoundingClientRect：模拟真实渲染宽度（jsdom 默认全 0） */
+  const mockBoardRect = (width: number, height = 280) => {
+    const board = boardSurface();
+    board.getBoundingClientRect = () =>
+      ({
+        left: 0,
+        top: 0,
+        right: width,
+        bottom: height,
+        width,
+        height,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      }) as DOMRect;
+  };
+
+  it('accepts an in-board drop on a wide board beyond the logical width', () => {
+    const loggerStub = buildTraceLoggerStub();
+    renderBoardHarness(buildInstance(), loggerStub);
+    // 真实宽板：渲染宽 1156px > 逻辑宽 1000px。
+    // 旧缺陷：静态 geometry.boardWidth 判定 → 板内合法点 (1050,160) 被误拒
+    mockBoardRect(1156);
+
+    driveDrag(paletteItem('task_wash_kettle'), { x: 60, y: 40 }, { x: 1070, y: 160 });
+
+    const end = loggerStub.dragEvents[1];
+    expect(end.value.drag_outcome).toBe('complete');
+    expect(end.value.target_instance_id).toBe('inst_plan_one');
+    expect(publishedValues.at(-1)?.value.placements).toHaveLength(1);
+    expect(placedCount()).toBe(1);
+  });
+
+  it('rejects a drop beyond the actually rendered width on a narrow board', () => {
+    const loggerStub = buildTraceLoggerStub();
+    renderBoardHarness(buildInstance(), loggerStub);
+    // 真实窄板：渲染宽 776px < 逻辑宽 1000px。
+    // 旧缺陷：静态判定放行 → 板外点 (850,160) 记 complete 且块左缘 840px 不可见
+    mockBoardRect(776);
+
+    driveDrag(paletteItem('task_wash_kettle'), { x: 60, y: 40 }, { x: 850, y: 160 });
+
+    const end = loggerStub.dragEvents[1];
+    expect(end.value.drag_outcome).toBe('outside_target');
+    expect(end.value.drop_zone_id).toBe('zone_outside_board');
+    expect(publishedValues.at(-1)?.value).toEqual({ placements: [], relationships: [] });
+    expect(placedCount()).toBe(0);
+  });
+});
+
+describe('post-snap block visibility (HCI-CP-03 R2b)', () => {
+  it('rejects a placement whose snapped block would be entirely beyond the board edge', () => {
+    const loggerStub = buildTraceLoggerStub();
+    renderBoardHarness(buildInstance(), loggerStub);
+
+    // 抓取偏移 1px（指针在块左缘附近，合法抓取），释放于板内最右缘 (999,160)：
+    // 块左缘 998 → 吸附 minute 24 → 渲染 left=1000 → 整块被 overflow:hidden 裁掉
+    const wash = paletteItem('task_wash_kettle');
+    act(() => {
+      fireEvent.pointerDown(wash, { pointerId: 7, clientX: 41, clientY: 40 });
+      fireEvent.pointerMove(wash, { pointerId: 7, clientX: 900, clientY: 150 });
+      fireEvent.pointerUp(boardSurface(), { pointerId: 7, clientX: 999, clientY: 160 });
+    });
+
+    const end = loggerStub.dragEvents[1];
+    expect(end.value.drag_outcome).toBe('outside_target');
+    expect(end.value.drop_zone_id).toBe('zone_track_beyond_edge');
+    // 答案不含整块不可见放置
+    expect(publishedValues.at(-1)?.value).toEqual({ placements: [], relationships: [] });
+    expect(placedCount()).toBe(0);
+  });
+
+  it('still accepts a partially visible placement near the right edge (offset grabs the block body)', () => {
+    const loggerStub = buildTraceLoggerStub();
+    renderBoardHarness(buildInstance(), loggerStub);
+
+    // 抓取偏移 20px（块中部），释放 (999,160)：块左缘 979 → minute 23 →
+    // 渲染 left=960 < 1000 → 部分可见的合法放置不拒绝
+    driveDrag(paletteItem('task_wash_kettle'), { x: 60, y: 40 }, { x: 999, y: 160 });
+
+    const end = loggerStub.dragEvents[1];
+    expect(end.value.drag_outcome).toBe('complete');
+    expect(end.value.value_after.placements[0]).toMatchObject({ startMinute: 23 });
+    expect(placedCount()).toBe(1);
+  });
+});
+
 describe('submission lock at component level (HCI-CP-03 F3 basis)', () => {
   it('ignores drag start and reset while disabled (submit-wait window)', () => {
     const loggerStub = buildTraceLoggerStub();

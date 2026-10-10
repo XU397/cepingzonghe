@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { createHash } from 'node:crypto';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -273,40 +273,40 @@ describe('operation fixtures: regenerate + drift guard (HCI-CP-03 AC05)', () => 
     vi.useRealTimers();
   });
 
-  it('operation fixture stays byte-identical with the committed file', async () => {
-    const captured: CapturedSubmission = { mark: {} };
-    const mark = await driveOperationScript(captured);
-    // 生成内容先在内存通过任务校验器（严格全成功门控的前置条件）
-    expect(() => buildValidator()(mark)).not.toThrow();
-    const fixtureText = serializeFixture(buildOperationFixture(mark));
+  it('both fixtures regenerate through a single success path and stay byte-identical (R2c)', async () => {
+    // 生成阶段（零写入）：两个旅程全部在内存生成并通过任务校验器——
+    // 任一生成/校验失败即抛错，不写任何文件（R2c：不存在"第一份已落盘、
+    // 第二份失败"的部分发布路径）
+    const capturedOperation: CapturedSubmission = { mark: {} };
+    const operationMark = await driveOperationScript(capturedOperation);
+    expect(() => buildValidator()(operationMark)).not.toThrow();
+    const operationText = serializeFixture(buildOperationFixture(operationMark));
+
+    cleanup(); // 两个真实页面渲染互不串扰（卸载首个页面再渲染第二个）
+
+    const capturedPointercancel: CapturedSubmission = { mark: {} };
+    const pointercancelMark = await drivePointercancelScript(capturedPointercancel);
+    expect(() => buildValidator()(pointercancelMark)).not.toThrow();
+    const pointercancelText = serializeFixture(buildPointercancelFixture(pointercancelMark));
 
     if (UPDATE_MODE) {
-      // 严格全成功门控：内存生成+校验全部成功后才允许写盘
-      await writeIfUpdateMode(OPERATION_FIXTURE_FILE, fixtureText);
+      // 全部生成+校验成功后才写任何文件，随后统一刷新 manifest
+      // （严格全成功门控：再生成集合必须覆盖 manifest 全部条目）
+      await writeIfUpdateMode(OPERATION_FIXTURE_FILE, operationText);
+      await writeIfUpdateMode(POINTERCANCEL_FIXTURE_FILE, pointercancelText);
+      await refreshManifestHashesInUpdateMode();
     }
 
-    const committedRaw = await readFile(
+    const committedOperation = await readFile(
       path.join(FIXTURES_DIR, OPERATION_FIXTURE_FILE),
       'utf8'
     );
-    expect(normalizeEol(committedRaw)).toBe(fixtureText);
-  });
-
-  it('pointercancel fixture stays byte-identical with the committed file', async () => {
-    const captured: CapturedSubmission = { mark: {} };
-    const mark = await drivePointercancelScript(captured);
-    expect(() => buildValidator()(mark)).not.toThrow();
-    const fixtureText = serializeFixture(buildPointercancelFixture(mark));
-    if (UPDATE_MODE) {
-      await writeIfUpdateMode(POINTERCANCEL_FIXTURE_FILE, fixtureText);
-      // 两个 fixture 均已（重）写出后统一刷新 manifest（严格全成功门控）
-      await refreshManifestHashesInUpdateMode();
-    }
-    const committedRaw = await readFile(
+    expect(normalizeEol(committedOperation)).toBe(operationText);
+    const committedPointercancel = await readFile(
       path.join(FIXTURES_DIR, POINTERCANCEL_FIXTURE_FILE),
       'utf8'
     );
-    expect(normalizeEol(committedRaw)).toBe(fixtureText);
+    expect(normalizeEol(committedPointercancel)).toBe(pointercancelText);
   });
 });
 

@@ -198,15 +198,17 @@ describe('legacy g4 Page08 answer-disconnect evidence (HCI-CP-03 AC06)', () => {
     // 两次完整放置 + 一次把已放置块拖到区域外（触发旧 hook 的移除分支：
     // onTaskRemoved 在 setPlacedBlocks updater 内被调用——Page08 传 null）
     await legacyDrag('任务条拖放区域', '①', { x: 260, y: 169 });
+    const svgE3 = screen.getByLabelText('任务条拖放区域');
+    const countOne = () =>
+      Array.from(svgE3.querySelectorAll('g')).filter(g => g.textContent?.includes('①')).length;
+    // 画面链完整断言（R2e）：放置后调色板+克隆共 2 个 ①
+    expect(countOne()).toBe(2);
     await legacyDrag('任务条拖放区域', '①', { x: 300, y: 100 }, { preferPlaced: true, from: { x: 260, y: 169 } });
 
     const drops = sink.current.operations.filter(op => op.eventType === 'task_drop');
     expect(drops).toHaveLength(1); // StrictMode 未造成 TASK_DROP 重复
-    // 画面回归（SVG 活动组数量）：放置后调色板+克隆共 2 个 ①；
-    // 拖到区域外触发旧 hook 移除分支后回到 1 个（未被双渲染破坏）
-    const svgE3 = screen.getByLabelText('任务条拖放区域');
-    const countOne = () =>
-      Array.from(svgE3.querySelectorAll('g')).filter(g => g.textContent?.includes('①')).length;
+    // 画面链完整断言（R2e）：拖到区域外触发旧 hook 移除分支后回到 1 个
+    // （2→1 全链：StrictMode 双渲染下放置与移除的画面状态均未被破坏）
     expect(countOne()).toBe(1);
     // 答案侧依旧不含放置（与 E1 一致），但状态未被双渲染破坏
     sink.current.answers

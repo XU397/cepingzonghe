@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { createHash } from 'node:crypto';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -240,28 +240,39 @@ describe('operation fixtures: regenerate + drift guard (HCI-CP-02 AC05)', () => 
     vi.useRealTimers();
   });
 
-  it('operation fixture stays byte-identical with the committed file', async () => {
-    const captured: CapturedSubmission = { mark: {} };
-    const mark = await driveOperationScript(captured);
-    const fixtureText = serializeFixture(buildOperationFixture(mark));
-    await writeIfUpdateMode(OPERATION_FIXTURE_FILE, fixtureText);
+  it('both fixtures regenerate through a single success path and stay identical (HCI-CP-03 R2c alignment)', async () => {
+    // 生成阶段（零写入）：两个旅程全部在内存生成——任一失败即抛错，
+    // 不写任何文件（消除"第一份已落盘、第二份失败"的部分发布路径）
+    const capturedOperation: CapturedSubmission = { mark: {} };
+    const operationMark = await driveOperationScript(capturedOperation);
+    const operationText = serializeFixture(buildOperationFixture(operationMark));
 
-    const committedRaw = await readFile(path.join(FIXTURES_DIR, OPERATION_FIXTURE_FILE), 'utf8');
-    expect(normalizeEol(committedRaw)).toBe(fixtureText);
-  });
+    cleanup(); // 两个真实页面渲染互不串扰（卸载首个页面再渲染第二个）
 
-  it('timeout fixture stays identical after masking shared-layer generated ids/times', async () => {
-    const captured: CapturedSubmission = { mark: {} };
-    const mark = await driveTimeoutScript(captured);
-    const fixtureText = serializeFixture(buildTimeoutFixture(mark));
-    await writeIfUpdateMode(TIMEOUT_FIXTURE_FILE, fixtureText);
-    // 两个 fixture 均已（重）写出后统一刷新 manifest 身份（UPDATE 模式）
-    await refreshManifestHashesInUpdateMode();
+    const capturedTimeout: CapturedSubmission = { mark: {} };
+    const timeoutMark = await driveTimeoutScript(capturedTimeout);
+    const timeoutText = serializeFixture(buildTimeoutFixture(timeoutMark));
 
-    const committedRaw = await readFile(path.join(FIXTURES_DIR, TIMEOUT_FIXTURE_FILE), 'utf8');
+    if (UPDATE_MODE) {
+      // 全部生成成功后才写任何文件，随后统一刷新 manifest 身份
+      // （严格全成功门控：再生成集合必须覆盖 manifest 全部条目）
+      await writeIfUpdateMode(OPERATION_FIXTURE_FILE, operationText);
+      await writeIfUpdateMode(TIMEOUT_FIXTURE_FILE, timeoutText);
+      await refreshManifestHashesInUpdateMode();
+    }
+
+    const committedOperation = await readFile(
+      path.join(FIXTURES_DIR, OPERATION_FIXTURE_FILE),
+      'utf8'
+    );
+    expect(normalizeEol(committedOperation)).toBe(operationText);
+    const committedTimeout = await readFile(
+      path.join(FIXTURES_DIR, TIMEOUT_FIXTURE_FILE),
+      'utf8'
+    );
     expect(
-      JSON.stringify(maskSharedGeneratedFields(JSON.parse(normalizeEol(committedRaw))))
-    ).toBe(JSON.stringify(maskSharedGeneratedFields(JSON.parse(fixtureText))));
+      JSON.stringify(maskSharedGeneratedFields(JSON.parse(normalizeEol(committedTimeout))))
+    ).toBe(JSON.stringify(maskSharedGeneratedFields(JSON.parse(timeoutText))));
   });
 });
 

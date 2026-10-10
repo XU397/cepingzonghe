@@ -29,9 +29,15 @@ import styles from './declarative.module.css';
  * - 多指针（修复轮 F1）：单活动尝试语义——已有未闭合尝试时，后续指针的
  *   按下被明确忽略（不替换、不新开尝试、不产生事件）；move/up/cancel/
  *   lostpointercapture 仅归属指针有效，异指针不能驱动或闭合活动尝试。
- * - 板边界（修复轮 F2）：落点判定以板面二维边界先行——指针越出板面
- *   （左右/上下）一律 outside_target(zone_outside_board)，先于轨道/调色板
- *   命中，杜绝"y 命中但 x 越界"的画面外不可见放置。
+ * - 板边界（修复轮 F2/R2a）：落点判定以板面二维边界先行，且消费板面
+ *   **实际渲染尺寸**（getBoundingClientRect；jsdom 零尺寸回退逻辑几何）
+ *   ——指针越出板面（左右/上下）一律 outside_target(zone_outside_board)，
+ *   先于轨道/调色板命中，杜绝"y 命中但 x 越界"的画面外不可见放置，
+ *   也杜绝宽板误拒板内点/窄板误收板外点。
+ * - 吸附后可见性（修复轮 R2b）：轨道命中后校验吸附位置——块左缘必须
+ *   小于板宽（至少部分可见）；指针在板内但抓取偏移极小、取整把整块
+ *   推出右缘时，按 outside_target(zone_track_beyond_edge) 拒绝，
+ *   部分出界的合法放置（左缘可见）不受影响。
  * - disabled（修复轮 F3）：提交等待窗口等场景显式锁定——不开始新拖拽、
  *   不重置（零学生事件），画面只读；由页面在提交边界控制。
  *
@@ -409,6 +415,20 @@ function TimelinePlanBoardScope({
     []
   );
 
+  /**
+   * R2a：命中判定消费板面的**实际 DOM 尺寸**（getBoundingClientRect），
+   * 不依赖静态 geometry 常量——真实布局中板的渲染宽度随容器伸缩
+   * （宽板 > 逻辑宽 / 窄板 < 逻辑宽），静态判定会误拒板内点或误收板外点。
+   * jsdom 默认 rect 全 0，回退逻辑几何（测试可用实例级 rect 覆盖驱动）。
+   */
+  const getBoardBounds = useCallback(() => {
+    const rect = boardRef.current?.getBoundingClientRect();
+    return {
+      width: rect && rect.width > 0 ? rect.width : geometry.boardWidth,
+      height: rect && rect.height > 0 ? rect.height : geometry.boardHeight,
+    };
+  }, [geometry.boardHeight, geometry.boardWidth]);
+
   const handlePointerUp = useCallback(
     (event: React.PointerEvent) => {
       const active = activeDragRef.current;
@@ -426,14 +446,13 @@ function TimelinePlanBoardScope({
 
       const point = toBoardPoint(event.clientX, event.clientY);
 
-      // F2：板边界（二维）先行——指针越出板面（左右或上下）一律
-      // outside_target(zone_outside_board)，先于任何区域命中判断，
-      // 防止"y 命中轨道带但 x 已越界"产生画面外不可见放置。
+      // F2/R2a：板边界（二维）先行且以实际渲染尺寸为准——指针越出
+      // 板面（左右或上下）一律 outside_target(zone_outside_board)，
+      // 先于任何区域命中判断，防止"y 命中轨道带但 x 已越界"产生
+      // 画面外不可见放置（宽板误拒/窄板误收均消除）。
+      const bounds = getBoardBounds();
       const insideBoard =
-        point.x >= 0 &&
-        point.x <= geometry.boardWidth &&
-        point.y >= 0 &&
-        point.y <= geometry.boardHeight;
+        point.x >= 0 && point.x <= bounds.width && point.y >= 0 && point.y <= bounds.height;
       if (!insideBoard) {
         traceLogger?.dragEnd({
           dragId: active.dragId,
@@ -455,6 +474,23 @@ function TimelinePlanBoardScope({
           0,
           Math.round((blockLeft - TIMELINE_X_ORIGIN) / TIMELINE_PX_PER_MINUTE)
         );
+        // R2b：吸附后位置校验——块左缘必须小于板宽（至少部分可见）。
+        // 指针在板内但抓取偏移极小时，吸附取整可能把整块推到右缘之外
+        // （overflow:hidden 裁掉、画面不可见却进答案）；部分出界的合法
+        // 放置（左缘可见）不拒绝。
+        const blockLeftAfterSnap =
+          TIMELINE_X_ORIGIN + startMinute * TIMELINE_PX_PER_MINUTE;
+        if (blockLeftAfterSnap >= bounds.width) {
+          traceLogger?.dragEnd({
+            dragId: active.dragId,
+            itemId: active.itemId,
+            outcome: 'outside_target',
+            dropZoneId: 'zone_track_beyond_edge',
+            valueBefore: active.valueBefore,
+            metadata: { source_instance_id: instanceId },
+          });
+          return;
+        }
         let nextPlacements: TimelinePlacement[];
         if (active.source === 'placed' && active.placementId) {
           nextPlacements = placementsRef.current.map(placement =>
@@ -529,16 +565,7 @@ function TimelinePlanBoardScope({
         metadata: { source_instance_id: instanceId },
       });
     },
-    [
-      geometry.boardHeight,
-      geometry.boardWidth,
-      hitPalette,
-      hitTrack,
-      instanceId,
-      publishSnapshot,
-      toBoardPoint,
-      traceLogger,
-    ]
+    [getBoardBounds, hitPalette, hitTrack, instanceId, publishSnapshot, toBoardPoint, traceLogger]
   );
 
   const handlePointerCancel = useCallback(
