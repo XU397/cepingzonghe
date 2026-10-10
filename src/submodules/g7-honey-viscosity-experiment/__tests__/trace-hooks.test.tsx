@@ -1,7 +1,23 @@
 import React from 'react';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { validateTraceMark } from '@shared/services/submission/trace';
+import { createTaskTraceValidator } from '@shared/assembly/runtime/createTaskTraceValidator';
+import type {
+  TaskFieldRegistry,
+  TaskContentRegistry,
+} from '@shared/assembly/export/taskRegistry';
+import fieldRegistryJson from '../generated/field-registry.json';
+import contentRegistryJson from '../generated/content-registry.json';
+import runtimeArtifacts from '../generated/task-contract-artifacts.json';
+
+// HCI-CP-06：蜂蜜运行时校验器=任务自身 registry（generated/ 同源导出）。
+// 事件携带 g7-honey registry 字面量（useHoneyTraceLogger 注入），旧
+// banana 绑定 validateTraceMark 会因字面量不符拒绝——语义等价更新。
+const honeyTaskTraceValidator = createTaskTraceValidator({
+  fieldRegistry: fieldRegistryJson as unknown as TaskFieldRegistry,
+  contentRegistry: contentRegistryJson as unknown as TaskContentRegistry,
+  schemaVersionLiteral: runtimeArtifacts.schemaVersionLiteral,
+});
 import {
   G7HoneyViscosityProvider,
   useG7HoneyViscosityContext,
@@ -80,7 +96,7 @@ describe('g7 honey trace hooks', () => {
       target_id: 'page',
       target_type: 'page',
     });
-    expect(() => validateTraceMark(buildTraceMark([startPage]))).not.toThrow();
+    expect(() => honeyTaskTraceValidator(buildTraceMark([startPage]))).not.toThrow();
   });
 
   it('emits START_PAGE only once when equivalent metadata and flow context get new identities', async () => {

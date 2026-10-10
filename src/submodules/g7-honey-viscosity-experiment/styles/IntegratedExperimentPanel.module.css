@@ -668,3 +668,33 @@
     gap: 8px;
   }
 }
+
+/* HCI-CP-06 迁移：共享实验流程下的落球呈现（原 rAF 动画改 CSS 动画，
+   duration=该量筒实际下落时间；时间值在最长下落时间后一起显示） */
+.ballFalling {
+  top: 1%;
+  animation-name: honeyBallFall;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes honeyBallFall {
+  from {
+    top: 1%;
+  }
+  to {
+    top: 91%;
+  }
+}
+
+/* 运行后的时间值：初始不可见，最长下落时间后一起显示（原 hasCompleted 语义） */
+.timeValueReveal {
+  visibility: hidden;
+  animation: honeyTimeReveal 0s linear var(--honey-reveal-delay, 0ms) forwards;
+}
+
+@keyframes honeyTimeReveal {
+  to {
+    visibility: visible;
+  }
+}

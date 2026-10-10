@@ -640,6 +640,8 @@ function G7HoneyViscosityFrame(
             targetId: 'page',
             targetType: 'page',
             metadata: {
+              // 任务级校验器（合同 actor_convention）：START_PAGE 为系统事件
+              actor: 'system',
               flow_context: traceFlowContext,
             },
             emit: false,

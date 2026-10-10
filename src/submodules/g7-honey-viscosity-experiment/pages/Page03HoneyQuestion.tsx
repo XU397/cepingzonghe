@@ -6,11 +6,18 @@ import { useTracePageStart } from '../trace/useTracePageStart';
 // DialogueChat is a shared JS component without TS type declarations.
 // @ts-ignore -- no type declarations for shared DialogueChat jsx
 import DialogueChat from '@components/DialogueChat';
+import {
+  DeclarativeSlot,
+  HoneyAssemblyProvider,
+  useHoneyDeclarationInstance,
+} from '../declarative/HoneyAssemblyPage';
 
-// honey page_02 (B1_TEXT_SINGLE). Layout mirrors legacy Page03_Question: splitLayout with
-// leftPanel (DialogueChat animated conversation between 小明 and 爸爸) + rightPanel (task
-// description + textarea for the student's research question). validatePage requires the
-// answer (Q1_科学问题) non-empty (hasTextAnswer).
+/**
+ * HCI-CP-06 迁移：科学问题（Q1）文本位由声明组装渲染共享文本组件
+ * （DeclarativeTextInput，fieldId=input_question_1，多行 4 行、无字数
+ * 上限=蜂蜜原规则）；对话动画为蜂蜜专有部件（DialogueChat），保留
+ * 原实现。题干正文与声明 questionText 同源（单一来源）。
+ */
 const dialogueMessages = [
   { role: 'ming', text: '爸爸，今天倒蜂蜜时，我发现蜂蜜没有之前那么黏稠了。' },
   { role: 'dad', text: '我看看，好像是变稀了。' },
@@ -27,70 +34,83 @@ const dialogueMessages = [
 ];
 
 const Page03HoneyQuestion: React.FC = () => {
-  const { getPagePrefix, collectAnswer, answers } = useG7HoneyViscosityContext();
-  useTracePageStart({
+  const { getPagePrefix, collectAnswer, answers, validationError, setValidationError } =
+    useG7HoneyViscosityContext();
+  const pageNumber = getPagePrefix().replace(/^P/, '').replace(/_$/, '');
+  const traceLogger = useTracePageStart({
     pageId: 'honey_question' as PageId,
-    pageNumber: getPagePrefix().replace(/^P/, '').replace(/_$/, ''),
+    pageNumber,
     flowContext: undefined,
     metadata: {
       initial_state: {},
     },
   });
-
-  const currentValue = (answers.Q1_科学问题 as string) || '';
-
-  const handleChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
-    collectAnswer({ targetElement: 'Q1_科学问题', value: event.target.value });
-  };
+  const questionInstance = useHoneyDeclarationInstance(
+    'page_02_question_generation',
+    'inst_input_question_1'
+  );
 
   return (
-    <div className={styles.pageContainer}>
-      <div className={styles.contentWrapper}>
-        <div className={styles.splitLayout}>
-          {/* 左侧：对话动画区域 */}
-          <div className={styles.leftPanel}>
-            <DialogueChat
-              messages={dialogueMessages}
-              title="爸爸"
-              autoPlay
-              initialDelay={800}
-              headerStyle={{ background: '#3b82f6' }}
-              style={{
-                width: '100%',
-                height: '100%',
-                borderRadius: '30px',
-              }}
-            />
-          </div>
+    <HoneyAssemblyProvider
+      standardPageId="page_02_question_generation"
+      pageNumber={pageNumber}
+      traceLogger={traceLogger}
+      answers={answers}
+      onCollectAnswer={(answerKey, value) => {
+        collectAnswer({ targetElement: answerKey, value });
+        // 与迁移前一致：有效作答变化时清除阻塞提示
+        if (validationError) {
+          setValidationError('');
+        }
+      }}
+    >
+      <div className={styles.pageContainer}>
+        <div className={styles.contentWrapper}>
+          <div className={styles.splitLayout}>
+            {/* 左侧：对话动画区域 */}
+            <div className={styles.leftPanel}>
+              <DialogueChat
+                messages={dialogueMessages}
+                title="爸爸"
+                autoPlay
+                initialDelay={800}
+                headerStyle={{ background: '#3b82f6' }}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  borderRadius: '30px',
+                }}
+              />
+            </div>
 
-          {/* 右侧：任务描述和输入框 */}
-          <div className={styles.rightPanel}>
-            <div className={styles.contentCard}>
-              <div className={styles.pageTitle}>
-                <h2>蜂蜜的奥秘</h2>
-              </div>
+            {/* 右侧：任务描述和输入框 */}
+            <div className={styles.rightPanel}>
+              <div className={styles.contentCard}>
+                <div className={styles.pageTitle}>
+                  <h2>蜂蜜的奥秘</h2>
+                </div>
 
-              <div className={styles.questionSection}>
-                <p className={styles.taskDescription}>
-                  根据左侧对话，请写出接下来小明要探究的科学问题？
-                </p>
-              </div>
+                <div className={styles.questionSection}>
+                  <p className={styles.taskDescription}>
+                    {questionInstance?.questionText || '根据左侧对话，请写出接下来小明要探究的科学问题？'}
+                  </p>
+                </div>
 
-              <div className={styles.textAreaWrapper}>
-                <textarea
-                  value={currentValue}
-                  onChange={handleChange}
-                  placeholder="请在此处输入你的回答..."
-                  className={styles.textArea}
-                  rows={4}
-                  data-testid="honey-question-input"
-                />
+                <div className={styles.textAreaWrapper}>
+                  <DeclarativeSlot
+                    standardPageId="page_02_question_generation"
+                    instanceId="inst_input_question_1"
+                  />
+                </div>
+                {validationError && (
+                  <div style={{ color: '#d32f2f' }}>{validationError}</div>
+                )}
               </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </HoneyAssemblyProvider>
   );
 };
 

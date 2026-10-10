@@ -135,16 +135,11 @@ const HoneyViscosityModelResult: React.FC<{
         {beakers.map(beaker => (
           <div
             key={beaker.waterContent}
-            className={panelStyles.timeValue}
+            className={animating ? panelStyles.timeValueReveal : panelStyles.timeValue}
             data-testid={`honey-beaker-time-${beaker.waterContent}`}
             style={
               animating
-                ? {
-                    animationName: panelStyles.honeyTimeReveal,
-                    animationDuration: '0s',
-                    animationDelay: `${revealDelayMs}ms`,
-                    animationFillMode: 'forwards',
-                  }
+                ? ({ '--honey-reveal-delay': `${revealDelayMs}ms` } as React.CSSProperties)
                 : undefined
             }
           >

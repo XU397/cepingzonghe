@@ -83,7 +83,9 @@ export function useTracePageStart({
     emittedStartKeyRef.current = startKey;
     const startedAt = new Date();
     setPageStartTime(startedAt);
-    traceLogger.startPage(metadataRef.current);
+    // HCI-CP-06：START_PAGE 为系统呈现事件（合同 actor_convention
+    // system_required_events）；任务级校验器强制 actor=system
+    traceLogger.startPage({ actor: 'system', ...metadataRef.current });
     startInitial(startedAt);
   }, [setPageStartTime, startInitial, startKey, traceLogger]);
 
