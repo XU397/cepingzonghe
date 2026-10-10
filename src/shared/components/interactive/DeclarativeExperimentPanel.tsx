@@ -64,6 +64,26 @@ export default function DeclarativeExperimentPanel({
 
   const runIdentityRef = useRef<{ expRunId: string; runSeq: number } | null>(null);
 
+  /**
+   * 跨页/跨模型作用域隔离（F2）：页面+实例+模型身份变化时，采集器由
+   * useMemo 依赖重建；参数/运行状态作用域在渲染期同步重建（React 官方
+   * "props 变化时调整 state" 模式）——页面 A 的参数/运行历史不泄入
+   * 页面 B，B 的 previous/lastRun/run_seq 从零开始。作用域切换本身
+   * 不是学生操作，不产生 RESET_EXP。
+   */
+  const scopeKey = `${pageDeclaration.pageId}::${instanceId}::${experiment.modelId}@${experiment.modelVersion}`;
+  const scopeKeyRef = useRef(scopeKey);
+  if (scopeKeyRef.current !== scopeKey) {
+    scopeKeyRef.current = scopeKey;
+    paramValuesRef.current = initialParamValues;
+    runsRef.current = [];
+    resetCountRef.current = 0;
+    runIdentityRef.current = null;
+    setParamValues(initialParamValues);
+    setRuns([]);
+    setResetCount(0);
+  }
+
   const collector = useMemo(() => {
     if (!traceLogger) {
       return null;
@@ -154,6 +174,26 @@ export default function DeclarativeExperimentPanel({
     publishSnapshot(initialParamValues, [], resetCountRef.current);
   }, [collector, initialParamValues, publishSnapshot]);
 
+  /**
+   * 区间步进（F1）：目标值基于 ref 当前值计算并钳制（同一 React 批内
+   * 连续步进、或与重置同批时不读旧渲染闭包值），仍经 handleSetParam
+   * 统一走"同值跳过 + 采集 + 快照发布"路径。
+   */
+  const adjustRangeParam = useCallback(
+    (param: ExperimentParamDefinition, direction: -1 | 1) => {
+      if (param.domain.kind !== 'range') {
+        return;
+      }
+      const current = Number(paramValuesRef.current[param.paramName]);
+      const target =
+        direction < 0
+          ? Math.max(param.domain.min, current - param.domain.step)
+          : Math.min(param.domain.max, current + param.domain.step);
+      handleSetParam(param, target);
+    },
+    [handleSetParam]
+  );
+
   const current = runs.length > 0 ? runs[runs.length - 1] : null;
   const previous = runs.length > 1 ? runs[runs.length - 2] : null;
 
@@ -192,15 +232,7 @@ export default function DeclarativeExperimentPanel({
                   type="button"
                   aria-label={`减少${param.label}`}
                   disabled={Number(paramValues[param.paramName]) <= param.domain.min}
-                  onClick={() =>
-                    handleSetParam(
-                      param,
-                      Math.max(
-                        param.domain.min,
-                        Number(paramValues[param.paramName]) - param.domain.step
-                      )
-                    )
-                  }
+                  onClick={() => adjustRangeParam(param, -1)}
                 >
                   −
                 </button>
@@ -212,15 +244,7 @@ export default function DeclarativeExperimentPanel({
                   type="button"
                   aria-label={`增加${param.label}`}
                   disabled={Number(paramValues[param.paramName]) >= param.domain.max}
-                  onClick={() =>
-                    handleSetParam(
-                      param,
-                      Math.min(
-                        param.domain.max,
-                        Number(paramValues[param.paramName]) + param.domain.step
-                      )
-                    )
-                  }
+                  onClick={() => adjustRangeParam(param, 1)}
                 >
                   +
                 </button>

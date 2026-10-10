@@ -150,12 +150,14 @@ const buildRampModel = (): ExperimentModel => ({
 const Harness = ({
   traceLogger,
   children,
+  page,
 }: {
   traceLogger: TraceLoggerStub | null;
   children: React.ReactNode;
+  page?: PageDeclaration;
 }) => (
   <AssemblyPageProvider
-    pageDeclaration={pageDeclaration}
+    pageDeclaration={page || pageDeclaration}
     pageNumber="1.01"
     traceLogger={traceLogger as unknown as never}
   >
@@ -389,6 +391,96 @@ describe('DeclarativeExperimentPanel (HCI-CP-02 shared experiment flow)', () => 
         op => op.value.metadata.source_instance_id === 'inst_exp_ramp'
       )
     ).toHaveLength(rampSetCountBefore);
+  });
+
+  it('applies consecutive range steps from the live value inside one React batch (F1)', () => {
+    render(
+      <Harness traceLogger={buildTraceLoggerStub()}>
+        <DeclarativeExperimentPanel instance={kettleInstance} experiment={buildKettleModel()} />
+      </Harness>
+    );
+
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: /增加水量/ }));
+      fireEvent.click(screen.getByRole('button', { name: /增加水量/ }));
+      fireEvent.click(screen.getByRole('button', { name: /开始实验/ }));
+    });
+
+    const sets = experimentEvents('SET_EXP_PARAM').filter(op => op.value.param_name === 'volume');
+    expect(sets.map(op => [op.value.value_before, op.value.value_after])).toEqual([
+      [400, 600],
+      [600, 800],
+    ]);
+    const execute = experimentEvents('EXECUTE_EXP')[0];
+    expect(execute.value.metadata.param_snapshot).toEqual({ power: '800', volume: 800 });
+  });
+
+  it('steps from the reset value when reset and increase share one batch (F1)', () => {
+    render(
+      <Harness traceLogger={buildTraceLoggerStub()}>
+        <DeclarativeExperimentPanel instance={kettleInstance} experiment={buildKettleModel()} />
+      </Harness>
+    );
+
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: /增加水量/ }));
+    });
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: /重置/ }));
+      fireEvent.click(screen.getByRole('button', { name: /增加水量/ }));
+      fireEvent.click(screen.getByRole('button', { name: /开始实验/ }));
+    });
+
+    const sets = experimentEvents('SET_EXP_PARAM').filter(op => op.value.param_name === 'volume');
+    expect(sets.map(op => [op.value.value_before, op.value.value_after])).toEqual([
+      [400, 600],
+      [400, 600],
+    ]);
+    const execute = experimentEvents('EXECUTE_EXP')[0];
+    expect(execute.value.metadata.param_snapshot).toEqual({ power: '800', volume: 600 });
+  });
+
+  it('does not leak param/run history across pages for the same instance id (F2)', () => {
+    const logger = buildTraceLoggerStub();
+    const pageB: PageDeclaration = {
+      ...pageDeclaration,
+      pageId: 'experiment_panel_test_page_b',
+    };
+    const { rerender } = render(
+      <Harness traceLogger={logger}>
+        <DeclarativeExperimentPanel instance={kettleInstance} experiment={buildKettleModel()} />
+      </Harness>
+    );
+
+    // 页面 A：改参数并运行，留下历史
+    fireEvent.click(screen.getByRole('button', { name: /1500W 高档/ }));
+    fireEvent.click(screen.getByRole('button', { name: /开始实验/ }));
+    expect(screen.getByTestId('kettle-current').textContent).toBe('第1次 90s');
+
+    // 同一实例组件换页（复用组件实例，不 remount）
+    rerender(
+      <Harness traceLogger={logger} page={pageB}>
+        <DeclarativeExperimentPanel instance={kettleInstance} experiment={buildKettleModel()} />
+      </Harness>
+    );
+
+    // 页面 B：状态作用域重建——参数回到初始、运行历史清空、previous 为空
+    expect(screen.getByTestId('kettle-current').textContent).toBe('尚未运行');
+    expect(screen.getByTestId('kettle-previous').textContent).toBe('无对比');
+    expect(
+      (screen.getByRole('button', { name: /800W 低档/ }) as HTMLButtonElement).getAttribute(
+        'aria-pressed'
+      )
+    ).toBe('true');
+    // 作用域切换不是学生操作：不产生 RESET_EXP
+    expect(experimentEvents('RESET_EXP')).toHaveLength(0);
+
+    // 页面 B 的运行从 run_seq=1 重新计数，参数快照来自初始值
+    fireEvent.click(screen.getByRole('button', { name: /开始实验/ }));
+    const executes = experimentEvents('EXECUTE_EXP');
+    expect(executes.map(op => op.value.metadata.run_seq)).toEqual([1, 1]);
+    expect(executes[1].value.metadata.param_snapshot).toEqual({ power: '800', volume: 400 });
+    expect(screen.getByTestId('kettle-previous').textContent).toBe('无对比');
   });
 
   it('records the full evidence chain when interactions arrive inside one React batch (fixture regression)', () => {
