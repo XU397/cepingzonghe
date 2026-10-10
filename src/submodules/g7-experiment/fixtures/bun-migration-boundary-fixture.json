@@ -1,0 +1,200 @@
+{
+  "fixture_id": "bun-migration-boundary-fixture-1",
+  "description": "HCI-CP-07 迁移后 Page_15 边界路径：未作答直接提交（SUBMIT_ATTEMPT blocked，missing_fields=question_1 留痕不发起请求）→ 补实验+作答后成功提交；成功 mark 经蒸馒头任务级校验器（保留 blocked 操作链）",
+  "capture": {
+    "batchCode": "BUN_MIG_BATCH",
+    "examNo": "BUN_MIG_001",
+    "mark": {
+      "pageNumber": "10.10",
+      "pageDesc": "第九题",
+      "operationList": [
+        {
+          "targetElement": "P1.10_page",
+          "eventType": "START_PAGE",
+          "value": {
+            "trace_id": "bun_trace_fixture_001",
+            "page_id": "page_09_experiment_question_1",
+            "page_type": "D2_SIMULATION_QUESTION",
+            "target_id": "page",
+            "target_type": "page",
+            "metadata": {
+              "actor": "system",
+              "initial_state": {},
+              "flow_context": null,
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "g7-experiment-field-registry-1.0.0",
+              "field_registry_hash": "88540ab7d4d02cb15c3cba601e4fc6dbf3252371349c4a55502cf94218f74ca1",
+              "content_registry_version": "g7-experiment-content-registry-1.0.0",
+              "content_registry_hash": "ed78548ab4c071872d205c734075138049745dc5953f26ca907aaff47eab21b3",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 9,
+              "legacy_page_id": "Page_15_Simulation_Question_1"
+            }
+          },
+          "time": "2026-10-11T10:00:00.000+08:00",
+          "pageId": "Page_15_Simulation_Question_1",
+          "code": 1
+        },
+        {
+          "targetElement": "P10.10_next_button",
+          "eventType": "SUBMIT_ATTEMPT",
+          "value": {
+            "trace_id": "bun_trace_fixture_002",
+            "page_id": "page_09_experiment_question_1",
+            "page_type": "D2_SIMULATION_QUESTION",
+            "target_id": "next_button",
+            "target_type": "button",
+            "submit_attempt_id": "bun_submit_fixture_001",
+            "validation_status": "blocked",
+            "metadata": {
+              "missing_fields": [
+                "question_1"
+              ],
+              "submit_trigger": "next_button",
+              "actor": "student",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "g7-experiment-field-registry-1.0.0",
+              "field_registry_hash": "88540ab7d4d02cb15c3cba601e4fc6dbf3252371349c4a55502cf94218f74ca1",
+              "content_registry_version": "g7-experiment-content-registry-1.0.0",
+              "content_registry_hash": "ed78548ab4c071872d205c734075138049745dc5953f26ca907aaff47eab21b3",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 9,
+              "legacy_page_id": "Page_15_Simulation_Question_1"
+            }
+          },
+          "time": "2026-10-11T10:00:01.000+08:00",
+          "pageId": "Page_15_Simulation_Question_1",
+          "code": 2
+        },
+        {
+          "targetElement": "P1.10_execute_exp",
+          "eventType": "EXECUTE_EXP",
+          "value": {
+            "trace_id": "bun_trace_fixture_003",
+            "page_id": "page_09_experiment_question_1",
+            "page_type": "D2_SIMULATION_QUESTION",
+            "target_id": "execute_exp",
+            "target_type": "experiment",
+            "exp_run_id": "bun_fermentation_q1_exp_run_1",
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "bun_fermentation_q1",
+              "param_snapshot": {
+                "发酵时长": 1
+              },
+              "result_snapshot": {
+                "fermentation_time": 1,
+                "temperatures": [
+                  20,
+                  25,
+                  30,
+                  35,
+                  40
+                ],
+                "volumes": {
+                  "20": 70,
+                  "25": 70,
+                  "30": 70,
+                  "35": 70,
+                  "40": 70
+                }
+              },
+              "click_debounce_applied": false,
+              "run_seq": 1,
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "g7-experiment-field-registry-1.0.0",
+              "field_registry_hash": "88540ab7d4d02cb15c3cba601e4fc6dbf3252371349c4a55502cf94218f74ca1",
+              "content_registry_version": "g7-experiment-content-registry-1.0.0",
+              "content_registry_hash": "ed78548ab4c071872d205c734075138049745dc5953f26ca907aaff47eab21b3",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 9,
+              "legacy_page_id": "Page_15_Simulation_Question_1"
+            }
+          },
+          "time": "2026-10-11T10:00:02.000+08:00",
+          "pageId": "Page_15_Simulation_Question_1",
+          "code": 3
+        },
+        {
+          "targetElement": "P1.10_question_1",
+          "eventType": "SELECT_ANSWER",
+          "value": {
+            "trace_id": "bun_trace_fixture_004",
+            "page_id": "page_09_experiment_question_1",
+            "page_type": "D2_SIMULATION_QUESTION",
+            "target_id": "question_1",
+            "target_type": "radio",
+            "question_id": "question_1",
+            "option_id": "option_25",
+            "value_before": null,
+            "value_after": "option_25",
+            "metadata": {
+              "option_text": "25°C",
+              "actor": "student",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "g7-experiment-field-registry-1.0.0",
+              "field_registry_hash": "88540ab7d4d02cb15c3cba601e4fc6dbf3252371349c4a55502cf94218f74ca1",
+              "content_registry_version": "g7-experiment-content-registry-1.0.0",
+              "content_registry_hash": "ed78548ab4c071872d205c734075138049745dc5953f26ca907aaff47eab21b3",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 9,
+              "legacy_page_id": "Page_15_Simulation_Question_1"
+            }
+          },
+          "time": "2026-10-11T10:00:03.000+08:00",
+          "pageId": "Page_15_Simulation_Question_1",
+          "code": 4
+        },
+        {
+          "targetElement": "P10.10_next_button",
+          "eventType": "SUBMIT_ATTEMPT",
+          "value": {
+            "trace_id": "bun_trace_fixture_006",
+            "page_id": "page_09_experiment_question_1",
+            "page_type": "D2_SIMULATION_QUESTION",
+            "target_id": "next_button",
+            "target_type": "button",
+            "submit_attempt_id": "bun_submit_fixture_002",
+            "validation_status": "success",
+            "metadata": {
+              "missing_fields": [],
+              "submit_trigger": "next_button",
+              "actor": "student",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "g7-experiment-field-registry-1.0.0",
+              "field_registry_hash": "88540ab7d4d02cb15c3cba601e4fc6dbf3252371349c4a55502cf94218f74ca1",
+              "content_registry_version": "g7-experiment-content-registry-1.0.0",
+              "content_registry_hash": "ed78548ab4c071872d205c734075138049745dc5953f26ca907aaff47eab21b3",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 9,
+              "legacy_page_id": "Page_15_Simulation_Question_1"
+            }
+          },
+          "time": "2026-10-11T10:00:05.000+08:00",
+          "pageId": "Page_15_Simulation_Question_1",
+          "code": 5
+        }
+      ],
+      "answerList": [
+        {
+          "code": 20,
+          "targetElement": "问题1：发酵3小时后体积最大对应的温度",
+          "value": "25°C"
+        },
+        {
+          "code": 21,
+          "targetElement": "问题1：提交时的发酵时长选择",
+          "value": "1小时"
+        }
+      ],
+      "beginTime": "<MASKED_REAL_CLOCK>",
+      "endTime": "<MASKED_REAL_CLOCK>",
+      "imgList": []
+    }
+  }
+}
