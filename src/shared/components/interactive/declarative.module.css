@@ -102,3 +102,21 @@
   outline: 2px solid #0f766e;
   outline-offset: 1px;
 }
+
+.experimentControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.experimentParam {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.paramLabel {
+  font-weight: 600;
+  color: #0f172a;
+}
