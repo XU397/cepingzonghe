@@ -555,6 +555,80 @@ describe('DeclarativeConditionFilter (hci.filter.condition, HCI-CP-04)', () => {
     expect(starOf('train_d175')).toHaveAttribute('aria-pressed', 'false');
     expect(starOf('train_d175')).toBeDisabled();
   });
+
+  it('F1 single mode: selecting another item replaces and repeated clicks keep the selection (g4 Page11 semantics)', () => {
+    renderMechanism(
+      <DeclarativeConditionFilter
+        instance={buildFilterInstance({ filter: { ...filterConfig, selectionMode: 'single' } })}
+      />
+    );
+
+    // 首次点亮：SELECT_ANSWER value_before=null
+    act(() => {
+      fireEvent.click(starOf('train_d175'));
+    });
+    let selects = operations.filter(op => op.eventType === 'SELECT_ANSWER');
+    expect(operations.filter(op => op.eventType === 'CHECKBOX_TOGGLE')).toHaveLength(0);
+    expect(selects).toHaveLength(1);
+    expect(selects[0].value).toMatchObject({
+      question_id: 'field_filter',
+      option_id: 'train_d175',
+      value_before: null,
+      value_after: 'train_d175',
+    });
+    expect(selects[0].value.metadata).toMatchObject({
+      actor: 'student',
+      source_instance_id: 'inst_filter',
+    });
+    expect(values.inst_filter).toEqual({ selectedItemIds: ['train_d175'] });
+
+    // 改选另一条目：替换（value_before=train_d175 → value_after=train_c751）
+    act(() => {
+      fireEvent.click(starOf('train_c751'));
+    });
+    selects = operations.filter(op => op.eventType === 'SELECT_ANSWER');
+    expect(selects).toHaveLength(2);
+    expect(selects[1].value).toMatchObject({
+      option_id: 'train_c751',
+      value_before: 'train_d175',
+      value_after: 'train_c751',
+    });
+    // 旧缺陷形态（多选退化）：两项同时选中并可提交数组两项——单选必须至多一项
+    expect(values.inst_filter).toEqual({ selectedItemIds: ['train_c751'] });
+    expect(starOf('train_d175')).toHaveAttribute('aria-pressed', 'false');
+    expect(starOf('train_c751')).toHaveAttribute('aria-pressed', 'true');
+
+    // 重复点击当前条目：保持选中（value_before=value_after，如实记录）
+    act(() => {
+      fireEvent.click(starOf('train_c751'));
+    });
+    selects = operations.filter(op => op.eventType === 'SELECT_ANSWER');
+    expect(selects).toHaveLength(3);
+    expect(selects[2].value).toMatchObject({
+      option_id: 'train_c751',
+      value_before: 'train_c751',
+      value_after: 'train_c751',
+    });
+    // 旧缺陷形态：多选 toggle 重复点击会清空——单选保持
+    expect(values.inst_filter).toEqual({ selectedItemIds: ['train_c751'] });
+    expect(starOf('train_c751')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('F1 single mode: clicks are locked while disabled', () => {
+    renderMechanism(
+      <DeclarativeConditionFilter
+        instance={buildFilterInstance({ filter: { ...filterConfig, selectionMode: 'single' } })}
+        disabled
+      />
+    );
+
+    act(() => {
+      fireEvent.click(starOf('train_d175'));
+    });
+
+    expect(operations).toHaveLength(0);
+    expect(values.inst_filter).toEqual({ selectedItemIds: [] });
+  });
 });
 
 describe('DeclarativePricingKeyboard (hci.pricing.keyboard, HCI-CP-04)', () => {
@@ -707,7 +781,138 @@ describe('DeclarativePricingKeyboard (hci.pricing.keyboard, HCI-CP-04)', () => {
     }
   });
 
-  it('skips TEXT_CHANGE while composing in the total input (IME semantics preserved)', () => {
+  it('F2: keys pressed after a submit flush open a new session and the final blur carries the full text', () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      let flush: (() => void) | null = null;
+      render(
+        <AssemblyPageProvider
+          pageDeclaration={buildPage({ pageId: 'mechanism_test_page', pageType: 'HCI_MECHANISM_TEST' })}
+          pageNumber="1.01"
+          traceLogger={buildTraceLoggerStub({ pageId: 'mechanism_test_page', pageType: 'HCI_MECHANISM_TEST' }) as never}
+          onValueChange={(instanceId, value) => {
+            values[instanceId] = value;
+          }}
+        >
+          <FlushBridge onReady={fn => { flush = fn; }} />
+          <DeclarativePricingKeyboard instance={buildPricingInstance()} />
+        </AssemblyPageProvider>
+      );
+
+      // 已有计算 "1" → 提交收尾（如 blocked 提交触发的 flushCollectors）
+      act(() => {
+        fireEvent.click(keyButton('1'));
+      });
+      act(() => {
+        flush!();
+      });
+      // 续写 "2"（flush 闭合会话后继续按键）→ 再次提交收尾
+      act(() => {
+        fireEvent.click(keyButton('2'));
+      });
+      act(() => {
+        flush!();
+      });
+
+      const calcField = pricingCalcFieldId('field_pricing');
+      // 两个会话各自配对：TEXT_FOCUS×2 + TEXT_CHANGE×2 + TEXT_BLUR×2
+      const focusEvents = operations.filter(op => op.eventType === 'TEXT_FOCUS');
+      const changeEvents = operations.filter(op => op.eventType === 'TEXT_CHANGE');
+      const blurEvents = operations.filter(op => op.eventType === 'TEXT_BLUR');
+      expect(focusEvents).toHaveLength(2);
+      expect(changeEvents).toHaveLength(2);
+      expect(blurEvents).toHaveLength(2);
+      // 旧缺陷形态：flush 后续写不再有 TEXT_BLUR——最终全文证据丢失
+      expect(blurEvents.map(op => op.value.field_id)).toEqual([calcField, calcField]);
+      // 第一会话收尾 "1"；第二会话以当前文本 "1" 开启、收尾全文 "12"
+      expect(changeEvents[0].value).toMatchObject({ field_id: calcField, value_before: '' });
+      expect(blurEvents[0].value.value_after).toBe('1');
+      expect(focusEvents[1].value.value_before).toBe('1');
+      expect(changeEvents[1].value).toMatchObject({ field_id: calcField, value_before: '1' });
+      expect(blurEvents[1].value.value_after).toBe('12');
+      expect(values.inst_pricing).toEqual({ calculationProcess: '12', totalPrice: '' });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('F2: repeated flushes are idempotent (no duplicate closure events)', () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      let flush: (() => void) | null = null;
+      render(
+        <AssemblyPageProvider
+          pageDeclaration={buildPage({ pageId: 'mechanism_test_page', pageType: 'HCI_MECHANISM_TEST' })}
+          pageNumber="1.01"
+          traceLogger={buildTraceLoggerStub({ pageId: 'mechanism_test_page', pageType: 'HCI_MECHANISM_TEST' }) as never}
+        >
+          <FlushBridge onReady={fn => { flush = fn; }} />
+          <DeclarativePricingKeyboard instance={buildPricingInstance()} />
+        </AssemblyPageProvider>
+      );
+
+      act(() => {
+        fireEvent.click(keyButton('7'));
+      });
+      act(() => {
+        flush!();
+      });
+      const afterFirstFlush = operations.length;
+      act(() => {
+        flush!();
+        flush!();
+      });
+      // 第二/三次 flush：无会话可闭合、无增量可上报——零新事件
+      expect(operations).toHaveLength(afterFirstFlush);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('F2: total input typed after a flush also closes with a full-text blur', () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      let flush: (() => void) | null = null;
+      render(
+        <AssemblyPageProvider
+          pageDeclaration={buildPage({ pageId: 'mechanism_test_page', pageType: 'HCI_MECHANISM_TEST' })}
+          pageNumber="1.01"
+          traceLogger={buildTraceLoggerStub({ pageId: 'mechanism_test_page', pageType: 'HCI_MECHANISM_TEST' }) as never}
+        >
+          <FlushBridge onReady={fn => { flush = fn; }} />
+          <DeclarativePricingKeyboard instance={buildPricingInstance()} />
+        </AssemblyPageProvider>
+      );
+
+      const input = totalInput();
+      act(() => {
+        fireEvent.focus(input);
+        fireEvent.change(input, { target: { value: '35' } });
+      });
+      act(() => {
+        flush!();
+      });
+      // flush 闭合后未重新聚焦就继续输入（无 focus 事件的输入路径）
+      act(() => {
+        fireEvent.change(input, { target: { value: '352' } });
+      });
+      act(() => {
+        flush!();
+      });
+
+      const totalField = pricingTotalFieldId('field_pricing');
+      const blurEvents = operations.filter(
+        op => op.eventType === 'TEXT_BLUR' && op.value.field_id === totalField
+      );
+      expect(blurEvents).toHaveLength(2);
+      expect(blurEvents[0].value.value_after).toBe('35');
+      expect(blurEvents[1].value.value_after).toBe('352');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('F4: skips TEXT_CHANGE while composing in the total input (native-setter driven IME)', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       renderMechanism(<DeclarativePricingKeyboard instance={buildPricingInstance()} />);
@@ -716,21 +921,42 @@ describe('DeclarativePricingKeyboard (hci.pricing.keyboard, HCI-CP-04)', () => {
       act(() => {
         fireEvent.focus(input);
       });
+
+      // F4：直接赋值 input.value 再派发 input 事件无法驱动 React onChange
+      // （value tracker 已同步）——必须用原生 value setter 绕过 tracker
+      const nativeInputValueSetter = Object.getOwnPropertyDescriptor(
+        window.HTMLInputElement.prototype,
+        'value'
+      )!.set!;
       const composingEvent = new Event('input', { bubbles: true });
       Object.defineProperty(composingEvent, 'isComposing', { value: true });
       act(() => {
-        input.value = '35';
+        nativeInputValueSetter.call(input, '35');
         input.dispatchEvent(composingEvent);
       });
+
+      // composing 中：值与快照更新（IME 中间态进入画面/答案），但不落 TEXT_CHANGE
+      expect(input.value).toBe('35');
+      expect(values.inst_pricing).toEqual({ calculationProcess: '', totalPrice: '35' });
+      expect(operations.filter(op => op.eventType === 'TEXT_CHANGE')).toHaveLength(0);
+
+      // 超 debounce 阈值仍零 TEXT_CHANGE（composition 抑制不依赖时间窗）
+      act(() => {
+        vi.advanceTimersByTime(2500);
+      });
+      expect(operations.filter(op => op.eventType === 'TEXT_CHANGE')).toHaveLength(0);
+
+      // composition 结束后的最终值正常收尾（blur 补齐 TEXT_CHANGE + TEXT_BLUR）
       act(() => {
         fireEvent.change(input, { target: { value: '352' } });
         fireEvent.blur(input);
       });
-
-      // composition 期间的中间态不落 TEXT_CHANGE；composition 结束后的最终值收尾
       const changes = operations.filter(op => op.eventType === 'TEXT_CHANGE');
+      const blurs = operations.filter(op => op.eventType === 'TEXT_BLUR');
       expect(changes).toHaveLength(1);
       expect(changes[0].value.metadata).toMatchObject({ flush_reason: 'blur' });
+      expect(blurs).toHaveLength(1);
+      expect(blurs[0].value.value_after).toBe('352');
       expect(values.inst_pricing).toEqual({ calculationProcess: '', totalPrice: '352' });
     } finally {
       vi.useRealTimers();

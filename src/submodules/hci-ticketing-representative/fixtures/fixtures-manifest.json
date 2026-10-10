@@ -1,7 +1,7 @@
 {
   "module_id": "hci-ticketing-representative",
-  "declaration_version": "1.0.0",
-  "bundle_hash": "3b8bd5fa5f89fcc584fe401d461738071e7614538e35b2dd7cd3b0ccd5422a17",
+  "declaration_version": "1.1.0",
+  "bundle_hash": "35e59be6c82ba302aa9478bfa0c6026d8a68f03f82d528d7a2ee1f1f6815a756",
   "contract": {
     "file": "hci_common_l2_contract.v1.1.0.json",
     "sha256": "e70b13bb7bb49ca7ebba6ad537b141f76118eb2619c85a6b3aa7b78d15b5ff75"
@@ -13,7 +13,7 @@
   "fixtures": [
     {
       "file": "ticketing-page-operation-fixture.json",
-      "sha256": "12c4fc4761a1205feebca0314777bd5943f94d8973203b8ae4b5cbd48c3e19f9",
+      "sha256": "d07ac13ca588e08bcc88eaca4b59813ec9c8688ce05b3ea3e768e43fce960345",
       "component_test_source": [
         "src/submodules/hci-ticketing-representative/__tests__/operationFixtures.test.tsx",
         "src/shared/components/interactive/__tests__/declarativeTicketingMechanisms.test.tsx",
@@ -22,7 +22,7 @@
     },
     {
       "file": "ticketing-page-boundary-fixture.json",
-      "sha256": "e37f6d2d5a0b4b53e7873a6a2f9416e5884b7ff39ade5d58f21498e401eab092",
+      "sha256": "4b0273b23b1b36348c451503c74bbde83276a770f52a12f0cd75a80231b65a24",
       "component_test_source": [
         "src/submodules/hci-ticketing-representative/__tests__/operationFixtures.test.tsx",
         "src/submodules/hci-ticketing-representative/__tests__/ticketingRepresentativePage.test.tsx"

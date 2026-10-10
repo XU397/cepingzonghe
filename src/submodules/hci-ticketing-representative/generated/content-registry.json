@@ -1,9 +1,9 @@
 {
   "registry_type": "content_registry",
-  "registry_version": "hci-ticketing-representative-content-registry-1.0.0",
+  "registry_version": "hci-ticketing-representative-content-registry-1.1.0",
   "task_family": "hci-ticketing-representative",
   "module_id": "hci-ticketing-representative",
-  "declaration_version": "1.0.0",
+  "declaration_version": "1.1.0",
   "source": {
     "repo": "cp",
     "path": "src/submodules/hci-ticketing-representative/declaration.ts"
@@ -22,5 +22,5 @@
       }
     }
   },
-  "registry_hash": "c97e870c4ee42c79e4219293e0c57c2d41aabd8d47258ac0da304ef824f33565"
+  "registry_hash": "48c28689e6c9f219a6b9be257ea20d2c9075700bacd9536bbfa021c19f2f1347"
 }

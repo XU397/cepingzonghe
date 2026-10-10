@@ -162,25 +162,32 @@ describe('ticketing representative page integration (HCI-CP-04 S3)', () => {
 
     const operationList = mark.operationList as Array<Record<string, any>>;
     // 路线选择改选链（含重复点击路线 1：value_before=value_after）
+    // F1：推荐车次为单选（g4 Page11 语义）→ 也走 SELECT_ANSWER
     const selects = operationList.filter(op => op.eventType === 'SELECT_ANSWER');
-    expect(selects.map(op => op.value.option_id)).toEqual(['route_3', 'route_1']);
+    expect(selects.map(op => op.value.option_id)).toEqual([
+      'route_3',
+      'route_1',
+      'train_d175',
+    ]);
     expect(selects[1].value).toMatchObject({ value_before: 'route_3', value_after: 'route_1' });
-    selects.forEach(op => {
+    selects.slice(0, 2).forEach(op => {
       expect(op.value.metadata).toMatchObject({
         actor: 'student',
         source_instance_id: 'inst_route_map',
       });
     });
-    // 筛选勾选/取消（两实例互不串用）
+    expect(selects[2].value.metadata).toMatchObject({
+      actor: 'student',
+      source_instance_id: 'inst_filter_final',
+    });
+    // 筛选勾选/取消（多选实例 inst_filter_all；推荐车次实例已改为单选 SELECT_ANSWER）
     const toggles = operationList.filter(op => op.eventType === 'CHECKBOX_TOGGLE');
     expect(toggles.map(op => [op.value.option_id, op.value.metadata.checked])).toEqual([
       ['train_d175', true],
       ['train_c751', true],
       ['train_c751', false],
       ['train_d163', true],
-      ['train_d175', true],
     ]);
-    expect(toggles[4].value.metadata.source_instance_id).toBe('inst_filter_final');
     // 里程/计价/总价文本事件（派生字段，blur/提交收尾可见）
     const textChanges = operationList.filter(op => op.eventType === 'TEXT_CHANGE');
     expect(textChanges.map(op => op.value.field_id).sort()).toEqual([
@@ -368,7 +375,171 @@ describe('ticketing representative page integration (HCI-CP-04 S3)', () => {
     const toggles = (mark.operationList as Array<Record<string, any>>).filter(
       op => op.eventType === 'CHECKBOX_TOGGLE'
     );
-    expect(toggles).toHaveLength(5);
+    expect(toggles).toHaveLength(4);
+  });
+
+  it('F1 page-level: final recommendation filter replaces and keeps selection on repeat clicks (single mode)', async () => {
+    const captured: CapturedSubmission = { mark: {} };
+    const { submitImpl } = renderCapturePage(captured);
+
+    performValidJourney();
+    // 推荐车次：改选 C751（替换 D175），再重复点击 C751（保持选中）
+    act(() => {
+      fireEvent.click(starIn('inst_filter_final', 'train_c751'));
+      fireEvent.click(starIn('inst_filter_final', 'train_c751'));
+    });
+    // 画面一致（提交前）：D175 未点亮、C751 点亮（旧缺陷：两项同时选中）
+    expect(starIn('inst_filter_final', 'train_d175')).toHaveAttribute('aria-pressed', 'false');
+    expect(starIn('inst_filter_final', 'train_c751')).toHaveAttribute('aria-pressed', 'true');
+
+    await clickNext();
+    await waitFor(() => expect(submitImpl).toHaveBeenCalledTimes(1));
+
+    const mark = captured.mark;
+    expect(() => buildValidator()(mark)).not.toThrow();
+    // 单选事件链：D175（旅程内）→ C751（替换）→ C751（重复点击保持）
+    const finalSelects = (mark.operationList as Array<Record<string, any>>).filter(
+      op =>
+        op.eventType === 'SELECT_ANSWER' &&
+        op.value.metadata.source_instance_id === 'inst_filter_final'
+    );
+    expect(finalSelects.map(op => op.value.option_id)).toEqual([
+      'train_d175',
+      'train_c751',
+      'train_c751',
+    ]);
+    expect(finalSelects[1].value).toMatchObject({
+      value_before: 'train_d175',
+      value_after: 'train_c751',
+    });
+    expect(finalSelects[2].value).toMatchObject({
+      value_before: 'train_c751',
+      value_after: 'train_c751',
+    });
+    // 最终答案：推荐车次数组至多一项（旧缺陷：两项同时选中）
+    const answerList = mark.answerList as Array<{ targetElement: string; value: string }>;
+    const finalAnswer = JSON.parse(
+      answerList.find(a => a.targetElement.includes('推荐一个合适的车次'))!.value
+    );
+    expect(finalAnswer).toEqual({ selectedItemIds: ['train_c751'] });
+  });
+
+  it('F2 page-level: keys pressed after a blocked submit still close with a full-text blur', async () => {
+    const captured: CapturedSubmission = { mark: {} };
+    const { submitImpl } = renderCapturePage(captured);
+
+    // 只有计算 "1"：提交被阻断（blocked flush 收尾 "1"）
+    act(() => {
+      fireEvent.click(keyIn('inst_pricing', '1'));
+    });
+    await clickNext();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(submitImpl).not.toHaveBeenCalled();
+
+    // 续写 "2" 并补齐其余必答，再次提交
+    performValidJourney();
+    act(() => {
+      fireEvent.click(keyIn('inst_pricing', '2'));
+    });
+    await clickNext();
+    await waitFor(() => expect(submitImpl).toHaveBeenCalledTimes(1));
+
+    const mark = captured.mark;
+    expect(() => buildValidator()(mark)).not.toThrow();
+    const calcBlurs = (mark.operationList as Array<Record<string, any>>).filter(
+      op => op.eventType === 'TEXT_BLUR' && op.value.field_id === 'field_pricing__calc_process'
+    );
+    // 旧缺陷形态：blocked flush 后续写不再有 TEXT_BLUR → 最终全文证据丢失。
+    // 原键盘追加语义：续写叠加在已有文本上（"1" + performValidJourney 的
+    // "148×2+56\n" + 续写 "2"）
+    expect(calcBlurs.length).toBeGreaterThanOrEqual(2);
+    expect(calcBlurs[calcBlurs.length - 1].value.value_after).toBe('1148×2+56\n2');
+    const pricingAnswer = JSON.parse(
+      (mark.answerList as Array<{ targetElement: string; value: string }>).find(a =>
+        a.targetElement.includes('计算过程')
+      )!.value
+    );
+    expect(pricingAnswer.calculationProcess).toBe('1148×2+56\n2');
+  });
+
+  it('F2 page-level: keys pressed after a failed submission still close with a full-text blur', async () => {
+    const captured: CapturedSubmission[] = [];
+    let call = 0;
+    const submitImpl = vi.fn(async (payload: { mark: unknown }) => {
+      call += 1;
+      captured.push(payload.mark as Record<string, any>);
+      if (call <= 3) {
+        throw new Error('提交失败');
+      }
+      return { code: 200, msg: 'ok' };
+    });
+    const clock = createSteppingClock();
+    const ids = createDeterministicIdFactories();
+    render(
+      <HCITicketingRepresentativePage
+        userContext={{ batchCode: 'HCI_TK_BATCH', examNo: 'HCI_TK_005' }}
+        submitImpl={submitImpl as never}
+        traceClock={clock}
+        traceIdFactory={ids.traceIdFactory}
+        submitAttemptIdFactory={ids.submitAttemptIdFactory}
+      />
+    );
+
+    performValidJourney();
+    await clickNext();
+    // 走完三次失败尝试（RETRY_DELAYS）
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(8000);
+    });
+    await waitFor(() => expect(submitImpl).toHaveBeenCalledTimes(3));
+    // 失败解锁后续写 "9" 再提交（成功）
+    act(() => {
+      fireEvent.click(keyIn('inst_pricing', '9'));
+    });
+    await clickNext();
+    await waitFor(() =>
+      expect(screen.getByTestId('hci-ticketing-representative-completion')).toBeInTheDocument()
+    );
+
+    const finalMark = captured[captured.length - 1];
+    expect(() => buildValidator()(finalMark)).not.toThrow();
+    const calcBlurs = (finalMark.operationList as Array<Record<string, any>>).filter(
+      op => op.eventType === 'TEXT_BLUR' && op.value.field_id === 'field_pricing__calc_process'
+    );
+    expect(calcBlurs.length).toBeGreaterThanOrEqual(2);
+    expect(calcBlurs[calcBlurs.length - 1].value.value_after).toBe('148×2+56\n9');
+  });
+
+  it('F5a: total price "12.5" passes the g4 parseInt rule (parsed as 12) and submits', async () => {
+    const captured: CapturedSubmission = { mark: {} };
+    const { submitImpl } = renderCapturePage(captured);
+
+    performValidJourney();
+    // 总价改为 '12.5'：g4 Page11 parseInt('12.5',10)=12 > 0 整数 → 放行
+    const total = totalInputIn('inst_pricing');
+    act(() => {
+      fireEvent.focus(total);
+      fireEvent.change(total, { target: { value: '12.5' } });
+      fireEvent.blur(total);
+    });
+    await clickNext();
+    await waitFor(() => expect(submitImpl).toHaveBeenCalledTimes(1));
+
+    const mark = captured.mark;
+    expect(() => buildValidator()(mark)).not.toThrow();
+    const attempts = (mark.operationList as Array<Record<string, any>>).filter(
+      op => op.eventType === 'SUBMIT_ATTEMPT'
+    );
+    expect(attempts.map(op => op.value.validation_status)).toEqual(['success']);
+    const pricingAnswer = JSON.parse(
+      (mark.answerList as Array<{ targetElement: string; value: string }>).find(a =>
+        a.targetElement.includes('计算过程')
+      )!.value
+    );
+    // 持久化的总票价原样为输入文本 '12.5'（校验按 parseInt 语义放行，不改写值）
+    expect(pricingAnswer.totalPrice).toBe('12.5');
   });
 
   it('keeps the two filter instances isolated on the page', () => {

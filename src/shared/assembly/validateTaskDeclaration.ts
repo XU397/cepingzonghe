@@ -20,14 +20,27 @@ const isFiniteNumber = (value: unknown): value is number =>
  * 实例派生子字段 ID（HCI-CP-04）：route_map 的可编辑里程输入与
  * pricing_input 的计算过程/总价输入会以派生 field 进入任务 registry，
  * 必须与页内其他实例的 fieldId 一起参与唯一性校验。
+ *
+ * F3 防御：畸形配置（routes 缺失/非数组/含 null 元素）不得在此抛
+ * TypeError——只对通过基本形态检查的路线派生，结构错误交由
+ * collectInstanceErrors 的结构校验以 {ok:false, errors} 报告。
  */
 const derivedSubFieldIds = (
   instance: InstanceDeclaration,
   kind: string | undefined
 ): string[] => {
   if (kind === 'route_map' && instance.routeMap) {
+    if (!Array.isArray(instance.routeMap.routes)) {
+      return [];
+    }
     return instance.routeMap.routes
-      .filter(route => route.mileageEditable)
+      .filter(
+        route =>
+          route &&
+          typeof route === 'object' &&
+          route.mileageEditable === true &&
+          isNonEmptyString(route.routeId)
+      )
       .map(route => routeMileageFieldId(instance.fieldId, route.routeId));
   }
   if (kind === 'pricing_input') {
@@ -417,6 +430,15 @@ const collectInstanceErrors = (
           });
         }
       }
+      if (
+        filter.selectionMode !== undefined &&
+        filter.selectionMode !== 'single' &&
+        filter.selectionMode !== 'multiple'
+      ) {
+        errors.push(
+          `page "${page.pageId}" 实例 "${instance.instanceId}" 的 filter.selectionMode 必须是 'single' 或 'multiple'（默认 'multiple'）`
+        );
+      }
     }
   } else if (instance.filter !== undefined) {
     errors.push(
@@ -531,9 +553,11 @@ const collectPageErrors = (
       instanceIds.add(instance.instanceId);
     }
     const componentForInstance = componentById.get(instance.componentId);
+    // F3：先结构校验（collectInstanceErrors 对畸形配置以 errors 报告、不抛异常），
+    // 再做派生子字段的唯一性登记——派生只消费通过基本形态检查的配置。
+    collectInstanceErrors(page, instance, componentById, errors);
     const claimedFieldIds = [
       ...(isNonEmptyString(instance.fieldId) ? [instance.fieldId] : []),
-      // 派生子字段（HCI-CP-04）与实例 fieldId 共享页内命名空间
       ...derivedSubFieldIds(instance, componentForInstance?.componentKind),
     ];
     claimedFieldIds.forEach(fieldId => {
@@ -542,7 +566,6 @@ const collectPageErrors = (
       }
       fieldIds.add(fieldId);
     });
-    collectInstanceErrors(page, instance, componentById, errors);
   });
   collectRelationTargetErrors(page, errors);
 

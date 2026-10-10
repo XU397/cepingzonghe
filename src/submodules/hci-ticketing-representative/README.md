@@ -22,8 +22,8 @@
 | 机制 | 组件 | 事件族 | 快照 |
 |---|---|---|---|
 | 地图路线 | `hci.map.route@1.0.0` | SELECT_ANSWER（改选链）+ TEXT_*（派生里程字段 `<fieldId>__mileage_<routeId>`） | `{selectedRouteId, mileages}` |
-| 条件筛选 | `hci.filter.condition@1.0.0` | CHECKBOX_TOGGLE（整组前后快照，option=条目 ID） | `{selectedItemIds}` |
-| 计价键盘 | `hci.pricing.keyboard@1.0.0` | TEXT_*（派生字段 `<fieldId>__calc_process` / `<fieldId>__total_price`；键盘无 composition，总价输入保留 IME 语义） | `{calculationProcess, totalPrice}` |
+| 条件筛选 | `hci.filter.condition@1.1.0` | multiple（默认）：CHECKBOX_TOGGLE（整组前后快照）；single（本页推荐车次实例，g4 Page11 语义）：SELECT_ANSWER（替换/重复点击保持） | `{selectedItemIds}`（single 至多一项） |
+| 计价键盘 | `hci.pricing.keyboard@1.0.0` | TEXT_*（派生字段 `<fieldId>__calc_process` / `<fieldId>__total_price`；键盘无 composition，总价输入保留 IME 语义；flush 后续写以新会话收尾全文） | `{calculationProcess, totalPrice}` |
 
 零新事件族：三个机制全部消费合同既有事件（SELECT_ANSWER/CHECKBOX_TOGGLE/
 TEXT_*），新增 metadata 键（source_instance_id/item_label/checked）在 v1.1.0

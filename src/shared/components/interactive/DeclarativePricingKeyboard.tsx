@@ -155,11 +155,28 @@ function PricingKeyboardScope({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /** 提交收尾/卸载：未闭合的键盘会话与总价输入补齐收尾 */
+  /**
+   * 键盘会话是否已开始（首次按键等价 focus，后续按键沿用同一会话）。
+   * F2 修复轮：提交收尾（flush）后必须重置——flush 已把 collector 的聚焦
+   * 会话闭合（TEXT_CHANGE/TEXT_BLUR 收尾），此后学生继续按键/输入时以
+   * **当前文本开启新会话**（onFocus 以当前值为基线，只记录新增量），
+   * 否则续写永远不会再有 TEXT_BLUR，最终全文证据丢失。
+   */
+  const calcSessionStartedRef = useRef(false);
+  const totalSessionStartedRef = useRef(false);
+
+  /**
+   * 提交收尾/卸载：未闭合的键盘会话与总价输入补齐收尾。
+   * F2：flush 后同步重置两个会话标志——续写以当前文本开启新会话，
+   * 最终提交的 TEXT_BLUR 携带全文（最终值证据完整）；重复 flush 幂等
+   * （collector 内部 lastLoggedValue 相同则跳过，会话已闭合则不再发 blur）。
+   */
   useEffect(() => {
     const flushPricing = () => {
       calcCollectorRef.current?.flush('submit');
       totalCollectorRef.current?.flush('submit');
+      calcSessionStartedRef.current = false;
+      totalSessionStartedRef.current = false;
     };
     const unregister = registerFlush(flushPricing);
     return () => {
@@ -170,9 +187,6 @@ function PricingKeyboardScope({
       totalCollectorRef.current = null;
     };
   }, [registerFlush]);
-
-  /** 键盘会话是否已开始（首次按键等价 focus，后续按键沿用同一会话） */
-  const calcSessionStartedRef = useRef(false);
 
   /** 计算过程文本变更进入采集器（合并粒度；只能由键盘驱动） */
   const handleCalcCollected = useCallback(
@@ -212,7 +226,12 @@ function PricingKeyboardScope({
     if (disabled) {
       return;
     }
-    getTotalCollector()?.onFocus(totalRef.current);
+    // F2：会话标志门控——活动会话中的重复 focus 不重置采集基线（防吞增量）；
+    // flush 闭合后的重新聚焦开启新会话
+    if (!totalSessionStartedRef.current) {
+      totalSessionStartedRef.current = true;
+      getTotalCollector()?.onFocus(totalRef.current);
+    }
   }, [disabled, getTotalCollector]);
 
   const handleTotalChange = useCallback(
@@ -221,10 +240,19 @@ function PricingKeyboardScope({
         return;
       }
       const nextValue = event.target.value;
-      getTotalCollector()?.onChange(nextValue, {
-        isComposing: Boolean((event.nativeEvent as InputEvent).isComposing),
-        metadata: { source_instance_id: instanceId },
-      });
+      const collector = getTotalCollector();
+      if (collector) {
+        // F2：flush 闭合后未重新聚焦就继续输入（无 focus 事件的输入路径）——
+        // 以当前文本开启新会话，保证最终 TEXT_BLUR 全文收尾
+        if (!totalSessionStartedRef.current) {
+          totalSessionStartedRef.current = true;
+          collector.onFocus(totalRef.current);
+        }
+        collector.onChange(nextValue, {
+          isComposing: Boolean((event.nativeEvent as InputEvent).isComposing),
+          metadata: { source_instance_id: instanceId },
+        });
+      }
       totalRef.current = nextValue;
       setTotalPrice(nextValue);
       publishSnapshot(calcRef.current, nextValue);
@@ -236,9 +264,13 @@ function PricingKeyboardScope({
     if (disabled) {
       return;
     }
-    getTotalCollector()?.onBlur(totalRef.current, {
-      source_instance_id: instanceId,
-    });
+    // F2：仅活动会话的 blur 闭合会话（无会话的孤立 blur 不产生事件）
+    if (totalSessionStartedRef.current) {
+      totalSessionStartedRef.current = false;
+      getTotalCollector()?.onBlur(totalRef.current, {
+        source_instance_id: instanceId,
+      });
+    }
   }, [disabled, getTotalCollector, instanceId]);
 
   const calcLines = useMemo(

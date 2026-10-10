@@ -6,19 +6,27 @@ import styles from './declarative.module.css';
 /**
  * 声明式条件筛选（hci.filter.condition，HCI-CP-04）。
  *
- * 机制语义沿用 g4 火车购票 Page10/TicketFilterTable：
+ * 机制语义沿用 g4 火车购票：
  * - 筛选条件（filter.conditions）与候选条目（filter.items，含各列展示值）
  *   均为任务材料，组件只展示；是否符合条件由学生判断——筛选判断本身是
  *   被测行为，组件不做匹配计算；
- * - 学生通过点亮/取消条目前的星标标记筛选结果（可多选）。
+ * - selectionMode='multiple'（默认，g4 Page10 语义）：点亮/取消星标标记
+ *   筛选结果（可多选）；点亮与取消均记 CHECKBOX_TOGGLE（整组前后快照）；
+ * - selectionMode='single'（F1 修复轮，g4 Page11 推荐车次语义）：单值选择——
+ *   点亮另一条目**替换**当前选择（SELECT_ANSWER，value_before=先前条目），
+ *   重复点击当前条目**保持选中**（如实记录 value_before=value_after）；
+ *   单选无取消路径（与 g4 Page11 一致）。
  *
- * 采集（hci-common-l2-contract v1.1.0，零新事件族）：CHECKBOX_TOGGLE
- * （question_id=fieldId，option_id=itemId；value_before/value_after 为整组
- * 已选条目 ID 快照）——点亮与取消均保留前后快照，取消不解释为主动放弃。
+ * 采集（hci-common-l2-contract v1.1.0，零新事件族）：
+ * - multiple：CHECKBOX_TOGGLE（question_id=fieldId，option_id=itemId；
+ *   value_before/value_after 为整组已选条目 ID 快照）——点亮与取消均保留
+ *   前后快照，取消不解释为主动放弃；
+ * - single：SELECT_ANSWER（question_id=fieldId，option_id=itemId；
+ *   value_before=先前选中条目 ID 或 null，value_after=新条目 ID）。
  *
  * 单一状态源（AC03）：已选条目以 ref 为源（批处理安全），state 仅渲染
  * 镜像；每次变更把 { selectedItemIds } 发布到 AssemblyPageProvider——
- * 最终结构化答案与画面来自同一快照。
+ * 最终结构化答案与画面来自同一快照（单选模式下数组至多一项）。
  *
  * disabled（提交锁定，CP-03 F3 模式）：禁用期间点亮/取消只读、零学生事件。
  */
@@ -81,6 +89,24 @@ function ConditionFilterScope({
       }
       const item = itemById.get(itemId);
       const prev = [...selectedRef.current];
+
+      if (filter.selectionMode === 'single') {
+        // F1（g4 Page11 推荐车次语义）：选另一条目替换；重复点击当前条目
+        // 保持选中（如实记录 value_before=value_after）；单选无取消路径。
+        traceLogger?.selectAnswer({
+          questionId: instance.fieldId,
+          optionId: itemId,
+          optionText: item?.displayName ?? itemId,
+          valueBefore: prev[0] ?? null,
+          targetId: `${instanceId}_${itemId}`,
+          metadata: { actor: 'student', source_instance_id: instanceId },
+        });
+        selectedRef.current = [itemId];
+        setSelectedItemIds([itemId]);
+        publishSnapshot([itemId]);
+        return;
+      }
+
       const willBeChecked = !prev.includes(itemId);
       const next = willBeChecked ? [...prev, itemId] : prev.filter(id => id !== itemId);
 
@@ -108,7 +134,15 @@ function ConditionFilterScope({
       setSelectedItemIds(next);
       publishSnapshot(next);
     },
-    [disabled, instance.fieldId, instanceId, itemById, publishSnapshot, traceLogger]
+    [
+      disabled,
+      filter.selectionMode,
+      instance.fieldId,
+      instanceId,
+      itemById,
+      publishSnapshot,
+      traceLogger,
+    ]
   );
 
   return (
@@ -156,7 +190,12 @@ function ConditionFilterScope({
                       onClick={() => handleToggle(item.itemId)}
                       aria-pressed={isSelected}
                       aria-label={
-                        isSelected ? `取消选择条目 ${item.itemId}` : `选择条目 ${item.itemId}`
+                        filter.selectionMode === 'single'
+                          ? // 单选：点击已选条目保持选中（无取消路径）
+                            `选择条目 ${item.itemId}`
+                          : isSelected
+                            ? `取消选择条目 ${item.itemId}`
+                            : `选择条目 ${item.itemId}`
                       }
                       data-filter-item={item.itemId}
                       disabled={disabled}

@@ -6,13 +6,13 @@
     "regeneratedByCommand": "npm run export:hci-contract-package"
   },
   "moduleId": "hci-ticketing-representative",
-  "declarationVersion": "1.0.0",
+  "declarationVersion": "1.1.0",
   "schemaVersionLiteral": "hci-common-l2-contract-1.1.0",
-  "fieldRegistryVersion": "hci-ticketing-representative-field-registry-1.0.0",
-  "fieldRegistryHash": "656014d34a8ecb94d49c350361b132e7994d11e98688d03b23460f029c036eb3",
-  "contentRegistryVersion": "hci-ticketing-representative-content-registry-1.0.0",
-  "contentRegistryHash": "c97e870c4ee42c79e4219293e0c57c2d41aabd8d47258ac0da304ef824f33565",
-  "bundleHash": "3b8bd5fa5f89fcc584fe401d461738071e7614538e35b2dd7cd3b0ccd5422a17",
+  "fieldRegistryVersion": "hci-ticketing-representative-field-registry-1.1.0",
+  "fieldRegistryHash": "560dbb62b45030242ec135c94fd1e745cc284c4f4b76bfa699790827c3cf97e8",
+  "contentRegistryVersion": "hci-ticketing-representative-content-registry-1.1.0",
+  "contentRegistryHash": "48c28689e6c9f219a6b9be257ea20d2c9075700bacd9536bbfa021c19f2f1347",
+  "bundleHash": "35e59be6c82ba302aa9478bfa0c6026d8a68f03f82d528d7a2ee1f1f6815a756",
   "contractCopies": {
     "hci_common_l2_contract.v1.1.0.json": "e70b13bb7bb49ca7ebba6ad537b141f76118eb2619c85a6b3aa7b78d15b5ff75"
   },

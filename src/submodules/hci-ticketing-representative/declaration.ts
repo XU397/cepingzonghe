@@ -20,7 +20,7 @@ import type { TaskDeclaration } from '../../shared/assembly/types.ts';
 export const HCI_TICKETING_REPRESENTATIVE_TASK: TaskDeclaration = {
   moduleId: 'hci-ticketing-representative',
   moduleName: 'HCI 火车购票代表页',
-  declarationVersion: '1.0.0',
+  declarationVersion: '1.1.0',
   taskFamily: 'hci-ticketing-representative',
   pages: [
     {
@@ -227,6 +227,9 @@ export const HCI_TICKETING_REPRESENTATIVE_TASK: TaskDeclaration = {
               },
             ],
             conditions: ['以下为符合小明和妈妈要求的列车信息'],
+            // F1 修复轮：g4 Page11 推荐车次为单值语义（recommendedTrain）——
+            // 选另一车次替换、重复点击当前车次保持选中、无取消路径
+            selectionMode: 'single',
           },
         },
         {

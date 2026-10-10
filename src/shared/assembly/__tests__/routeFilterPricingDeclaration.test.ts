@@ -417,6 +417,51 @@ describe('route_map / condition_filter / pricing_input declaration validation (H
       );
     });
 
+    it('F1: validates the selectionMode enum and exports it as selection_mode in the manifest', () => {
+      const invalid = validateTaskDeclaration(
+        buildTask({
+          instances: validInstances.map(instance =>
+            instance.instanceId === 'inst_filter'
+              ? { ...instance, filter: { ...filterConfig, selectionMode: 'multi' as never } }
+              : instance
+          ),
+        }),
+        fixtureComponents
+      );
+      expect(invalid.ok).toBe(false);
+      expect(
+        invalid.errors.some(e => e.includes("filter.selectionMode 必须是 'single' 或 'multiple'"))
+      ).toBe(true);
+
+      const contractText = JSON.stringify({
+        contract_id: 'hci-common-l2-contract',
+        contract_version: '1.1.0',
+      });
+      const build = buildContractPackage({
+        task: buildTask({
+          instances: validInstances.map(instance =>
+            instance.instanceId === 'inst_filter'
+              ? { ...instance, filter: { ...filterConfig, selectionMode: 'single' } }
+              : instance
+          ),
+        }),
+        components: fixtureComponents,
+        pageNumberBindings: [
+          { pageId: 'cp04_decl_page', subPageNum: 1, stepIndex: 0, pageNumber: '1.01' },
+        ],
+        contractFileContents: { 'hci_common_l2_contract.v1.1.0.json': contractText },
+        digest,
+        generatorVersion: '1.0.0',
+      });
+      const manifest = build.files['task-manifest.json'] as {
+        pages: Array<{ instances: Array<Record<string, unknown>> }>;
+      };
+      const filterEntry = manifest.pages[0].instances.find(
+        entry => entry.instance_id === 'inst_filter'
+      );
+      expect((filterEntry!.filter as { selection_mode?: string }).selection_mode).toBe('single');
+    });
+
     it('forbids filter on non condition_filter components', () => {
       const result = validateTaskDeclaration(
         buildTask({
@@ -499,6 +544,37 @@ describe('route_map / condition_filter / pricing_input declaration validation (H
       );
       expect(result.ok).toBe(false);
       expect(result.errors.some(e => e.includes('field_route__mileage_route_1'))).toBe(true);
+    });
+
+    it('F3: reports malformed routeMap configs as structured errors instead of throwing', () => {
+      const malformedConfigs: unknown[] = [
+        // routes 整体缺失
+        { stations: routeMapConfig.stations },
+        // routes 非数组
+        { stations: routeMapConfig.stations, routes: { route_1: {} } },
+        // routes 含 null / 空元素
+        { stations: routeMapConfig.stations, routes: [null, {}] },
+      ];
+      malformedConfigs.forEach(malformed => {
+        const task = buildTask({
+          instances: validInstances.map(instance =>
+            instance.instanceId === 'inst_route'
+              ? { ...instance, routeMap: malformed }
+              : instance
+          ),
+        });
+        // 旧缺陷形态：derivedSubFieldIds 先于结构校验消费 .filter/.mileageEditable，
+        // routes 缺失/{}/[null] 直接 TypeError；修复后必须返回结构化 {ok:false, errors}
+        let result: ReturnType<typeof validateTaskDeclaration> | null = null;
+        expect(() => {
+          result = validateTaskDeclaration(task, fixtureComponents);
+        }).not.toThrow();
+        expect(result!.ok).toBe(false);
+        expect(result!.errors.length).toBeGreaterThan(0);
+        expect(
+          result!.errors.some(e => e.includes('routeMap.routes') || e.includes('routeId'))
+        ).toBe(true);
+      });
     });
   });
 

@@ -1,9 +1,9 @@
 {
   "registry_type": "field_registry",
-  "registry_version": "hci-ticketing-representative-field-registry-1.0.0",
+  "registry_version": "hci-ticketing-representative-field-registry-1.1.0",
   "task_family": "hci-ticketing-representative",
   "module_id": "hci-ticketing-representative",
-  "declaration_version": "1.0.0",
+  "declaration_version": "1.1.0",
   "source": {
     "repo": "cp",
     "path": "src/submodules/hci-ticketing-representative/declaration.ts"
@@ -76,7 +76,7 @@
           "required": true,
           "instance_id": "inst_filter_all",
           "component_id": "hci.filter.condition",
-          "component_version": "1.0.0",
+          "component_version": "1.1.0",
           "question_text": "请从列车表中选出符合小明和妈妈要求的车次（可多选）",
           "options": {
             "train_c769": {
@@ -106,7 +106,7 @@
           "required": true,
           "instance_id": "inst_filter_final",
           "component_id": "hci.filter.condition",
-          "component_version": "1.0.0",
+          "component_version": "1.1.0",
           "question_text": "请为小明推荐一个合适的车次（点亮车次前的星标）",
           "options": {
             "train_d175": {
@@ -144,5 +144,5 @@
       }
     }
   },
-  "registry_hash": "656014d34a8ecb94d49c350361b132e7994d11e98688d03b23460f029c036eb3"
+  "registry_hash": "560dbb62b45030242ec135c94fd1e745cc284c4f4b76bfa699790827c3cf97e8"
 }

@@ -110,6 +110,7 @@ interface TaskManifestInstanceEntry {
     columns: Array<Record<string, unknown>>;
     items: Array<Record<string, unknown>>;
     conditions?: string[];
+    selection_mode?: 'single' | 'multiple';
   };
   pricing?: {
     layout?: string[][];
@@ -435,6 +436,9 @@ export function buildContractPackage(
                   items: instance.filter.items.map(item => ({ ...item })),
                   ...(instance.filter.conditions
                     ? { conditions: [...instance.filter.conditions] }
+                    : {}),
+                  ...(instance.filter.selectionMode
+                    ? { selection_mode: instance.filter.selectionMode }
                     : {}),
                 },
               }

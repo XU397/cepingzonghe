@@ -370,28 +370,34 @@ describe('committed fixtures: rule-test ready validation (HCI-CP-04 AC05)', () =
     expect(operationList.filter(op => op.eventType === 'START_PAGE')).toHaveLength(1);
     expect(operationList.filter(op => op.eventType === 'CONTENT_EXPOSE')).toHaveLength(1);
 
-    // 路线改选链（route_2 → route_5 → route_1，重复查看如实记录）
+    // 路线改选链（route_2 → route_5 → route_1；F1 后推荐车次单选也走 SELECT_ANSWER）
     const selects = operationList.filter(op => op.eventType === 'SELECT_ANSWER');
-    expect(selects.map(op => op.value.option_id)).toEqual(['route_2', 'route_5', 'route_1']);
+    expect(selects.map(op => op.value.option_id)).toEqual([
+      'route_2',
+      'route_5',
+      'route_1',
+      'train_d175',
+    ]);
     expect(selects[2].value).toMatchObject({ value_before: 'route_5', value_after: 'route_1' });
-    selects.forEach(op => {
+    selects.slice(0, 2).forEach(op => {
       expect(op.value.metadata).toMatchObject({
         actor: 'student',
         source_instance_id: 'inst_route_map',
       });
     });
+    expect(selects[3].value.metadata).toMatchObject({
+      actor: 'student',
+      source_instance_id: 'inst_filter_final',
+    });
 
-    // 筛选勾选/取消与实例归属（两实例不串用）
+    // 筛选勾选/取消与实例归属（多选实例；推荐车次实例为单选 SELECT_ANSWER）
     const toggles = operationList.filter(op => op.eventType === 'CHECKBOX_TOGGLE');
     expect(toggles.map(op => [op.value.option_id, op.value.metadata.checked])).toEqual([
       ['train_d175', true],
       ['train_c751', true],
       ['train_c751', false],
       ['train_d163', true],
-      ['train_d175', true],
     ]);
-    expect(toggles[4].value.metadata.source_instance_id).toBe('inst_filter_final');
-    expect(toggles[4].value.value_after).toEqual(['train_d175']);
 
     // 文本链：合并粒度采集（合同语义：合并窗口内的中间值不逐字上报）——
     // 里程 79→7.9 修正落在同一合并窗口，上报为一条 '' → '7.9'；
@@ -457,8 +463,9 @@ describe('committed fixtures: rule-test ready validation (HCI-CP-04 AC05)', () =
       'field_route_map',
     ]);
     // blocked 之后的有效操作全部保留在同一提交记录中
-    expect(operationList.filter(op => op.eventType === 'SELECT_ANSWER')).toHaveLength(2);
-    expect(operationList.filter(op => op.eventType === 'CHECKBOX_TOGGLE')).toHaveLength(2);
+    // F1：路线改选×2 + 推荐车次单选×1 = SELECT_ANSWER×3；筛选多选×1
+    expect(operationList.filter(op => op.eventType === 'SELECT_ANSWER')).toHaveLength(3);
+    expect(operationList.filter(op => op.eventType === 'CHECKBOX_TOGGLE')).toHaveLength(1);
     const answerList = mark.answerList as Array<{ targetElement: string; value: string }>;
     expect(answerList).toHaveLength(4);
   });

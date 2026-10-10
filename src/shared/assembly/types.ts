@@ -201,12 +201,18 @@ export interface ConditionFilterItemDeclaration {
 /**
  * 条件筛选配置（HCI-CP-04）：condition_filter 组件必填，其他组件禁止携带。
  * conditions 为任务提供的筛选条件材料（组件只展示，不解释、不计算匹配）。
+ * selectionMode 选择模式（F1 修复轮）：
+ * - 'multiple'（默认）：多选，g4 Page10 车票筛选语义（点亮/取消，CHECKBOX_TOGGLE）；
+ * - 'single'：单选，g4 Page11 推荐车次语义（选另一条目替换、重复点击当前
+ *   条目保持选中，SELECT_ANSWER）；单选无取消路径（与 g4 Page11 一致）。
  */
 export interface ConditionFilterDeclaration {
   columns: ConditionFilterColumnDeclaration[];
   items: ConditionFilterItemDeclaration[];
   /** 筛选条件材料（可选；每条为非空字符串） */
   conditions?: string[];
+  /** 选择模式（可选，默认 'multiple'） */
+  selectionMode?: 'single' | 'multiple';
 }
 
 /**

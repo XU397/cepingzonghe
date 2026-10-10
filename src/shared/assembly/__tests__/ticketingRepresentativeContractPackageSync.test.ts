@@ -272,11 +272,13 @@ describe('hci ticketing representative contract package sync (declaration = arti
       routeMap.routes.filter(route => route.mileageEditable).map(route => route.routeId)
     ).toEqual(['route_1', 'route_5']);
 
-    // AC01：车次筛选材料随包发布（5 车次 + 2 车次与条件材料）
+    // AC01：车次筛选材料随包发布（5 车次 + 2 车次与条件材料）；
+    // F1：推荐车次实例携带 selection_mode=single（g4 Page11 单选语义）
     const filterAll = instances.find(instance => instance.instance_id === 'inst_filter_all');
     const filterAllConfig = filterAll!.filter as {
       items: Array<{ itemId: string }>;
       conditions: string[];
+      selection_mode?: string;
     };
     expect(filterAllConfig.items.map(item => item.itemId)).toEqual([
       'train_c769',
@@ -286,10 +288,12 @@ describe('hci ticketing representative contract package sync (declaration = arti
       'train_d163',
     ]);
     expect(filterAllConfig.conditions).toHaveLength(4);
+    expect(filterAllConfig.selection_mode).toBeUndefined();
     const filterFinal = instances.find(instance => instance.instance_id === 'inst_filter_final');
-    expect(
-      ((filterFinal!.filter as { items: Array<{ itemId: string }> }).items).map(item => item.itemId)
-    ).toEqual(['train_d175', 'train_c751']);
+    expect(filterFinal!.filter).toMatchObject({
+      selection_mode: 'single',
+      items: [{ itemId: 'train_d175' }, { itemId: 'train_c751' }],
+    });
 
     // 计价配置随包发布（默认布局声明）
     const pricingInstance = instances.find(instance => instance.instance_id === 'inst_pricing');

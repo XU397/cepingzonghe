@@ -245,17 +245,24 @@ export const BUILTIN_COMPONENT_DECLARATIONS: ComponentDeclaration[] = [
   {
     componentId: 'hci.filter.condition',
     componentKind: 'condition_filter',
-    version: '1.0.0',
+    version: '1.1.0',
     displayName: '条件筛选',
     description:
-      '呈现任务提供的筛选条件材料与候选条目表格（车次/条件均为任务材料）：学生通过点亮/取消条目标记自己判断的筛选结果。本组件不计算哪些条目符合条件——筛选判断本身是被测行为，只采集选择过程。',
-    configKeys: ['filter.columns', 'filter.items', 'filter.conditions', 'questionText', 'required'],
+      '呈现任务提供的筛选条件材料与候选条目表格（车次/条件均为任务材料）：学生通过点亮/取消条目标记筛选结果。本组件不计算哪些条目符合条件——筛选判断本身是被测行为，只采集选择过程。选择模式由任务配置：multiple（默认，g4 Page10 车票筛选语义，可多选、可取消）或 single（g4 Page11 推荐车次语义，选另一条目替换、重复点击当前条目保持选中、无取消路径）。',
+    configKeys: [
+      'filter.columns',
+      'filter.items',
+      'filter.conditions',
+      'filter.selectionMode',
+      'questionText',
+      'required',
+    ],
     valueStructure:
-      '值为该实例的结构化快照 { selectedItemIds }（按点亮顺序的条目稳定 ID 数组）；最终 answerList 与画面来自同一快照。',
+      '值为该实例的结构化快照 { selectedItemIds }（按点亮顺序的条目稳定 ID 数组；single 模式下数组至多一项）；最终 answerList 与画面来自同一快照。',
     events: [
       {
         eventType: 'CHECKBOX_TOGGLE',
-        whenToEmit: '学生点亮或取消任一候选条目时',
+        whenToEmit: 'selectionMode=multiple（默认）时，学生点亮或取消任一候选条目',
         actor: 'student',
         valueShape: {
           question_id: '字段绑定的题目 ID',
@@ -264,9 +271,21 @@ export const BUILTIN_COMPONENT_DECLARATIONS: ComponentDeclaration[] = [
           value_after: '切换后整组已选条目 ID 快照',
         },
       },
+      {
+        eventType: 'SELECT_ANSWER',
+        whenToEmit:
+          'selectionMode=single 时，学生点击任一候选条目（含改选与重复点击当前条目）',
+        actor: 'student',
+        valueShape: {
+          question_id: '字段绑定的题目 ID',
+          option_id: '条目稳定 ID（来自 filter.items 配置）',
+          value_before: '先前选中条目 ID（首次为 null；重复点击时与 value_after 相同）',
+          value_after: '新选中条目 ID（重复点击当前条目时保持不变）',
+        },
+      },
     ],
     collectionBoundary:
-      '每次点亮/取消记一条 CHECKBOX_TOGGLE；取消也保留整组前后快照，不把取消解释为主动放弃或操作错误；条件材料只是展示文本，不产生事件、不做匹配计算。',
+      'multiple 模式每次点亮/取消记一条 CHECKBOX_TOGGLE（取消也保留整组前后快照，不解释为主动放弃）；single 模式每次点击记一条 SELECT_ANSWER（选另一条目替换、重复点击当前条目保持选中并如实记录 value_before=value_after，无取消路径——沿用 g4 Page11 每次点击都留痕的语义）；条件材料只是展示文本，不产生事件、不做匹配计算。',
   },
   {
     componentId: 'hci.pricing.keyboard',
