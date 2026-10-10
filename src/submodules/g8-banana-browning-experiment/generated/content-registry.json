@@ -1,0 +1,205 @@
+{
+  "registry_type": "content_registry",
+  "registry_version": "g8-banana-browning-experiment-content-registry-1.0.0",
+  "task_family": "science_inquiry_13page",
+  "module_id": "g8-banana-browning-experiment",
+  "declaration_version": "1.0.0",
+  "source": {
+    "repo": "cp",
+    "path": "src/submodules/g8-banana-browning-experiment/declaration.ts"
+  },
+  "pages": {
+    "intro_notice": {
+      "content_blocks": {
+        "notice_content": {
+          "instance_id": "inst_notice_content",
+          "title": "8年级香蕉变黑科学探究",
+          "body": "本次任务主题为香蕉变黑，预计用时 40 分钟，请合理安排时间。请按顺序完成所有页面，先认真阅读说明，再进入后续探究内容。不要在准备不足时提前进入下一页，以免影响后续作答与操作记录。如遇到设备或页面异常，请保持当前页面并及时示意老师。",
+          "materials": []
+        }
+      }
+    },
+    "page_01_intro": {
+      "content_blocks": {
+        "intro_content": {
+          "instance_id": "inst_intro_content",
+          "title": "香蕉变黑",
+          "body": "香蕉是世界上产量最多的水果之一，其味道甜美，深受大众喜爱。小明一家也不例外，日常采购清单里总少不了它。但小明发现最近买来的香蕉很快就坏了，这是怎么回事呢？请你和他一起探索吧！",
+          "materials": [
+            "04-1.png",
+            "04-2.png"
+          ]
+        }
+      }
+    },
+    "page_02_question_generation": {
+      "content_blocks": {
+        "chat_dialogue": {
+          "instance_id": "inst_chat_dialogue",
+          "title": "小明和妈妈的对话",
+          "body": "回来啦？手里拿着香蕉，怎么不吃呀？|正准备吃呢，可拿起来一看，香蕉皮上好多黑斑。上次您买回来的那串，放了好几天都没这么快变黑。|我看看…还真是，好几块呢。是不是放太久了？还是被什么东西压到了？|没有啊，买回来就正常放在果盘里，也没磕着碰着。时间也不长，我剥开看了，里面果肉好好的，一点没坏。|果肉没事说明还没坏。不过皮黑得这么快，确实有点奇怪。|对啊，那这次香蕉为什么黑得这么快呢？|这我也不太清楚。要不你去查查资料，做个小实验？弄明白了也跟我说说。",
+          "materials": [
+            "mamaT.png",
+            "xiaomingT.png"
+          ]
+        }
+      }
+    },
+    "page_03_factor_selection": {
+      "content_blocks": {
+        "factor_card_1": {
+          "instance_id": "inst_factor_card_1",
+          "title": "香蕉变色之谜",
+          "body": "香蕉皮和果肉中含有多酚类物质和多酚氧化酶，被碰伤挤压后接触氧气生成黑色素（素材 xjbs01/xjbs02）。",
+          "materials": []
+        },
+        "factor_card_2": {
+          "instance_id": "inst_factor_card_2",
+          "title": "香蕉种植分布图",
+          "body": "香蕉种植分布与产区气候素材（BananaDistributionMap）。",
+          "materials": []
+        },
+        "factor_card_3": {
+          "instance_id": "inst_factor_card_3",
+          "title": "香蕉网店评论区",
+          "body": "用户评价与商家回复：果皮破损后的黑斑是自然现象，果肉完好可食用（素材 xjbs11/xjbs03）。",
+          "materials": []
+        },
+        "factor_card_4": {
+          "instance_id": "inst_factor_card_4",
+          "title": "果店员工宝典",
+          "body": "保鲜膜包裹、保持湿度、温度适宜等保存方法（素材 xjbs04/xjbs05）。",
+          "materials": []
+        },
+        "factor_card_5": {
+          "instance_id": "inst_factor_card_5",
+          "title": "香蕉\"泡药\"真相",
+          "body": "网传浸泡液体实为国家批准的香蕉保鲜剂，低毒易降解（素材 xjbs06）。",
+          "materials": []
+        }
+      }
+    },
+    "page_04_transition": {
+      "content_blocks": {
+        "transition_content": {
+          "instance_id": "inst_transition_content",
+          "title": "对比发现",
+          "body": "香蕉变黑与多种因素有关。通过对比，小明发现自己和妈妈买的香蕉在储存湿度等条件上一致，唯独品种和储存温度不同。据此推测，品种差异和温度不当可能是导致自己买的香蕉更快变黑的原因。接下来，请你通过实验，探究小明的猜想是否正确吧！",
+          "materials": [
+            "04-1.png",
+            "04-2.png"
+          ]
+        }
+      }
+    },
+    "page_05_plan_generation": {
+      "content_blocks": {
+        "plan_generation_instruction": {
+          "instance_id": "inst_plan_instruction",
+          "body": "为验证小明的猜想，首先需要确定如何判断香蕉变黑的程度。通过查阅资料，小明发现可以用香蕉表皮黑变区域面积占总果皮表面积的百分比（简称\"黑变比例\"）来衡量。请你帮小明想一想，有哪些方法可以测量黑变比例。请提出三个可能的想法，简要写在下方方框内。",
+          "materials": []
+        }
+      }
+    },
+    "page_06_method_evaluation": {
+      "content_blocks": {
+        "method_material_1": {
+          "instance_id": "inst_method_material_1",
+          "title": "图像法",
+          "body": "取一根变黑的香蕉，用手机从多个角度拍摄，然后使用相关软件计算照片中黑色像素所占的比例。（素材 xjbs07）",
+          "materials": []
+        },
+        "method_material_2": {
+          "instance_id": "inst_method_material_2",
+          "title": "网格法",
+          "body": "取一根变黑的香蕉，将表皮展开，用透明网格板覆盖在表面，统计变黑的网格数占总网格数的比例。（素材 xjbs08）",
+          "materials": []
+        },
+        "method_material_3": {
+          "instance_id": "inst_method_material_3",
+          "title": "称重法",
+          "body": "取一根变黑的香蕉，用电子秤称出整根香蕉皮的重量，然后沿变黑与未变黑的交界处切割，将黑色部分单独再称重，计算黑色部分重量与总皮重的比例。（素材 xjbs09）",
+          "materials": []
+        }
+      }
+    },
+    "page_07_experiment_intro": {
+      "content_blocks": {
+        "experiment_intro_content": {
+          "instance_id": "inst_experiment_intro_content",
+          "body": "我想利用图像法测量香蕉黑变比例，并探究品种和储存温度对香蕉黑变比例的影响。接下来，让我们一起加入小明的实验，开启科学探索之旅吧！（含香蕉变黑阶段动画，素材 XMQS.png）",
+          "materials": []
+        }
+      }
+    },
+    "page_08_simulation_explore": {
+      "content_blocks": {
+        "experiment_steps_instruction": {
+          "instance_id": "inst_experiment_steps",
+          "title": "模拟实验步骤如下：",
+          "body": "准备产自菲律宾和海南的香蕉各3根，确保成熟度相近、表皮完好，分别放入6个恒温箱中；将恒温箱分为三组，温度分别设为2℃、10℃、18℃，每组各放一根菲律宾香蕉和一根海南香蕉；每隔三天为香蕉拍照，用软件计算并记录香蕉黑变比例。",
+          "materials": []
+        }
+      }
+    },
+    "page_09_experiment_question_1": {
+      "content_blocks": {
+        "question_1_instruction": {
+          "instance_id": "inst_question_1_instruction",
+          "body": "请通过左侧的模拟实验，探索并回答以下3个问题。",
+          "materials": []
+        }
+      }
+    },
+    "page_10_experiment_question_2": {
+      "content_blocks": {
+        "question_2_instruction": {
+          "instance_id": "inst_question_2_instruction",
+          "body": "请通过左侧的模拟实验，探索并回答以下3个问题。",
+          "materials": []
+        }
+      }
+    },
+    "page_11_experiment_question_3": {
+      "content_blocks": {
+        "question_3_instruction": {
+          "instance_id": "inst_question_3_instruction",
+          "body": "请通过左侧的模拟实验，探索并回答以下3个问题。",
+          "materials": []
+        }
+      }
+    },
+    "page_12_solution_selection": {
+      "content_blocks": {
+        "chart_note_12_01": {
+          "instance_id": "inst_chart_evidence_1",
+          "title": "香蕉储存温度、时长与黑变比例关系图",
+          "body": "根据实验结果，小明绘制了香蕉储存温度、时长与黑变比例的关系图（六条系列：2℃/10℃/18℃ × 海南/菲律宾，横轴储存天数 0-15，纵轴黑变比例 0-100%）。查阅资料得知，为保持口感，香蕉黑变比例不宜超过30%。",
+          "materials": []
+        },
+        "solution_selection_instruction": {
+          "instance_id": "inst_solution_selection_instruction",
+          "body": "小明计划为家庭聚会储备香蕉，需至少储存12天。请将所有符合条件的香蕉品种及对应温度选入右下方表格，并在你认为最合适的方案前点亮★，然后在下方方框内，简要说明理由。",
+          "materials": []
+        },
+        "plan_table": {
+          "instance_id": "inst_plan_table",
+          "title": "方案选择",
+          "body": "动态方案表格：新增方案行、每行选择品种（海南香蕉/菲律宾香蕉）与温度（2℃/10℃/18℃）、点亮★标记最优、可删除行（ADD_ROW/SET_PLAN_PARAM/SELECT_BEST/DELETE_ROW 采集）。",
+          "materials": []
+        }
+      }
+    },
+    "page_13_task_finish": {
+      "content_blocks": {
+        "task_finish_content": {
+          "instance_id": "inst_task_finish_content",
+          "title": "任务完成！",
+          "body": "经过一番探究，终于找到了香蕉快速变黑的\"元凶\"——储存温度过低。不仅如此，你还帮小明解决了为家庭聚会选购香蕉的难题。感谢你对小明的帮助！（素材 xjbs12.jpg）",
+          "materials": []
+        }
+      }
+    }
+  },
+  "registry_hash": "e02688ede2578e030680b224df9ac97cb13d89be31baa362d5eaa6252a2ddc41"
+}
