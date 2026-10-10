@@ -1,0 +1,593 @@
+{
+  "registry_type": "field_registry",
+  "registry_version": "g7-experiment-field-registry-1.1.0",
+  "task_family": "science_inquiry_13page",
+  "module_id": "g7-experiment",
+  "declaration_version": "1.1.0",
+  "source": {
+    "repo": "cp",
+    "path": "src/submodules/g7-experiment/declaration.ts"
+  },
+  "pages": {
+    "intro_notice": {
+      "page_index": 1,
+      "page_type": "A1_NOTICE",
+      "title": "注意事项",
+      "required_fields": [],
+      "fields": {
+        "notice_item_1": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_notice_item_1",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "notice_item_2": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_notice_item_2",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "notice_item_3": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_notice_item_3",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "notice_item_4": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_notice_item_4",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        }
+      }
+    },
+    "page_01_intro": {
+      "page_index": 2,
+      "page_type": "A1_FLOW",
+      "title": "第一题",
+      "required_fields": [],
+      "fields": {
+        "intro_content_bun": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_intro_content",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        }
+      }
+    },
+    "page_02_question_generation": {
+      "page_index": 3,
+      "page_type": "B1_TEXT_SINGLE",
+      "title": "第二题",
+      "required_fields": [
+        "input_question_1"
+      ],
+      "fields": {
+        "chat_dialogue_bun": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_chat_dialogue",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "input_question_1": {
+          "field_role": "text_input",
+          "required": true,
+          "instance_id": "inst_input_question_1",
+          "component_id": "hci.text.input",
+          "component_version": "1.0.0",
+          "question_text": "根据左侧对话，请写出接下来小明要探究的科学问题？"
+        }
+      }
+    },
+    "page_03_factor_selection": {
+      "page_index": 4,
+      "page_type": "C1_INFO_SELECTION",
+      "title": "第三题",
+      "required_fields": [
+        "factor_selection"
+      ],
+      "fields": {
+        "reading_instruction_bun": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_reading_instruction",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "resource_card_process": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_resource_card_process",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "resource_card_principle": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_resource_card_principle",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "resource_card_techniques": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_resource_card_techniques",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "resource_card_discussion": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_resource_card_discussion",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "resource_card_yeast_dosage": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_resource_card_yeast_dosage",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "factor_selection": {
+          "field_role": "checkbox_group",
+          "required": true,
+          "instance_id": "inst_factor_selection",
+          "component_id": "hci.choice.multi",
+          "component_version": "1.0.0",
+          "question_text": "面团过度发酵可能与哪些因素有关？",
+          "options": {
+            "option_time": {
+              "option_index": 1,
+              "label": "发酵时长"
+            },
+            "option_yeast": {
+              "option_index": 2,
+              "label": "酵母用量"
+            },
+            "option_temp": {
+              "option_index": 3,
+              "label": "发酵温度"
+            },
+            "option_sugar": {
+              "option_index": 4,
+              "label": "白糖用量"
+            },
+            "option_kneading": {
+              "option_index": 5,
+              "label": "揉面力度"
+            },
+            "option_oil": {
+              "option_index": 6,
+              "label": "食用油用量"
+            }
+          }
+        }
+      }
+    },
+    "page_04_transition": {
+      "page_index": 5,
+      "page_type": "A1_FLOW",
+      "title": "第四题",
+      "required_fields": [],
+      "fields": {
+        "hypothesis_narrative_bun": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_hypothesis_narrative",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "hypothesis_card_mama": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_card_mama",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "hypothesis_card_xiaoming": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_card_xiaoming",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "hypothesis_closing_bun": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_hypothesis_closing",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        }
+      }
+    },
+    "page_05_plan_generation": {
+      "page_index": 6,
+      "page_type": "B2_TEXT_MULTI_PARALLEL",
+      "title": "第五题",
+      "required_fields": [
+        "input_idea_1",
+        "input_idea_2",
+        "input_idea_3"
+      ],
+      "fields": {
+        "design_instruction_bun": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_design_instruction",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "input_idea_1": {
+          "field_role": "text_input",
+          "required": true,
+          "instance_id": "inst_input_idea_1",
+          "component_id": "hci.text.input",
+          "component_version": "1.0.0",
+          "question_text": "测量面团发酵后体积的方法构思1"
+        },
+        "input_idea_2": {
+          "field_role": "text_input",
+          "required": true,
+          "instance_id": "inst_input_idea_2",
+          "component_id": "hci.text.input",
+          "component_version": "1.0.0",
+          "question_text": "测量面团发酵后体积的方法构思2"
+        },
+        "input_idea_3": {
+          "field_role": "text_input",
+          "required": true,
+          "instance_id": "inst_input_idea_3",
+          "component_id": "hci.text.input",
+          "component_version": "1.0.0",
+          "question_text": "测量面团发酵后体积的方法构思3"
+        }
+      }
+    },
+    "page_06_method_evaluation": {
+      "page_index": 7,
+      "page_type": "B3_TEXT_MATRIX_EVALUATION",
+      "title": "第六题",
+      "required_fields": [
+        "method_1_advantage",
+        "method_1_disadvantage",
+        "method_2_advantage",
+        "method_2_disadvantage",
+        "method_3_advantage",
+        "method_3_disadvantage"
+      ],
+      "fields": {
+        "evaluation_instruction_bun": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_evaluation_instruction",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "method_card_marking": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_method_card_1",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "method_card_water_displacement": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_method_card_2",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "method_card_beaker": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_method_card_3",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "method_1_advantage": {
+          "field_role": "text_input",
+          "required": true,
+          "instance_id": "inst_method_1_advantage",
+          "component_id": "hci.text.input",
+          "component_version": "1.0.0",
+          "question_text": "方法一（标记法）的优点"
+        },
+        "method_1_disadvantage": {
+          "field_role": "text_input",
+          "required": true,
+          "instance_id": "inst_method_1_disadvantage",
+          "component_id": "hci.text.input",
+          "component_version": "1.0.0",
+          "question_text": "方法一（标记法）的缺点"
+        },
+        "method_2_advantage": {
+          "field_role": "text_input",
+          "required": true,
+          "instance_id": "inst_method_2_advantage",
+          "component_id": "hci.text.input",
+          "component_version": "1.0.0",
+          "question_text": "方法二（排水法）的优点"
+        },
+        "method_2_disadvantage": {
+          "field_role": "text_input",
+          "required": true,
+          "instance_id": "inst_method_2_disadvantage",
+          "component_id": "hci.text.input",
+          "component_version": "1.0.0",
+          "question_text": "方法二（排水法）的缺点"
+        },
+        "method_3_advantage": {
+          "field_role": "text_input",
+          "required": true,
+          "instance_id": "inst_method_3_advantage",
+          "component_id": "hci.text.input",
+          "component_version": "1.0.0",
+          "question_text": "方法三（烧杯法）的优点"
+        },
+        "method_3_disadvantage": {
+          "field_role": "text_input",
+          "required": true,
+          "instance_id": "inst_method_3_disadvantage",
+          "component_id": "hci.text.input",
+          "component_version": "1.0.0",
+          "question_text": "方法三（烧杯法）的缺点"
+        }
+      }
+    },
+    "page_07_experiment_intro": {
+      "page_index": 8,
+      "page_type": "A1_FLOW",
+      "title": "第七题",
+      "required_fields": [],
+      "fields": {
+        "experiment_intro_bubble_bun": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_intro_bubble",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "experiment_intro_narrative_bun": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_intro_narrative",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        }
+      }
+    },
+    "page_08_simulation_explore": {
+      "page_index": 9,
+      "page_type": "D1_SIMULATION_ONLY",
+      "title": "第八题",
+      "required_fields": [],
+      "fields": {
+        "simulation_steps_bun": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_simulation_steps",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "simulation_operation_guide_bun": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_simulation_guide",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "bun_fermentation_experiment": {
+          "field_role": "experiment_simulation",
+          "required": false,
+          "instance_id": "bun_fermentation",
+          "component_id": "hci.experiment.simulation",
+          "component_version": "1.0.0",
+          "question_text": "蒸馒头模拟实验：单击 -/+ 按钮可调整发酵时间，设好时间后单击计时开始，五个恒温箱量筒中的面团发酵膨胀，量筒下方体积框显示面团体积；单击重置可重新开始。"
+        }
+      }
+    },
+    "page_09_experiment_question_1": {
+      "page_index": 10,
+      "page_type": "D2_SIMULATION_QUESTION",
+      "title": "第九题",
+      "required_fields": [
+        "question_1"
+      ],
+      "fields": {
+        "question_1": {
+          "field_role": "radio_group",
+          "required": true,
+          "instance_id": "question_1",
+          "component_id": "hci.choice.single",
+          "component_version": "1.0.0",
+          "question_text": "问题1: 通过模拟实验表明，发酵3小时后， 在下列哪个温度条件下，面团发酵后的体积最大？",
+          "options": {
+            "option_20": {
+              "option_index": 1,
+              "label": "20°C"
+            },
+            "option_25": {
+              "option_index": 2,
+              "label": "25°C"
+            },
+            "option_30": {
+              "option_index": 3,
+              "label": "30°C"
+            },
+            "option_35": {
+              "option_index": 4,
+              "label": "35°C"
+            },
+            "option_40": {
+              "option_index": 5,
+              "label": "40°C"
+            }
+          }
+        },
+        "bun_fermentation_experiment_q1": {
+          "field_role": "experiment_simulation",
+          "required": false,
+          "instance_id": "bun_fermentation_q1",
+          "component_id": "hci.experiment.simulation",
+          "component_version": "1.0.0",
+          "question_text": "蒸馒头模拟实验（问题1 页）：单击 -/+ 按钮可调整发酵时间，设好时间后单击计时开始；实验为可选观察，提交时附带最后运行的发酵时长。"
+        }
+      }
+    },
+    "page_10_experiment_question_2": {
+      "page_index": 11,
+      "page_type": "D2_SIMULATION_QUESTION",
+      "title": "第十题",
+      "required_fields": [
+        "question_2"
+      ],
+      "fields": {
+        "question_2": {
+          "field_role": "radio_group",
+          "required": true,
+          "instance_id": "question_2",
+          "component_id": "hci.choice.single",
+          "component_version": "1.0.0",
+          "question_text": "问题2: 通过模拟实验表明，在 35°C 时，面团需要多长时间，能够发酵到95ml？",
+          "options": {
+            "option_1": {
+              "option_index": 1,
+              "label": "1小时"
+            },
+            "option_2": {
+              "option_index": 2,
+              "label": "2小时"
+            },
+            "option_3": {
+              "option_index": 3,
+              "label": "3小时"
+            },
+            "option_4": {
+              "option_index": 4,
+              "label": "4小时"
+            },
+            "option_5": {
+              "option_index": 5,
+              "label": "5小时"
+            },
+            "option_6": {
+              "option_index": 6,
+              "label": "6小时"
+            },
+            "option_7": {
+              "option_index": 7,
+              "label": "7小时"
+            },
+            "option_8": {
+              "option_index": 8,
+              "label": "8小时"
+            }
+          }
+        },
+        "bun_fermentation_experiment_q2": {
+          "field_role": "experiment_simulation",
+          "required": false,
+          "instance_id": "bun_fermentation_q2",
+          "component_id": "hci.experiment.simulation",
+          "component_version": "1.0.0",
+          "question_text": "蒸馒头模拟实验（问题2 页）：单击 -/+ 按钮可调整发酵时间，设好时间后单击计时开始；实验为可选观察，提交时附带最后运行的发酵时长。"
+        }
+      }
+    },
+    "page_11_experiment_question_3": {
+      "page_index": 12,
+      "page_type": "D2_SIMULATION_QUESTION",
+      "title": "第十一题",
+      "required_fields": [
+        "question_3"
+      ],
+      "fields": {
+        "question_3": {
+          "field_role": "radio_group",
+          "required": true,
+          "instance_id": "question_3",
+          "component_id": "hci.choice.single",
+          "component_version": "1.0.0",
+          "question_text": "问题3: 通过模拟实验表明，在下列哪个温度下，发酵一直在进行，但比较缓慢？",
+          "options": {
+            "option_20": {
+              "option_index": 1,
+              "label": "20°C"
+            },
+            "option_25": {
+              "option_index": 2,
+              "label": "25°C"
+            },
+            "option_30": {
+              "option_index": 3,
+              "label": "30°C"
+            },
+            "option_35": {
+              "option_index": 4,
+              "label": "35°C"
+            },
+            "option_40": {
+              "option_index": 5,
+              "label": "40°C"
+            }
+          }
+        },
+        "bun_fermentation_experiment_q3": {
+          "field_role": "experiment_simulation",
+          "required": false,
+          "instance_id": "bun_fermentation_q3",
+          "component_id": "hci.experiment.simulation",
+          "component_version": "1.0.0",
+          "question_text": "蒸馒头模拟实验（问题3 页）：单击 -/+ 按钮可调整发酵时间，设好时间后单击计时开始；实验为可选观察，提交时附带最后运行的发酵时长。"
+        }
+      }
+    },
+    "page_12_solution_selection": {
+      "page_index": 13,
+      "page_type": "E1_CHART_PLAN_DECISION",
+      "title": "第十二题",
+      "required_fields": [
+        "solution_reason"
+      ],
+      "fields": {
+        "solution_instruction_bun": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_solution_instruction",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "solution_chart_bun": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_solution_chart",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "plan_table_instruction_bun": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_plan_table_instruction",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "solution_reason": {
+          "field_role": "text_input",
+          "required": true,
+          "instance_id": "inst_reason_text",
+          "component_id": "hci.text.input",
+          "component_version": "1.0.0",
+          "question_text": "请说明理由:"
+        }
+      }
+    }
+  },
+  "registry_hash": "8215c5a4ab500c5b00ad1509c9dc492160e0df7296a9ecfc2cd0b862def7bffe"
+}

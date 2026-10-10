@@ -1,0 +1,238 @@
+{
+  "registry_type": "content_registry",
+  "registry_version": "g7-experiment-content-registry-1.1.0",
+  "task_family": "science_inquiry_13page",
+  "module_id": "g7-experiment",
+  "declaration_version": "1.1.0",
+  "source": {
+    "repo": "cp",
+    "path": "src/submodules/g7-experiment/declaration.ts"
+  },
+  "pages": {
+    "intro_notice": {
+      "content_blocks": {
+        "notice_item_1": {
+          "instance_id": "inst_notice_item_1",
+          "body": "本次测试一共两个任务，作答时间共{taskDurationMinutes}分钟，当前是第二个任务，大约需要30分钟完成，请注意时间分配。",
+          "materials": []
+        },
+        "notice_item_2": {
+          "instance_id": "inst_notice_item_2",
+          "body": "请按顺序回答每页问题，上一页题目未完成作答，将无法点击进入下一页。",
+          "materials": []
+        },
+        "notice_item_3": {
+          "instance_id": "inst_notice_item_3",
+          "body": "答题时，不要提前点击“下一页”查看后面的内容，否则将无法返回上一页。",
+          "materials": []
+        },
+        "notice_item_4": {
+          "instance_id": "inst_notice_item_4",
+          "body": "遇到系统故障、死机、死循环等特殊情况时，请举手示意老师。",
+          "materials": []
+        }
+      }
+    },
+    "page_01_intro": {
+      "content_blocks": {
+        "intro_content_bun": {
+          "instance_id": "inst_intro_content",
+          "title": "蒸馒头",
+          "body": "馒头是我国传统的主食之一，其松软的质地和淡淡的香味让人难以抗拒。周末时，热爱烹饪的小明第一次尝试在家蒸馒头，却遇到了一些小问题，请你和他一起探索解决吧！",
+          "materials": [
+            "assets/images/P1.jpg"
+          ]
+        }
+      }
+    },
+    "page_02_question_generation": {
+      "content_blocks": {
+        "chat_dialogue_bun": {
+          "instance_id": "inst_chat_dialogue",
+          "title": "幸福一家人",
+          "body": "爸爸妈妈，我发现我蒸的馒头和你们做的不一样，不香又有点软，不够有嚼劲。|我尝尝。味道确实不太对，咬下去有点粘牙。|怎么会这样呢？|第一次做已经很棒了！可能是面团过度发酵了。你掰开馒头，里面是不是有很多大孔？|是呀，妈妈。什么是过度发酵呢？|过度发酵就是面团膨胀的很大，没有弹性了，外观也不好看。|原来是这样！我做的时候面团确实膨胀得很大。|所以蒸馒头前，控制好面的发酵程度很关键，不过发酵过度也很常见。|那面团为什么会发酵过度呢？|这可不好说，我都是凭经验，你可以去查查。",
+          "materials": []
+        }
+      }
+    },
+    "page_03_factor_selection": {
+      "content_blocks": {
+        "reading_instruction_bun": {
+          "instance_id": "inst_reading_instruction",
+          "body": "为探索影响面团过度发酵的因素，小明搜集了左侧的五条资料。请点击并查看资料，思考面团过度发酵(膨胀松弛)可能与以下哪些因素有关？单击选择你认为正确的选项，再次点击可取消选择 (可多选)。",
+          "materials": []
+        },
+        "resource_card_process": {
+          "instance_id": "inst_resource_card_process",
+          "title": "蒸馒头全流程",
+          "body": "蒸馒头全流程资料（全流程图）。",
+          "materials": [
+            "assets/images/P4.png"
+          ]
+        },
+        "resource_card_principle": {
+          "instance_id": "inst_resource_card_principle",
+          "title": "发酵原理趣话",
+          "body": "面团发酵原理|面团发酵主要是酵母菌将面粉中的糖类物质转化为二氧化碳气体和酒精的过程。产生的二氧化碳气体在面团中被面筋网络包裹，使面团膨胀，形成松软的结构。酒精则在后续的蒸制过程中挥发掉，不会对馒头口感产生显著影响。",
+          "materials": [
+            "assets/images/P4-2.png"
+          ]
+        },
+        "resource_card_techniques": {
+          "instance_id": "inst_resource_card_techniques",
+          "title": "发酵技巧讲堂",
+          "body": "发酵技巧讲堂资料（技巧图解）。",
+          "materials": [
+            "assets/images/P4-3.png"
+          ]
+        },
+        "resource_card_discussion": {
+          "instance_id": "inst_resource_card_discussion",
+          "title": "发酵问题讨论",
+          "body": "发酵问题讨论资料（讨论区截图）。",
+          "materials": [
+            "assets/images/P4-4.jpg"
+          ]
+        },
+        "resource_card_yeast_dosage": {
+          "instance_id": "inst_resource_card_yeast_dosage",
+          "title": "酵母用量秘籍",
+          "body": "酵母粉建议用量说明：发酵过程受酵母菌多少影响。在一定范围内，酵母菌越多，发酵速度越快，产生的二氧化碳越多。但当酵母菌过多时，产生的二氧化碳会使面团体积过度膨胀，甚至破坏面团的形状和结构。日常普通酵母粉(主要成分为酵母菌)的建议用量如下:|酵母粉用量 = 面粉量×1%|酵母粉用量示例",
+          "materials": [
+            "assets/images/P4-5.jpg"
+          ]
+        }
+      }
+    },
+    "page_04_transition": {
+      "content_blocks": {
+        "hypothesis_narrative_bun": {
+          "instance_id": "inst_hypothesis_narrative",
+          "body": "过度发酵和许多因素有关。通过对比自己和妈妈做馒头的流程，小明发现他们在面粉配比、酵母用量和环境湿度等因素上保持一致，唯独在面团的发酵温度和时间上存在差异（如下所示）。据此，小明推测发酵温度和时间控制不当可能是导致自己蒸馒头失败的原因。",
+          "materials": []
+        },
+        "hypothesis_card_mama": {
+          "instance_id": "inst_card_mama",
+          "title": "妈妈",
+          "body": "发酵温度：35°C|发酵时间：4小时",
+          "materials": [
+            "assets/images/04-1.png"
+          ]
+        },
+        "hypothesis_card_xiaoming": {
+          "instance_id": "inst_card_xiaoming",
+          "title": "小明",
+          "body": "发酵温度：30°C|发酵时间：6小时",
+          "materials": [
+            "assets/images/04-2.png"
+          ]
+        },
+        "hypothesis_closing_bun": {
+          "instance_id": "inst_hypothesis_closing",
+          "body": "接下来，请你通过实验，探究小明的猜想是否正确吧!",
+          "materials": []
+        }
+      }
+    },
+    "page_05_plan_generation": {
+      "content_blocks": {
+        "design_instruction_bun": {
+          "instance_id": "inst_design_instruction",
+          "body": "为验证小明的猜想，首先要确定评估面团发酵程度的方法。通过查阅资料，小明发现可以通过测量发酵后的面团体积来进行评估。|请你帮小明想一想，有哪些可以测量面团发酵后体积的方法。请提出三个可能的想法，将其简要陈述在下方方框内。",
+          "materials": [
+            "assets/images/05-1.png",
+            "assets/images/05-2.png"
+          ]
+        }
+      }
+    },
+    "page_06_method_evaluation": {
+      "content_blocks": {
+        "evaluation_instruction_bun": {
+          "instance_id": "inst_evaluation_instruction",
+          "body": "小明提出了以下三种测量面团体积的方法，请对三种方法的优缺点分别进行评价，并写在相应方框内。",
+          "materials": []
+        },
+        "method_card_marking": {
+          "instance_id": "inst_method_card_1",
+          "title": "方法一：标记法",
+          "body": "将面团近似看成长方体，测量发酵前、后面团的长度、宽度和高度。运用长方体体积公式，算出面团体积。",
+          "materials": []
+        },
+        "method_card_water_displacement": {
+          "instance_id": "inst_method_card_2",
+          "title": "方法二：排水法",
+          "body": "将一杯盛满水的水杯事先放在水盆中，将面团放入水杯，通过测量水盆中收集的溢出水体积，算出面团体积。",
+          "materials": []
+        },
+        "method_card_beaker": {
+          "instance_id": "inst_method_card_3",
+          "title": "方法三：烧杯法",
+          "body": "将面团放入带有刻度的烧杯中发酵，直接读取发酵前、后面团的体积。",
+          "materials": []
+        }
+      }
+    },
+    "page_07_experiment_intro": {
+      "content_blocks": {
+        "experiment_intro_bubble_bun": {
+          "instance_id": "inst_intro_bubble",
+          "body": "我想借助量筒测量面团发酵前、后的体积。",
+          "materials": []
+        },
+        "experiment_intro_narrative_bun": {
+          "instance_id": "inst_intro_narrative",
+          "body": "小明最终选择借助量筒测量面团发酵前、后的体积。接下来，请你和小明一起通过模拟实验，探究温度和时间对面团发酵程度的影响吧!",
+          "materials": []
+        }
+      }
+    },
+    "page_08_simulation_explore": {
+      "content_blocks": {
+        "simulation_steps_bun": {
+          "instance_id": "inst_simulation_steps",
+          "title": "模拟实验步骤如下：",
+          "body": "将揉好的面团分成5份等质量的小面团（初始体积均为70mL），分别放在5个250ml的量筒中；|准备5个恒温箱，分别设其温度为 20°C、 25°C、 30°C、 35°C、 40°C；|将量筒放入恒温箱，每隔1小时(1-8小时)记录恒温箱中量筒的读数。",
+          "materials": []
+        },
+        "simulation_operation_guide_bun": {
+          "instance_id": "inst_simulation_guide",
+          "title": "【说明】右侧为实验互动界面:",
+          "body": "单击+或者-可调整发酵时间。|设好时间后，单击计时开始，面团会在量筒中发酵，体积不断膨胀。|发酵结束后，量筒下方体积框内----显示面团体积。|单击重置可重新开始。",
+          "materials": []
+        }
+      }
+    },
+    "page_09_experiment_question_1": {
+      "content_blocks": {}
+    },
+    "page_10_experiment_question_2": {
+      "content_blocks": {}
+    },
+    "page_11_experiment_question_3": {
+      "content_blocks": {}
+    },
+    "page_12_solution_selection": {
+      "content_blocks": {
+        "solution_instruction_bun": {
+          "instance_id": "inst_solution_instruction",
+          "body": "经实验,小明绘制出了温度、时间与发酵后面团体积的关系图(见左侧图表)。妈妈告诉小明:当面团膨胀到初始体积的1.5倍时，可停止发酵开始蒸制，蒸出的馒头口感最佳。已知面团初始体积为70ml，请根据折线图，找到面团膨胀到最佳状态时所有可能的温度和时间组合，选入右侧表格中。选择完成后，在你认为最合适的方案前点亮 💡，并在下方方框内，简要说明选择该组合的理由。",
+          "materials": []
+        },
+        "solution_chart_bun": {
+          "instance_id": "inst_solution_chart",
+          "title": "温度、时间与面团体积关系图",
+          "body": "温度、时间与面团体积关系图（五个温度系列 × 1-8 小时，体积 65-130ml；数据源同模拟实验表）。",
+          "materials": []
+        },
+        "plan_table_instruction_bun": {
+          "instance_id": "inst_plan_table_instruction",
+          "title": "方案选择表",
+          "body": "温度可选 20-40°C（5 档），时间可选 1-8 小时（0.5 小时步进）；每行选择一个温度与时间组合，💡 标记最佳方案（可切换），可新增/删除行。",
+          "materials": []
+        }
+      }
+    }
+  },
+  "registry_hash": "a9986aedf69e503bbfeaf30cb4476f7feb974b4c08c09eff6562ef956bc80e4e"
+}

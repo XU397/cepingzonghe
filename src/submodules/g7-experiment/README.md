@@ -1,72 +1,35 @@
-# G7 Experiment Submodule
+# G7 Experiment Submodule（7年级蒸馒头，HCI-CP-07 Standard 迁移）
 
-7年级蒸馒头实验子模块包装器示例。
+蒸馒头完整任务已从旧 Grade7Wrapper（PageRouter 链）迁入 Standard 声明式组装。
 
 ## 文件结构
 
 ```
 g7-experiment/
-├── index.jsx          # 子模块定义（导出 SubmoduleDefinition）
-├── Component.jsx      # 子模块主组件
-├── mapping.ts         # 页码映射与配置
-└── README.md          # 说明文档
+├── index.tsx              # 子模块定义（既有导出形态）
+├── Component.tsx          # Standard 提交管线（L2 trace + answerList 二选一语义 + 末页任务出口）
+├── mapping.ts             # 既有映射契约（13 映射页/12 步/末尾压缩）+ Standard 扩展导出
+├── declaration.ts         # 13 页任务声明（1.0.0）——题干/素材/正文唯一维护源
+├── types.ts               # 模块类型
+├── context/G7BunContext.tsx       # 模块上下文（页面路由/答案分桶/操作序列/trace 通道）
+├── declarative/                   # 组装适配层（值转换/恢复/flush 桥接/实验锁壳）
+├── models/                        # 蒸馒头发酵模型（时长 1-8h + 五恒温箱量筒体积表）
+├── pages/                         # 13 页
+├── components/BunLineChart.tsx    # SVG 折线图（方案选择页）
+├── trace/                         # registry 注入 logger/START_PAGE/捕获缝隙
+├── generated/                     # 导出产物（sync 防漂移）
+├── fixtures/                      # 真实组件操作 fixtures + manifest
+└── __tests__/                     # 迁移回归全套
 ```
 
-## 实现要点
+## 关键契约（AC04）
 
-### 1. mapping.ts
-
-定义页码映射、总步数、导航模式和默认计时器配置。
-
-```typescript
-export const PAGE_MAPPING: Record<string, string> = {
-  '1': 'page-id-1',
-  '2': 'page-id-2',
-  // ...
-};
-
-export function getInitialPage(subPageNum: string): string;
-export function getTotalSteps(): number;
-export function getNavigationMode(pageId: string): 'experiment' | 'questionnaire';
-export function getDefaultTimers(): { task?: number; questionnaire?: number };
-```
-
-### 2. Component.jsx
-
-主组件需要：
-
-- 接收 `userContext`, `initialPageId`, `options`, `flowContext`
-- 包装现有模块实现
-- 集成统一计时器（TimerService）
-- 在完成时调用 `flowContext.onComplete()`
-- 在超时时调用 `flowContext.onTimeout()`
-- 使用 `enhancePageDesc` 增强提交的 pageDesc
-
-### 3. index.jsx
-
-导出符合 CMI 接口的 `SubmoduleDefinition` 对象。
-
-## TODO（未完成功能）
-
-当前为基础框架，实际使用前需要：
-
-1. **计时器集成**：在 Component 中集成 `TimerService`
-2. **完成回调**：在最后一页完成时调用 `flowContext.onComplete()`
-3. **超时处理**：计时器到期时调用 `flowContext.onTimeout()`
-4. **PageDesc 增强**：提交时使用 `enhancePageDesc` 追加 Flow 上下文
-5. **页码转换**：将 `initialPageId` 转换为原模块的页码格式
-
-## 其他子模块
-
-按照此模式实现其他子模块：
-
-- `g7-questionnaire` - 7年级问卷
-- `g7-tracking-experiment` - 7年级追踪实验
-- `g7-tracking-questionnaire` - 7年级追踪问卷
-
-每个子模块需要：
-1. 创建目录 `submodules/<submoduleId>/`
-2. 复制 `mapping.ts`, `Component.jsx`, `index.jsx` 模板
-3. 调整页码映射和配置
-4. 实现包装逻辑
-5. 在 `submodules/registry.ts` 中注册
+- 13 个映射页 = 1 注意事项 + 12 流程页；提交页码 1.01..1.13
+  （Page_18 提交页码 1.13）。
+- 12 个显示步骤（totalSteps=12）；Flow 进度上报走末尾压缩
+  （getPageNumByPageId：Page_18→'12'，P19 结束视图不呈现）。
+- 末页 Page_18_Solution_Selection 是方案选择内容页兼任务出口：
+  必答（表格/💡/理由）提交成功即 flowContext.onComplete()（Flow 999），
+  不是纯完成页。
+- 恢复键：后端 pageNum 1..13 经 PAGE_MAPPING 定位（'14' 兼容回落
+  Page_18；越界回落注意事项页）。
