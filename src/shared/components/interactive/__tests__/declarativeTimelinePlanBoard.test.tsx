@@ -839,6 +839,113 @@ describe('post-snap block visibility (HCI-CP-03 R2b)', () => {
   });
 });
 
+describe('unified padding-box coordinate system (HCI-CP-03 R3)', () => {
+  /**
+   * 模拟真实带边框板面：rect 为 border-box，clientWidth/Height 为 padding-box
+   * （绝对定位子元素的坐标原点与 overflow 裁剪边界），clientLeft/Top 为边框宽。
+   * 复现 Chrome 实测形态：1001/1002px 板吸附 left=1000 实际可见 0px 仍被
+   * 旧实现（border-box 宽 vs CSS left 比较）误收为 complete。
+   */
+  const mockBorderedBoard = (borderBoxWidth: number) => {
+    const board = boardSurface();
+    const border = 1;
+    board.getBoundingClientRect = () =>
+      ({
+        left: 0,
+        top: 0,
+        right: borderBoxWidth,
+        bottom: 280,
+        width: borderBoxWidth,
+        height: 280,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      }) as DOMRect;
+    Object.defineProperty(board, 'clientWidth', {
+      configurable: true,
+      get: () => borderBoxWidth - 2 * border,
+    });
+    Object.defineProperty(board, 'clientHeight', {
+      configurable: true,
+      get: () => 280 - 2 * border,
+    });
+    Object.defineProperty(board, 'clientLeft', { configurable: true, get: () => border });
+    Object.defineProperty(board, 'clientTop', { configurable: true, get: () => border });
+  };
+
+  /** 抓取偏移 0px（指针贴块左缘，经 clientLeft 原点归一后在块左缘上），释放于板右缘内侧 */
+  const dragNearRightEdge = (upClientX: number) => {
+    const wash = paletteItem('task_wash_kettle');
+    act(() => {
+      fireEvent.pointerDown(wash, { pointerId: 7, clientX: 41, clientY: 40 });
+      fireEvent.pointerMove(wash, { pointerId: 7, clientX: 900, clientY: 150 });
+      fireEvent.pointerUp(boardSurface(), { pointerId: 7, clientX: upClientX, clientY: 160 });
+    });
+  };
+
+  it.each([
+    [1001, '1001px 板：clientWidth 999，吸附 left=1000 → 可见 -1px，拒绝'],
+    [1002, '1002px 板：clientWidth 1000，吸附 left=1000 → 可见 0px，拒绝'],
+  ])('rejects a zero-visibility snapped placement on a %s', borderBoxWidth => {
+    const loggerStub = buildTraceLoggerStub();
+    renderBoardHarness(buildInstance(), loggerStub);
+    mockBorderedBoard(borderBoxWidth);
+
+    dragNearRightEdge(1000);
+
+    const end = loggerStub.dragEvents[1];
+    expect(end.value.drag_outcome).toBe('outside_target');
+    expect(end.value.drop_zone_id).toBe('zone_track_beyond_edge');
+    // 答案不含零可见放置
+    expect(publishedValues.at(-1)?.value).toEqual({ placements: [], relationships: [] });
+    expect(placedCount()).toBe(0);
+  });
+
+  it('accepts a 1px-visible placement on a 1003px board (clientWidth 1001)', () => {
+    const loggerStub = buildTraceLoggerStub();
+    renderBoardHarness(buildInstance(), loggerStub);
+    mockBorderedBoard(1003);
+
+    dragNearRightEdge(1000);
+
+    const end = loggerStub.dragEvents[1];
+    expect(end.value.drag_outcome).toBe('complete');
+    expect(end.value.value_after.placements[0]).toMatchObject({ startMinute: 24 });
+    expect(placedCount()).toBe(1);
+  });
+
+  it('keeps the rect-only fallback behaviour for the logical 1000px board (zero visibility)', () => {
+    const loggerStub = buildTraceLoggerStub();
+    renderBoardHarness(buildInstance(), loggerStub);
+    // 仅 rect 覆盖（jsdom 布局缺失回退路径）：1000px 板吸附 left=1000 拒绝
+    const board = boardSurface();
+    board.getBoundingClientRect = () =>
+      ({
+        left: 0,
+        top: 0,
+        right: 1000,
+        bottom: 280,
+        width: 1000,
+        height: 280,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      }) as DOMRect;
+
+    const wash = paletteItem('task_wash_kettle');
+    act(() => {
+      fireEvent.pointerDown(wash, { pointerId: 7, clientX: 41, clientY: 40 });
+      fireEvent.pointerMove(wash, { pointerId: 7, clientX: 900, clientY: 150 });
+      fireEvent.pointerUp(boardSurface(), { pointerId: 7, clientX: 999, clientY: 160 });
+    });
+
+    const end = loggerStub.dragEvents[1];
+    expect(end.value.drag_outcome).toBe('outside_target');
+    expect(end.value.drop_zone_id).toBe('zone_track_beyond_edge');
+    expect(placedCount()).toBe(0);
+  });
+});
+
 describe('submission lock at component level (HCI-CP-03 F3 basis)', () => {
   it('ignores drag start and reset while disabled (submit-wait window)', () => {
     const loggerStub = buildTraceLoggerStub();

@@ -29,11 +29,12 @@ import styles from './declarative.module.css';
  * - 多指针（修复轮 F1）：单活动尝试语义——已有未闭合尝试时，后续指针的
  *   按下被明确忽略（不替换、不新开尝试、不产生事件）；move/up/cancel/
  *   lostpointercapture 仅归属指针有效，异指针不能驱动或闭合活动尝试。
- * - 板边界（修复轮 F2/R2a）：落点判定以板面二维边界先行，且消费板面
- *   **实际渲染尺寸**（getBoundingClientRect；jsdom 零尺寸回退逻辑几何）
- *   ——指针越出板面（左右/上下）一律 outside_target(zone_outside_board)，
- *   先于轨道/调色板命中，杜绝"y 命中但 x 越界"的画面外不可见放置，
- *   也杜绝宽板误拒板内点/窄板误收板外点。
+ * - 板边界（修复轮 F2/R2a/R3）：落点判定以板面二维边界先行，且消费板面
+ *   **实际渲染尺寸**并统一到 padding-box 坐标系（clientWidth/Height +
+ *   clientLeft/Top 原点归一；jsdom 零尺寸回退 rect/逻辑几何）——指针
+ *   越出板面（左右/上下）一律 outside_target(zone_outside_board)，先于
+ *   轨道/调色板命中，杜绝"y 命中但 x 越界"的画面外不可见放置，也杜绝
+ *   宽板误拒板内点/窄板误收板外点与 border-box/CSS 坐标混用的边框偏移。
  * - 吸附后可见性（修复轮 R2b）：轨道命中后校验吸附位置——块左缘必须
  *   小于板宽（至少部分可见）；指针在板内但抓取偏移极小、取整把整块
  *   推出右缘时，按 outside_target(zone_track_beyond_edge) 拒绝，
@@ -275,10 +276,16 @@ function TimelinePlanBoardScope({
     };
   }, [closeOpenDrag, registerFlush]);
 
+  /**
+   * R3：指针坐标归一到 **padding-box 原点**（rect 原点 + clientLeft/Top
+   * 边框宽）——与绝对定位子元素的 CSS left/top 及 overflow 裁剪边界同系，
+   * 消除 border-box 与 CSS 定位坐标混用（1px 边框双重偏移）。
+   */
   const toBoardPoint = useCallback((clientX: number, clientY: number) => {
-    const rect = boardRef.current?.getBoundingClientRect();
-    const left = rect?.left ?? 0;
-    const top = rect?.top ?? 0;
+    const board = boardRef.current;
+    const rect = board?.getBoundingClientRect();
+    const left = (rect?.left ?? 0) + (board?.clientLeft ?? 0);
+    const top = (rect?.top ?? 0) + (board?.clientTop ?? 0);
     return { x: clientX - left, y: clientY - top };
   }, []);
 
@@ -416,17 +423,23 @@ function TimelinePlanBoardScope({
   );
 
   /**
-   * R2a：命中判定消费板面的**实际 DOM 尺寸**（getBoundingClientRect），
-   * 不依赖静态 geometry 常量——真实布局中板的渲染宽度随容器伸缩
-   * （宽板 > 逻辑宽 / 窄板 < 逻辑宽），静态判定会误拒板内点或误收板外点。
-   * jsdom 默认 rect 全 0，回退逻辑几何（测试可用实例级 rect 覆盖驱动）。
+   * R2a/R3：命中与可见性判定消费板面的**实际 DOM 尺寸**，且统一到
+   * padding-box 坐标系——clientWidth/clientHeight（不含边框）既是
+   * 绝对定位子元素的坐标上界，也是 overflow:hidden 的裁剪边界；
+   * rect.width（border-box）与 CSS left 直接比较会把 1px 边框双重计入
+   * （Chrome 实测：1001/1002px 板吸附 left=1000 实际可见 0px 仍被误收）。
+   * 回退链：client*（真实布局）→ rect（jsdom 实例级 rect 覆盖）→ 逻辑几何。
    */
   const getBoardBounds = useCallback(() => {
-    const rect = boardRef.current?.getBoundingClientRect();
-    return {
-      width: rect && rect.width > 0 ? rect.width : geometry.boardWidth,
-      height: rect && rect.height > 0 ? rect.height : geometry.boardHeight,
-    };
+    const board = boardRef.current;
+    const rect = board?.getBoundingClientRect();
+    const fromClient =
+      board && board.clientWidth > 0
+        ? { width: board.clientWidth, height: board.clientHeight || geometry.boardHeight }
+        : null;
+    const fromRect =
+      rect && rect.width > 0 ? { width: rect.width, height: rect.height } : null;
+    return fromClient ?? fromRect ?? { width: geometry.boardWidth, height: geometry.boardHeight };
   }, [geometry.boardHeight, geometry.boardWidth]);
 
   const handlePointerUp = useCallback(
