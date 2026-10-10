@@ -228,4 +228,40 @@ describe('contract package timeline instance config export (HCI-CP-03)', () => {
       tracks: G4_LEGACY_TIMELINE.tracks,
     });
   });
+
+  it('changes bundleHash when the task-rule durations change (identity sensitivity, F7 pattern)', () => {
+    const buildWith = (duration: number) => {
+      const task = buildTimelineTask({
+        timeline: {
+          items: G4_LEGACY_TIMELINE.items.map(item =>
+            item.itemId === 'task_boil_water' ? { ...item, durationMinutes: duration } : item
+          ),
+          tracks: G4_LEGACY_TIMELINE.tracks,
+        },
+      });
+      const build = buildContractPackage({
+        task,
+        components: BUILTIN_COMPONENT_DECLARATIONS,
+        pageNumberBindings: [
+          {
+            pageId: 'hci_timeline_test_page',
+            subPageNum: 1,
+            stepIndex: 0,
+            pageNumber: encodeCompositePageNum(1, 1),
+          },
+        ],
+        contractFileContents: {
+          'hci_common_l2_contract.v1.1.0.json': JSON.stringify({
+            contract_id: 'hci-common-l2-contract',
+            contract_version: '1.1.0',
+          }),
+        },
+        digest,
+        generatorVersion: '1.0.0',
+      });
+      return build.manifest.bundleHash;
+    };
+    // 同版本下任务规则时长变化必须改变发布身份（导出守卫据此拒绝漂移）
+    expect(buildWith(10)).not.toBe(buildWith(11));
+  });
 });
