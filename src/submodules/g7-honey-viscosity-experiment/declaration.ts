@@ -33,7 +33,7 @@ const HONEY_TASK_DECLARATION_SOURCE = {
 export const G7_HONEY_TASK_DECLARATION: TaskDeclaration = {
   moduleId: 'g7-honey-viscosity-experiment',
   moduleName: '7年级蜂蜜黏度科学探究',
-  declarationVersion: '1.1.0',
+  declarationVersion: '1.2.0',
   taskFamily: 'science_inquiry_13page',
   pages: [
     // 逻辑页 1：注意事项（legacy 计时器/复选框页，无 L2 trace 配置）
@@ -645,6 +645,14 @@ export const G7_HONEY_TASK_DECLARATION: TaskDeclaration = {
           content: {
             title: '方案选择',
             body: '动态方案表格：新增方案行、每行选择温度（25-45℃）与含水量（15%-21%）、点亮⭐标记最佳、可删除行（ADD_ROW/SET_PLAN_PARAM/SELECT_BEST/DELETE_ROW 采集；至少一行温度与含水量齐备）。',
+          },
+        },
+        {
+          instanceId: 'inst_reason_instruction',
+          componentId: 'hci.content.block',
+          fieldId: 'reason_instruction',
+          content: {
+            body: '请解释你为什么选择这些温度和含水量组合（至少4个字）',
           },
         },
         {

@@ -57,7 +57,7 @@ describe('蜂蜜任务声明结构（S1）', () => {
   it('moduleId/任务族与合同引用', () => {
     expect(G7_HONEY_TASK_DECLARATION.moduleId).toBe('g7-honey-viscosity-experiment');
     expect(G7_HONEY_TASK_DECLARATION.moduleName).toBe('7年级蜂蜜黏度科学探究');
-    expect(G7_HONEY_TASK_DECLARATION.declarationVersion).toBe('1.1.0');
+    expect(G7_HONEY_TASK_DECLARATION.declarationVersion).toBe('1.2.0');
     expect(G7_HONEY_TASK_DECLARATION.taskFamily).toBe('science_inquiry_13page');
     expect(G7_HONEY_TASK_DECLARATION.contractRefs).toEqual([
       { contractId: 'hci-common-l2-contract', version: '1.1.0', relationship: 'inherits' },
@@ -234,11 +234,13 @@ describe('蜂蜜声明交互实例与选项保真（AC01/AC02）', () => {
     const contentIds = page!.instances
       .filter(inst => componentById.get(inst.componentId)!.componentKind === 'content')
       .map(inst => inst.fieldId);
-    // chart_evidence_1 进入声明（CHART_HOVER 的 chart_id 注册源）
+    // chart_evidence_1 进入声明（CHART_HOVER 的 chart_id 注册源）；
+    // 理由输入的操作说明（至少4个字）同源声明（R3-1 纪律）
     expect(contentIds).toEqual([
       'chart_evidence_1',
       'solution_selection_instruction_12_01',
       'plan_table',
+      'reason_instruction',
     ]);
   });
 
