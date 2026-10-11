@@ -1,0 +1,193 @@
+{
+  "moduleId": "g7-experiment",
+  "moduleTitle": "蒸馒头科学探究（七年级）",
+  "source": {
+    "generator": "cp11-dev-agent",
+    "reference": "HCI-CP-11 教育语境草稿 2026-10-11（依据需求 2026-10-07-hci-submodule-standardization-refactor 确认的四模块定义）",
+    "basisNote": "各页 educationalContent 依据声明 src/submodules/g7-experiment/declaration.ts（1.1.0）的页面事实、材料与题干撰写；版本/hash 由构建器从 generated/task-contract-artifacts.json 同源注入。本模块页序以\"第一题…第十二题\"为页面标题（蒸馒头 13 页=1 注意事项+12 流程页，提交页码 1.13、Flow 进度压缩 12）"
+  },
+  "pages": {
+    "intro_notice": {
+      "pageTitle": "注意事项（第一题前）",
+      "basis": "任务规则页：两个任务中的第二个、约 30 分钟、顺序作答、异常示意四条",
+      "educationalContent": {
+        "taskObjective": "让学生明确本任务（蒸馒头探究）在整场测试中的位置、时长与作答规则，做好时间分配。",
+        "curriculumAnchor": "探究学习习惯——按规则独立完成任务并管理时间",
+        "expectedStrategies": ["通读四条注意事项", "注意本任务约 30 分钟的时长提示并规划节奏"],
+        "commonDifficulties": ["忽略\"第二个任务\"提示而误判剩余时间", "未读完整说明快速进入"],
+        "possibleBehaviors": ["倒计时结束后勾选进入", "快速进入"],
+        "alternativeExplanations": ["快速进入可能已有同类测评经验"],
+        "forbiddenInferences": ["不得由进入速度推断态度"],
+        "observableEvidenceHints": ["注意事项页停留与倒计时/勾选记录"]
+      }
+    },
+    "page_01_intro": {
+      "pageTitle": "第一题（情景介绍）",
+      "basis": "情景页：小明第一次蒸馒头遇到问题（不香又软、粘牙），邀请学生一起探究",
+      "educationalContent": {
+        "taskObjective": "以蒸馒头失败的生活情景引出探究需求，激发学生对发酵过程的疑问。",
+        "curriculumAnchor": "科学探究——从生活现象中发现问题",
+        "expectedStrategies": ["抓住\"和爸妈做的不一样\"的对比信息", "联想蒸馒头经历"],
+        "commonDifficulties": "把情景当故事读，未注意\"软、粘牙\"指向发酵环节。",
+        "possibleBehaviors": ["阅读后进入下一页", "重复查看情景细节"],
+        "alternativeExplanations": "快速通过可能已抓住关键线索。",
+        "forbiddenInferences": "不得由停留时间推断兴趣。",
+        "observableEvidenceHints": ["本页进出时间"]
+      }
+    },
+    "page_02_question_generation": {
+      "pageTitle": "第二题（提出问题）",
+      "basis": "对话页：小明与爸妈讨论馒头粘牙、第一次做已按流程；必答字段 input_question_1",
+      "educationalContent": {
+        "taskObjective": "让学生基于对话中\"按流程做却粘牙\"的矛盾，提出关于馒头口感差异的可探究问题。",
+        "curriculumAnchor": "科学探究——提出可检验的科学问题",
+        "expectedStrategies": ["把对话线索转化为\"影响馒头发酵/口感的因素是什么\"的问题", "问题指向明确的对象（发酵程度）"],
+        "commonDifficulties": ["照抄对话不形成问题", "问题停留在\"怎么蒸馒头\"的操作层面而非因素探究"],
+        "possibleBehaviors": ["一次成稿提交", "修改后提交", "字数不足被拦截后补充"],
+        "alternativeExplanations": ["短文本可能是精炼表述"],
+        "forbiddenInferences": ["不得由字数推断提问能力"],
+        "observableEvidenceHints": ["文本输入链与拦截后补充"]
+      }
+    },
+    "page_03_factor_selection": {
+      "pageTitle": "第三题（资料阅读）",
+      "basis": "材料页：五条资料（全流程/发酵原理/技巧讲堂/问题讨论/酵母用量）；必答多选 factor_selection",
+      "educationalContent": {
+        "taskObjective": "让学生通过资料阅读判断与面团过度发酵相关的因素，重点考查发酵原理（酵母产气）与酵母用量的证据整合。",
+        "curriculumAnchor": "科学阅读与证据意识——用原理性资料支持因素判断",
+        "expectedStrategies": ["重点读发酵原理与酵母用量两卡的机制信息", "把\"过度发酵\"与产气过多、时间过长联系起来", "对照选项回查证据"],
+        "commonDifficulties": ["把流程类资料（和面/蒸制步骤）误选为发酵因素", "只看标题不看机制", "混淆\"发酵不足\"与\"过度发酵\"的证据"],
+        "possibleBehaviors": ["逐张打开资料再勾选", "勾选后取消修改", "部分资料未打开即作答"],
+        "alternativeExplanations": ["未打开卡片可能标题已含足够线索"],
+        "forbiddenInferences": ["不得由错选推断未读资料"],
+        "observableEvidenceHints": ["资料打开与勾选时间顺序", "勾选项整组快照变化"]
+      }
+    },
+    "page_04_transition": {
+      "pageTitle": "第四题（假设过渡）",
+      "basis": "假设页：小明与妈妈流程对比（唯一差异=发酵温度 30℃/6h 与 35℃/4h），引出温度与时间假设",
+      "educationalContent": {
+        "taskObjective": "通过两组发酵条件对比卡（其余条件一致、仅温度和时间不同）呈现待检验假设，训练单一差异识别。",
+        "curriculumAnchor": "科学思维——识别对比中的关键差异形成假设",
+        "expectedStrategies": ["核对两张卡找唯一差异组合（温度+时间）", "预期实验将分离两因素的作用"],
+        "commonDifficulties": "把温度与时间当作单一因素，忽略两者可能交互。",
+        "possibleBehaviors": ["对照卡片停留比较", "快速通过"],
+        "alternativeExplanations": "快速通过可能已识别差异。",
+        "forbiddenInferences": "不得由停留推断假设理解。",
+        "observableEvidenceHints": ["本页进出与实验页参数选择对照"]
+      }
+    },
+    "page_05_plan_generation": {
+      "pageTitle": "第五题（方案设计）",
+      "basis": "方案设计页：以发酵后体积为指标，三个必答文本框（测量体积的方法构思）",
+      "educationalContent": {
+        "taskObjective": "让学生提出三种测量发酵后面团体积的方法，考查把\"发酵程度\"转化为可测体积的操作化设计能力。",
+        "curriculumAnchor": "科学探究——测量方案设计（指标操作化）",
+        "expectedStrategies": ["围绕体积测量的不同原理（尺寸计算、排水、直接读刻度）构思", "写清操作步骤与读数方式"],
+        "commonDifficulties": ["写成\"看大小\"等无测量步骤的想法", "三个构思同原理重复", "忽略面团柔软不易测量的实际困难"],
+        "possibleBehaviors": ["三框依次填写", "留空被拦截后补写"],
+        "alternativeExplanations": ["构思相近可能反映对某一方法的信心"],
+        "forbiddenInferences": ["不得由表述口语化推断设计能力弱"],
+        "observableEvidenceHints": ["三字段完成顺序与补写行为"]
+      }
+    },
+    "page_06_method_evaluation": {
+      "pageTitle": "第六题（方案评估）",
+      "basis": "方案评估页：三种方法（标记法/排水法/烧杯法）材料卡，六格优缺点矩阵（必答）",
+      "educationalContent": {
+        "taskObjective": "评价标记法、排水法、烧杯法测量面团体积的优缺点，考查测量准确性、可行性与误差来源分析。",
+        "curriculumAnchor": "科学探究——评价测量方法与误差意识",
+        "expectedStrategies": ["从近似程度（长方体假设）、操作干扰（排水沾湿）、读数便利等维度分写", "注意烧杯法需面团不粘壁、排水法需面团不吸水的前提", "六格具体不空泛"],
+        "commonDifficulties": ["优缺点写成同维度正反话", "忽略排水法中面团吸水对体积读数的影响", "把\"简单\"既当优点又当缺点而不说明对象"],
+        "possibleBehaviors": ["按方法逐格填写", "先优点列后缺点列"],
+        "alternativeExplanations": ["填写顺序只是习惯差异"],
+        "forbiddenInferences": ["不得由字数推断分析深度"],
+        "observableEvidenceHints": ["六格完成顺序与内容维度分布"]
+      }
+    },
+    "page_07_experiment_intro": {
+      "pageTitle": "第七题（实验介绍）",
+      "basis": "实验介绍页：小明选定量筒测量发酵前后的体积，邀请进入模拟实验",
+      "educationalContent": {
+        "taskObjective": "说明最终选定量筒（烧杯法）方案与模拟实验的进入方式，建立实验预期。",
+        "curriculumAnchor": "科学探究——理解选定方案并准备数据收集",
+        "expectedStrategies": ["记住观测指标是发酵后体积（毫升）", "预期发酵时间可调，五个恒温箱（20-40℃）固定同时呈现供横向比较"],
+        "commonDifficulties": "未记住初始体积 70 毫升的基线，后续读图缺参照。",
+        "possibleBehaviors": ["阅读后进入", "快速跳过"],
+        "alternativeExplanations": "快速跳过可能在评估页已理解方案。",
+        "forbiddenInferences": "不得由停留推断准备度。",
+        "observableEvidenceHints": ["本页进出与实验页首次操作时间关系"]
+      }
+    },
+    "page_08_simulation_explore": {
+      "pageTitle": "第八题（模拟实验自由探索）",
+      "basis": "自由实验页：5 量筒面团（初始 70ml），恒温箱 20/25/30/35/40℃，发酵时间 1-8 小时；无必答",
+      "educationalContent": {
+        "taskObjective": "让学生自由调节发酵时间并观察五个温度箱的面团体积变化，熟悉操作方式并建立温度-体积数据表象。",
+        "curriculumAnchor": "科学探究——控制变量操作与观察记录",
+        "expectedStrategies": ["固定时间横向比较五个温度", "固定温度延长时间看增长", "围绕后续问题的目标组合运行"],
+        "commonDifficulties": ["忘记按计时开始", "把体积框读数与时间设置混淆", "只设一个时间档就作答，未利用五个恒温箱同时呈现的读数做横向比较"],
+        "possibleBehaviors": ["同一参数重复运行确认", "按时间递增系统操作", "少量运行即进入问题页"],
+        "alternativeExplanations": ["运行少可能有明确目标组合策略"],
+        "forbiddenInferences": ["不得由运行次数推断投入度"],
+        "observableEvidenceHints": ["时间设置与运行事件的参数快照", "运行序号与时间档设置序列（温度由系统固定呈现，不作为学生操作证据）"]
+      }
+    },
+    "page_09_experiment_question_1": {
+      "pageTitle": "第九题（实验问题一）",
+      "basis": "实验问题页：问题1\"发酵 3 小时后哪个温度下体积最大\"；实验为可选观察、必答单选",
+      "educationalContent": {
+        "taskObjective": "考查固定时间下横向比较五温度的体积读数，找出最大值对应温度。",
+        "curriculumAnchor": "科学探究——特定条件下的数据比较",
+        "expectedStrategies": ["设 3 小时运行后横向比较五个体积", "注意最大体积未必在最高温（过热抑制发酵）"],
+        "commonDifficulties": ["想当然选最高温度而不核对数据", "未运行实验凭感觉选择"],
+        "possibleBehaviors": ["先运行后选择", "选择前再次确认", "直接选择"],
+        "alternativeExplanations": ["直接选择可能基于探索页数据"],
+        "forbiddenInferences": ["不得由错选推断未实验"],
+        "observableEvidenceHints": ["本页实验运行（可选观察）与选择的时间关系"]
+      }
+    },
+    "page_10_experiment_question_2": {
+      "pageTitle": "第十题（实验问题二）",
+      "basis": "实验问题页：问题2\"35℃ 时需要多长时间发酵到 95ml\"；实验为可选观察、必答单选",
+      "educationalContent": {
+        "taskObjective": "考查固定温度下对时间维度的读取，找到体积达到目标值的所需时长。",
+        "curriculumAnchor": "科学思维——目标值检索与对应条件确定",
+        "expectedStrategies": ["固定 35℃ 逐档延长时间观察体积到 95 毫升", "注意体积随时间可能先增后稳，取首次达到的时长"],
+        "commonDifficulties": ["把接近 95 的读数当作达标", "忽略时间步进档位直接估算"],
+        "possibleBehaviors": ["逐档运行后选择", "重复运行确认边界", "凭趋势估算选择"],
+        "alternativeExplanations": ["估算选择可能是合理内插推理"],
+        "forbiddenInferences": ["不得由边界错选推断读数能力弱"],
+        "observableEvidenceHints": ["本页时间扫描覆盖与选择结果"]
+      }
+    },
+    "page_11_experiment_question_3": {
+      "pageTitle": "第十一题（实验问题三）",
+      "basis": "实验问题页：问题3\"哪个温度下发酵一直在进行但比较缓慢\"；实验为可选观察、必答单选",
+      "educationalContent": {
+        "taskObjective": "考查对\"持续但缓慢\"的双条件判断：体积持续增长（在进行）且增幅小（缓慢）。",
+        "curriculumAnchor": "科学思维——速率比较与过程性描述理解",
+        "expectedStrategies": ["比较各温度下相邻时间档的体积增幅", "排除\"先快后停\"的温度，找增幅小但未停止的档位"],
+        "commonDifficulties": ["把最终体积最小的当作\"缓慢\"而忽略\"一直在进行\"", "把中途停止发酵的温度误判为缓慢"],
+        "possibleBehaviors": ["按时间档递增运行后跨温度比较", "凭前两问数据综合判断"],
+        "alternativeExplanations": ["凭前问数据判断属于信息整合"],
+        "forbiddenInferences": ["不得由选择快慢推断比较质量"],
+        "observableEvidenceHints": ["本页运行的时间档序列与各温度箱读数对照（温度固定呈现，不构成学生主动覆盖）"]
+      }
+    },
+    "page_12_solution_selection": {
+      "pageTitle": "第十二题（方案选择）",
+      "basis": "决策页：温度-时间-体积关系图；妈妈的标准\"膨胀到初始体积 1.5 倍（约 105ml）即停止发酵\"；动态方案表格+最佳标记+理由（必答）",
+      "educationalContent": {
+        "taskObjective": "综合图表数据与 1.5 倍体积标准，选择合适的发酵温度与时间组合并论证，考查数据驱动的实践决策。",
+        "curriculumAnchor": "科学探究——基于数据解决实际问题",
+        "expectedStrategies": ["在图中找各温度达到 105 毫升左右的时间", "按时间成本或可行性选最佳组合并标记", "理由同时引用图上数据与妈妈的标准"],
+        "commonDifficulties": ["把初始体积 70 的 1.5 倍误算（应为 105 毫升）", "选择的组合在图中达不到 105 毫升", "理由只写\"更快\"不引用数据"],
+        "possibleBehaviors": ["多行方案比较后定最佳", "反复切换最佳标记", "先定标记再补理由"],
+        "alternativeExplanations": ["标记切换可能是权衡时间与稳定性的表现"],
+        "forbiddenInferences": ["不得由行数少推断考虑不周"],
+        "observableEvidenceHints": ["方案组合是否落在 105 毫升达标区", "最佳标记与理由文本一致性"]
+      }
+    }
+  }
+}

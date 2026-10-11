@@ -8,8 +8,8 @@
     "declarationVersion": "1.1.0"
   },
   "files": {
-    "bun-migration-operation-fixture.json": "480fe1ff13b038ad56f32423bd2af65b81690c2f9f8b150c630c63aeaf251b0a",
-    "bun-migration-boundary-fixture.json": "99e865ab254d697dc465ecf48400591ba5c44cd8d6bbd2e81787ac0dd625082b"
+    "bun-migration-operation-fixture.json": "a80f824fe01704f5eef95f9cf10fa5ad024ce8cde0a7533857f95ee6f3ec3375",
+    "bun-migration-boundary-fixture.json": "37ff981ac4a50277f1657aa0d9ad49e5e6df72a8b39148dacc55b140efb18862"
   },
   "regeneration": "HCI_UPDATE_FIXTURES=1 npx vitest run src/submodules/g7-experiment/__tests__/operationFixtures.test.tsx",
   "hash_definition": "生成器写出的 LF 字节 sha256（beginTime/endTime 为真实系统时钟，无注入缝隙，已掩码为 <MASKED_REAL_CLOCK>；读取按 LF 归一防 CRLF 检出误报）",

@@ -18,7 +18,7 @@ import styles from './Page11_TicketPricing.module.css';
  * - 四项必答（推荐车次/理由/计算过程/总票价正整数）经 Frame 统一校验
  *   拦截（blocked 提示为旧页面四分支文案按优先级）；
  * - 正文（标题/副标题/两段操作说明）唯一源自任务声明；
- * - 旧 Page11_TicketPricing.jsx 退役为不可达 legacy 存档（生产路由零引用）。
+ * - 旧 Page11_TicketPricing.jsx 已随 HCI-CP-11 旧页退役删除。
  */
 
 const declarationBodySections = fieldId => {

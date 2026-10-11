@@ -1,0 +1,179 @@
+{
+  "moduleId": "g4-experiment",
+  "moduleTitle": "火车购票生活任务（四年级）",
+  "source": {
+    "generator": "cp11-dev-agent",
+    "reference": "HCI-CP-11 教育语境草稿 2026-10-11（依据需求 2026-10-07-hci-submodule-standardization-refactor 确认的四模块定义）",
+    "basisNote": "各页 educationalContent 依据声明 src/submodules/g4-experiment/declaration.ts（1.2.0）的页面事实、材料与题干撰写；版本/hash 由构建器从 generated/task-contract-artifacts.json 同源注入"
+  },
+  "pages": {
+    "notices": {
+      "pageTitle": "注意事项",
+      "basis": "任务规则页：总时长约定、任务概述（选站/比线/算价）、顺序作答、勾选确认",
+      "educationalContent": {
+        "taskObjective": "让四年级学生明确火车购票任务的内容（选出发站、比较路线与车次、计算票价）、时长与顺序作答规则，建立任务预期。",
+        "curriculumAnchor": "综合实践——明确任务要求，按步骤完成生活问题解决",
+        "expectedStrategies": ["读懂任务将做什么（三件事）", "倒计时结束后勾选\"我已阅读并理解\"再进入"],
+        "commonDifficulties": ["不读任务概述，进入后对任务目标模糊", "提前尝试点击下一步被阻断后反复尝试"],
+        "possibleBehaviors": ["倒计时结束勾选进入", "快速勾选进入", "在注意事项页停留很久"],
+        "alternativeExplanations": ["停留久可能在默读五条说明而非阅读困难"],
+        "forbiddenInferences": ["不得由勾选快慢推断任务态度"],
+        "observableEvidenceHints": ["倒计时完成、勾选与进入事件的时间链"]
+      }
+    },
+    "scenario-intro": {
+      "pageTitle": "情景介绍",
+      "basis": "情景页：小明一家住南充，暑假受成都舅舅邀请做客，帮小明规划出行",
+      "educationalContent": {
+        "taskObjective": "建立\"帮小明一家规划南充到成都的出行并购票\"的任务情境，明确问题解决的对象与目的。",
+        "curriculumAnchor": "综合实践——理解生活情境中的任务目标",
+        "expectedStrategies": ["记住出发地南充、目的地成都", "留意后续将围绕购票展开"],
+        "commonDifficulties": "忽略地点信息，后续站名选择时无空间概念。",
+        "possibleBehaviors": ["阅读后进入", "重复查看情景"],
+        "alternativeExplanations": "快速通过可能已抓住关键信息。",
+        "forbiddenInferences": "不得由停留时间推断阅读能力。",
+        "observableEvidenceHints": ["本页进出时间"]
+      }
+    },
+    "problem-identification": {
+      "pageTitle": "问题识别",
+      "basis": "对话页：家庭群聊约定 7 月 27 日（周六）出行、成都东站下车、18 时 30 分前到达、小明负责买票；必答字段 input_question_1（200 字内）",
+      "educationalContent": {
+        "taskObjective": "让学生从九条家庭对话中提取购票的关键约束（日期、到达站、到达时限），并写出要解决的问题，考查信息提取与问题表述。",
+        "curriculumAnchor": "综合实践——从对话信息中识别任务要素",
+        "expectedStrategies": ["逐条读对话圈出日期、到达站、时间要求三要素", "把要素整合成\"怎样为三人买到合适的车票\"的问题表述"],
+        "commonDifficulties": ["漏掉 18 时 30 分前的时限要求", "照抄对话不概括成问题", "只写\"买票\"两个字缺少条件要素"],
+        "possibleBehaviors": ["读完对话一次成稿", "写后修改补充要素", "字数不足被拦截后补写"],
+        "alternativeExplanations": ["字数少可能是表述精炼"],
+        "forbiddenInferences": ["不得由文本长度推断提取能力"],
+        "observableEvidenceHints": ["文本输入链与拦截后补充", "是否在后续车次筛选页回看对话"]
+      }
+    },
+    "factor-analysis": {
+      "pageTitle": "因素分析",
+      "basis": "因素页：多选\"小明购票时需要考虑哪些因素\"（可多选）",
+      "educationalContent": {
+        "taskObjective": "考查学生对购票决策因素的系统列举，检验是否把对话约束（时间、到达站）与常识因素（价格、时长、座位）整合。",
+        "curriculumAnchor": "综合实践——列举决策相关因素",
+        "expectedStrategies": ["对照对话约束勾选时间/到达站相关项", "补充票价、车次等常识因素", "逐项确认后再提交"],
+        "commonDifficulties": ["只按生活常识勾选而漏对话中的时限因素", "把无关因素（如天气）也勾选"],
+        "possibleBehaviors": ["快速勾选提交", "勾选后取消个别选项"],
+        "alternativeExplanations": ["取消选项可能是对照对话复核后的修正"],
+        "forbiddenInferences": ["不得由多选/漏选直接推断考虑不周（需结合后续页行为）"],
+        "observableEvidenceHints": ["勾选整组快照的前后变化"]
+      }
+    },
+    "route-analysis": {
+      "pageTitle": "出发站交互",
+      "basis": "地图交互页：南充站/南充北站 5 条路线按钮，计算路线 1 与路线 5 的路程填表；必答+计时可见",
+      "educationalContent": {
+        "taskObjective": "通过点击路线按钮查看分段里程，计算两条路线的全程路程，考查从图示信息中做分段加法与表格填写。",
+        "curriculumAnchor": "数学——多位数加法应用与数据记录",
+        "expectedStrategies": ["依次点击路线按钮读分段里程", "分段相加得出全程", "把两条路线结果分别填入表格"],
+        "commonDifficulties": ["只记录分段里程没有求和", "两条路线的数字填反", "未点击全部路线按钮遗漏分段"],
+        "possibleBehaviors": ["反复点开路线核对里程", "一次算对直接填表", "改选路线重新查看"],
+        "alternativeExplanations": ["反复查看可能是核对而非不会算"],
+        "forbiddenInferences": ["不得由填表快慢推断计算能力", "不得把重复点击当作无效操作"],
+        "observableEvidenceHints": ["路线按钮点击序列与填表内容的一致性", "改选链事件"]
+      }
+    },
+    "station-recommendation": {
+      "pageTitle": "出发站结论",
+      "basis": "结论页：小明算出的路线 1/5 结果表（复查地图可重看）；单选出发站+推荐理由（必答）+只读复查",
+      "educationalContent": {
+        "taskObjective": "基于路程比较与对话约束，选择建议的出发站并说明理由，考查依据数据作推荐决策与表达。",
+        "curriculumAnchor": "综合实践——基于数据的决策与理由表达",
+        "expectedStrategies": ["比较两站路线的路程远近", "结合路程（或到达时间）说明选站理由", "必要时点路线按钮复查"],
+        "commonDifficulties": ["理由与选择不一致（选近的却说远的方便）", "理由只有\"近\"没有数据支撑"],
+        "possibleBehaviors": ["复查地图后作答", "直接作答", "理由被拦截后补充"],
+        "alternativeExplanations": ["不复查可能已记住数据"],
+        "forbiddenInferences": ["不得由未复查推断依据不足"],
+        "observableEvidenceHints": ["复查点击与作答时间关系", "推荐理由是否含路程数据"]
+      }
+    },
+    "timeline-planning-tutorial": {
+      "pageTitle": "时间规划演示",
+      "basis": "演示页：五件事（洗水壶1/烧水10/灌水2/整理背包2/吃早饭6 分钟）任务条与拖拽演示（19 分钟示例）；演示区+总用时标签",
+      "educationalContent": {
+        "taskObjective": "通过可重放的动画演示理解\"并行安排\"（烧水同时整理背包）如何缩短总用时，为自主方案设计建立范式。",
+        "curriculumAnchor": "数学——统筹安排（排队论思想的启蒙：并发任务安排）",
+        "expectedStrategies": ["观看演示时注意哪两件事同时进行", "核对演示总用时 19 分钟的构成", "把任务条长度与时间对应起来"],
+        "commonDifficulties": ["不理解长方条长度代表时间长短", "忽略「同时进行」是缩短总时长的关键", "把演示动画当游戏忽略总用时含义"],
+        "possibleBehaviors": ["完整观看演示动画", "查看任务条但不点演示", "反复播放演示"],
+        "alternativeExplanations": ["不点演示可能已从注释文字理解并行安排"],
+        "forbiddenInferences": ["不得由未播放演示推断未理解"],
+        "observableEvidenceHints": ["演示播放事件（系统演示与学生操作的区分）", "进入方案设计前的停留"]
+      }
+    },
+    "user-solution-design": {
+      "pageTitle": "方案设计",
+      "basis": "方案设计页：拖动任务条设计两种方案（双方案拖拽区）+两个总用时输入（3 位数内）；无必答但需推进完成",
+      "educationalContent": {
+        "taskObjective": "让学生自主拖动五件事的任务条设计两种不同的时间安排方案并填写总用时，考查统筹安排的方案构造能力。",
+        "curriculumAnchor": "数学——统筹方法应用（洗水壶烧水类经典问题的自主构造）",
+        "expectedStrategies": ["两种方案体现不同并行组合（如烧水时吃早饭）", "总用时按关键路径累加（长任务+串行部分）", "两方案故意不同便于后续比较"],
+        "commonDifficulties": ["总用时直接把五件事时长全加（21 分钟）而忽略并行", "两个方案完全相同", "拖放后忘记填总用时"],
+        "possibleBehaviors": ["反复拖动调整布局", "先排满一轨再排另一轨", "总用时填写多次修改"],
+        "alternativeExplanations": ["多次调整可能是优化总时长的尝试而非不会", "全串行方案可能是最保守的正确基线而非错误"],
+        "forbiddenInferences": ["不得由总用时较大直接推断不会统筹（需结合拖拽布局判断）", "不得把拖动取消解释为放弃"],
+        "observableEvidenceHints": ["拖拽起止事件与最终布局的对应", "总用时输入与布局推算值的一致性"]
+      }
+    },
+    "plan-optimization": {
+      "pageTitle": "方案评估",
+      "basis": "方案评估页：小明方案只读展示（15 分钟）+是否最短单选+改进方案拖拽区+总用时；条件分支保留",
+      "educationalContent": {
+        "taskObjective": "对照小明 15 分钟的方案，判断其是否用时最短；认为可更短时进入改进拖拽区构造并验证更优方案，考查方案比较与优化能力。",
+        "curriculumAnchor": "数学——方案比较与优化（找更优安排）",
+        "expectedStrategies": ["分析小明方案哪些事并行、关键用时多长", "判断存在更短安排时选「否」进入改进区构造验证（选「是」即认定现方案最短，改进区不出现）", "改进方案总用时与判断结论一致"],
+        "commonDifficulties": ["不理解「是否最短」判断的分支含义：选「是」即认定现方案最短，改进拖拽区随之隐藏、不再有构造更短方案的操作（缺少改进操作是分支结果而非困难）", "选「否」进入改进区后只看小明方案结果不看过程构成", "改进方案照抄原方案"],
+        "possibleBehaviors": ["先判断再构造", "构造后发现更短改判断", "只读区反复查看小明布局"],
+        "alternativeExplanations": ["先判断后构造可能是已有清晰的最优解", "改判断反映构造中的发现而非犹豫"],
+        "forbiddenInferences": ["不得由判断与专家答案不同直接推断错误（以构造证据为准）"],
+        "observableEvidenceHints": ["判断选择与改进方案布局/总用时的一致性", "小明方案只读区查看行为"]
+      }
+    },
+    "ticket-filter": {
+      "pageTitle": "车票筛选",
+      "basis": "筛选页：5 车次表（余票 0 显示无）；约束=小明（11 时后出发+时长 2 小时内）+妈妈（同车次 3 张+18:30 前到达）；必答多选",
+      "educationalContent": {
+        "taskObjective": "在五趟列车中综合两组约束（出发时间/时长+同车次三张/到达时限）筛出全部满足的车次，考查多条件表格信息筛选。",
+        "curriculumAnchor": "数学/综合实践——多条件筛选与表格信息处理",
+        "expectedStrategies": ["逐列核对四个条件：出发时间、时长、余票是否够 3 张、到达时间", "对每趟车次逐一判断再勾选", "注意余票为 0 的车次即使时间合适也不可选"],
+        "commonDifficulties": ["漏看余票列（某车次票不足 3 张）", "把 18 时 30 分前到达误判为出发时间约束", "只筛一组约束（小明或妈妈）"],
+        "possibleBehaviors": ["逐行核对后勾选", "勾选后取消不满足项", "对余票\"无\"的车次仍尝试勾选"],
+        "alternativeExplanations": ["取消勾选可能是复核后的修正而非不确定"],
+        "forbiddenInferences": ["不得由错选车次直接推断筛选能力弱（需区分是哪个条件漏检）", "不得由勾选次数推断犹豫"],
+        "observableEvidenceHints": ["勾选整组快照与车次表条件的对照", "缺失项拦截提示与补选行为"]
+      }
+    },
+    "ticket-pricing": {
+      "pageTitle": "车票计价",
+      "basis": "计价页：2 趟可选车次单选+推荐理由（必答）+无退格键盘计算三人总票价（成人全价×2+儿童半价，计算过程与总价必答）",
+      "educationalContent": {
+        "taskObjective": "在筛出的车次中推荐一趟并说明理由，用键盘列出三人总票价的计算过程并算出结果，考查决策表达与混合运算应用。",
+        "curriculumAnchor": "数学——两步计算应用（乘加混合：全价×2+半价）与理由表达",
+        "expectedStrategies": ["理由结合前页约束（时间/余票/价格）说明推荐依据", "计算过程写清单价×数量（成人两张+儿童半价一张）", "用回车换行列出过程再得总价"],
+        "commonDifficulties": ["儿童半价算成全价（总价偏大）", "只写结果不列过程被拦截", "键盘无退格写错后整体重写", "推荐理由与筛选页约束脱节"],
+        "possibleBehaviors": ["选车次后立即写理由", "计算过程多次重写", "总价修正后提交"],
+        "alternativeExplanations": ["过程重写可能是修正输入笔误而非不会算", "总价先写后改可能是复算发现进位错误"],
+        "forbiddenInferences": ["不得由总价错误直接推断计算能力（需看过程文本定位错在哪一步）"],
+        "observableEvidenceHints": ["计算过程文本与所选车次票价的对应", "四分支拦截（车次/理由/过程/总价）的先后与修复"]
+      }
+    },
+    "task-completion": {
+      "pageTitle": "完成页",
+      "basis": "完成页：任务完成致谢（无作答），统一完成出口（999 进度/计时重置由 Flow 框架承载）",
+      "educationalContent": {
+        "taskObjective": "收束购票任务，给学生完整反馈并结束作答流程。",
+        "curriculumAnchor": "综合实践——完整经历问题解决闭环（识别-筛选-规划-决策-计价）",
+        "expectedStrategies": ["确认完成后结束"],
+        "commonDifficulties": "无。",
+        "possibleBehaviors": ["短暂停留后结束"],
+        "alternativeExplanations": "停留长短无教育含义。",
+        "forbiddenInferences": ["不得由完成页停留推断任何能力"],
+        "observableEvidenceHints": ["任务完成标记与总用时"]
+      }
+    }
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "moduleId": "g8-banana-browning-experiment",
+  "moduleTitle": "香蕉变黑科学探究（八年级）",
+  "source": {
+    "generator": "cp11-dev-agent",
+    "reference": "HCI-CP-11 教育语境草稿 2026-10-11（依据需求 2026-10-07-hci-submodule-standardization-refactor 确认的四模块定义）",
+    "basisNote": "各页 educationalContent 依据声明 src/submodules/g8-banana-browning-experiment/declaration.ts（1.2.0）的页面事实、材料与题干撰写；版本/hash 由构建器从 generated/task-contract-artifacts.json 同源注入"
+  },
+  "pages": {
+    "intro_notice": {
+      "pageTitle": "注意事项",
+      "basis": "任务规则页：时长约定、顺序作答与勾选确认",
+      "educationalContent": {
+        "taskObjective": "让学生明确本次香蕉变黑探究任务的总时长、作答顺序与设备异常处理约定，建立独立作答的规则意识。",
+        "curriculumAnchor": "探究学习习惯——按要求独立完成任务，合理分配作答时间",
+        "expectedStrategies": ["通读全部注意事项后再勾选确认", "留意页面提示的总时长，规划各环节用时"],
+        "commonDifficulties": ["不看完整说明就快速勾选进入", "忽略\"上一页未完成无法进入下一页\"的约束而反复尝试"],
+        "possibleBehaviors": ["倒计时结束后才勾选确认进入", "快速勾选后立即进入下一页", "在注意事项页停留明显超过倒计时时长"],
+        "alternativeExplanations": ["长时间停留可能是设备卡顿而非阅读困难", "快速勾选可能已具备类似任务经验而非不认真"],
+        "forbiddenInferences": ["不得由停留时长推断阅读能力高低", "不得由勾选快慢推断作答态度"],
+        "observableEvidenceHints": ["计时器完成事件与勾选事件的先后", "进入下一页前是否有完整的倒计时记录"]
+      }
+    },
+    "page_01_intro": {
+      "pageTitle": "香蕉变黑（情景介绍）",
+      "basis": "情景页：香蕉很快变坏的情景引入，配 SVG 场景与探索邀请",
+      "educationalContent": {
+        "taskObjective": "通过生活化的香蕉变质情景激发学生好奇，为提出\"香蕉为什么会变黑\"的探究问题做铺垫。",
+        "curriculumAnchor": "科学探究——从生活现象中发现和提出问题",
+        "expectedStrategies": ["观察情景图中的香蕉外观差异", "把生活经验（买回家几天的香蕉）与情景联系起来"],
+        "commonDifficulties": "把情景页当作纯动画快速略过，未形成探究预期。",
+        "possibleBehaviors": ["短暂停留后直接进入下一页", "反复查看情景画面"],
+        "alternativeExplanations": ["快速翻页的学生可能已从注意事项了解任务主题，并非缺乏兴趣"],
+        "forbiddenInferences": ["不得由本页停留时间推断科学兴趣水平"],
+        "observableEvidenceHints": ["进入与离开本页的时间记录"]
+      }
+    },
+    "page_02_question_generation": {
+      "pageTitle": "香蕉的奥秘（提出问题）",
+      "basis": "对话页：小明与妈妈围绕香蕉黑斑的对话；必答字段 input_question_1（200 字内）",
+      "educationalContent": {
+        "taskObjective": "让学生基于小明与妈妈的对话，提炼出一个可探究的科学问题，考查从情境信息中提出科学问题的能力。",
+        "curriculumAnchor": "科学探究——提出可检验的科学问题",
+        "expectedStrategies": ["抓住对话中\"为什么这串香蕉黑斑更多/更快变黑\"的疑问点", "把疑问改写成\"影响香蕉变黑快慢的因素是什么\"一类可探究表述", "控制在一句话内表达清楚"],
+        "commonDifficulties": ["复述对话情节而不是提出问题", "问题表述过大（如\"香蕉为什么会坏\"）缺少可探究的变量指向", "把结论当作问题写出"],
+        "possibleBehaviors": ["先完整读对话再作答", "作答后回头修改问题表述", "输入很短就提交被拦截后补充"],
+        "alternativeExplanations": ["字数少可能是问题表述精炼而非理解不足", "多次修改可能反映追求严谨而非能力弱"],
+        "forbiddenInferences": ["不得由文本长度直接推断科学思维水平", "不得把未写满 200 字当作不认真"],
+        "observableEvidenceHints": ["提交被拦截时的缺失字段提示与后续补充", "文本输入的修改轨迹（聚焦/修改/失焦链）"]
+      }
+    },
+    "page_03_factor_selection": {
+      "pageTitle": "香蕉变黑：资料阅读",
+      "basis": "材料页：五条资料卡（多酚氧化/产区气候/用户评价/保鲜膜与喷水/保鲜剂）；必答多选 factor_selection（4 选项）",
+      "educationalContent": {
+        "taskObjective": "让学生逐条阅读五条资料，判断哪些因素与香蕉变黑有关，考查基于证据的多因素筛选与信息整合能力。",
+        "curriculumAnchor": "科学阅读与证据意识——从资料中提取支持判断的证据",
+        "expectedStrategies": ["逐条打开资料卡再作选择，不凭生活经验直接选", "区分\"与变黑有关的因素\"和\"与口感/食用安全有关的因素\"", "对照每个选项回查资料证据"],
+        "commonDifficulties": ["把\"保鲜剂是否有毒\"的资料误判为变黑因素", "只读资料标题不看正文", "把喷水保湿（口感）当作防黑变因素"],
+        "possibleBehaviors": ["先全部浏览再统一勾选", "勾选后取消个别选项再提交", "未打开部分资料卡即作答"],
+        "alternativeExplanations": ["未打开某资料卡可能因标题已含充分信息", "取消勾选可能反映证据重新权衡而非犹豫"],
+        "forbiddenInferences": ["不得由错选直接推断学生粗心或不读资料", "不得由打开资料次数推断阅读能力"],
+        "observableEvidenceHints": ["资料卡打开/关闭与勾选行为的时间顺序", "提交前勾选项的前后变化（整组快照）"]
+      }
+    },
+    "page_04_transition": {
+      "pageTitle": "香蕉变黑（假设过渡）",
+      "basis": "过渡页：小明（海南香蕉/2℃）与妈妈（菲律宾香蕉/10℃）对比卡引出温度与品种假设",
+      "educationalContent": {
+        "taskObjective": "借助小明与妈妈在香蕉品种和储存温度上的分歧，自然引出\"温度、品种影响变黑快慢\"的待检验假设。",
+        "curriculumAnchor": "科学探究——基于证据形成可检验的猜想",
+        "expectedStrategies": ["注意到两组对比中同时存在品种与温度两个差异", "预期后续实验将分别检验两个因素"],
+        "commonDifficulties": "只注意到温度差异而忽略品种差异，形成单一变量预期。",
+        "possibleBehaviors": ["对照两张卡片停留比较", "快速通过进入方案设计"],
+        "alternativeExplanations": "快速通过的学生可能已从文字直接抓住关键信息。",
+        "forbiddenInferences": "不得由本页停留时间推断假设形成质量。",
+        "observableEvidenceHints": ["本页进出时间与后续实验页参数选择行为的对照"]
+      }
+    },
+    "page_05_plan_generation": {
+      "pageTitle": "香蕉变黑：方案设计",
+      "basis": "方案设计页：以\"黑变比例\"为因变量指标，三个必答文本框（各 300 字内）",
+      "educationalContent": {
+        "taskObjective": "让学生提出三种测量香蕉表皮黑变比例的想法，考查将抽象指标（黑变比例）转化为可操作测量方案的设计能力。",
+        "curriculumAnchor": "科学探究——设计测量方案，将概念操作化",
+        "expectedStrategies": ["先理解黑变比例=黑变区域面积/总表面积的定义再构思", "从日常工具（拍照、网格、称重）出发想不同原理的方案", "三个想法尽量原理互不相同"],
+        "commonDifficulties": ["三个想法只是同一方法的重复表述", "只写\"用尺子量\"缺少面积获取步骤", "把观察描述当作测量方案"],
+        "possibleBehaviors": ["三个框依次填满后提交", "先写想法2再补想法1", "某框留空被拦截后补写"],
+        "alternativeExplanations": ["想法相近可能反映学生认准一种可靠方法而非思维单一", "留空后补写可能是在组织语言"],
+        "forbiddenInferences": ["不得由三个想法相似度直接推断创造能力弱", "不得由留空被拦截推断态度问题"],
+        "observableEvidenceHints": ["三个字段的填写顺序与先后完成时间", "拦截后的补写行为"]
+      }
+    },
+    "page_06_method_evaluation": {
+      "pageTitle": "香蕉变黑：方案评估",
+      "basis": "方案评估页：三种方法（图像法/网格法/称重法）材料卡，六格优缺点矩阵（必答）",
+      "educationalContent": {
+        "taskObjective": "让学生从准确性与可行性等角度评价三种黑变比例测量方法的优缺点，考查对测量方法的批判性评估能力。",
+        "curriculumAnchor": "科学探究——评价测量方法的优点与局限",
+        "expectedStrategies": ["逐个方法对照材料卡分析，抓住其测量原理推优缺点", "优点与缺点从不同维度写（如准确、快捷、成本、操作难度）", "六格都写具体内容而不是空泛形容词"],
+        "commonDifficulties": ["优缺点写成同一维度的正反话（如\"准确\"/\"不准确\"）", "把方法步骤复述当作优点", "忽略称重法把面积比换成重量比这一换算局限"],
+        "possibleBehaviors": ["按方法逐格填写", "先写完优点列再写缺点列", "某几格字数明显偏少"],
+        "alternativeExplanations": ["某格字数少可能是抓住了要害而非敷衍", "逐格与整列填写只是习惯差异"],
+        "forbiddenInferences": ["不得由字数多少推断分析深度", "不得由个别空泛表述推断评估能力不足"],
+        "observableEvidenceHints": ["六格文本的完成顺序与字数分布", "提交前的字段级修改行为"]
+      }
+    },
+    "page_07_experiment_intro": {
+      "pageTitle": "香蕉变黑：开启探索之旅",
+      "basis": "实验介绍页：图像法方案陈述与模拟实验邀请，含香蕉变黑阶段动画",
+      "educationalContent": {
+        "taskObjective": "承接方案评估结果（图像法胜出），说明接下来模拟实验的任务方式，帮助学生建立实验预期。",
+        "curriculumAnchor": "科学探究——理解实验方案并准备数据收集",
+        "expectedStrategies": ["关注实验将检验的两个变量（温度、品种）", "记住黑变百分比是观测指标"],
+        "commonDifficulties": "把介绍动画当娱乐浏览，未注意变量设置。",
+        "possibleBehaviors": ["观看动画后进入实验", "快速跳过介绍"],
+        "alternativeExplanations": "快速跳过的学生可能已在方案评估中充分理解实验设计。",
+        "forbiddenInferences": "不得由本页停留推断实验准备度。",
+        "observableEvidenceHints": ["本页进出时间与实验页首次参数选择的对应用"]
+      }
+    },
+    "page_08_simulation_explore": {
+      "pageTitle": "香蕉变黑：模拟实验（自由探索）",
+      "basis": "自由实验页：6 恒温箱（2/10/18℃×海南/菲律宾），天数 0-15 步进 3；无必答、无必做次数",
+      "educationalContent": {
+        "taskObjective": "让学生自由操作模拟实验，熟悉参数调节与黑变百分比读数，为后续三个实验问题收集证据。",
+        "curriculumAnchor": "科学探究——通过控制变量操作获取观察数据",
+        "expectedStrategies": ["同一温度档下并排比较两品种箱（六个恒温箱固定同时呈现），再跨温度档对照", "用递增天数观察同一箱的黑变进程", "重置后系统设计天数对照序列"],
+        "commonDifficulties": ["只看单个箱子的结果就下结论", "调参后忘记按开始实验", "没有保存对结果的记忆就进入问题页来回切换"],
+        "possibleBehaviors": ["多次运行同一天数确认稳定", "在不同天数档间来回调整对比各箱读数", "运行次数很少即进入问题页"],
+        "alternativeExplanations": ["运行次数少可能反映已按规律设计好目标组合", "频繁切换可能是有计划的对照策略"],
+        "forbiddenInferences": ["不得由运行次数直接推断探究投入度", "不得把未做重置当作理解不足"],
+        "observableEvidenceHints": ["参数设置与运行事件的参数快照（前后值）", "运行序号与页内组合策略的对应"]
+      }
+    },
+    "page_09_experiment_question_1": {
+      "pageTitle": "香蕉变黑：模拟实验问题一",
+      "basis": "实验问题页：问题1\"2℃条件下储存的海南香蕉，从开始到完全变黑需要多长时间\"；必答单选+需本页运行实验",
+      "educationalContent": {
+        "taskObjective": "考查学生在指定条件（2℃海南香蕉）下收集证据并读出完全变黑所需天数的能力。",
+        "curriculumAnchor": "科学探究——依据实验数据得出特定条件下的结论",
+        "expectedStrategies": ["把 2℃海南箱天数从 0 逐步调到 15 观察黑变比例到 100%", "在选项与观察结果之间逐一核对"],
+        "commonDifficulties": ["把\"大部分变黑\"当作\"完全变黑\"（65%或 1.0 的临界）", "未在本页重新运行实验凭上页记忆作答"],
+        "possibleBehaviors": ["先运行实验再选答案", "选择后提交前再次运行确认", "直接凭记忆作答"],
+        "alternativeExplanations": ["直接作答可能因自由探索阶段已做过同组合实验", "多次运行可能是对临界点谨慎"],
+        "forbiddenInferences": ["不得由错选直接推断未做实验", "不得把凭记忆作答当作违规（任务允许跨页经验）"],
+        "observableEvidenceHints": ["本页实验运行事件与选择事件的时间关系", "选择前最后观测的黑变比例"]
+      }
+    },
+    "page_10_experiment_question_2": {
+      "pageTitle": "香蕉变黑：模拟实验问题二",
+      "basis": "实验问题页：问题2\"哪个品种的香蕉更适合在常温下储存\"；必答单选+需本页运行实验",
+      "educationalContent": {
+        "taskObjective": "考查学生把\"常温储存\"对应到 18℃（或 10℃ 对比）条件、比较两品种黑变快慢并作出应用性判断的能力。",
+        "curriculumAnchor": "科学探究——将实验结论迁移到生活应用情境",
+        "expectedStrategies": ["在常温档同时观察两品种的黑变速度", "以\"变黑更慢=更适合储存\"作判断依据并用数据支撑"],
+        "commonDifficulties": ["只比较单一时间点而忽略变化速度", "凭口味偏好而非实验数据选择"],
+        "possibleBehaviors": ["对比两品种在常温下的多天数数据后作答", "重复运行确认差异", "快速选择"],
+        "alternativeExplanations": ["快速选择可能基于问题一阶段已建立的数据表象", "重复运行可能是在校准天数读数"],
+        "forbiddenInferences": ["不得由答案对错直接推断数据素养", "不得把快速作答当作未探究"],
+        "observableEvidenceHints": ["本页运行的天数档序列与常温两品种箱读数对照（品种/温度组合由系统固定呈现，不构成学生主动覆盖）", "选择与运行的先后顺序"]
+      }
+    },
+    "page_11_experiment_question_3": {
+      "pageTitle": "香蕉变黑：模拟实验问题三",
+      "basis": "实验问题页：问题3\"菲律宾香蕉在不同温度下储存时，黑变速度变化最平缓的是哪种温度条件\"；必答单选+需本页运行实验",
+      "educationalContent": {
+        "taskObjective": "考查学生对\"变化速度/曲线平缓程度\"的理解，即从多个温度序列中比较菲律宾香蕉黑变的速率差异。",
+        "curriculumAnchor": "科学思维——比较变化速率，理解曲线斜率的含义",
+        "expectedStrategies": ["在同一坐标系思路下比较不同温度的天数-黑变比例增长幅度", "用相邻天数增幅判断平缓程度"],
+        "commonDifficulties": ["把\"最终黑变比例最低\"当作\"变化最平缓\"", "只看两端点不看中间增幅"],
+        "possibleBehaviors": ["按天数档递增运行后跨温度比较菲律宾箱", "记录多组读数后作答", "凭问题一/二的印象作答"],
+        "alternativeExplanations": ["凭印象作答可能反映此前已系统探索过同序列", "反复运行可能是在确认增幅读数"],
+        "forbiddenInferences": ["不得由混淆\"最低值\"与\"最平缓\"直接推断数学能力弱", "不得以运行次数多少作为评分依据"],
+        "observableEvidenceHints": ["本页是否出现了多天数档的运行与读数（六个恒温箱固定条件同时呈现，温度不作为学生操作证据）", "选择前观测序列的跨度"]
+      }
+    },
+    "page_12_solution_selection": {
+      "pageTitle": "方案选择",
+      "basis": "决策页：六系列关系图（温度×品种），黑变比例≤30% 口感约束；动态方案表格+最优标记+理由（必答）",
+      "educationalContent": {
+        "taskObjective": "综合实验数据与 30% 黑变上限约束，为不同需求设计储存方案并论证最优选择，考查基于图表的多目标决策与论证能力。",
+        "curriculumAnchor": "科学探究——基于数据作出决策并给出理由",
+        "expectedStrategies": ["先在图中找到各系列黑变比例不超过 30% 的天数范围", "方案行覆盖不同品种/温度组合并标记一个最优", "理由同时引用数据（天数、比例）与约束（口感上限）"],
+        "commonDifficulties": ["只按\"温度越低越好\"写方案而不用图表核实 30% 约束", "最优标记与理由不一致", "理由只写结论（如\"更新鲜\"）缺少数据引用"],
+        "possibleBehaviors": ["新增多行方案后反复调整标记", "先写理由再定最优方案", "表格行数很多但标记多次切换"],
+        "alternativeExplanations": ["标记多次切换可能是权衡而非不确定", "行数多可能体现系统性比较"],
+        "forbiddenInferences": ["不得由行数少推断考虑不周", "不得由标记切换次数推断决策能力弱"],
+        "observableEvidenceHints": ["方案行的增删与字段组合", "最优标记的切换序列与最终理由文本的一致性"]
+      }
+    },
+    "page_13_task_finish": {
+      "pageTitle": "任务完成",
+      "basis": "完成页：探究结论致谢画面，无作答",
+      "educationalContent": {
+        "taskObjective": "结束任务并给学生完整反馈，标记本次香蕉变黑探究流程的完成。",
+        "curriculumAnchor": "学习习惯——完整经历探究闭环（提问-筛证-设计-实验-决策）",
+        "expectedStrategies": ["确认任务完成后按指引退出"],
+        "commonDifficulties": "无。",
+        "possibleBehaviors": ["停留片刻后结束任务"],
+        "alternativeExplanations": "停留长短无教育含义。",
+        "forbiddenInferences": ["不得由完成页停留时间推断任何能力"],
+        "observableEvidenceHints": ["任务完成标记与总用时"]
+      }
+    }
+  }
+}

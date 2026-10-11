@@ -377,13 +377,9 @@ describe('g4 materials single-source（导出链数据纯化与常量同源）',
     );
     expect(source).not.toContain('DialogueAvatars');
     expect(source).not.toContain('Avatar');
-    // 头像呈现配置移入呈现层（components/DialoguePlayer/roleConfig.js）
-    const roleConfigSource = readFileSync(
-      path.join(REPO_ROOT, 'src/submodules/g4-experiment/components/DialoguePlayer/roleConfig.js'),
-      'utf8'
-    );
-    expect(roleConfigSource).toContain('ROLE_CONFIG');
-    expect(roleConfigSource).toContain('UncleAvatar');
+    // HCI-CP-11：旧页 07-12 退役后本地对话呈现组件（DialoguePlayer/
+    // roleConfig）随之删除——对话呈现由全局 DialogueChat 承载，导出链
+    // 只需保证数据文件零组件引用（上方断言）。
   });
 
   it('声明常量 import 均带真实扩展名（Node 22 type-stripping 导出链可加载）', () => {

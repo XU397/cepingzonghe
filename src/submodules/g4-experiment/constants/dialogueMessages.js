@@ -1,10 +1,11 @@
 /**
- * 对话消息数据（纯数据模块——HCI-CP-10 数据纯化）。
+ * 对话消息数据（纯数据模块——HCI-CP-10 数据纯化；HCI-CP-11 退役修订）。
  *
  * 本文件被声明（declaration.ts）经 Node 22 type-stripping 导出链消费：
- * 对话文本与头像呈现（角色头像 JSX 组件、气泡配色）已分离至呈现层
- * （components/DialoguePlayer/roleConfig.js）——数据文件不再引入任何
- * 组件，保证导出链可加载（运行时行为零变化，纯导入适配）。
+ * 对话文本与头像呈现分离（角色头像 JSX 组件不进数据文件）——数据文件
+ * 不引入任何组件，保证导出链可加载。运行时对话呈现由全局 DialogueChat
+ * 承载（旧 components/DialoguePlayer/roleConfig.js 已随旧页 07-12 退役
+ * 删除，呈现配置不再有独立副本）。
  */
 export const DIALOGUE_MESSAGES = [
   { role: 'uncle', text: '@小明 你什么时候放暑假呀?' },
