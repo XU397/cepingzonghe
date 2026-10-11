@@ -12,6 +12,11 @@ vi.mock('@shared/services/apiService.js', () => ({
   submitPageMarkData: vi.fn().mockResolvedValue({ success: true }),
 }));
 
+vi.mock('@shared/services/submission/handleSessionExpired.js', () => ({
+  handleSessionExpired: vi.fn(),
+  default: vi.fn(),
+}));
+
 import { submitPageMarkData } from '@shared/services/apiService.js';
 import AppContext from '@/context/AppContext';
 import { G4ExperimentComponent } from '../Component';
@@ -392,5 +397,59 @@ describe('无 Flow 页码兜底（C7R4 同款口径）', () => {
         expect(op.targetElement).toContain('P1.03_');
       }
     });
+  });
+});
+
+describe('AC04 专项回归（HCI-CP-10：入口/页码恢复/隐藏导航/会话失效）', () => {
+  it('页 10/11/12 经 initialPageId 直入（会话级恢复入口）；Frame 步数/计时可见；无向后导航', async () => {
+    const expectations = [
+      { pageId: 'ticket-filter', probe: '[data-filter-table="inst_page10_filter"]' },
+      { pageId: 'ticket-pricing', probe: '[data-pricing-keyboard="inst_page11_pricing"]' },
+      { pageId: 'task-completion', probe: 'img[alt="小明一家在成都旅游"]' },
+    ];
+    for (const { pageId, probe } of expectations) {
+      const utils = renderModule(pageId);
+      await waitFor(() => expect(utils.container.querySelector(probe)).toBeTruthy());
+      // 无向后导航（只向前）
+      expect(utils.queryByText('上一步')).toBeNull();
+      expect(utils.getByTestId('frame-next-button')).toBeTruthy();
+      // 进度导航可见（页序步进条渲染；hidden 仅注意事项页）
+      expect(utils.container.textContent).toContain('进度');
+      // 计时可见（experiment 模式；隐藏计时只在注意事项页）
+      expect(utils.container.textContent).toContain('剩余时间');
+      utils.unmount();
+    }
+  });
+
+  it('注意事项页隐藏导航/计时不变（navigationMode=hidden 语义保留）', async () => {
+    const utils = renderModule('notices');
+    await waitFor(() =>
+      expect(utils.container.textContent).toContain('我已阅读并理解火车购票注意事项')
+    );
+    expect(utils.queryByText('剩余时间')).toBeNull();
+    expect(utils.queryByText('进度')).toBeNull();
+  });
+
+  it('会话失效：401 提交失败走统一 handleSessionExpired（页面不崩溃、不推进）', async () => {
+    const handleSessionExpiredModule = await import(
+      '@shared/services/submission/handleSessionExpired.js'
+    );
+    // usePageSubmission 消费命名导出 handleSessionExpired（PageRouter 的
+    // legacy 401 路径消费 default——mock 两者）
+    const spy = handleSessionExpiredModule.handleSessionExpired;
+    spy.mockClear();
+    submitPageMarkData.mockResolvedValueOnce({ code: 401, message: 'session已过期' });
+    const utils = renderModule('ticket-filter');
+    await waitFor(() =>
+      expect(utils.container.querySelector('[data-filter-table="inst_page10_filter"]')).toBeTruthy()
+    );
+    await act(async () => {
+      fireEvent.click(utils.container.querySelector('[data-filter-item="D175"]'));
+    });
+    await clickFrameNext(utils);
+    await waitFor(() => expect(submitPageMarkData.mock.calls.length).toBe(1));
+    await waitFor(() => expect(spy).toHaveBeenCalled());
+    // 会话失效不推进（仍在页 10；统一登出流程承载后续跳转）
+    expect(utils.container.querySelector('[data-filter-table="inst_page10_filter"]')).toBeTruthy();
   });
 });
