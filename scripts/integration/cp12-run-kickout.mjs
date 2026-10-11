@@ -11,10 +11,15 @@
  *      401 "您的账号已在其他设备登录" (AdminInterceptor.checkKickedOut is on
  *      the saveHcMark path; /stu/checkSession is NOT -- it 401s for valid
  *      sessions too and has no discriminating power, review round 3 F1);
- *  A3c negative control: B's saveHcMark call with the SAME replayed bytes
- *      succeeds (not the kickout 401) -- proves A3b is A-specific, and since
- *      the replay bytes are the row's current stored mark, the upsert is a
- *      no-op (row count and content unchanged);
+ *  A3c negative control: B's saveHcMark call with the SAME replayed bytes is
+ *      a CONFIRMED save success -- ALL THREE conditions must hold: no error
+ *      field, HTTP status 200, business code 200 (review round 4 F1: the old
+ *      form only excluded the kickout 401, so a network error, HTTP200+
+ *      {code:503}, an ordinary session-expiry 401 or an HTTP 500 all counted
+ *      as "accepted" and let a broken endpoint / invalid B session pass).
+ *      The four failure shapes are also mocked offline in --self-test; since
+ *      the replay bytes are the row's current stored mark, the successful
+ *      upsert is a no-op (row count and content unchanged);
  *  S   server log (GBK-decoded; review round 3 F4 -- the detached log is
  *      written in GBK, previous UTF-8 reads garbled the Chinese lines):
  *      this run's window contains the LoginService kickout confirmation
@@ -25,6 +30,7 @@
  * recorded as booleans. Full values never touch disk.
  *
  * Usage: node scripts/integration/cp12-run-kickout.mjs <outDir> [examNo] [pass]
+ *        node scripts/integration/cp12-run-kickout.mjs --self-test
  */
 import fs from 'fs';
 import path from 'path';
@@ -32,6 +38,41 @@ import crypto from 'node:crypto';
 import { execSync } from 'node:child_process';
 import { chromium } from 'playwright';
 import { resolveChrome, createRunContext, login, shot, log, sleep, UPSTREAM_OBSERVER, BASE_URL } from './cp12-playwright-lib.mjs';
+
+/** A3c hard save-success predicate (review round 4 F1). "Valid session save
+ * succeeded" requires ALL THREE: no error field (network/transport failure
+ * shape), HTTP status 200, business code 200. Anything else -- including the
+ * kickout 401, an ordinary session-expiry 401, HTTP200+{code:503} and
+ * HTTP 500 -- is a FAILURE. */
+const a3cSaveSucceeded = (r) => Boolean(r) && r.error === undefined && r.status === 200 && r.code === 200;
+
+if (process.argv.includes('--self-test')) {
+  // Offline negative controls for the A3c predicate (review round 4 F1): the
+  // four failure shapes the terminal audit replayed against the OLD weak form
+  // (all four were wrongly accepted, 0 failures) plus the kickout-401 shape
+  // and the true success shape. Mocked responses only -- no browser, no
+  // server; the exact same function object the live run judges A3c with.
+  const CASES = [
+    { name: 'network error {error:...}', resp: { error: 'TypeError: Failed to fetch' }, expect: false },
+    { name: 'HTTP 200 + business code 503', resp: { status: 200, code: 503, msg: 'queue unavailable' }, expect: false },
+    { name: 'ordinary session expiry 401', resp: { status: 401, code: 401, msg: 'session已过期，请重新登录' }, expect: false },
+    { name: 'HTTP 500', resp: { status: 500, code: 500, msg: '系统异常' }, expect: false },
+    { name: 'kickout 401 (A3b shape, control)', resp: { status: 401, code: 401, msg: '您的账号已在其他设备登录' }, expect: false },
+    { name: 'HTTP 200 + code 200 (true save success)', resp: { status: 200, code: 200, msg: '保存成功' }, expect: true },
+  ];
+  let bad = 0;
+  for (const c of CASES) {
+    const got = a3cSaveSucceeded(c.resp);
+    const ok = got === c.expect;
+    if (!ok) bad++;
+    console.log((ok ? '[ok]   ' : '[FAIL] ') + 'A3c predicate ' + (c.expect ? 'ACCEPTS ' : 'REJECTS ') + c.name
+      + '  -> got ' + got);
+  }
+  if (bad) { console.error('A3C PREDICATE SELF-TEST FAIL: ' + bad + ' case(s) misjudged'); process.exit(1); }
+  console.log('A3C PREDICATE SELF-TEST PASS: 4 review failure shapes + kickout 401 rejected, true success accepted ('
+    + CASES.length + ' cases)');
+  process.exit(0);
+}
 
 const OUT = process.argv[2] || '.cp12-run/kickout-r3';
 const EXAM = process.argv[3] || 'CP12BUN03';
@@ -180,11 +221,16 @@ try {
   log('A3b kicked session saveHcMark ->', JSON.stringify(a3b), '=> kicked-rejection:', a3bKicked);
   if (!a3bKicked) fail('A3b old session saveHcMark was NOT rejected as kicked-out');
 
-  // A3c negative control: B's identical call must NOT get the kickout 401
+  // A3c negative control (hard, review round 4 F1): B's identical call must be
+  // a CONFIRMED save success -- no error + HTTP 200 + business code 200. The
+  // old "not the kickout 401" form accepted network errors, 200+{code:503},
+  // ordinary session-expiry 401s and HTTP 500s (all four mocked in
+  // --self-test and each judged fail there).
   a3c = await callSaveHcMark(pageB, 'CP12BUN3', EXAM, storedMark).catch((e) => ({ error: String(e).slice(0, 120) }));
-  const a3cAccepted = !!(a3c && !(a3c.status === 401 && a3c.msg && a3c.msg.includes('其他设备')));
-  log('A3c valid session saveHcMark ->', JSON.stringify(a3c), '=> not kickout-rejection:', a3cAccepted);
-  if (!a3cAccepted) fail('A3c valid session also rejected as kicked-out (endpoint-wide failure, no discrimination)');
+  const a3cAccepted = a3cSaveSucceeded(a3c);
+  log('A3c valid session saveHcMark ->', JSON.stringify(a3c), '=> save-success(no-error + http200 + code200):', a3cAccepted);
+  if (!a3cAccepted) fail('A3c valid session saveHcMark NOT a confirmed save success '
+    + '(requires no-error && HTTP200 && code200; got ' + JSON.stringify(a3c) + ')');
 
   // S: server log evidence, GBK-decoded, within this run's window
   await sleep(1500);
@@ -213,6 +259,7 @@ try {
     a3aRedisReadOkAndKeyFlipped: flipOk,
     a3bKickedSaveHcMarkRejected401: a3bKicked,
     a3cValidSessionSaveHcMarkAccepted: a3cAccepted,
+    a3cCriteria: 'no-error && httpStatus==200 && bizCode==200 (review round 4 F1 hard form)',
     serverKickoutLinePresent: hasKickLine,
     sessionIdsRedacted: {
       baselineActiveDigest: digest(baseline && baseline.value),
@@ -235,4 +282,5 @@ if (failures.length) {
   process.exit(1);
 }
 console.log('KICKOUT RUN PASS: B0 baseline asserted, A1 dialog, A2 second login, '
-  + 'A3a redis read-ok + flip, A3b kicked 401 positive control, A3c valid-session negative control, S GBK log line');
+  + 'A3a redis read-ok + flip, A3b kicked 401 positive control, '
+  + 'A3c valid-session save-success hard negative control (no-error + HTTP200 + code200), S GBK log line');
