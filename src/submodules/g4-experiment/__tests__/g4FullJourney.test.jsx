@@ -84,8 +84,9 @@ beforeAll(() => {
   if (typeof window.HTMLElement.prototype.scrollTo !== 'function') {
     window.HTMLElement.prototype.scrollTo = () => {};
   }
-  // 真实完成机制断言锚点：计时器统一重置 spy（移除 resetAll 调用即红）
-  resetAllSpy = vi.spyOn(TimerService, 'resetAll').mockImplementation(() => {});
+  // 真实完成机制断言锚点：计时器统一重置 call-through spy——只记录调用，
+  // 真实 reset 效果穿透（生产 resetAll 改空操作或移除调用 → 完成后归零断言即红）
+  resetAllSpy = vi.spyOn(TimerService, 'resetAll');
   // 进度 POST 通道捕获（999 完成标识断言数据源；改 999→998 即红）
   vi.stubGlobal(
     'fetch',
@@ -272,6 +273,9 @@ describe('F1 完整旅程：同一模块实例页 1→12，真实 Flow 完成出
 
     // ---- 页 12 完成页（无作答；最后出口）----
     await waitFor(() => expect(utils.container.textContent).toContain('任务完成！'));
+    // 完成前任务计时器真实在跑（g4 getDefaultTimers task=2400s；此锚点保证
+    // 完成后归零断言非空洞——reset 前后状态必须真实翻转）
+    expect(TimerService.getInstance('task').getDuration()).toBe(2400);
     await clickFrameNext(utils);
     await waitFor(() => expect(marks().length).toBe(12));
     expect(marks()[11].pageNumber).toBe('1.12');
@@ -291,6 +295,13 @@ describe('F1 完整旅程：同一模块实例页 1→12，真实 Flow 完成出
     );
     // 2) 计时器统一重置真实发生（Flow advanceFlowStep 无下一步分支）
     expect(resetAllSpy).toHaveBeenCalled();
+    // 2b) 真实重置效果断言（复审探针形态收编，call-through 下生产 reset 穿透）：
+    //     任务计时器 storage 键已被 reset 清除——duration 2400→0、remaining→0、
+    //     tick 循环停止（isRunning=false）。生产 resetAll 改空操作 → 此处红。
+    const taskTimer = TimerService.getInstance('task');
+    expect(taskTimer.getDuration()).toBe(0);
+    expect(taskTimer.getRemaining()).toBe(0);
+    expect(taskTimer.isRunning).toBe(false);
     // 3) 完成态切换：Flow 级完成页渲染（定义 completionPage 文案），
     //    g4 模块卸载（Frame 控件消失）
     await waitFor(() =>
