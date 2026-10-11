@@ -16,7 +16,7 @@ import styles from './Page10_TicketFilter.module.css';
  * - 正文（标题/小明约束/妈妈提醒/操作说明/头像 aria）唯一源自任务声明；
  * - 必答（至少一项车次）经 Frame 统一校验拦截（blocked 提示为旧页面
  *   文案，SUBMIT_ATTEMPT(blocked) 留痕不提交）；
- * - 旧 Page10_TicketFilter.jsx 退役为不可达 legacy 存档（生产路由零引用）。
+ * - 旧 Page10_TicketFilter.jsx 已随 HCI-CP-11 旧页退役删除。
  */
 
 const declarationBodySections = fieldId => {

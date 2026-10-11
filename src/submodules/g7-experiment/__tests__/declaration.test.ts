@@ -160,11 +160,11 @@ describe('g7-experiment declaration content fidelity (AC02)', () => {
 });
 
 describe('g7-experiment generated artifacts identity', () => {
-  it('generated 身份与声明版本一致（1.0.0）', () => {
-    expect(G7_BUN_TASK_DECLARATION.declarationVersion).toBe('1.1.0');
-    expect(runtimeArtifacts.declarationVersion).toBe('1.1.0');
+  it('generated 身份与声明版本一致（1.2.0，canonical 对齐 Jackson 非 BMP 转义）', () => {
+    expect(G7_BUN_TASK_DECLARATION.declarationVersion).toBe('1.2.0');
+    expect(runtimeArtifacts.declarationVersion).toBe('1.2.0');
     expect(runtimeArtifacts.moduleId).toBe('g7-experiment');
-    expect(runtimeArtifacts.fieldRegistryVersion).toBe('g7-experiment-field-registry-1.1.0');
-    expect(runtimeArtifacts.contentRegistryVersion).toBe('g7-experiment-content-registry-1.1.0');
+    expect(runtimeArtifacts.fieldRegistryVersion).toBe('g7-experiment-field-registry-1.2.0');
+    expect(runtimeArtifacts.contentRegistryVersion).toBe('g7-experiment-content-registry-1.2.0');
   });
 });

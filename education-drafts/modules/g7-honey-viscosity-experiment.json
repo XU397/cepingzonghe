@@ -1,0 +1,207 @@
+{
+  "moduleId": "g7-honey-viscosity-experiment",
+  "moduleTitle": "蜂蜜黏度科学探究（七年级）",
+  "source": {
+    "generator": "cp11-dev-agent",
+    "reference": "HCI-CP-11 教育语境草稿 2026-10-11（依据需求 2026-10-07-hci-submodule-standardization-refactor 确认的四模块定义）",
+    "basisNote": "各页 educationalContent 依据声明 src/submodules/g7-honey-viscosity-experiment/declaration.ts（1.4.0）的页面事实、材料与题干撰写；版本/hash 由构建器从 generated/task-contract-artifacts.json 同源注入"
+  },
+  "pages": {
+    "intro_notice": {
+      "pageTitle": "注意事项",
+      "basis": "任务规则页：主题与总时长、顺序作答、异常处理四条",
+      "educationalContent": {
+        "taskObjective": "让学生明确蜂蜜黏度探究任务的主题、预计用时与作答规则，为独立探究做准备。",
+        "curriculumAnchor": "探究学习习惯——按要求独立完成任务，合理分配作答时间",
+        "expectedStrategies": ["通读四条注意事项后再进入", "留意任务主题与预计用时"],
+        "commonDifficulties": ["快速点击进入而未读完整说明"],
+        "possibleBehaviors": ["逐条阅读后进入", "倒计时结束后快速进入"],
+        "alternativeExplanations": ["快速进入的学生可能已具备同类任务经验"],
+        "forbiddenInferences": ["不得由进入速度推断任务态度"],
+        "observableEvidenceHints": ["注意事项页停留时长与勾选（如有）记录"]
+      }
+    },
+    "page_01_intro": {
+      "pageTitle": "蜂蜜的奥秘（情景介绍）",
+      "basis": "情景页：蜂蜜存放一段时间后变稀的情景引入，配蜂蜜背景动画",
+      "educationalContent": {
+        "taskObjective": "以家中蜂蜜变稀的生活现象激发好奇，为提出\"影响蜂蜜黏度的因素\"探究问题做铺垫。",
+        "curriculumAnchor": "科学探究——从生活现象中发现和提出问题",
+        "expectedStrategies": ["观察蜂蜜流动性变化的画面信息", "联系自家蜂蜜的存放经验"],
+        "commonDifficulties": ["把情景当动画浏览，未形成问题意识"],
+        "possibleBehaviors": ["短暂停留后进入", "反复观看动画细节"],
+        "alternativeExplanations": ["快速通过可能已从注意事项了解主题"],
+        "forbiddenInferences": ["不得由本页停留时间推断兴趣水平"],
+        "observableEvidenceHints": ["本页进出时间"]
+      }
+    },
+    "page_02_question_generation": {
+      "pageTitle": "蜂蜜的奥秘（提出问题）",
+      "basis": "对话页：小明与爸爸发现蜂蜜变稀、讨论保质期与存放条件；必答字段 input_question_1",
+      "educationalContent": {
+        "taskObjective": "让学生基于对话中\"蜂蜜变稀但仍在保质期\"的矛盾，提出关于蜂蜜黏度变化的可探究问题。",
+        "curriculumAnchor": "科学探究——提出可检验的科学问题",
+        "expectedStrategies": ["抓住\"没过期却变稀\"的矛盾点", "把疑问写成\"是什么因素让蜂蜜变稀/黏度降低\"的可探究表述"],
+        "commonDifficulties": ["把对话原句照抄当作问题", "提出的问题没有明确变量（如\"蜂蜜怎么回事\"）", "把猜测答案（加水了）当作问题"],
+        "possibleBehaviors": ["读完对话一次成稿", "写后修改表述再提交", "字数过短被拦截后补充"],
+        "alternativeExplanations": ["字数少可能是表述精炼", "多次修改反映对问题化表达的斟酌"],
+        "forbiddenInferences": ["不得由文本长度推断提问能力", "不得由修改次数推断能力弱"],
+        "observableEvidenceHints": ["文本输入链（聚焦/修改/失焦）与拦截后补充行为"]
+      }
+    },
+    "page_03_factor_selection": {
+      "pageTitle": "蜂蜜变稀：资料阅读",
+      "basis": "材料页：五张资料卡（酿造流程/黏度原理/知识问答/储存说明/掺假探析）；必答多选 factor_selection",
+      "educationalContent": {
+        "taskObjective": "让学生阅读五条资料并判断与蜂蜜黏度变化相关的因素，考查证据筛选与生活迷思概念（掺假=变稀）的辨析。",
+        "curriculumAnchor": "科学阅读与证据意识——区分相关因素与无关猜测",
+        "expectedStrategies": ["逐张打开资料再勾选", "重点读黏度原理与储存说明两张卡中的温度/含水量信息", "对\"掺假\"选项回查资料确认是否成立"],
+        "commonDifficulties": ["把\"掺假蜂蜜\"资料误当作变稀主因", "混淆\"酿造时的浓稠\"与\"存放后的变稀\"", "只读卡片标题作答"],
+        "possibleBehaviors": ["先浏览全部卡片再勾选", "勾选后取消再改", "部分卡片未打开即提交"],
+        "alternativeExplanations": ["未打开卡片可能因标题信息已足够", "取消重选可能是在对照资料复核"],
+        "forbiddenInferences": ["不得由错选推断未读资料", "不得由打开次数推断阅读认真度"],
+        "observableEvidenceHints": ["资料卡打开与勾选的时间顺序", "勾选项前后变化（整组快照）"]
+      }
+    },
+    "page_04_transition": {
+      "pageTitle": "蜂蜜变稀：提出假设",
+      "basis": "假设页：小明基于橱柜存放与成都高温多雨环境提出假设",
+      "educationalContent": {
+        "taskObjective": "呈现小明结合存放环境（温度、湿度）形成的假设，引导学生预期实验将检验的因素。",
+        "curriculumAnchor": "科学探究——基于证据形成可检验的猜想",
+        "expectedStrategies": ["注意假设中指向的变量（温度、含水量）", "把假设与资料页证据对应"],
+        "commonDifficulties": "把假设当作结论接受而不思考其待检验性。",
+        "possibleBehaviors": ["对照资料回想证据后进入", "直接进入下一页"],
+        "alternativeExplanations": "快速通过可能已理解假设与检验的关系。",
+        "forbiddenInferences": "不得由停留时间推断假设理解程度。",
+        "observableEvidenceHints": ["本页进出与后续实验参数选择行为对照"]
+      }
+    },
+    "page_05_plan_generation": {
+      "pageTitle": "蜂蜜变稀：方案设计",
+      "basis": "方案设计页：比较两瓶蜂蜜黏度的方法构思，三个必答文本框",
+      "educationalContent": {
+        "taskObjective": "让学生提出三种比较蜂蜜黏度的方法，考查把\"黏度\"这一抽象性质转化为可观察比较量的方案设计能力。",
+        "curriculumAnchor": "科学探究——设计比较方案，将性质差异操作化",
+        "expectedStrategies": ["从流动/下落等可观察现象切入设计比较", "三个方法原理互不相同（观察、计时、流速）", "写清\"怎么做、看什么\"两要素"],
+        "commonDifficulties": ["写出\"用手感觉黏不黏\"等不可靠方案", "三个想法重复同一原理", "只写方法名不写操作要点"],
+        "possibleBehaviors": ["三框依次填写", "某框被拦截后补写", "先写容易的观察法再写计时法"],
+        "alternativeExplanations": ["想法重复可能反映对某一原理的信任而非思维单一"],
+        "forbiddenInferences": ["不得由方案\"土办法\"直接推断设计能力弱", "不得由留空被拦截推断态度问题"],
+        "observableEvidenceHints": ["三个字段填写顺序与拦截后补写行为"]
+      }
+    },
+    "page_06_method_evaluation": {
+      "pageTitle": "蜂蜜变稀：方案评估",
+      "basis": "方案评估页：三种方法（观察法/落球法/流速法）材料卡，六格优缺点矩阵（必答）",
+      "educationalContent": {
+        "taskObjective": "评价观察、落球、流速三种黏度比较方法的优缺点，考查测量方法的可靠性与可行性权衡能力。",
+        "curriculumAnchor": "科学探究——评价测量方法的优势与局限",
+        "expectedStrategies": ["从定量/定性、操作难度、耗时长短等维度分别写优缺点", "注意落球法可量化但装置要求高、观察法直观但难分辨细差", "六格内容具体化不空泛"],
+        "commonDifficulties": ["优缺点只写\"准/不准\"", "忽略倾斜角度、取量等控制条件对流速法的影响", "把材料卡描述照抄不提炼"],
+        "possibleBehaviors": ["按方法逐格填写", "先全部优点再全部缺点", "个别格字数偏少"],
+        "alternativeExplanations": ["字数少可能切中要害", "填写顺序只是习惯差异"],
+        "forbiddenInferences": ["不得由字数推断分析深度"],
+        "observableEvidenceHints": ["六格完成顺序与字数分布", "提交前字段级修改"]
+      }
+    },
+    "page_07_experiment_intro": {
+      "pageTitle": "蜂蜜变稀：开启探索之旅",
+      "basis": "实验介绍页：小明陈述用落球法探究温度、含水量与落球时间的关系",
+      "educationalContent": {
+        "taskObjective": "说明选定落球法后的实验设计（温度与含水量两变量、下落时间为指标），帮助学生建立数据收集预期。",
+        "curriculumAnchor": "科学探究——理解实验方案与观测指标",
+        "expectedStrategies": ["记住自变量（温度、含水量）与指标（下落时间）", "预期下落越快黏度越低"],
+        "commonDifficulties": "未建立\"时间短=黏度小\"的指标含义，后续读图困难。",
+        "possibleBehaviors": ["阅读后进入实验", "快速跳过"],
+        "alternativeExplanations": "快速跳过可能已在方案评估中理解指标含义。",
+        "forbiddenInferences": "不得由停留时间推断理解程度。",
+        "observableEvidenceHints": ["本页进出与实验页首次操作的时间关系"]
+      }
+    },
+    "page_08_simulation_explore": {
+      "pageTitle": "蜂蜜变稀：模拟实验（自由探索）",
+      "basis": "自由实验页：4 量筒（含水量 15/17/19/21%），温度 25-45℃；无必答",
+      "educationalContent": {
+        "taskObjective": "让学生自由调节温度并观察四个含水量量筒的落球时间，熟悉\"同温度横向比含水量、变温度看趋势\"的操作与读数方式。",
+        "curriculumAnchor": "科学探究——控制变量操作与数据观察",
+        "expectedStrategies": ["固定温度横向比较四个含水量", "递增温度观察同一量筒时间变化", "组合出温度-含水量网格再进问题页"],
+        "commonDifficulties": ["忘记按计时开始就切温度", "把四个量筒时间只作整体观察不做横向对比", "未注意时间保留位数读错"],
+        "possibleBehaviors": ["同一温度反复运行确认", "按温度从低到高系统操作", "少量运行即进入问题页"],
+        "alternativeExplanations": ["运行少可能已有明确目标组合", "频繁调温可能是有计划的扫描策略"],
+        "forbiddenInferences": ["不得由运行次数推断探究投入"],
+        "observableEvidenceHints": ["温度设置事件的参数前后快照", "运行序号与参数覆盖面"]
+      }
+    },
+    "page_09_experiment_question_1": {
+      "pageTitle": "实验分析（1/3）",
+      "basis": "实验问题页：问题1\"40℃时含水量为多少的蜂蜜落球时间最长\"；必答单选",
+      "educationalContent": {
+        "taskObjective": "考查在指定温度下横向比较四个含水量数据、找出时间最长（黏度最大）组合的读数能力。",
+        "curriculumAnchor": "科学探究——依据数据作特定条件比较",
+        "expectedStrategies": ["设 40℃ 运行后横向对比四个时间", "注意时间最长对应黏度最大的含义转换"],
+        "commonDifficulties": ["把时间最短误当作黏度最大", "未运行实验凭印象选择"],
+        "possibleBehaviors": ["先运行再选择", "选择前再次运行确认", "直接选择"],
+        "alternativeExplanations": ["直接选择可能基于探索阶段已获数据"],
+        "forbiddenInferences": ["不得由错选推断未实验"],
+        "observableEvidenceHints": ["本页运行事件的温度覆盖与选择时间关系"]
+      }
+    },
+    "page_10_experiment_question_2": {
+      "pageTitle": "实验分析（2/3）",
+      "basis": "实验问题页：问题2\"含水量 15% 时温度至少多少度落球时间小于 5 秒\"；必答单选",
+      "educationalContent": {
+        "taskObjective": "考查在固定含水量下扫描温度、找到满足时间阈值的最小温度的边界判断能力。",
+        "curriculumAnchor": "科学思维——阈值判断与边界条件确定",
+        "expectedStrategies": ["固定 15% 量筒从低温向高温逐档运行", "记录首次小于 5 秒的温度档"],
+        "commonDifficulties": ["把\"接近 5 秒\"的档位当作满足条件", "只运行两端温度忽略中间档位"],
+        "possibleBehaviors": ["逐档运行后选择", "重复运行边界档位确认", "凭趋势外推选择"],
+        "alternativeExplanations": ["外推选择可能是合理的数据推理而非偷懒"],
+        "forbiddenInferences": ["不得由边界档错选直接推断读数能力弱"],
+        "observableEvidenceHints": ["本页温度扫描覆盖（是否含边界附近档位）与选择结果"]
+      }
+    },
+    "page_11_experiment_question_3": {
+      "pageTitle": "实验分析（3/3）",
+      "basis": "实验问题页：问题3\"含水量为多少时落球时间随温度升高而缩短、变化速度较慢\"；必答单选",
+      "educationalContent": {
+        "taskObjective": "考查跨温度序列比较变化速率，找出时间随温度缩短最平缓的含水量系列。",
+        "curriculumAnchor": "科学思维——比较多个序列的变化速率",
+        "expectedStrategies": ["对四个含水量分别看温度升高时时间的降幅", "比较降幅大小找出\"变化慢\"的系列"],
+        "commonDifficulties": ["把起点时间最长当作变化慢", "只看两个温度点比较"],
+        "possibleBehaviors": ["系统运行四系列后比较", "凭问题 1/2 的数据综合判断", "记录多组读数后作答"],
+        "alternativeExplanations": ["凭前问数据判断属于跨页信息整合而非未探究"],
+        "forbiddenInferences": ["不得由选择快慢推断比较过程质量"],
+        "observableEvidenceHints": ["本页运行是否覆盖多含水量多温度组合"]
+      }
+    },
+    "page_12_solution_selection": {
+      "pageTitle": "蜂蜜变稀：选择最佳方案",
+      "basis": "决策页：四系列折线图（含水量 15-21%），落球时间 2 秒条件；动态方案表格+最佳标记+理由（必答）",
+      "educationalContent": {
+        "taskObjective": "根据\"变稀蜂蜜落球时间 2 秒\"的线索，在图中找出所有满足的温度-含水量组合并论证最佳选择，考查逆向读图与多解决策。",
+        "curriculumAnchor": "科学探究——基于图表的多解检索与决策论证",
+        "expectedStrategies": ["在图中找时间=2 秒的等值线经过的组合", "列出所有满足组合再按可行性（如储存条件）标记最佳", "理由引用图上数据点"],
+        "commonDifficulties": ["只找一个组合就停（题目要求所有可能）", "读图时混淆系列（含水量）与横轴（温度）", "最佳标记与理由脱节"],
+        "possibleBehaviors": ["增删方案行多次调整", "先填理由再定标记", "行数少于满足组合数"],
+        "alternativeExplanations": ["行数少可能是漏解也可能是只按最佳作答理解题意"],
+        "forbiddenInferences": ["不得由行数少直接推断检索不全（需结合理由文本判断）"],
+        "observableEvidenceHints": ["方案行组合与图中 2 秒组合的对照", "最佳标记切换与最终理由一致性"]
+      }
+    },
+    "page_13_task_finish": {
+      "pageTitle": "任务完成",
+      "basis": "完成页：探究结论（蜂蜜变稀与含水量增加有关）致谢画面，无作答",
+      "educationalContent": {
+        "taskObjective": "收束任务并给出探究结论的完整反馈，标记蜂蜜黏度探究流程结束。",
+        "curriculumAnchor": "学习习惯——完整经历探究闭环",
+        "expectedStrategies": ["确认完成后退出"],
+        "commonDifficulties": "无。",
+        "possibleBehaviors": ["短暂停留后结束"],
+        "alternativeExplanations": "停留长短无教育含义。",
+        "forbiddenInferences": ["不得由完成页停留推断任何能力"],
+        "observableEvidenceHints": ["任务完成标记与总用时"]
+      }
+    }
+  }
+}

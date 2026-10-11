@@ -206,9 +206,8 @@ describe('g4 任务声明：页 7-9 材料保真（AC01/AC02，对 g4 常量与�
     ]);
   });
 
-  it('页 7 拖拽演示：描述/注释/演示说明/演示区标签逐字为旧页面正文', () => {
+  it('页 7 拖拽演示：描述/注释/演示说明/演示区标签正文钉死（旧页面源码已退役，字面值为唯一源）', () => {
     const page = findPage('timeline-planning-tutorial');
-    const legacySource = readLegacyPageSource('Page07_TimelineTutorial.jsx');
     const description = page.instances.find(inst => inst.fieldId === 'page7_description')!;
     expect(description.content!.body.split('|')).toEqual([
       '小明还要思考从家出发的时间。起床后，他要完成以下5件事：',
@@ -219,26 +218,16 @@ describe('g4 任务声明：页 7-9 材料保真（AC01/AC02，对 g4 常量与�
       '⑤ 吃早饭（6分钟）',
       '。',
     ]);
-    // 每段正文都能在旧页面源码中逐字找到（无重写、无删改）
-    description.content!.body.split('|').forEach(section => {
-      if (section.length > 0) {
-        expect(legacySource).toContain(section);
-      }
-    });
     const note = page.instances.find(inst => inst.fieldId === 'page7_note')!;
     expect(note.content!.body).toBe(
       '【注】以下5个长方条分别代表上述①-⑤事件，其长度与事件所用时间对应，可拖动至作答区域完成方案设计。'
     );
-    expect(legacySource).toContain('【注】以下5个长方条');
     const guide = page.instances.find(inst => inst.fieldId === 'page7_demo_guide')!;
     expect(guide.content!.body.split('|')).toEqual([
       '请点击',
       '播放演示',
       '查看操作动画。动画表示：小明按①、②、⑤、③顺序依次完成4件事，在完成②的同时完成④，总用时为19分钟。',
     ]);
-    expect(legacySource).toContain(
-      '动画表示：小明按①、②、⑤、③顺序依次完成4件事，在完成②的同时完成④，总用时为19分钟。'
-    );
     const zoneLabel = page.instances.find(
       inst => inst.fieldId === 'page7_demo_zone_label'
     )!;
@@ -249,19 +238,14 @@ describe('g4 任务声明：页 7-9 材料保真（AC01/AC02，对 g4 常量与�
     expect(guide.content!.body).toContain('总用时为19分钟');
   });
 
-  it('页 8 方案设计：提示语逐字为旧页面正文；两方案实例同配置', () => {
+  it('页 8 方案设计：提示语正文钉死；两方案实例同配置', () => {
     const page = findPage('user-solution-design');
-    const legacySource = readLegacyPageSource('Page08_SolutionDesign.jsx');
     const prompt = page.instances.find(inst => inst.fieldId === 'page8_prompt')!;
     expect(prompt.content!.body).toBe('请你拖动长方条，帮小明设计两种不同的事情安排方案吧。');
-    expect(legacySource).toContain('请你拖动长方条，帮小明设计两种不同的事情安排方案吧。');
     const taskList = page.instances.find(inst => inst.fieldId === 'page8_task_list')!;
     expect(taskList.content!.body).toBe(
       '① 洗水壶（1分钟）|② 用水壶烧热水（10分钟）|③ 灌水到保温杯（2分钟）|④ 整理背包（2分钟）|⑤ 吃早饭（6分钟）'
     );
-    taskList.content!.body.split('|').forEach(section => {
-      expect(legacySource).toContain(section);
-    });
     const planOne = page.instances.find(inst => inst.instanceId === 'inst_solution_plan_one')!;
     const planTwo = page.instances.find(inst => inst.instanceId === 'inst_solution_plan_two')!;
     expect(planOne.questionText).toBe('方案一（请拖入此处）');
@@ -280,10 +264,8 @@ describe('g4 任务声明：页 7-9 材料保真（AC01/AC02，对 g4 常量与�
 
   it('页 9 方案评估：描述/是否最优选项/改进方案实例（条件分支不删）', () => {
     const page = findPage('plan-optimization');
-    const legacySource = readLegacyPageSource('Page09_PlanOptimize.jsx');
     const description = page.instances.find(inst => inst.fieldId === 'page9_description')!;
     expect(description.content!.body).toBe('如下图，小明也提出了一种安排方案。');
-    expect(legacySource).toContain('如下图，小明也提出了一种安排方案。');
     const optimal = page.instances.find(inst => inst.instanceId === 'inst_plan_optimal')!;
     expect(optimal.questionText).toBe('请问小明的方案是否是用时最短的方案？');
     expect(optimal.options).toEqual([
@@ -304,8 +286,8 @@ describe('g4 任务声明：页 7-9 材料保真（AC01/AC02，对 g4 常量与�
     expect(xiaomingFact?.description).toContain('15 分钟');
   });
 
-  it('修复轮 F4：页 7-9 标题/标签/aria 文案实例逐字为旧页面正文（材料保真）', () => {
-    // 三页标题同文（旧页面 h1 逐字）
+  it('修复轮 F4：页 7-9 标题/标签/aria 文案实例字面钉死（材料保真；旧页面源码已退役）', () => {
+    // 三页标题同文（迁移时旧页面 h1 逐字，字面值钉死为唯一源）
     ['timeline-planning-tutorial', 'user-solution-design', 'plan-optimization'].forEach(
       pageId => {
         const page = findPage(pageId);
@@ -313,15 +295,9 @@ describe('g4 任务声明：页 7-9 材料保真（AC01/AC02，对 g4 常量与�
           inst.fieldId.endsWith('_title')
         )!;
         expect(title.content!.body).toBe('火车购票：出发时间');
-        const legacyFile = {
-          'timeline-planning-tutorial': 'Page07_TimelineTutorial.jsx',
-          'user-solution-design': 'Page08_SolutionDesign.jsx',
-          'plan-optimization': 'Page09_PlanOptimize.jsx',
-        }[pageId]!;
-        expect(readLegacyPageSource(legacyFile)).toContain('火车购票：出发时间');
       }
     );
-    // 页 7 演示区标签组（旧 Page07 逐字）
+    // 页 7 演示区标签组（字面值钉死）
     const page7 = findPage('timeline-planning-tutorial');
     const bodyOf = (fieldId: string) =>
       page7.instances.find(inst => inst.fieldId === fieldId)!.content!.body;
@@ -330,22 +306,11 @@ describe('g4 任务声明：页 7-9 材料保真（AC01/AC02，对 g4 常量与�
     expect(bodyOf('page7_demo_in_progress')).toBe('演示中...');
     expect(bodyOf('page7_demo_canvas_aria')).toBe('任务条拖拽演示');
     expect(bodyOf('page7_time_input_aria')).toBe('总用时输入框');
-    const legacy7 = readLegacyPageSource('Page07_TimelineTutorial.jsx');
-    [
-      '总用时：',
-      '分钟',
-      '演示中...',
-      '任务条拖拽演示',
-      '总用时输入框',
-    ].forEach(text => {
-      expect(legacy7).toContain(text);
-    });
-    // 页 9 只读展示区 aria（旧 Page09 逐字）
+    // 页 9 只读展示区 aria（字面值钉死）
     const page9 = findPage('plan-optimization');
     expect(
       page9.instances.find(inst => inst.fieldId === 'page9_xiaoming_aria')!.content!.body
     ).toBe('小明的方案展示');
-    expect(readLegacyPageSource('Page09_PlanOptimize.jsx')).toContain('小明的方案展示');
   });
 });
 
@@ -359,9 +324,8 @@ describe('g4 任务声明：页 10-12 材料保真（HCI-CP-10，对 trainSchedu
     second_class: `${train.studentPrice}元 (${seatsText(train.studentSeats)})`,
   });
 
-  it('页 10 车票筛选：5 车次条目逐字段对齐 trainSchedules（含余票 0 显示「无」）；正文逐字为旧页面源码', () => {
+  it('页 10 车票筛选：5 车次条目逐字段对齐 trainSchedules（含余票 0 显示「无」）；正文字面钉死', () => {
     const page = findPage('ticket-filter');
-    const legacySource = readLegacyPageSource('Page10_TicketFilter.jsx');
     const filter = page.instances.find(inst => inst.instanceId === 'inst_page10_filter')!;
     expect(filter.componentId).toBe('hci.filter.condition');
     expect(filter.required).toBe(true);
@@ -400,22 +364,12 @@ describe('g4 任务声明：页 10-12 材料保真（HCI-CP-10，对 trainSchedu
       '（可多选），单击点亮车次前的',
       '，再次单击可取消选择。',
     ]);
-    [...bodyOf('page10_intro').split('|'),
-      ...bodyOf('page10_mom_hint').split('|'),
-      ...bodyOf('page10_instruction').split('|'),
-      bodyOf('page10_title'),
-    ].forEach(section => {
-      if (section.length > 0) {
-        expect(legacySource).toContain(section);
-      }
-    });
     // 妈妈 头像 alt/name 逐字
     expect(bodyOf('page10_mom_avatar_alt')).toBe('妈妈');
   });
 
-  it('页 11 车票计价：推荐表 2 车次（D175/C751）单选语义；理由/计价实例呈现约束；正文逐字为旧页面源码', () => {
+  it('页 11 车票计价：推荐表 2 车次（D175/C751）单选语义；理由/计价实例呈现约束；正文字面钉死', () => {
     const page = findPage('ticket-pricing');
-    const legacySource = readLegacyPageSource('Page11_TicketPricing.jsx');
     const filter = page.instances.find(inst => inst.instanceId === 'inst_page11_filter')!;
     expect(filter.filter?.selectionMode).toBe('single');
     // 修复轮 F2：星标 aria 文案显式入声明（single 无取消路径，不声明取消模板）
@@ -463,20 +417,10 @@ describe('g4 任务声明：页 10-12 材料保真（HCI-CP-10，对 trainSchedu
       '↵',
       '可换行），并自行计算结果。',
     ]);
-    [...bodyOf('page11_subtitle').split('|'),
-      ...bodyOf('page11_recommend_instruction').split('|'),
-      ...bodyOf('page11_calc_instruction').split('|'),
-      bodyOf('page11_title'),
-    ].forEach(section => {
-      if (section.length > 0) {
-        expect(legacySource).toContain(section);
-      }
-    });
   });
 
-  it('页 12 完成页：标题/致谢语/图片 aria 逐字为旧页面正文；完成出口事实登记', () => {
+  it('页 12 完成页：标题/致谢语/图片 aria 字面钉死；完成出口事实登记', () => {
     const page = findPage('task-completion');
-    const legacySource = readLegacyPageSource('Page12_Completion.jsx');
     const bodyOf = (fieldId: string) =>
       page.instances.find(inst => inst.fieldId === fieldId)!.content!.body;
     expect(bodyOf('completion_title')).toBe('任务完成！');
@@ -484,11 +428,6 @@ describe('g4 任务声明：页 10-12 材料保真（HCI-CP-10，对 trainSchedu
       '感谢你帮助小明完成了火车票购买，预祝小明一家在成都度过一个美好假期！'
     );
     expect(bodyOf('completion_image_alt')).toBe('小明一家在成都旅游');
-    [bodyOf('completion_title'), bodyOf('completion_message'), bodyOf('completion_image_alt')].forEach(
-      section => {
-        expect(legacySource).toContain(section);
-      }
-    );
     const exitFact = page.facts.find(fact => fact.id === 'fact_completion_exit');
     expect(exitFact?.description).toContain('999');
   });

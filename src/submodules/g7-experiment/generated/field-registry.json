@@ -1,9 +1,9 @@
 {
   "registry_type": "field_registry",
-  "registry_version": "g7-experiment-field-registry-1.1.0",
+  "registry_version": "g7-experiment-field-registry-1.2.0",
   "task_family": "science_inquiry_13page",
   "module_id": "g7-experiment",
-  "declaration_version": "1.1.0",
+  "declaration_version": "1.2.0",
   "source": {
     "repo": "cp",
     "path": "src/submodules/g7-experiment/declaration.ts"
@@ -589,5 +589,5 @@
       }
     }
   },
-  "registry_hash": "8215c5a4ab500c5b00ad1509c9dc492160e0df7296a9ecfc2cd0b862def7bffe"
+  "registry_hash": "339c75abb77955a070a76bf5036f4e9c30af76a215b5b6b6b53c8320666716f1"
 }

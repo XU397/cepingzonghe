@@ -15,7 +15,7 @@ import styles from './Page12_Completion.module.css';
  *   （Flow 设置 999 进度、重置计时器并切换）在 Flow 框架承载，本页
  *   不实现第二套出口；
  * - 正文（标题/致谢语/图片 aria）唯一源自任务声明；
- * - 旧 Page12_Completion.jsx 退役为不可达 legacy 存档（生产路由零引用；
+ * - 旧 Page12_Completion.jsx 已随 HCI-CP-11 旧页退役删除（生产路由零引用；
  *   旧 legacy PAGE_ENTER 事件不再发，L2 页 START_PAGE 承载——与页 2-9
  *   同口径）。
  */

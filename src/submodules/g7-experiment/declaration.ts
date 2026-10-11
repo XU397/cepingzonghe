@@ -36,7 +36,10 @@ const G7_BUN_TASK_DECLARATION_SOURCE = {
 export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
   moduleId: 'g7-experiment',
   moduleName: '7年级蒸馒头科学探究',
-  declarationVersion: '1.1.0',
+  // HCI-CP-11：1.1.0 → 1.2.0——canonical 序列化对齐 backend Jackson 2.12
+  // （非 BMP 字符 U+1F4A1 转义为代理对转义；任务内容零变化，发布身份随
+  // canonical 口径修正重算，backend 校验器可验证）。
+  declarationVersion: '1.2.0',
   taskFamily: 'science_inquiry_13page',
   pages: [
     // 逻辑页 1：注意事项（legacy 计时器/复选框页，无 L2 trace 配置）

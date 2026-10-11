@@ -13,9 +13,9 @@ import Page06_StationRec from './pages/Page06_StationRec';
 import TimelineTutorialPage from './pages/TimelineTutorialPage';
 import SolutionDesignPage from './pages/SolutionDesignPage';
 import PlanOptimizePage from './pages/PlanOptimizePage';
-// HCI-CP-10：页 10-12 切换声明式骨架（旧 Page10/11/12 文件退役为不可达
-// legacy 存档——生产路由零引用，文件保留；g4LegacyTimelineRisk 红线模块
-// 只读 import 旧页 8/9，退役协调归主控/CP-11）
+// HCI-CP-10：页 10-12 切换声明式骨架；HCI-CP-11 旧页 07-12 文件
+// 与 g4LegacyTimelineRisk 取证测试一并退役删除（生产路由早已零引用，
+// 迁移保真证据由 declaration 字面钉死与 CP-09/10 fixtures 承载）
 import TicketFilterPage from './pages/TicketFilterPage';
 import TicketPricingPage from './pages/TicketPricingPage';
 import TaskCompletionPage from './pages/TaskCompletionPage';
