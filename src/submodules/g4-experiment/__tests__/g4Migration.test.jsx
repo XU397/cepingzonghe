@@ -410,6 +410,61 @@ describe('页 6 出发站结论（L2：单选+理由+复查地图）', () => {
   });
 });
 
+describe('页 7 拖拽演示（L2：系统演示与学生操作区分，AC01）', () => {
+  it('正文从声明渲染；未播放直接推进：纯 L2 mark（START_PAGE+SUBMIT_ATTEMPT）过校验器', async () => {
+    const utils = renderModule('timeline-planning-tutorial');
+    await waitFor(() =>
+      expect(utils.container.textContent).toContain('小明还要思考从家出发的时间')
+    );
+    expect(utils.container.textContent).toContain('【注】以下5个长方条');
+    expect(utils.container.textContent).toContain('时间安排区（请拖入此处）');
+    // 演示区对学生只读（disabled 画布）；无必答直通
+    expect(utils.container.querySelector('[aria-label="任务条拖拽演示"]')).toBeTruthy();
+    await clickFrameNext(utils);
+    await waitFor(() => expect(submitPageMarkData.mock.calls.length).toBe(1));
+    const mark = lastMark();
+    expect(mark.pageNumber).toBe('1.07');
+    expect(operationEventTypes(mark)).toEqual(['START_PAGE', 'SUBMIT_ATTEMPT']);
+    expect(() => g4TaskTraceValidator(mark)).not.toThrow();
+  });
+
+  it('播放演示→完成：CONTENT_ACTIVATE(student)/CONTENT_EXPOSE(system) 事件族区分 + 总用时 19（真实时钟完整演示）', async () => {
+    const utils = renderModule('timeline-planning-tutorial');
+    const playBtn = await waitFor(() =>
+      utils.getByRole('button', { name: /播放演示|演示中/ })
+    );
+    await act(async () => {
+      fireEvent.click(playBtn);
+    });
+    // 播放中学生不可重复触发（按钮锁定）
+    expect(playBtn.disabled).toBe(true);
+    await waitFor(() => expect(playBtn.disabled).toBe(false), { timeout: 15000 });
+    // 演示完成：总用时输入框呈现示例 19 分钟（系统呈现）
+    expect(utils.container.querySelector('#timeline-total-time').value).toBe('19');
+    await clickFrameNext(utils);
+    await waitFor(() => expect(submitPageMarkData.mock.calls.length).toBe(1));
+    const mark = lastMark();
+    expect(() => g4TaskTraceValidator(mark)).not.toThrow();
+    // 采集语义映射：旧 DEMO_PLAY→CONTENT_ACTIVATE(student)；旧
+    // DEMO_COMPLETE+INPUT_CHANGE('19')→CONTENT_EXPOSE(system)
+    expect(operationEventTypes(mark)).toEqual([
+      'START_PAGE',
+      'CONTENT_ACTIVATE',
+      'CONTENT_EXPOSE',
+      'SUBMIT_ATTEMPT',
+    ]);
+    const activate = mark.operationList.find(op => op.eventType === 'CONTENT_ACTIVATE');
+    expect(activate.value.content_id).toBe('page7_demo_guide');
+    expect(activate.value.metadata.actor).toBe('student');
+    const expose = mark.operationList.find(op => op.eventType === 'CONTENT_EXPOSE');
+    expect(expose.value.metadata.actor).toBe('system');
+    expect(expose.value.metadata.demo_outcome).toBe('timeline_demo_completed');
+    expect(expose.value.metadata.total_minutes).toBe('19');
+    // 本页零学生拖拽事件（学生拖拽只在页 8/9 的 DRAG_* 族）
+    expect(mark.operationList.filter(op => op.eventType.startsWith('DRAG'))).toHaveLength(0);
+  }, 25000);
+});
+
 describe('恢复（G4Context state 持久下的页面重挂——生产回页不可达，恢复语义为组件重挂）', () => {
   // g4 生产只向前导航；页内已答内容的恢复场景=同 Provider 下页面组件重挂
   //（StrictMode 二挂载/异常恢复）。harness 保持 G4Provider 挂载、仅重挂页面。

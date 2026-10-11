@@ -1,25 +1,35 @@
 {
-  "fixture_set": "g4-experiment HCI-CP-08 (declarative skeleton, pages 2-6)",
-  "declaration_version": "1.0.0",
+  "fixture_set": "g4-experiment HCI-CP-08/09 (declarative skeleton, pages 2-9)",
+  "declaration_version": "1.1.0",
   "module_id": "g4-experiment",
-  "field_registry_version": "g4-experiment-field-registry-1.0.0",
-  "field_registry_hash": "4daf1bbf51d65d71849afd1f69298f5406b7a5c192b1a3c4f50e7bffb753f1b6",
-  "content_registry_version": "g4-experiment-content-registry-1.0.0",
-  "content_registry_hash": "51aec0735c3c0cfb5e89a312b2c207e45e55dc236880654608284b3c09f198cb",
+  "field_registry_version": "g4-experiment-field-registry-1.1.0",
+  "field_registry_hash": "409af2b9e4f9efaa39d00c002f9a5c05e209fb361d2696e623f0e522fb844568",
+  "content_registry_version": "g4-experiment-content-registry-1.1.0",
+  "content_registry_hash": "a5ce606bc094ff4308a4b122e5c9a465aa6a6eb5f931a12a4cbf14c416d6c1df",
   "contract_sha256": "17b4abaf839cf4173c222ff2102786f265ffe25403b6dd47fa3eef8b56c55141",
   "fixtures": [
     {
       "file": "g4-page5-operation-fixture.json",
-      "sha256_lf": "d3c0049db8337d06634fbc0d51de6e93896fed7f4baff29a914fdae85a73e292",
+      "sha256_lf": "1eee23d297f280855c7784be51b44ae05a0d329464ccb3b801af68b9762c6598",
       "journey": "Page05 出发站交互完整旅程：START_PAGE → SELECT_ANSWER 改选链（route_1→route_2→route_1 返回查看）→ 里程 route_1（窗内 79→7.9 修正，TEXT 合并）+ route_5（7.88）→ SUBMIT_ATTEMPT(success)"
     },
     {
       "file": "g4-page3-boundary-fixture.json",
-      "sha256_lf": "cf1663163e4001a11718bcce7e88b0e8a33f11e260c4bbcbe1b688383ff7460d",
+      "sha256_lf": "0fe1a2fe0ef89306f844d2dcd845a6095d876ab97e4bcb9f13b515cf1516e43b",
       "journey": "Page03 边界两段：空答案 SUBMIT_ATTEMPT(blocked, missing_fields=[input_question_1]) 留痕不请求 → 补答 TEXT 链 → SUBMIT_ATTEMPT(success)（成功 mark 保留 blocked 操作链）"
+    },
+    {
+      "file": "g4-page7-demo-fixture.json",
+      "sha256_lf": "0f49f20465a1493c9cb58f208db240141413f49d527384a19acd1e62a2773348",
+      "journey": "Page07 拖拽演示完整旅程（HCI-CP-09）：播放演示 CONTENT_ACTIVATE(actor=student) → 演示完成 CONTENT_EXPOSE(actor=system, demo_outcome=timeline_demo_completed, total_minutes=19) → SUBMIT_ATTEMPT(success)；零学生 DRAG 事件（系统演示与学生拖拽区分）"
+    },
+    {
+      "file": "g4-page8-solutions-fixture.json",
+      "sha256_lf": "ce80c52682b7b880daf2dfb14bbab23e60638754315b45f0fbb54f2abb42ecae",
+      "journey": "Page08 双方案设计完整旅程（HCI-CP-09）：方案一 洗水壶 complete(主线 m5)+烧热水 complete(并行线 m0，跨轨道并行事实)+吃早饭 cancel(放回调色板)+整理背包 outside_target(zone_board_void)；方案二 吃早饭 complete(主线 m4)；总用时 15/19 TEXT 链 → SUBMIT_ATTEMPT(success)；5 次尝试全部成对，answerList 含各自 placements"
     }
   ],
-  "hash_definition": "真实组件旅程捕获（traceCaptureHarness 固定时钟/ID 工厂）；beginTime/endTime 为真实系统时钟无缝隙——比对经掩码（<MASKED_CLOCK>）；文件字节为 LF（再生成与比对均 LF 归一）",
+  "hash_definition": "真实组件旅程捕获（traceCaptureHarness 固定时钟/ID 工厂）；beginTime/endTime 为真实系统时钟无缝隙——比对经掩码（<MASKED_CLOCK>）；文件字节为 LF（再生成与比对均 LF 归一）；页 7 演示动画为真实时钟动画（事件时间走 harness 步进时钟）",
   "regenerate_command": "HCI_UPDATE_FIXTURES=1 npx vitest run src/submodules/g4-experiment/__tests__/operationFixtures.test.tsx",
-  "scope_note": "覆盖 g4 声明式骨架页 2-6 的代表性交互（地图/文本/blocked 边界）；页 7-12 保留 legacy 实现（HCI-CP-09/10 迁移范围），不在本 fixture 集内"
+  "scope_note": "覆盖 g4 声明式骨架页 2-9 的代表性交互（地图/文本/blocked 边界/系统演示/双方案拖拽四结局）；页 10-12 保留 legacy 实现（HCI-CP-10 迁移范围），不在本 fixture 集内"
 }
