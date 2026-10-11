@@ -315,5 +315,30 @@ describe('F1 完整旅程：同一模块实例页 1→12，真实 Flow 完成出
     const countAfterCompletion = marks().length;
     await act(async () => {});
     expect(marks().length).toBe(countAfterCompletion);
+
+    // ---- HCI-CP-12 回归：完成后的页身份重置不得回写页面级进度 ----
+    // 真实浏览器流程实证的缺陷形态：g4 完成后登出清理使 currentPageId 变化，
+    // 页面级进度链把 modulePageNum='1' 回写并 POST，覆盖 999 完成哨兵
+    // （xspj te_user_progress upsert 最新胜出）→ 跨会话恢复落回模块内页。
+    // 复现：完成后以"页身份被重置回模块首页"的 AppContext rerender。
+    const postsBeforeReset = progressPosts.length;
+    await act(async () => {
+      utils.rerender(
+        <AppContext.Provider
+          value={{
+            shouldHideTimer: false,
+            currentPageId: 'Page_01_Precautions',
+            navigateToPage: () => {},
+          }}
+        >
+          <FlowModule flowId={FLOW_ID} userContext={{ batchCode: 'B01', examNo: 'E01' }} />
+        </AppContext.Provider>
+      );
+    });
+    await act(async () => {});
+    const latePageLevelPosts = progressPosts
+      .slice(postsBeforeReset)
+      .filter(post => post.body && String(post.body.modulePageNum) !== '999');
+    expect(latePageLevelPosts).toEqual([]);
   }, 60000);
 });
