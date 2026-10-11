@@ -76,6 +76,22 @@ function ConditionFilterScope({
   const instanceId = instance.instanceId;
   const filter = instance.filter!;
 
+  // HCI-CP-10 修复轮 F2：星标 aria 文案可由任务声明显式覆盖（未声明时保留
+  // 共享默认值供其他模块；g4 实例传入声明值——文案随任务身份）
+  const itemAriaLabel = useCallback(
+    (itemId: string, isSelected: boolean) => {
+      if (filter.selectionMode === 'single') {
+        // 单选：点击已选条目保持选中（无取消路径），不消费取消模板
+        return (filter.selectAriaLabel ?? '选择条目 {itemId}').replaceAll('{itemId}', itemId);
+      }
+      return isSelected
+        ? (filter.unselectAriaLabel ?? '取消选择条目 {itemId}').replaceAll('{itemId}', itemId)
+        : (filter.selectAriaLabel ?? '选择条目 {itemId}').replaceAll('{itemId}', itemId);
+    },
+    [filter.selectionMode, filter.selectAriaLabel, filter.unselectAriaLabel]
+  );
+  const selectionColumnAriaLabel = filter.selectionColumnAriaLabel ?? '选择';
+
   const itemById = useMemo(() => {
     const map = new Map<string, (typeof filter.items)[number]>();
     filter.items.forEach(item => map.set(item.itemId, item));
@@ -191,7 +207,7 @@ function ConditionFilterScope({
         <table className={styles.filterTable}>
           <thead>
             <tr>
-              <th className={styles.filterStarCol} aria-label="选择" />
+              <th className={styles.filterStarCol} aria-label={selectionColumnAriaLabel} />
               {filter.columns.map(column => (
                 <th key={column.columnId}>{column.label}</th>
               ))}
@@ -212,14 +228,7 @@ function ConditionFilterScope({
                       className={`${styles.filterStarButton}${isSelected ? ` ${styles.filterStarActive}` : ''}`}
                       onClick={() => handleToggle(item.itemId)}
                       aria-pressed={isSelected}
-                      aria-label={
-                        filter.selectionMode === 'single'
-                          ? // 单选：点击已选条目保持选中（无取消路径）
-                            `选择条目 ${item.itemId}`
-                          : isSelected
-                            ? `取消选择条目 ${item.itemId}`
-                            : `选择条目 ${item.itemId}`
-                      }
+                      aria-label={itemAriaLabel(item.itemId, isSelected)}
                       data-filter-item={item.itemId}
                       disabled={disabled}
                     >

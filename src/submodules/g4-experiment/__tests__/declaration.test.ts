@@ -377,6 +377,11 @@ describe('g4 任务声明：页 10-12 材料保真（HCI-CP-10，对 trainSchedu
     // 余票 0 显示「无」的语义锚定（C769 学生票 0 张）
     expect(filter.filter?.items[0]?.columnValues.second_class).toBe('60元 (无)');
     expect(filter.filter?.items[3]?.columnValues.first_class).toBe('96元 (1张)');
+    // 修复轮 F2：星标 aria 文案显式入声明（呈现随任务身份；未声明时共享
+    // 组件默认值才会生效——此处锁定 g4 实例已脱离共享默认源）
+    expect(filter.filter?.selectAriaLabel).toBe('选择条目 {itemId}');
+    expect(filter.filter?.unselectAriaLabel).toBe('取消选择条目 {itemId}');
+    expect(filter.filter?.selectionColumnAriaLabel).toBe('选择');
     // 正文逐字对照（每段都能在旧页面源码逐字找到）
     const bodyOf = (fieldId: string) =>
       page.instances.find(inst => inst.fieldId === fieldId)!.content!.body;
@@ -413,6 +418,10 @@ describe('g4 任务声明：页 10-12 材料保真（HCI-CP-10，对 trainSchedu
     const legacySource = readLegacyPageSource('Page11_TicketPricing.jsx');
     const filter = page.instances.find(inst => inst.instanceId === 'inst_page11_filter')!;
     expect(filter.filter?.selectionMode).toBe('single');
+    // 修复轮 F2：星标 aria 文案显式入声明（single 无取消路径，不声明取消模板）
+    expect(filter.filter?.selectAriaLabel).toBe('选择条目 {itemId}');
+    expect(filter.filter?.unselectAriaLabel).toBeUndefined();
+    expect(filter.filter?.selectionColumnAriaLabel).toBe('选择');
     expect(filter.filter?.items).toEqual(
       TRAIN_SCHEDULES.filter(
         train => train.trainNo === 'D175' || train.trainNo === 'C751'
@@ -432,8 +441,14 @@ describe('g4 任务声明：页 10-12 材料保真（HCI-CP-10，对 trainSchedu
     expect(reason.presentation).toEqual({ multiline: true, rows: 2 });
     const pricing = page.instances.find(inst => inst.instanceId === 'inst_page11_pricing')!;
     expect(pricing.componentId).toBe('hci.pricing.keyboard');
-    // 布局未覆盖（默认=g4 原键盘布局，CP-04 组件钉死）
-    expect(pricing.pricing).toBeUndefined();
+    // 修复轮 F2：总价标签/单位/按键 aria/占位文本显式入声明（布局仍未覆盖
+    // ——默认=g4 原键盘布局，CP-04 组件钉死；文案呈现随任务身份）
+    expect(pricing.pricing).toEqual({
+      totalLabel: '总票价',
+      unitLabel: '元',
+      keyAriaLabel: '按键 {key}',
+      calcPlaceholder: '请在此处输入你的回答。',
+    });
     // 正文逐字对照
     const bodyOf = (fieldId: string) =>
       page.instances.find(inst => inst.fieldId === fieldId)!.content!.body;
@@ -665,6 +680,11 @@ describe('正文同源（源码级无第二源断言，CP-07 C7R2 纪律）', ()
     expect(source).not.toContain('再次单击可取消选择');
     // 标题不再有第二源
     expect(source).not.toContain('火车购票：车票选择');
+    // 修复轮 F3：妈妈头像 alt 不再有第二源（回灌硬编码字面量即红——
+    // 头像 alt/name 唯一源自声明 inst_page10_mom_avatar_alt）
+    expect(source).toContain('alt={momAvatarAlt}');
+    expect(source).not.toContain('alt="妈妈"');
+    expect(source).not.toContain("alt={'妈妈'}");
   });
 
   it('页 11 计价正文只在声明（新页面源码不含正文特征字面量）', () => {
@@ -683,6 +703,9 @@ describe('正文同源（源码级无第二源断言，CP-07 C7R2 纪律）', ()
     expect(source).not.toContain('任务完成！');
     expect(source).not.toContain('感谢你帮助小明完成了火车票购买');
     expect(source).not.toContain('小明一家在成都旅游');
+    // 修复轮 F3（同类图片 alt）：完成页图片 alt 唯一源自声明，回灌字面量即红
+    expect(source).toContain('alt={imageAlt}');
+    expect(source).not.toContain('alt="小明一家在成都旅游"');
   });
 });
 

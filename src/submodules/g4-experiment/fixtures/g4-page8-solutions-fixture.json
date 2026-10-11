@@ -758,7 +758,7 @@
       "value": "{\"id\":\"solution-2\",\"tasks\":[{\"placementId\":\"inst_solution_plan_two_p1\",\"itemId\":\"task-5\",\"trackId\":\"track_main\",\"startMinute\":4,\"durationMinutes\":6}],\"userInputTime\":\"19\",\"relationships\":[]}"
     }
   ],
-  "beginTime": "2026-10-11 11:10:43",
-  "endTime": "2026-10-11 11:10:43",
+  "beginTime": "2026-10-11 12:14:19",
+  "endTime": "2026-10-11 12:14:19",
   "imgList": []
 }

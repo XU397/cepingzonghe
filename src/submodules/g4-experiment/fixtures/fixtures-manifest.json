@@ -10,32 +10,32 @@
   "fixtures": [
     {
       "file": "g4-page5-operation-fixture.json",
-      "sha256_lf": "58de80006dd2627ab14d474d9901f0126f445b37493cd1991b96336e0c87ac20",
+      "sha256_lf": "9255e9fe955b31b6557b5a1d7ff0831cb56872f7bd74ed0792297c18c771da45",
       "journey": "Page05 出发站交互完整旅程：START_PAGE → SELECT_ANSWER 改选链（route_1→route_2→route_1 返回查看）→ 里程 route_1（窗内 79→7.9 修正，TEXT 合并）+ route_5（7.88）→ SUBMIT_ATTEMPT(success)"
     },
     {
       "file": "g4-page3-boundary-fixture.json",
-      "sha256_lf": "7790caf49f8a59f03e627c24076f7942cd998e7589f4a029f0ab167c346672da",
+      "sha256_lf": "c951d4ff59be2526aa451ca0fb6989fdec1f4604c4879f0e8bb6603945918555",
       "journey": "Page03 边界两段：空答案 SUBMIT_ATTEMPT(blocked, missing_fields=[input_question_1]) 留痕不请求 → 补答 TEXT 链 → SUBMIT_ATTEMPT(success)（成功 mark 保留 blocked 操作链）"
     },
     {
       "file": "g4-page7-demo-fixture.json",
-      "sha256_lf": "5ccbd7434902aa24767016ca06415eebe3940111ab446ac50649205c59e0f4e6",
+      "sha256_lf": "d8acf3a671bf25bd675a0188cf01923672b073cbd5583f7acbdca9f5798bc42d",
       "journey": "Page07 拖拽演示完整旅程（HCI-CP-09）：播放演示 CONTENT_ACTIVATE(actor=student) → 演示完成 CONTENT_EXPOSE(actor=system, demo_outcome=timeline_demo_completed, total_minutes=19) → SUBMIT_ATTEMPT(success)；零学生 DRAG 事件（系统演示与学生拖拽区分）"
     },
     {
       "file": "g4-page8-solutions-fixture.json",
-      "sha256_lf": "6c67c4d853c17deed8f94514b23d5466a61f30caa36734dadbb60b5e19ab96e5",
+      "sha256_lf": "216be6928738c5801928368d57915e842920c4ff1b2f8b3793b7e55f4debe09f",
       "journey": "Page08 双方案设计完整旅程（HCI-CP-09）：方案一 洗水壶 complete(主线 m5)+烧热水 complete(并行线 m0，跨轨道并行事实)+吃早饭 cancel(放回调色板)+整理背包 outside_target(zone_board_void)；方案二 吃早饭 complete(主线 m4)；总用时 15/19 TEXT 链 → SUBMIT_ATTEMPT(success)；5 次尝试全部成对，answerList 含各自 placements"
     },
     {
       "file": "g4-page10-filter-fixture.json",
-      "sha256_lf": "9d763d7d7a9932d299863f22f640ee93b314c5fbcbf18ea1be64692cc9fc3a6f",
+      "sha256_lf": "434ceddcf59bb7c3dc29521c5b39119dc6c3e053fd3c0d305ff036512f8c999f",
       "journey": "Page10 车票筛选边界+完整旅程（HCI-CP-10）：空选 SUBMIT_ATTEMPT(blocked, missing_fields=[ticket_filter_selection]) 留痕不请求 → 点亮 D175/C751 → 取消 C751 → 再点亮 C751（CHECKBOX_TOGGLE×4 整组前后快照）→ SUBMIT_ATTEMPT(success)；answerList Q7=B. D175, C. C751（画面同源）"
     },
     {
       "file": "g4-page11-pricing-fixture.json",
-      "sha256_lf": "32434618f64e22a0ce5cc0c28e46df83d2a04d4329d789e03b02b8250be50906",
+      "sha256_lf": "21051f223ed38a322cbd420d5910275adc3bc6469d28ea1c3b3caa97a2e976a7",
       "journey": "Page11 车票计价完整旅程（HCI-CP-10）：推荐车次单选 D175→替换 C751→重复点击保持（SELECT_ANSWER×3，value_before 链）+ 推荐理由 TEXT 链 + 键盘 148×2+56 回车另列 112÷2（calc 派生字段 TEXT 合并）+ 总价 352→353 修正 → SUBMIT_ATTEMPT(success)；answerList 四项旧形态（B. C751/理由/计算过程全文/353）"
     }
   ],

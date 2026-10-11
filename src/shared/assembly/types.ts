@@ -234,6 +234,16 @@ export interface ConditionFilterDeclaration {
   conditions?: string[];
   /** 选择模式（可选，默认 'multiple'） */
   selectionMode?: 'single' | 'multiple';
+  /**
+   * 呈现层 aria 模板（HCI-CP-10 修复轮 F2，可选覆盖；默认值供未声明模块）：
+   * 点亮星标按钮 aria-label 模板，须含 {itemId} 占位符（默认"选择条目 {itemId}"）。
+   * 声明后该文案成为任务身份的一部分（变更须升 declarationVersion）。
+   */
+  selectAriaLabel?: string;
+  /** 取消星标按钮 aria-label 模板，须含 {itemId}（默认"取消选择条目 {itemId}"；single 模式不消费） */
+  unselectAriaLabel?: string;
+  /** 星标列列头 aria-label（默认"选择"） */
+  selectionColumnAriaLabel?: string;
 }
 
 /**
@@ -247,6 +257,15 @@ export interface PricingKeyboardDeclaration {
   totalLabel?: string;
   /** 总价单位（默认"元"） */
   unitLabel?: string;
+  /**
+   * 呈现层 aria/占位模板（HCI-CP-10 修复轮 F2，可选覆盖；默认值供未声明模块）：
+   * keyAriaLabel 为键盘按键 aria-label 模板，须含 {key} 占位符
+   * （默认"按键 {key}"）；calcPlaceholder 为计算过程空态占位文本
+   * （默认"请在此处输入你的回答。"）。声明后这些文案成为任务身份的
+   * 一部分（变更须升 declarationVersion）。
+   */
+  keyAriaLabel?: string;
+  calcPlaceholder?: string;
 }
 
 /** g4 车票计价键盘原布局（Page11 VirtualKeyboard 唯一来源语义） */

@@ -99,6 +99,13 @@ function PricingKeyboardScope({
   );
   const totalLabel = pricing?.totalLabel ?? '总票价';
   const unitLabel = pricing?.unitLabel ?? '元';
+  // HCI-CP-10 修复轮 F2：按键 aria 与计算过程占位文本可由任务声明显式覆盖
+  //（未声明时保留共享默认值，供其他模块；g4 实例传入声明值——文案随任务身份）
+  const keyAriaLabel = useMemo(
+    () => (key: string) => (pricing?.keyAriaLabel ?? '按键 {key}').replaceAll('{key}', key),
+    [pricing?.keyAriaLabel]
+  );
+  const calcPlaceholder = pricing?.calcPlaceholder ?? CALC_PLACEHOLDER;
 
   // 恢复值首渲染种子化（默认 undefined → ''，行为与引入前一致；ref 为源、
   // state 仅镜像——CP-02 F1 纪律）
@@ -326,7 +333,7 @@ function PricingKeyboardScope({
                 className={styles.calcLine}
                 data-testid="pricing-calc-line"
               >
-                {line || <span className={styles.calcPlaceholder}>{CALC_PLACEHOLDER}</span>}
+                {line || <span className={styles.calcPlaceholder}>{calcPlaceholder}</span>}
               </div>
             ))}
           </div>
@@ -362,7 +369,7 @@ function PricingKeyboardScope({
                     ['+', '-', '×', '÷'].includes(key) ? styles.pricingKeyOperator : '',
                   ].join(' ')}
                   onClick={() => handleKeyPress(key)}
-                  aria-label={`按键 ${key}`}
+                  aria-label={keyAriaLabel(key)}
                   data-pricing-key={key}
                   disabled={disabled}
                 >

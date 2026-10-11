@@ -464,6 +464,15 @@ export function buildContractPackage(
                   ...(instance.filter.selectionMode
                     ? { selection_mode: instance.filter.selectionMode }
                     : {}),
+                  ...(instance.filter.selectAriaLabel
+                    ? { select_aria_label: instance.filter.selectAriaLabel }
+                    : {}),
+                  ...(instance.filter.unselectAriaLabel
+                    ? { unselect_aria_label: instance.filter.unselectAriaLabel }
+                    : {}),
+                  ...(instance.filter.selectionColumnAriaLabel
+                    ? { selection_column_aria_label: instance.filter.selectionColumnAriaLabel }
+                    : {}),
                 },
               }
             : {}),
@@ -478,6 +487,12 @@ export function buildContractPackage(
                     : {}),
                   ...(instance.pricing.unitLabel
                     ? { unit_label: instance.pricing.unitLabel }
+                    : {}),
+                  ...(instance.pricing.keyAriaLabel
+                    ? { key_aria_label: instance.pricing.keyAriaLabel }
+                    : {}),
+                  ...(instance.pricing.calcPlaceholder
+                    ? { calc_placeholder: instance.pricing.calcPlaceholder }
                     : {}),
                 },
               }

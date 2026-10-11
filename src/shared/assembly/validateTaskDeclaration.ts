@@ -439,6 +439,37 @@ const collectInstanceErrors = (
           `page "${page.pageId}" 实例 "${instance.instanceId}" 的 filter.selectionMode 必须是 'single' 或 'multiple'（默认 'multiple'）`
         );
       }
+      // 呈现层 aria 模板（HCI-CP-10 修复轮 F2）：非空字符串 + 占位符齐全
+      if (filter.selectAriaLabel !== undefined) {
+        if (!isNonEmptyString(filter.selectAriaLabel)) {
+          errors.push(
+            `page "${page.pageId}" 实例 "${instance.instanceId}" 的 filter.selectAriaLabel 必须为非空字符串`
+          );
+        } else if (!filter.selectAriaLabel.includes('{itemId}')) {
+          errors.push(
+            `page "${page.pageId}" 实例 "${instance.instanceId}" 的 filter.selectAriaLabel 须含 {itemId} 占位符`
+          );
+        }
+      }
+      if (filter.unselectAriaLabel !== undefined) {
+        if (!isNonEmptyString(filter.unselectAriaLabel)) {
+          errors.push(
+            `page "${page.pageId}" 实例 "${instance.instanceId}" 的 filter.unselectAriaLabel 必须为非空字符串`
+          );
+        } else if (!filter.unselectAriaLabel.includes('{itemId}')) {
+          errors.push(
+            `page "${page.pageId}" 实例 "${instance.instanceId}" 的 filter.unselectAriaLabel 须含 {itemId} 占位符`
+          );
+        }
+      }
+      if (
+        filter.selectionColumnAriaLabel !== undefined &&
+        !isNonEmptyString(filter.selectionColumnAriaLabel)
+      ) {
+        errors.push(
+          `page "${page.pageId}" 实例 "${instance.instanceId}" 的 filter.selectionColumnAriaLabel 必须为非空字符串`
+        );
+      }
     }
   } else if (instance.filter !== undefined) {
     errors.push(
@@ -471,6 +502,23 @@ const collectInstanceErrors = (
       if (pricing.unitLabel !== undefined && !isNonEmptyString(pricing.unitLabel)) {
         errors.push(
           `page "${page.pageId}" 实例 "${instance.instanceId}" 的 pricing.unitLabel 必须为非空字符串`
+        );
+      }
+      // 呈现层 aria/占位模板（HCI-CP-10 修复轮 F2）：非空字符串 + 占位符齐全
+      if (pricing.keyAriaLabel !== undefined) {
+        if (!isNonEmptyString(pricing.keyAriaLabel)) {
+          errors.push(
+            `page "${page.pageId}" 实例 "${instance.instanceId}" 的 pricing.keyAriaLabel 必须为非空字符串`
+          );
+        } else if (!pricing.keyAriaLabel.includes('{key}')) {
+          errors.push(
+            `page "${page.pageId}" 实例 "${instance.instanceId}" 的 pricing.keyAriaLabel 须含 {key} 占位符`
+          );
+        }
+      }
+      if (pricing.calcPlaceholder !== undefined && !isNonEmptyString(pricing.calcPlaceholder)) {
+        errors.push(
+          `page "${page.pageId}" 实例 "${instance.instanceId}" 的 pricing.calcPlaceholder 必须为非空字符串`
         );
       }
     }

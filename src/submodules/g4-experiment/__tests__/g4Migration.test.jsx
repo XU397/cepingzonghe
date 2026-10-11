@@ -620,6 +620,12 @@ describe('页 10 车票筛选（HCI-CP-10 L2：条件筛选多选 + blocked + �
     expect(utils.container.textContent).toContain('火车购票：车票选择');
     expect(utils.container.textContent).toContain('此外，妈妈提醒小明买车票还要考虑：');
     expect(utils.container.textContent).toContain('1、3张车票为同一车次；');
+    // 修复轮 F3：妈妈头像 alt/name 从声明渲染（回灌页面硬编码即红——
+    // alt 唯一源自 inst_page10_mom_avatar_alt；头像名 span 同源）
+    const momAvatarImage = utils.container.querySelector('img[src*="mamaT"]');
+    expect(momAvatarImage).toBeTruthy();
+    expect(momAvatarImage.alt).toBe('妈妈');
+    expect(momAvatarImage.closest('div')?.parentElement?.textContent).toContain('妈妈');
     // 5 车次全表材料（余票 0 显示无）
     expect(utils.container.textContent).toContain('60元 (无)');
   });
@@ -777,6 +783,61 @@ describe('页 11 车票计价（HCI-CP-10 L2：单选替换/重复保持 + 键�
     );
     expect(answerMap['P1.11_问题8c：请填写三人总票价的计算过程。']).toBe('148×2+56\n112÷2');
     expect(answerMap['P1.11_问题8d：请填写三人总票价（单位：元）。']).toBe('353');
+  });
+});
+
+describe('页 10/11 呈现文案声明消费（修复轮 F2：标签/单位/aria 显式入声明，不再隐式消费共享默认）', () => {
+  it('页 10：星标/列头 aria 来自声明值（点亮前后双态）', async () => {
+    const utils = renderModule('ticket-filter');
+    await waitFor(() =>
+      expect(utils.container.querySelector('[data-filter-table="inst_page10_filter"]')).toBeTruthy()
+    );
+    // 星标列头 aria（声明 selectionColumnAriaLabel='选择'）
+    expect(
+      utils.container.querySelector('[data-filter-table="inst_page10_filter"] th[aria-label="选择"]')
+    ).toBeTruthy();
+    // 未点亮：选择条目模板（声明 selectAriaLabel）
+    const star = utils.container.querySelector('[data-filter-item="D175"]');
+    expect(star.getAttribute('aria-label')).toBe('选择条目 D175');
+    await act(async () => {
+      fireEvent.click(star);
+    });
+    // 点亮后：取消选择条目模板（声明 unselectAriaLabel）
+    expect(star.getAttribute('aria-label')).toBe('取消选择条目 D175');
+  });
+
+  it('页 11：单选星标 aria 保持声明点亮模板；计价总价标签/单位/按键 aria/占位来自声明值', async () => {
+    const utils = renderModule('ticket-pricing');
+    await waitFor(() =>
+      expect(utils.container.querySelector('[data-pricing-keyboard="inst_page11_pricing"]')).toBeTruthy()
+    );
+    // 单选星标：点亮与重复点击均保持点亮模板（无取消路径）
+    const star = utils.container.querySelector('[data-filter-item="D175"]');
+    expect(star.getAttribute('aria-label')).toBe('选择条目 D175');
+    await act(async () => {
+      fireEvent.click(star);
+    });
+    expect(star.getAttribute('aria-label')).toBe('选择条目 D175');
+    expect(
+      utils.container.querySelector('[data-filter-table="inst_page11_filter"] th[aria-label="选择"]')
+    ).toBeTruthy();
+
+    // 计价键盘：总价标签+单位（声明 totalLabel/unitLabel）渲染于 label 与输入 aria
+    const totalInput = utils.container.querySelector(
+      '[data-total-price-input="inst_page11_pricing"]'
+    );
+    expect(totalInput.getAttribute('aria-label')).toBe('总票价（元）');
+    expect(utils.container.textContent).toContain('总票价（元）');
+    // 按键 aria（声明 keyAriaLabel='按键 {key}'）
+    expect(
+      utils.container.querySelector('[data-pricing-key="1"]').getAttribute('aria-label')
+    ).toBe('按键 1');
+    expect(
+      utils.container.querySelector('[data-pricing-key="↵"]').getAttribute('aria-label')
+    ).toBe('按键 ↵');
+    // 计算过程空态占位（声明 calcPlaceholder）
+    expect(utils.container.querySelector('[data-calc-display="inst_page11_pricing"]').textContent)
+      .toBe('请在此处输入你的回答。');
   });
 });
 

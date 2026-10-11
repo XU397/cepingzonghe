@@ -12,7 +12,7 @@
   "fieldRegistryHash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
   "contentRegistryVersion": "g4-experiment-content-registry-1.2.0",
   "contentRegistryHash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
-  "bundleHash": "9e27d481f7535ed2a45f2944205d8201d0d64a09f19a93c19683626724575f36",
+  "bundleHash": "3f6c2bbab80314420157cb3b321e2f6b7848f0b1532fcd1c5f6af8d96013323c",
   "contractCopies": {
     "hci_common_l2_contract.v1.1.0.json": "e70b13bb7bb49ca7ebba6ad537b141f76118eb2619c85a6b3aa7b78d15b5ff75"
   },

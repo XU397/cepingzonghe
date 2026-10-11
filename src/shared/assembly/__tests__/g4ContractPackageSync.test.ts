@@ -206,6 +206,16 @@ describe('g4 contract package sync (declaration = artifacts)', () => {
     });
     // 多选未显式携带 selection_mode（默认 multiple 语义在白盒目录声明）
     expect(page10Filter['selection_mode']).toBeUndefined();
+    // 修复轮 F2：星标/列头 aria 文案随包导出（呈现随任务身份）
+    expect((page10Filter['filter'] as Record<string, unknown>)['select_aria_label']).toBe(
+      '选择条目 {itemId}'
+    );
+    expect((page10Filter['filter'] as Record<string, unknown>)['unselect_aria_label']).toBe(
+      '取消选择条目 {itemId}'
+    );
+    expect(
+      (page10Filter['filter'] as Record<string, unknown>)['selection_column_aria_label']
+    ).toBe('选择');
 
     const page11Filter = manifest.pages
       .find(page => page.page_id === 'ticket-pricing')!
@@ -214,6 +224,47 @@ describe('g4 contract package sync (declaration = artifacts)', () => {
       unknown
     >;
     expect((page11Filter['filter'] as { selection_mode?: string }).selection_mode).toBe('single');
+    expect((page11Filter['filter'] as Record<string, unknown>)['select_aria_label']).toBe(
+      '选择条目 {itemId}'
+    );
+
+    // 修复轮 F2：计价标签/单位/按键 aria/占位文本随包导出
+    const page11Pricing = manifest.pages
+      .find(page => page.page_id === 'ticket-pricing')!
+      .instances.find(instance => instance['instance_id'] === 'inst_page11_pricing') as Record<
+      string,
+      unknown
+    >;
+    expect(page11Pricing['pricing']).toEqual({
+      total_label: '总票价',
+      unit_label: '元',
+      key_aria_label: '按键 {key}',
+      calc_placeholder: '请在此处输入你的回答。',
+    });
+  });
+
+  it('AC07: mutating declared presentation labels/aria changes task identity（修复轮 F2 身份联动）', async () => {
+    const committed = await buildG4Package();
+    const pricingLabelMutated = await buildMutatedPackage(task =>
+      mapInstance(task, 'ticket-pricing', 'inst_page11_pricing', instance => ({
+        pricing: { ...instance.pricing!, totalLabel: 'REVIEW_TOTAL' },
+      }))
+    );
+    expect(pricingLabelMutated.manifest.bundleHash).not.toBe(committed.manifest.bundleHash);
+
+    const filterAriaMutated = await buildMutatedPackage(task =>
+      mapInstance(task, 'ticket-filter', 'inst_page10_filter', instance => ({
+        filter: { ...instance.filter!, selectAriaLabel: 'REVIEW_SELECT {itemId}' },
+      }))
+    );
+    expect(filterAriaMutated.manifest.bundleHash).not.toBe(committed.manifest.bundleHash);
+
+    const keyAriaMutated = await buildMutatedPackage(task =>
+      mapInstance(task, 'ticket-pricing', 'inst_page11_pricing', instance => ({
+        pricing: { ...instance.pricing!, keyAriaLabel: 'REVIEW_KEY {key}' },
+      }))
+    );
+    expect(keyAriaMutated.manifest.bundleHash).not.toBe(committed.manifest.bundleHash);
   });
 
   it('rejects same-version drift with the specific error (real two-arg signature)', async () => {

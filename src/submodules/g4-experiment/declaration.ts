@@ -751,6 +751,11 @@ export const G4_TASK_DECLARATION: TaskDeclaration = {
           filter: {
             columns: trainFilterColumns,
             items: page10FilterItems,
+            // 修复轮 F2：星标 aria 文案显式入声明（呈现随任务身份，不再
+            // 隐式消费共享组件默认值——共享默认保留供其他模块）
+            selectAriaLabel: '选择条目 {itemId}',
+            unselectAriaLabel: '取消选择条目 {itemId}',
+            selectionColumnAriaLabel: '选择',
           },
         },
       ],
@@ -830,6 +835,10 @@ export const G4_TASK_DECLARATION: TaskDeclaration = {
             columns: trainFilterColumns,
             items: page11FilterItems,
             selectionMode: 'single',
+            // 修复轮 F2：星标 aria 文案显式入声明（single 模式无取消路径，
+            // 只消费点亮模板；呈现随任务身份）
+            selectAriaLabel: '选择条目 {itemId}',
+            selectionColumnAriaLabel: '选择',
           },
         },
         {
@@ -846,6 +855,15 @@ export const G4_TASK_DECLARATION: TaskDeclaration = {
           componentId: 'hci.pricing.keyboard',
           fieldId: 'ticket_pricing',
           questionText: '三人总票价',
+          // 修复轮 F2：总价标签/单位/按键 aria/占位文本显式入声明（呈现随
+          // 任务身份，不再隐式消费共享组件默认值——共享默认保留供其他模块；
+          // 文案与旧页面一致：「总票价（元）」「按键 N」）
+          pricing: {
+            totalLabel: '总票价',
+            unitLabel: '元',
+            keyAriaLabel: '按键 {key}',
+            calcPlaceholder: '请在此处输入你的回答。',
+          },
         },
       ],
       facts: [
