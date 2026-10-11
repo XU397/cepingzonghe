@@ -269,6 +269,28 @@ const G4Context = createContext(null);
 export function G4Provider({ children, initialPageId = 'notices', userContext = {}, flowContext }) {
   const [state, dispatch] = useReducer(g4Reducer, null, () => createInitialState(initialPageId));
 
+  // HCI-CP-08 C8R1：操作同步快照（ref 镜像）。React dispatch 是异步批处理：
+  // 提交管线的 flushTraceCollectors() 产生的 TEXT_CHANGE/TEXT_BLUR 收尾事件
+  // 经 logOperation dispatch 后，同一同步段内读 state.operations 拿到的仍是
+  // 旧渲染闭包——收尾事件静默丢失。logOperation 在 dispatch 前同步写入本 ref
+  //（code/time 补齐口径与 reducer 一致），getOperationsSnapshot() 提交链路消费，
+  // 保证 flush 与 mark 构造同源不漂移（审查 C8R1 修复）。
+  const operationsRef = useRef([]);
+  const logOperation = useCallback(operation => {
+    const complete = {
+      ...operation,
+      code: operationsRef.current.length + 1,
+      time: operation.time || timestamp(),
+    };
+    operationsRef.current = [...operationsRef.current, complete];
+    dispatch({ type: ACTIONS.LOG_OPERATION, operation: complete });
+  }, []);
+  const getOperationsSnapshot = useCallback(() => operationsRef.current, []);
+  const clearOperationsWithRef = useCallback(() => {
+    operationsRef.current = [];
+    dispatch({ type: ACTIONS.CLEAR_OPERATIONS });
+  }, []);
+
   // HCI-CP-08：声明式骨架页（逻辑页 2-6）的共享组件 collector 收尾通道。
   // 页面内 FlushBridge 把 AssemblyPageProvider 的 flushCollectors 注册进来；
   // Component 提交管线在组装 mark 前统一调用（缺失时共享文本/地图组件的
@@ -294,16 +316,11 @@ export function G4Provider({ children, initialPageId = 'notices', userContext = 
     pageId => dispatch({ type: ACTIONS.NAVIGATE, pageId }),
     [dispatch]
   );
-  const logOperation = useCallback(
-    operation => dispatch({ type: ACTIONS.LOG_OPERATION, operation }),
-    [dispatch]
-  );
+  // logOperation/clearOperations 的实现已前移至 operationsRef 同步快照段
+  //（C8R1）：logOperation 同步写 ref 后 dispatch；clearOperations 同步清 ref。
+  const clearOperations = clearOperationsWithRef;
   const collectAnswer = useCallback(
     answer => dispatch({ type: ACTIONS.COLLECT_ANSWER, answer }),
-    [dispatch]
-  );
-  const clearOperations = useCallback(
-    () => dispatch({ type: ACTIONS.CLEAR_OPERATIONS }),
     [dispatch]
   );
   const setNoticeConfirmed = useCallback(
@@ -554,6 +571,7 @@ export function G4Provider({ children, initialPageId = 'notices', userContext = 
       getCurrentMissingFields,
       registerTraceCollectorFlush,
       flushTraceCollectors,
+      getOperationsSnapshot,
       validationError,
       setValidationError,
     }),
@@ -591,6 +609,7 @@ export function G4Provider({ children, initialPageId = 'notices', userContext = 
       getCurrentMissingFields,
       registerTraceCollectorFlush,
       flushTraceCollectors,
+      getOperationsSnapshot,
       validationError,
     ]
   );

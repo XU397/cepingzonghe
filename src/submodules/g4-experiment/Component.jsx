@@ -140,6 +140,7 @@ function G4ExperimentFrame({ userContext, flowContext, traceCaptureHarness }) {
     validateCurrentPage,
     getCurrentMissingFields,
     flushTraceCollectors,
+    getOperationsSnapshot,
     validationError,
     setValidationError,
   } = useG4Context();
@@ -278,12 +279,18 @@ function G4ExperimentFrame({ userContext, flowContext, traceCaptureHarness }) {
     ...(traceCaptureHarness?.idFactory ? { idFactory: traceCaptureHarness.idFactory } : {}),
   });
 
-  /** L2 页提交操作：当前页 L2 事件（过滤+flow_context 注入+code 重排） */
+  /**
+   * L2 页提交操作：当前页 L2 事件（过滤+flow_context 注入+code 重排）。
+   * C8R1：消费 G4Context 的同步操作快照（getOperationsSnapshot）——
+   * flushTraceCollectors() 的收尾事件经 logOperation dispatch 是异步批处理，
+   * 读渲染闭包 state.operations 会拿到旧值导致 TEXT_CHANGE/TEXT_BLUR 丢失；
+   * 快照与 flush 同源同步更新，mark 构造不漂移。
+   */
   const getL2OperationsForSubmission = useCallback(() => {
     if (!tracePageConfig) {
       return [];
     }
-    return state.operations
+    return getOperationsSnapshot()
       .filter(operation => {
         const value = operation?.value;
         return (
@@ -293,7 +300,7 @@ function G4ExperimentFrame({ userContext, flowContext, traceCaptureHarness }) {
         );
       })
       .map(operation => withStartPageFlowContext(operation, tracePageConfig, traceFlowContext));
-  }, [state.operations, traceFlowContext, tracePageConfig]);
+  }, [getOperationsSnapshot, traceFlowContext, tracePageConfig]);
 
   /** L2 页提交 mark（flush 收尾 + L2 操作流 + 既有 answerList 管线） */
   const buildL2SubmissionMark = useCallback(() => {

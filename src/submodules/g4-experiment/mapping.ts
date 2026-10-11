@@ -2,6 +2,8 @@ import type { SubmoduleMappingConfig } from '@shared/services/submission/submodu
 import {
   routeMileageFieldId,
 } from '@shared/assembly/types';
+import { getDeclarationPage } from './declaration';
+import factorOptions from './constants/factorOptions';
 import {
   DEFAULT_PAGE_ID,
   EXPERIMENT_DURATION_SECONDS,
@@ -86,26 +88,11 @@ export const QUESTION_TEXT_MAP: Record<string, string> = {
 };
 
 export const QUESTION_OPTIONS_MAP: Record<string, Record<string, string>> = {
-  Q2: {
-    A: '小明家到出发站的路程',
-    B: '火车车厢数',
-    C: '成都东站到舅舅家的路程',
-    D: '火车到达时间',
-    E: '剩余车票数',
-    F: '火车发展历史',
-    'departure-distance': '小明家到出发站的路程',
-    'carriage-count': '火车车厢数',
-    'arrival-distance': '成都东站到舅舅家的路程',
-    'arrival-time': '火车到达时间',
-    'remaining-tickets': '剩余车票数',
-    'train-history': '火车发展历史',
-  },
-  Q4a: {
-    A: '南充北站',
-    B: '南充站',
-    南充北站: '南充北站',
-    南充站: '南充站',
-  },
+  // Q2/Q4a 的选项标签从任务声明同源派生（HCI-CP-08 C8R2：声明选项标签
+  // 变化时 DOM、事件 metadata 与最终答案格式化一致变化，不静默分叉）；
+  // 见 getQuestionOptions——本静态表不再维护这两题的标签副本。
+  // Q6a/Q7/Q8a 属未迁移页（legacy 页 9/10/11，选项材料在页面实现），
+  // 正式迁移（CP-09/10）时随声明接入派生。
   Q6a: {
     A: '是',
     B: '否',
@@ -246,10 +233,46 @@ const formatSingleOptionValue = (options: Record<string, string>, raw: string): 
   return raw;
 };
 
+/**
+ * 问题选项映射获取（HCI-CP-08 C8R2）：
+ * - Q2/Q4a（迁移页答案格式化）从任务声明同源派生（调用时读取——
+ *   字母键按声明选项顺序生成，业务值键同步登记），声明标签变化时
+ *   最终答案的 'A. xxx' 形态一致变化；
+ * - 其余问题（未迁移 legacy 页）沿用静态表。
+ */
+const getQuestionOptions = (questionId: string): Record<string, string> | undefined => {
+  if (questionId === 'Q2' || questionId === 'Q4a') {
+    const target =
+      questionId === 'Q2'
+        ? { pageId: 'factor-analysis', instanceId: 'inst_factor_selection' }
+        : { pageId: 'station-recommendation', instanceId: 'inst_station_selection' };
+    const options =
+      getDeclarationPage(target.pageId)?.instances.find(
+        instance => instance.instanceId === target.instanceId
+      )?.options ?? [];
+    const derived: Record<string, string> = {};
+    options.forEach((option, index) => {
+      const letter = String.fromCharCode(65 + index);
+      derived[letter] = option.label;
+      derived[option.label] = option.label;
+      if (questionId === 'Q2') {
+        // Q2 的答案值是 factor 业务 id（state.selectedFactors 旧形态）——
+        // 业务 id 键按 factorOptions 常量序与声明选项序对齐登记
+        const factorId = factorOptions[index]?.id;
+        if (factorId) {
+          derived[factorId] = option.label;
+        }
+      }
+    });
+    return derived;
+  }
+  return QUESTION_OPTIONS_MAP[questionId];
+};
+
 const formatAnswerValue = (questionId: string, value: unknown): string => {
   if (value === null || value === undefined || value === '') return '';
 
-  const options = QUESTION_OPTIONS_MAP[questionId];
+  const options = getQuestionOptions(questionId);
   if (Array.isArray(value)) {
     if (value.length === 0) return '';
     if (!options) return value.join(', ');

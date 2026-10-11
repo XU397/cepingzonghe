@@ -8,32 +8,60 @@
  *   answerList 输出与迁移前语义一致；
  * - 恢复方向（离页回页/重挂）：state 字段 → 共享实例值（RestoreSeeder
  *   与 initialText 消费，恢复不是学生操作、零事件）。
+ *
+ * C8R2：选项业务值（factor id/站名）与 optionId 的映射**从任务声明同源
+ * 派生**（调用时读取，不在本文件维护第二份字面副本）——声明选项标签
+ * 变化时 DOM、事件 metadata 与最终答案一致变化，不静默分叉。
  */
+import { getDeclarationPage } from '../declaration';
 
-/** 页 4 因素多选：声明 optionId（option_a..f）↔ factor 业务 id（state.selectedFactors 旧形态） */
-const FACTOR_ID_BY_OPTION: Record<string, string> = {
-  option_a: 'departure-distance',
-  option_b: 'carriage-count',
-  option_c: 'arrival-distance',
-  option_d: 'arrival-time',
-  option_e: 'remaining-tickets',
-  option_f: 'train-history',
+const instanceOptionsOf = (pageId: string, instanceId: string) =>
+  getDeclarationPage(pageId)?.instances.find(
+    instance => instance.instanceId === instanceId
+  )?.options ?? [];
+
+/** 页 4 因素多选：optionId↔factor 业务 id 从声明 factor_selection 选项顺序派生（factor 业务 id 取 factorOptions 常量序） */
+const deriveFactorMaps = () => {
+  const options = instanceOptionsOf('factor-analysis', 'inst_factor_selection');
+  const idByOption: Record<string, string> = {};
+  const optionById: Record<string, string> = {};
+  options.forEach((option, index) => {
+    const factorId = FACTOR_BUSINESS_IDS[index];
+    if (factorId) {
+      idByOption[option.optionId] = factorId;
+      optionById[factorId] = option.optionId;
+    }
+  });
+  return { idByOption, optionById };
 };
 
-const FACTOR_OPTION_BY_ID: Record<string, string> = Object.fromEntries(
-  Object.entries(FACTOR_ID_BY_OPTION).map(([optionId, factorId]) => [factorId, optionId])
-);
+/** factor 业务 id 序（factorOptions 常量的 id 序——state.selectedFactors 旧形态的取值域） */
+const FACTOR_BUSINESS_IDS = [
+  'departure-distance',
+  'carriage-count',
+  'arrival-distance',
+  'arrival-time',
+  'remaining-tickets',
+  'train-history',
+] as const;
 
-/** 页 6 出发站单选：声明 optionId（option_a/b）↔ 站名（旧答案值形态） */
-export const STATION_OPTION_BY_NAME: Record<string, string> = {
-  南充北站: 'option_a',
-  南充站: 'option_b',
+/** 页 6 出发站单选：optionId↔站名（旧答案值形态）从声明 station_selection 选项派生 */
+const deriveStationMaps = () => {
+  const options = instanceOptionsOf('station-recommendation', 'inst_station_selection');
+  const nameByOption: Record<string, string> = {};
+  const optionByName: Record<string, string> = {};
+  options.forEach(option => {
+    nameByOption[option.optionId] = option.label;
+    optionByName[option.label] = option.optionId;
+  });
+  return { nameByOption, optionByName };
 };
 
-export const STATION_NAME_BY_OPTION: Record<string, string> = {
-  option_a: '南充北站',
-  option_b: '南充站',
-};
+export const stationNameByOption = (optionId: string): string | undefined =>
+  deriveStationMaps().nameByOption[optionId];
+
+export const stationOptionByName = (name: string): string | undefined =>
+  deriveStationMaps().optionByName[name];
 
 /** 地图里程快照键（routeId）→ G4Context routeInputs 键 */
 const MILEAGE_STATE_KEY_BY_ROUTE: Record<string, 'route1' | 'route5'> = {
@@ -62,13 +90,13 @@ export function deriveStatePatchFromInstanceValue(
     case 'inst_factor_selection':
       return {
         selectedFactors: Array.isArray(value)
-          ? (value as string[]).map(optionId => FACTOR_ID_BY_OPTION[optionId] ?? optionId)
+          ? (value as string[]).map(optionId => deriveFactorMaps().idByOption[optionId] ?? optionId)
           : [],
       };
     case 'inst_station_selection':
       return {
         selectedStation:
-          typeof value === 'string' ? (STATION_NAME_BY_OPTION[value] ?? null) : null,
+          typeof value === 'string' ? (stationNameByOption(value) ?? null) : null,
       };
     case 'inst_station_reason':
       return { stationReason: typeof value === 'string' ? value : '' };
@@ -109,12 +137,12 @@ export function restoreInstanceValueFromState(
       if (!Array.isArray(factors) || factors.length === 0) {
         return undefined;
       }
-      return factors.map(factorId => FACTOR_OPTION_BY_ID[factorId] ?? factorId);
+      return factors.map(factorId => deriveFactorMaps().optionById[factorId] ?? factorId);
     }
     case 'inst_station_selection': {
       const station = state.selectedStation;
       if (typeof station !== 'string' || !station) return undefined;
-      const optionId = STATION_OPTION_BY_NAME[station];
+      const optionId = stationOptionByName(station);
       return optionId || undefined;
     }
     case 'inst_station_reason': {
@@ -144,6 +172,6 @@ export function restoreInstanceValueFromState(
 export default {
   deriveStatePatchFromInstanceValue,
   restoreInstanceValueFromState,
-  STATION_OPTION_BY_NAME,
-  STATION_NAME_BY_OPTION,
+  stationNameByOption,
+  stationOptionByName,
 };
