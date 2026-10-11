@@ -11,7 +11,7 @@
 | 教研文字（八字段） | `education-drafts/modules/<moduleId>.json` | 不在别处维护第二份正文；技术 ID 不冒充教研文字 |
 | 任务/页面/组件定义 | 各模块 `declaration.ts` + `generated/`（导出后提交） | 草稿文件不手写版本/bundleHash（构建器同源注入） |
 | 系统事实（页面材料/约束/反馈） | 定义包 page-facts（经 BE-01 导入） | 不在草稿正文里复述系统事实冒充人工语境 |
-| 发布产物 | `npm run release:hci-contract-package`（build→export 一条命令） | 不在 build 后单独跑 export 以免 dist 被后续 build 清空（vite build 清空 dist/，管线已固化） |
+| 发布产物 | `npm run release:hci-contract-package`（export→build→export→一致性断言一条命令，修复轮 F1 顺序） | 不手工按旧顺序 build→export（资产会用旧运行时身份编译，一致性断言将非零拦截）；不在 build 后单独跑 export 以免 dist 被后续 build 清空（vite build 清空 dist/） |
 
 教育草稿**不进入构建产物**：vite 构建与合同包导出不读取 `education-drafts/`（守护测试
 `scripts/__tests__/educationDrafts.test.ts` 断言导出链与 vite 配置零引用、草稿文本不出现在合同包产物中）。
@@ -27,8 +27,11 @@
 1. **依据声明撰写**：每页草稿注明 `basis`（该页正文/材料/题干来自声明何处），八字段内容必须能
    追溯到该页实际任务内容，不写脱离任务的泛化说教。
 2. **教育视角，不是技术清单**：描述学生“做什么、难在哪、看什么证据”，不是事件/字段枚举；
-   技术编号样式（`state_`、`feat_`、`ev:`、`ctx:` 前缀）会被 BE-07 canonical 校验拒绝，
-   构建期守护测试同样拦截。
+   技术编号样式（`state_`、`feat_`、`ev:`、`ctx:` 前缀+至少一个类字符，**任意位置、大小写
+   不敏感**）与禁止词（因果/诊断/干预，**小写化子串匹配**）会被 BE-07 canonical 校验拒绝，
+   构建期守护测试同样拦截（豁免：`forbiddenInferences` 可否定语境引用禁止词，技术编号仍拦）。
+   多条困难/策略**逐项独立成数组元素**——多条塞同一字符串会留下转义/分隔符残留，构建期
+   `assertNoEscapeResidue` 直接非零退出。
 3. **可观察证据提示**指向页面实际可产生的行为记录（作答/实验运行/勾选/拖拽/浏览材料等），
    为 Stage1 标签解释与教研复核提供锚点；不预言标签值。
 4. **禁止推断**明确写出“不得由 X 推断 Y”，替代解释给出与能力缺陷等价的其它解释
@@ -45,7 +48,9 @@ npm run build:education-drafts
   字段齐全、无技术编号样式、身份与 `generated/task-contract-artifacts.json` 一致。
 - 输出 `education-drafts/import-requests/<moduleId>/<pageId>.json`（gitignored，可再生）+
   `manifest.json`（模块身份与逐页 contentHash 清单）。
-- `contentHash` 按 C05 §6 配方计算（与 backend `PageTaskContextHashService` 逐字节一致）：
+- `contentHash` 按 C05 §6 配方计算（与 backend `PageTaskContextHashService` **字符串路径**
+  writeValueAsString+UTF-8 逐字节一致；非 BMP 字符保留实际字符——与定义包 canonical 的
+  bytes 路径口径不同，修复轮 F2 隔离实证）：
   归一化 → 二键信封 `{"canonicalRuleVersion":"page_task_context_import_content_v1","payload":…}`
   → 递归键升序 → Jackson 序列化（UTF-8；控制字符 `\u`+四位**大写**十六进制；非 ASCII 原样）
   → SHA-256。配方实现 `scripts/lib/pageContextImportHash.ts`，两个 backend 固化 digest 常量

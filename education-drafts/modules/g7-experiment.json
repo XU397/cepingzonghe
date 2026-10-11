@@ -111,7 +111,7 @@
       "educationalContent": {
         "taskObjective": "说明最终选定量筒（烧杯法）方案与模拟实验的进入方式，建立实验预期。",
         "curriculumAnchor": "科学探究——理解选定方案并准备数据收集",
-        "expectedStrategies": ["记住观测指标是发酵后体积（毫升）", "预期温度与时间是可调变量"],
+        "expectedStrategies": ["记住观测指标是发酵后体积（毫升）", "预期发酵时间可调，五个恒温箱（20-40℃）固定同时呈现供横向比较"],
         "commonDifficulties": "未记住初始体积 70 毫升的基线，后续读图缺参照。",
         "possibleBehaviors": ["阅读后进入", "快速跳过"],
         "alternativeExplanations": "快速跳过可能在评估页已理解方案。",
@@ -126,11 +126,11 @@
         "taskObjective": "让学生自由调节发酵时间并观察五个温度箱的面团体积变化，熟悉操作方式并建立温度-体积数据表象。",
         "curriculumAnchor": "科学探究——控制变量操作与观察记录",
         "expectedStrategies": ["固定时间横向比较五个温度", "固定温度延长时间看增长", "围绕后续问题的目标组合运行"],
-        "commonDifficulties": ["忘记按计时开始", "把体积框读数与时间设置混淆", "只操作单一温度不做横向比较"],
+        "commonDifficulties": ["忘记按计时开始", "把体积框读数与时间设置混淆", "只设一个时间档就作答，未利用五个恒温箱同时呈现的读数做横向比较"],
         "possibleBehaviors": ["同一参数重复运行确认", "按时间递增系统操作", "少量运行即进入问题页"],
         "alternativeExplanations": ["运行少可能有明确目标组合策略"],
         "forbiddenInferences": ["不得由运行次数推断投入度"],
-        "observableEvidenceHints": ["时间设置与运行事件的参数快照", "运行序号与温度覆盖面"]
+        "observableEvidenceHints": ["时间设置与运行事件的参数快照", "运行序号与时间档设置序列（温度由系统固定呈现，不作为学生操作证据）"]
       }
     },
     "page_09_experiment_question_1": {
@@ -169,10 +169,10 @@
         "curriculumAnchor": "科学思维——速率比较与过程性描述理解",
         "expectedStrategies": ["比较各温度下相邻时间档的体积增幅", "排除\"先快后停\"的温度，找增幅小但未停止的档位"],
         "commonDifficulties": ["把最终体积最小的当作\"缓慢\"而忽略\"一直在进行\"", "把中途停止发酵的温度误判为缓慢"],
-        "possibleBehaviors": ["多温度多时间系统运行后比较", "凭前两问数据综合判断"],
+        "possibleBehaviors": ["按时间档递增运行后跨温度比较", "凭前两问数据综合判断"],
         "alternativeExplanations": ["凭前问数据判断属于信息整合"],
         "forbiddenInferences": ["不得由选择快慢推断比较质量"],
-        "observableEvidenceHints": ["本页运行覆盖的温度-时间组合"]
+        "observableEvidenceHints": ["本页运行的时间档序列与各温度箱读数对照（温度固定呈现，不构成学生主动覆盖）"]
       }
     },
     "page_12_solution_selection": {

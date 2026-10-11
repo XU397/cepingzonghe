@@ -84,10 +84,27 @@ export interface DraftModuleBundle {
 
 export class EducationDraftError extends Error {}
 
+/**
+ * 转义残留/条目粘连防护（修复轮 F6）：多条目塞同一字符串会在文本中留下
+ * `\"`（反斜杠+引号）或 `", "`（粘连的数组分隔符）残留——既污染教研文字，
+ * 也绕过逐项门禁。合法的中文直角引号「」与普通成对引号不受影响。
+ */
+const ESCAPE_RESIDUE_PATTERN = /(?:\\"|",\s*")/;
+
+/** 转义残留断言（导出供测试直接消费；命中抛 EducationDraftError）。 */
+export function assertNoEscapeResidue(text: string, where: string): void {
+  if (ESCAPE_RESIDUE_PATTERN.test(text)) {
+    throw new EducationDraftError(
+      `education-drafts 存在转义残留/条目粘连（疑似多条目塞同一字符串，请拆为独立数组项）：${where}`
+    );
+  }
+}
+
 function requireString(value: unknown, where: string): string {
   if (typeof value !== 'string' || value.trim().length === 0) {
     throw new EducationDraftError(`education-drafts 字段缺失或为空：${where}`);
   }
+  assertNoEscapeResidue(value, where);
   return value;
 }
 
@@ -99,6 +116,9 @@ function coerceListField(value: unknown, where: string): string[] {
     .filter(item => item.length > 0);
   if (items.length === 0) {
     throw new EducationDraftError(`education-drafts 列表字段为空：${where}`);
+  }
+  for (const item of items) {
+    assertNoEscapeResidue(item, `${where}（项：${item.slice(0, 24)}…）`);
   }
   return items;
 }

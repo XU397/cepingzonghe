@@ -650,14 +650,19 @@ describe('正文同源（源码级无第二源断言，CP-07 C7R2 纪律）', ()
 
 describe('正式导出接入（AC05/AC07：十二页完整模块进入合同包导出）', () => {
   it('g4-experiment 已在合同包导出清单（MODULE_EXPORTS）——HCI-CP-10 十二页完整导出', () => {
+    // 修复轮 F1：模块清单抽取到 scripts/lib/hciExportModules.ts（export/release 共享）
+    const moduleList = readFileSync(
+      resolve(process.cwd(), 'scripts/lib/hciExportModules.ts'),
+      'utf-8'
+    );
+    expect(moduleList).toContain('G4_TASK_DECLARATION');
+    expect(moduleList).toContain('g4-experiment');
     const exportScript = readFileSync(
       resolve(process.cwd(), 'scripts/export-hci-contract-package.ts'),
       'utf-8'
     );
-    expect(exportScript).toContain('G4_TASK_DECLARATION');
-    expect(exportScript).toContain(
-      "src/submodules/g4-experiment/generated/task-contract-artifacts.json"
-    );
+    // 导出命令仍消费共享清单（间接保 g4 在正式导出链上）
+    expect(exportScript).toContain('buildHciExportModules');
   });
 
   it('导出页码绑定从声明页序+mapping 同源派生（12 绑定；stepIndex=页序-1 模块内视图）', async () => {

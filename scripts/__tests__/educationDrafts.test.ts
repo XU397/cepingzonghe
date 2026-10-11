@@ -11,10 +11,14 @@ import {
   RECIPE_CONTROL_CHAR_INPUT,
   RECIPE_EXAMPLE_DIGEST,
   RECIPE_EXAMPLE_INPUT,
+  RECIPE_NON_BMP_DIGEST,
+  RECIPE_NON_BMP_INPUT,
   type EducationalContent,
 } from '../lib/pageContextImportHash.ts';
 import {
+  assertNoEscapeResidue,
   buildEducationDraftBundles,
+  EducationDraftError,
   toImportRequestBody,
 } from '../lib/educationDrafts.ts';
 
@@ -58,6 +62,29 @@ describe('C05 import content hash recipe (HCI-CP-11 AC02)', () => {
 
   it('keeps non-ASCII (Chinese) unescaped', () => {
     expect(jacksonQuote('中文内容')).toBe('"中文内容"');
+  });
+
+  it('reproduces backend frozen digest for the non-BMP example (fix-round F2, actual chars kept)', () => {
+    // 字符串路径（writeValueAsString + UTF-8）保留非 BMP 实际字符；
+    // digest 经隔离 backend 双向验证（错 hash mismatch.actual 一致 + 正确 hash 导入 IMPORTED）
+    expect(computeImportContentHash(RECIPE_NON_BMP_INPUT)).toBe(RECIPE_NON_BMP_DIGEST);
+  });
+
+  it('keeps non-BMP characters (U+1F4A1) as actual characters, not surrogate-pair escapes', () => {
+    const lightbulb = '💡'; // U+1F4A1 = UTF-16 surrogate对 D83D DCA1
+    expect(jacksonQuote(`a${lightbulb}b`)).toBe(`"a${lightbulb}b"`);
+    // 字节路径口径（定义包 canonicalJson 转义代理对）用在 C05 会得到不同 digest——负对照
+    const escaped = jacksonCanonicalSerialize({
+      canonicalRuleVersion: 'page_task_context_import_content_v1',
+      payload: RECIPE_NON_BMP_INPUT,
+    }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, pair =>
+      pair
+        .split('')
+        .map(unit => `\\u${unit.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')}`)
+        .join('')
+    );
+    const escapedDigest = `sha256:${createHash('sha256').update(escaped, 'utf8').digest('hex')}`;
+    expect(escapedDigest).not.toBe(RECIPE_NON_BMP_DIGEST);
   });
 });
 
@@ -150,7 +177,7 @@ describe('education drafts across four modules (HCI-CP-11 AC02)', () => {
     expect(checkEducationalTextField('taskObjective', '引发探究兴趣').ok).toBe(false);
     // forbiddenInferences 以否定语境引用被禁词——禁止词豁免（backend D33 同款），技术 ID 仍拦
     expect(checkEducationalTextField('forbiddenInferences', '不得由错选推断学生粗心').ok).toBe(true);
-    expect(checkEducationalTextField('forbiddenInferences', '不能出现 ev: 前缀').ok).toBe(false);
+    expect(checkEducationalTextField('forbiddenInferences', '不得出现 ev:run 形式标识').ok).toBe(false);
     // 草稿正文整体免禁词（隔离导入被拒的前置守护）
     const bundles = await buildEducationDraftBundles();
     for (const bundle of bundles) {
@@ -164,6 +191,44 @@ describe('education drafts across four modules (HCI-CP-11 AC02)', () => {
         }
       }
     }
+  });
+
+  it('matches backend rule shapes for prohibited terms and technical ids (fix-round F3)', async () => {
+    const { checkEducationalTextField } = await import('../lib/draftContentRules.ts');
+    // 实证三形态收编（CP 此前放过、backend BUNDLE_INVALID 拒）：
+    // 1) 大写禁词：backend 小写化后子串匹配
+    expect(checkEducationalTextField('taskObjective', 'CAUSE: test')).toEqual({
+      ok: false,
+      reason: 'prohibited',
+      matched: 'cause',
+    });
+    // 2) 嵌入式技术 ID：backend 任意位置匹配（无前置字符限制）
+    expect(checkEducationalTextField('commonDifficulties', '记录state_x 读数').ok).toBe(false);
+    expect(isEducationalTextFreeOfTechIds('记录state_x 读数')).toBe(false);
+    // 3) 大小写不敏感技术 ID
+    expect(checkEducationalTextField('possibleBehaviors', 'EV:RUN 事件').ok).toBe(false);
+    expect(isEducationalTextFreeOfTechIds('EV:RUN 事件')).toBe(false);
+    // backend 正则要求前缀后至少一个 [A-Za-z0-9_:-] 字符——裸前缀（后接空格/中文）两侧都放行
+    expect(isEducationalTextFreeOfTechIds('说明 ev: 前缀不被接受')).toBe(true);
+    expect(checkEducationalTextField('taskObjective', '说明 ctx: 前缀').ok).toBe(true);
+    // 豁免只作用于禁词、不作用于技术 ID（backend scanListForTechnicalIdsOnly 同款）
+    expect(checkEducationalTextField('forbiddenInferences', '不得把行为诊断为学生缺陷').ok).toBe(true);
+    expect(checkEducationalTextField('forbiddenInferences', '不得出现 EV:RUN 标识').ok).toBe(false);
+    expect(checkEducationalTextField('forbiddenInferences', '不得出现 feat_x 标识').ok).toBe(false);
+    // 对照：非豁免字段命中禁词仍拒
+    expect(checkEducationalTextField('expectedStrategies', '不得把行为诊断为学生缺陷').ok).toBe(false);
+  });
+
+  it('rejects escape residue / glued list items (fix-round F6)', () => {
+    // 实证形态：转义残留（反斜杠+引号）与粘连的数组分隔符
+    expect(() => assertNoEscapeResidue('判断\\"是\\"却摆不出', 't')).toThrow(EducationDraftError);
+    expect(() => assertNoEscapeResidue('全加（21 分钟）而忽略并行", "两个方案相同', 't')).toThrow(
+      EducationDraftError
+    );
+    expect(() => assertNoEscapeResidue('半价算成全价", "只写结果', 't')).toThrow(EducationDraftError);
+    // 合法形态不受影响：中文直角引号、普通成对引号（无反斜杠）
+    expect(() => assertNoEscapeResidue('「是」即认定现方案最短', 't')).not.toThrow();
+    expect(() => assertNoEscapeResidue('对余票"无"的车次仍尝试勾选', 't')).not.toThrow();
   });
 });
 

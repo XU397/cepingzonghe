@@ -8,11 +8,14 @@
 
 ## 1. 发布产物与生成命令
 
-标准发布管线（一条命令，build 清空 dist 后自动重跑导出——vite build 会清空 dist/，
-单独跑导出再 build 会丢失合同包，此顺序已固化进脚本）：
+标准发布管线（一条命令；修复轮 F1 顺序：**export（同步 generated 运行时身份）→ build →
+export（补齐被 build 清空的 dist 定义包）→ 一致性断言**。旧顺序 build→export 会先用旧
+运行时身份编译浏览器资产、再导出新定义包——资产固化旧 hash、导出新 hash 且 EXIT 0
+掩盖错位；现由管线末尾一致性断言拦截：dist==runtime 身份 + 生产消费 generated 的模块
+当前 bundleHash 必须出现在 dist/assets/*.js）：
 
 ```bash
-npm run release:hci-contract-package   # = npm run build && npm run export:hci-contract-package
+npm run release:hci-contract-package   # = export → build → export → 一致性断言（scripts/release-hci-contract-package.ts）
 ```
 
 产物：`dist/hci-contract-package/<moduleId>/`（package-manifest + component-catalog + task-manifest +

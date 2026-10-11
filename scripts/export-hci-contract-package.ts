@@ -11,18 +11,7 @@ import {
 } from '../src/shared/assembly/export/contractPackage.ts';
 import { assertExportAllowed, BASELINE_ABSENT } from '../src/shared/assembly/export/exportGuard.ts';
 import { encodeCompositePageNum } from '../src/shared/utils/pageMapping.ts';
-import { HCI_REPRESENTATIVE_TASK } from '../src/submodules/hci-representative/declaration.ts';
-import { PAGE_CONFIGS as REPRESENTATIVE_PAGE_CONFIGS } from '../src/submodules/hci-representative/mapping.ts';
-import { HCI_EXPERIMENT_REPRESENTATIVE_TASK } from '../src/submodules/hci-experiment-representative/declaration.ts';
-import { PAGE_CONFIGS as EXPERIMENT_PAGE_CONFIGS } from '../src/submodules/hci-experiment-representative/mapping.ts';
-import { HCI_TIMELINE_REPRESENTATIVE_TASK } from '../src/submodules/hci-timeline-representative/declaration.ts';
-import { PAGE_CONFIGS as TIMELINE_PAGE_CONFIGS } from '../src/submodules/hci-timeline-representative/mapping.ts';
-import { HCI_TICKETING_REPRESENTATIVE_TASK } from '../src/submodules/hci-ticketing-representative/declaration.ts';
-import { PAGE_CONFIGS as TICKETING_PAGE_CONFIGS } from '../src/submodules/hci-ticketing-representative/mapping.ts';
-import { G8_BANANA_TASK_DECLARATION, BANANA_DECLARATION_PAGE_CONFIGS } from '../src/submodules/g8-banana-browning-experiment/declaration.ts';
-import { G7_HONEY_TASK_DECLARATION, HONEY_DECLARATION_PAGE_CONFIGS } from '../src/submodules/g7-honey-viscosity-experiment/declaration.ts';
-import { G7_BUN_TASK_DECLARATION, G7_BUN_DECLARATION_PAGE_CONFIGS } from '../src/submodules/g7-experiment/declaration.ts';
-import { G4_TASK_DECLARATION, G4_DECLARATION_PAGE_CONFIGS } from '../src/submodules/g4-experiment/declaration.ts';
+import { buildHciExportModules } from './lib/hciExportModules.ts';
 
 /**
  * HCI 声明合同包生成命令（npm run export:hci-contract-package）。
@@ -51,90 +40,22 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const GENERATOR_VERSION = '1.0.0';
 const CONTRACT_FILE = 'hci_common_l2_contract.v1.1.0.json';
 
-interface ModuleExportConfig {
-  task: typeof HCI_REPRESENTATIVE_TASK;
-  pageConfigs: Array<{ pageId: string; subPageNum: number; stepIndex: number }>;
+interface PageNumberBinding {
+  pageId: string;
+  subPageNum: number;
+  stepIndex: number;
+  pageNumber: string;
+}
+
+interface PlannedModule {
+  moduleId: string;
+  build: ReturnType<typeof buildContractPackage>;
+  pageNumberBindings: PageNumberBinding[];
+  distDir: string;
   runtimeArtifactsPath: string;
 }
 
-const MODULE_EXPORTS: ModuleExportConfig[] = [
-  {
-    task: HCI_REPRESENTATIVE_TASK,
-    pageConfigs: REPRESENTATIVE_PAGE_CONFIGS,
-    runtimeArtifactsPath: resolve(
-      REPO_ROOT,
-      'src/submodules/hci-representative/generated/task-contract-artifacts.json'
-    ),
-  },
-  {
-    task: HCI_EXPERIMENT_REPRESENTATIVE_TASK,
-    pageConfigs: EXPERIMENT_PAGE_CONFIGS,
-    runtimeArtifactsPath: resolve(
-      REPO_ROOT,
-      'src/submodules/hci-experiment-representative/generated/task-contract-artifacts.json'
-    ),
-  },
-  {
-    task: HCI_TIMELINE_REPRESENTATIVE_TASK,
-    pageConfigs: TIMELINE_PAGE_CONFIGS,
-    runtimeArtifactsPath: resolve(
-      REPO_ROOT,
-      'src/submodules/hci-timeline-representative/generated/task-contract-artifacts.json'
-    ),
-  },
-  {
-    task: HCI_TICKETING_REPRESENTATIVE_TASK,
-    pageConfigs: TICKETING_PAGE_CONFIGS,
-    runtimeArtifactsPath: resolve(
-      REPO_ROOT,
-      'src/submodules/hci-ticketing-representative/generated/task-contract-artifacts.json'
-    ),
-  },
-  {
-    // HCI-CP-05：首个真实模块迁移（banana）——声明/页码绑定与
-    // mapping 契约同源（BANANA_DECLARATION_PAGE_CONFIGS 从 mapping 派生）。
-    task: G8_BANANA_TASK_DECLARATION,
-    pageConfigs: BANANA_DECLARATION_PAGE_CONFIGS,
-    runtimeArtifactsPath: resolve(
-      REPO_ROOT,
-      'src/submodules/g8-banana-browning-experiment/generated/task-contract-artifacts.json'
-    ),
-  },
-  {
-    // HCI-CP-06：第二个真实模块迁移（蜂蜜黏度）——声明/页码绑定与
-    // mapping 契约同源（HONEY_DECLARATION_PAGE_CONFIGS 从 mapping 派生）。
-    task: G7_HONEY_TASK_DECLARATION,
-    pageConfigs: HONEY_DECLARATION_PAGE_CONFIGS,
-    runtimeArtifactsPath: resolve(
-      REPO_ROOT,
-      'src/submodules/g7-honey-viscosity-experiment/generated/task-contract-artifacts.json'
-    ),
-  },
-  {
-    // HCI-CP-07：第三个真实模块迁移（蒸馒头）——声明/页码绑定与
-    // mapping 契约同源（G7_BUN_DECLARATION_PAGE_CONFIGS 从 mapping 派生；
-    // 13 页=1 注意事项+12 流程页，Page_18 提交页码 1.13、Flow 进度压缩 12）。
-    task: G7_BUN_TASK_DECLARATION,
-    pageConfigs: G7_BUN_DECLARATION_PAGE_CONFIGS,
-    runtimeArtifactsPath: resolve(
-      REPO_ROOT,
-      'src/submodules/g7-experiment/generated/task-contract-artifacts.json'
-    ),
-  },
-  {
-    // HCI-CP-10：第四个真实模块完整导出（四年级火车购票 12 页）——页 1-6
-    // （CP-08）/页 7-9（CP-09）/页 10-12（CP-10）在同一声明补齐后接入正式
-    // 导出；声明/页码绑定同源（G4_DECLARATION_PAGE_CONFIGS 从 mapping
-    // PAGE_CONFIGS 派生，stepIndex=模块内视图页序）。前置已处理：常量
-    // import 带 .js 扩展名、对话数据纯化（dialogueMessages 不再引 JSX）。
-    task: G4_TASK_DECLARATION,
-    pageConfigs: G4_DECLARATION_PAGE_CONFIGS,
-    runtimeArtifactsPath: resolve(
-      REPO_ROOT,
-      'src/submodules/g4-experiment/generated/task-contract-artifacts.json'
-    ),
-  },
-];
+const MODULE_EXPORTS = buildHciExportModules(REPO_ROOT);
 
 
 const digest = (value: string) => createHash('sha256').update(value, 'utf8').digest('hex');

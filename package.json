@@ -17,7 +17,7 @@
     "test:submission-format": "vitest run src/shared/services/submission/__tests__/submission-format.snapshot.test.js",
     "test:submission": "vitest run src/shared/services/submission/__tests__",
     "export:hci-contract-package": "node scripts/export-hci-contract-package.ts",
-    "release:hci-contract-package": "npm run build && npm run export:hci-contract-package",
+    "release:hci-contract-package": "node scripts/release-hci-contract-package.ts",
     "build:education-drafts": "node scripts/build-education-drafts.ts"
   },
   "dependencies": {
