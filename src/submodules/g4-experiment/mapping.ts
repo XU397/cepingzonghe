@@ -257,9 +257,33 @@ const getQuestionOptions = (questionId: string): Record<string, string> | undefi
         }
       }
     });
+    if (questionId === 'Q6a') {
+      // HCI-CP-09 修复轮 F3：Q6a 的答案值域固定业务值（是/否）按选项序
+      // （首项=是）映射到声明当前标签——即使提交源仍携带业务值，格式化
+      // 也解析到声明标签（声明变异 → 提交值随变，不再静默分叉）
+      derived['是'] = options[0]?.label ?? '是';
+      derived['否'] = options[1]?.label ?? '否';
+    }
     return derived;
   }
   return QUESTION_OPTIONS_MAP[questionId];
+};
+
+/**
+ * Q6a 是否最优的提交源业务值（HCI-CP-09 修复轮 F3）：从声明
+ * inst_plan_optimal 选项同源派生（首项=是/次项=否的选项序语义与适配层
+ * deriveOptimalMaps 一致）——Component 的 derivedAnswerSource 消费，
+ * 声明标签变异时提交值随变，不再固定「是/否」字面量。
+ * 回退值仅在声明异常缺失时兜底（正常运行不可达——声明经
+ * validateTaskDeclaration 校验）。
+ */
+export const getPlanOptimalAnswerValue = (isOptimal: boolean): string => {
+  const options =
+    getDeclarationPage('plan-optimization')?.instances.find(
+      instance => instance.instanceId === 'inst_plan_optimal'
+    )?.options ?? [];
+  const label = isOptimal ? options[0]?.label : options[1]?.label;
+  return typeof label === 'string' && label.length > 0 ? label : isOptimal ? '是' : '否';
 };
 
 const formatAnswerValue = (questionId: string, value: unknown): string => {
@@ -566,6 +590,13 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
       'page7_note',
       'page7_demo_guide',
       'page7_demo_zone_label',
+      // 修复轮 F4：页面标题/标签/aria 文案实例（正文同源登记）
+      'page7_title',
+      'page7_total_time_label',
+      'page7_minutes_unit',
+      'page7_demo_in_progress',
+      'page7_demo_canvas_aria',
+      'page7_time_input_aria',
     ],
   },
   {
@@ -577,7 +608,7 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     // 方案无必答（原任务规则：未放置/取消/区域外结束不阻断提交）
     requiredFields: [],
     fieldIds: ['solution_plan_one', 'solution_plan_two', 'solution_one_time', 'solution_two_time'],
-    contentIds: ['page8_prompt', 'page8_task_list'],
+    contentIds: ['page8_prompt', 'page8_task_list', 'page8_title'],
   },
   {
     legacyPageId: 'plan-optimization',
@@ -588,7 +619,7 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     // 无必答（原任务规则：单选未选、改进未放置均可推进；条件分支保留）
     requiredFields: [],
     fieldIds: ['plan_optimal', 'improved_plan', 'improved_time'],
-    contentIds: ['page9_description', 'page9_task_list'],
+    contentIds: ['page9_description', 'page9_task_list', 'page9_title', 'page9_xiaoming_aria'],
   },
 ];
 

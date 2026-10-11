@@ -39,7 +39,7 @@ const DEMO_STEPS = [
   { id: 'task-3', x: START_X + 40 + 400 + 240, y: MAIN_AXIS_Y },
 ];
 
-/** 演示示例总用时（分钟）——与声明 page7_demo_guide 正文示例总用时
+/** 演示示例总用时数值——与声明 page7_demo_guide 正文示例总用时
  * 经 declaration.test 一致性锚定（避免两处分叉） */
 const DEMO_TOTAL_MINUTES = '19';
 
@@ -87,6 +87,29 @@ function TimelineTutorialPage() {
   const guideSections = useMemo(() => declarationBodySections('page7_demo_guide'), []);
   const demoZoneLabel = useMemo(
     () => declarationBodySections('page7_demo_zone_label').join(''),
+    []
+  );
+  // 修复轮 F4：页面标题/总用时标签/单位/演示中文案/aria 标签全部从声明
+  // 同源渲染（页面源码不维护第二份副本）
+  const titleText = useMemo(() => declarationBodySections('page7_title').join(''), []);
+  const totalTimeLabel = useMemo(
+    () => declarationBodySections('page7_total_time_label').join(''),
+    []
+  );
+  const minutesUnit = useMemo(
+    () => declarationBodySections('page7_minutes_unit').join(''),
+    []
+  );
+  const demoInProgressText = useMemo(
+    () => declarationBodySections('page7_demo_in_progress').join(''),
+    []
+  );
+  const demoCanvasAria = useMemo(
+    () => declarationBodySections('page7_demo_canvas_aria').join(''),
+    []
+  );
+  const timeInputAria = useMemo(
+    () => declarationBodySections('page7_time_input_aria').join(''),
     []
   );
   // 按钮文案与正文同源（演示说明分节第 2 段即「播放演示」）
@@ -208,7 +231,7 @@ function TimelineTutorialPage() {
         <div className={styles.header}>
           <div className={styles.titleRow}>
             <span className={styles.titleBadge}>6</span>
-            <h1 className={styles.title}>火车购票：出发时间</h1>
+            <h1 className={styles.title}>{titleText}</h1>
           </div>
           <p className={styles.description}>
             {descriptionSections[0]}
@@ -239,22 +262,22 @@ function TimelineTutorialPage() {
               disabled={true}
               svgProps={{
                 className: styles.svgCanvas,
-                'aria-label': '任务条拖拽演示',
+                'aria-label': demoCanvasAria,
               }}
             />
 
             <div className={styles.totalTime}>
-              <label htmlFor="timeline-total-time">总用时：</label>
+              <label htmlFor="timeline-total-time">{totalTimeLabel}</label>
               <input
                 id="timeline-total-time"
                 ref={timeInputRef}
                 className={styles.timeInput}
                 value={totalTime}
                 readOnly
-                aria-label="总用时输入框"
+                aria-label={timeInputAria}
                 placeholder="--"
               />
-              <span>分钟</span>
+              <span>{minutesUnit}</span>
             </div>
           </div>
         </div>
@@ -266,7 +289,7 @@ function TimelineTutorialPage() {
             onClick={handlePlayDemo}
             disabled={isPlaying}
           >
-            {isPlaying ? '演示中...' : playLabel}
+            {isPlaying ? demoInProgressText : playLabel}
           </button>
         </div>
       </div>

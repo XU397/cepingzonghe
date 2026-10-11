@@ -308,6 +308,50 @@ describe('g4 任务声明：页 7-9 材料保真（AC01/AC02，对 g4 常量与�
     const xiaomingFact = page.facts.find(fact => fact.id === 'fact_page9_xiaoming_plan');
     expect(xiaomingFact?.description).toContain('15 分钟');
   });
+
+  it('修复轮 F4：页 7-9 标题/标签/aria 文案实例逐字为旧页面正文（材料保真）', () => {
+    // 三页标题同文（旧页面 h1 逐字）
+    ['timeline-planning-tutorial', 'user-solution-design', 'plan-optimization'].forEach(
+      pageId => {
+        const page = findPage(pageId);
+        const title = page.instances.find(inst =>
+          inst.fieldId.endsWith('_title')
+        )!;
+        expect(title.content!.body).toBe('火车购票：出发时间');
+        const legacyFile = {
+          'timeline-planning-tutorial': 'Page07_TimelineTutorial.jsx',
+          'user-solution-design': 'Page08_SolutionDesign.jsx',
+          'plan-optimization': 'Page09_PlanOptimize.jsx',
+        }[pageId]!;
+        expect(readLegacyPageSource(legacyFile)).toContain('火车购票：出发时间');
+      }
+    );
+    // 页 7 演示区标签组（旧 Page07 逐字）
+    const page7 = findPage('timeline-planning-tutorial');
+    const bodyOf = (fieldId: string) =>
+      page7.instances.find(inst => inst.fieldId === fieldId)!.content!.body;
+    expect(bodyOf('page7_total_time_label')).toBe('总用时：');
+    expect(bodyOf('page7_minutes_unit')).toBe('分钟');
+    expect(bodyOf('page7_demo_in_progress')).toBe('演示中...');
+    expect(bodyOf('page7_demo_canvas_aria')).toBe('任务条拖拽演示');
+    expect(bodyOf('page7_time_input_aria')).toBe('总用时输入框');
+    const legacy7 = readLegacyPageSource('Page07_TimelineTutorial.jsx');
+    [
+      '总用时：',
+      '分钟',
+      '演示中...',
+      '任务条拖拽演示',
+      '总用时输入框',
+    ].forEach(text => {
+      expect(legacy7).toContain(text);
+    });
+    // 页 9 只读展示区 aria（旧 Page09 逐字）
+    const page9 = findPage('plan-optimization');
+    expect(
+      page9.instances.find(inst => inst.fieldId === 'page9_xiaoming_aria')!.content!.body
+    ).toBe('小明的方案展示');
+    expect(readLegacyPageSource('Page09_PlanOptimize.jsx')).toContain('小明的方案展示');
+  });
 });
 
 describe('g4 运行时 registry（从声明同源构建）', () => {
@@ -405,6 +449,13 @@ describe('正文同源（源码级无第二源断言，CP-07 C7R2 纪律）', ()
     expect(source).not.toContain('小明按①、②、⑤、③顺序依次完成4件事');
     expect(source).not.toContain('时间安排区（请拖入此处）');
     expect(source).not.toContain('总用时为19分钟');
+    // 修复轮 F4：标题/总用时/单位/演示中/aria 标签不再有第二源
+    expect(source).not.toContain('火车购票：出发时间');
+    expect(source).not.toContain('总用时：');
+    expect(source).not.toContain('分钟');
+    expect(source).not.toContain('演示中...');
+    expect(source).not.toContain('任务条拖拽演示');
+    expect(source).not.toContain('总用时输入框');
   });
 
   it('页 8 提示语与任务清单只在声明', () => {
@@ -412,6 +463,8 @@ describe('正文同源（源码级无第二源断言，CP-07 C7R2 纪律）', ()
     expect(source).not.toContain('请你拖动长方条');
     expect(source).not.toContain('用水壶烧热水');
     expect(source).not.toContain('吃早饭');
+    // 修复轮 F4：标题不再有第二源
+    expect(source).not.toContain('火车购票：出发时间');
   });
 
   it('页 9 描述与是否最优题干只在声明', () => {
@@ -419,6 +472,9 @@ describe('正文同源（源码级无第二源断言，CP-07 C7R2 纪律）', ()
     expect(source).not.toContain('如下图，小明也提出了一种安排方案');
     expect(source).not.toContain('是否是用时最短的方案');
     expect(source).not.toContain('灌水到保温杯');
+    // 修复轮 F4：标题与只读展示区 aria 标签不再有第二源
+    expect(source).not.toContain('火车购票：出发时间');
+    expect(source).not.toContain('小明的方案展示');
   });
 });
 

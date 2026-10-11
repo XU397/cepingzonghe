@@ -89,6 +89,9 @@ const TIMELINE_TASK_ITEM_SECTIONS = [
   '⑤ 吃早饭（6分钟）',
 ];
 
+/** 页 7-9 页面标题正文（旧页面 h1 逐字；HCI-CP-09 修复轮 F4 入声明） */
+const PAGE_HEADER_TITLE_TEXT = '火车购票：出发时间';
+
 /** 地图站点材料（原值取自 constants/routeData） */
 const mapStations = STATIONS.map(station => ({
   stationId: station.id,
@@ -407,6 +410,56 @@ export const G4_TASK_DECLARATION: TaskDeclaration = {
             body: '时间安排区（请拖入此处）',
           },
         },
+        // 修复轮 F4：页面标题/总用时标签/单位/演示中文案/aria 标签入声明
+        //（正文同源红线——页面源码不再维护第二份副本；旧页面逐字材料）
+        {
+          instanceId: 'inst_page7_title',
+          componentId: 'hci.content.block',
+          fieldId: 'page7_title',
+          content: {
+            body: PAGE_HEADER_TITLE_TEXT,
+          },
+        },
+        {
+          instanceId: 'inst_page7_total_time_label',
+          componentId: 'hci.content.block',
+          fieldId: 'page7_total_time_label',
+          content: {
+            body: '总用时：',
+          },
+        },
+        {
+          instanceId: 'inst_page7_minutes_unit',
+          componentId: 'hci.content.block',
+          fieldId: 'page7_minutes_unit',
+          content: {
+            body: '分钟',
+          },
+        },
+        {
+          instanceId: 'inst_page7_demo_in_progress',
+          componentId: 'hci.content.block',
+          fieldId: 'page7_demo_in_progress',
+          content: {
+            body: '演示中...',
+          },
+        },
+        {
+          instanceId: 'inst_page7_demo_canvas_aria',
+          componentId: 'hci.content.block',
+          fieldId: 'page7_demo_canvas_aria',
+          content: {
+            body: '任务条拖拽演示',
+          },
+        },
+        {
+          instanceId: 'inst_page7_time_input_aria',
+          componentId: 'hci.content.block',
+          fieldId: 'page7_time_input_aria',
+          content: {
+            body: '总用时输入框',
+          },
+        },
       ],
       facts: [
         {
@@ -443,6 +496,15 @@ export const G4_TASK_DECLARATION: TaskDeclaration = {
           fieldId: 'page8_prompt',
           content: {
             body: '请你拖动长方条，帮小明设计两种不同的事情安排方案吧。',
+          },
+        },
+        // 修复轮 F4：页面标题入声明（旧页面 h1 逐字）
+        {
+          instanceId: 'inst_page8_title',
+          componentId: 'hci.content.block',
+          fieldId: 'page8_title',
+          content: {
+            body: PAGE_HEADER_TITLE_TEXT,
           },
         },
         {
@@ -517,6 +579,23 @@ export const G4_TASK_DECLARATION: TaskDeclaration = {
           fieldId: 'page9_description',
           content: {
             body: '如下图，小明也提出了一种安排方案。',
+          },
+        },
+        // 修复轮 F4：页面标题与只读展示区 aria 标签入声明（旧页面逐字材料）
+        {
+          instanceId: 'inst_page9_title',
+          componentId: 'hci.content.block',
+          fieldId: 'page9_title',
+          content: {
+            body: PAGE_HEADER_TITLE_TEXT,
+          },
+        },
+        {
+          instanceId: 'inst_page9_xiaoming_aria',
+          componentId: 'hci.content.block',
+          fieldId: 'page9_xiaoming_aria',
+          content: {
+            body: '小明的方案展示',
           },
         },
         {

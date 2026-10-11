@@ -43,6 +43,32 @@ const componentById = new Map(
   BUILTIN_COMPONENT_DECLARATIONS.map(c => [c.componentId, c])
 );
 
+/**
+ * 同页操作流内本实例已用的最大拖拽尝试序号（HCI-CP-09 修复轮 F1）：
+ * 从 G4Context operations 的 DRAG_START.drag_id（`${instanceId}_drag_N`）
+ * 解析——条件分支重入/页面重挂重建编排板 scope 时作为 initialDragSeq
+ * 种子，使新尝试 ID 接续而非归零（历史尝试事件不删除，同一提交内
+ * drag_id 全程唯一；operations 提交成功即清空，无跨页累积）。
+ */
+const maxDragSeqInOperations = (
+  operations: Array<Record<string, unknown>> | undefined,
+  instanceId: string
+): number => {
+  const prefix = `${instanceId}_drag_`;
+  return (operations ?? []).reduce((max, operation) => {
+    if (operation?.eventType !== 'DRAG_START') {
+      return max;
+    }
+    const value = operation.value as { drag_id?: unknown } | undefined;
+    const dragId = value?.drag_id;
+    if (typeof dragId !== 'string' || !dragId.startsWith(prefix)) {
+      return max;
+    }
+    const seq = Number.parseInt(dragId.slice(prefix.length), 10);
+    return Number.isFinite(seq) && seq > max ? seq : max;
+  }, 0);
+};
+
 export function useG4DeclarationInstance(pageId: string, instanceId: string) {
   return useMemo(
     () =>
@@ -108,12 +134,15 @@ export function DeclarativeSlot({ pageId, instanceId }: { pageId: string; instan
       restored && typeof restored === 'object'
         ? (restored as { placements?: Array<Record<string, unknown>> }).placements
         : undefined;
+    // F1：drag_id 序号从 operations 接续（条件重入/重挂后不与历史尝试冲突）
+    const dragSeqSeed = maxDragSeqInOperations(state.operations, instanceId);
     return (
       <DeclarativeTimelinePlanBoard
         instance={instance}
         {...(restoredPlacements && restoredPlacements.length > 0
           ? { initialPlacements: restoredPlacements as TimelinePlacement[] }
           : {})}
+        {...(dragSeqSeed > 0 ? { initialDragSeq: dragSeqSeed } : {})}
       />
     );
   }

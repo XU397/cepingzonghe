@@ -36,6 +36,7 @@ import {
   getNavigationMode,
   getNextPageId,
   getPageConfigById,
+  getPlanOptimalAnswerValue,
   getStepIndex,
   getSubPageNumByPageId,
   getTotalSteps,
@@ -176,8 +177,12 @@ function G4ExperimentFrame({ userContext, flowContext, traceCaptureHarness }) {
       推荐理由_站点: String(state.stationReason || '').trim(),
       方案一: state.solutions?.solution1 || null,
       方案二: state.solutions?.solution2 || null,
+      // HCI-CP-09 修复轮 F3：提交源从声明选项同源派生（声明标签变异 →
+      // 最终答案 'A. xxx'/'B. xxx' 形态随变，不再固定「是/否」字面量）
       方案最优:
-        typeof state.isOptimal === 'boolean' ? (state.isOptimal ? '是' : '否') : state.isOptimal,
+        typeof state.isOptimal === 'boolean'
+          ? getPlanOptimalAnswerValue(state.isOptimal)
+          : state.isOptimal,
       改进方案: state.improvedSolution,
       选中车次: Array.isArray(state.selectedTrains) ? state.selectedTrains : [],
       推荐车次: state.recommendedTrain,

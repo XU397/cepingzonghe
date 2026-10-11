@@ -3,29 +3,29 @@
   "declaration_version": "1.1.0",
   "module_id": "g4-experiment",
   "field_registry_version": "g4-experiment-field-registry-1.1.0",
-  "field_registry_hash": "409af2b9e4f9efaa39d00c002f9a5c05e209fb361d2696e623f0e522fb844568",
+  "field_registry_hash": "5c793fdada43114dafad6b0ff6ea13931dd99fe9495bf48b2e0322b76108d1d5",
   "content_registry_version": "g4-experiment-content-registry-1.1.0",
-  "content_registry_hash": "a5ce606bc094ff4308a4b122e5c9a465aa6a6eb5f931a12a4cbf14c416d6c1df",
+  "content_registry_hash": "645e53ca98d7d9a0c771c0ce0fb1f6b746e8be87d4f4eb70c9b5c68eafb0c595",
   "contract_sha256": "17b4abaf839cf4173c222ff2102786f265ffe25403b6dd47fa3eef8b56c55141",
   "fixtures": [
     {
       "file": "g4-page5-operation-fixture.json",
-      "sha256_lf": "1eee23d297f280855c7784be51b44ae05a0d329464ccb3b801af68b9762c6598",
+      "sha256_lf": "621e8b8b3878db5239c2d4b6d7dd739ba12e4b118d0ee743bd8a24dae563ccca",
       "journey": "Page05 出发站交互完整旅程：START_PAGE → SELECT_ANSWER 改选链（route_1→route_2→route_1 返回查看）→ 里程 route_1（窗内 79→7.9 修正，TEXT 合并）+ route_5（7.88）→ SUBMIT_ATTEMPT(success)"
     },
     {
       "file": "g4-page3-boundary-fixture.json",
-      "sha256_lf": "0fe1a2fe0ef89306f844d2dcd845a6095d876ab97e4bcb9f13b515cf1516e43b",
+      "sha256_lf": "b4973a1ced75095fe76ad10b7ca192967a21bff00920cdfaffaa3e01ef7ac6d5",
       "journey": "Page03 边界两段：空答案 SUBMIT_ATTEMPT(blocked, missing_fields=[input_question_1]) 留痕不请求 → 补答 TEXT 链 → SUBMIT_ATTEMPT(success)（成功 mark 保留 blocked 操作链）"
     },
     {
       "file": "g4-page7-demo-fixture.json",
-      "sha256_lf": "0f49f20465a1493c9cb58f208db240141413f49d527384a19acd1e62a2773348",
+      "sha256_lf": "30f2c56de34d8399275210bf3cbe6700fcabf0a2596d958fae498f7375756ac6",
       "journey": "Page07 拖拽演示完整旅程（HCI-CP-09）：播放演示 CONTENT_ACTIVATE(actor=student) → 演示完成 CONTENT_EXPOSE(actor=system, demo_outcome=timeline_demo_completed, total_minutes=19) → SUBMIT_ATTEMPT(success)；零学生 DRAG 事件（系统演示与学生拖拽区分）"
     },
     {
       "file": "g4-page8-solutions-fixture.json",
-      "sha256_lf": "ce80c52682b7b880daf2dfb14bbab23e60638754315b45f0fbb54f2abb42ecae",
+      "sha256_lf": "12c1984ed480bfea556cb7212e6bf0e27ae4895939dc2e45b7d3b4740bcb4d6f",
       "journey": "Page08 双方案设计完整旅程（HCI-CP-09）：方案一 洗水壶 complete(主线 m5)+烧热水 complete(并行线 m0，跨轨道并行事实)+吃早饭 cancel(放回调色板)+整理背包 outside_target(zone_board_void)；方案二 吃早饭 complete(主线 m4)；总用时 15/19 TEXT 链 → SUBMIT_ATTEMPT(success)；5 次尝试全部成对，answerList 含各自 placements"
     }
   ],

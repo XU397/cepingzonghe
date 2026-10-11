@@ -58,6 +58,9 @@ const declarationBodySections = fieldId => {
   return body.split('|');
 };
 
+/** 修复轮 F4：页面标题与只读展示区 aria 标签从声明同源渲染 */
+const declarationBodyText = fieldId => declarationBodySections(fieldId).join('');
+
 function PlanOptimizePage() {
   const { state, pageNumber, flowContext } = useG4Context();
 
@@ -78,6 +81,8 @@ function PlanOptimizePage() {
     []
   );
   const taskListSections = useMemo(() => declarationBodySections('page9_task_list'), []);
+  const titleText = useMemo(() => declarationBodyText('page9_title'), []);
+  const xiaomingAria = useMemo(() => declarationBodyText('page9_xiaoming_aria'), []);
 
   // 小明方案展示块（活动身份/时长来自声明；布局几何为数值材料）
   const xiaomingPlacedBlocks = useMemo(() => {
@@ -130,7 +135,7 @@ function PlanOptimizePage() {
         <div className={styles.header}>
           <div className={styles.titleRow}>
             <span className={styles.titleBadge}>8</span>
-            <h1 className={styles.title}>火车购票：出发时间</h1>
+            <h1 className={styles.title}>{titleText}</h1>
           </div>
           <p className={styles.description}>{descriptionText}</p>
         </div>
@@ -145,7 +150,7 @@ function PlanOptimizePage() {
             disabled={true}
             svgProps={{
               className: styles.svgCanvas,
-              'aria-label': '小明的方案展示',
+              'aria-label': xiaomingAria,
             }}
           />
         </div>
@@ -162,17 +167,25 @@ function PlanOptimizePage() {
           <DeclarativeSlot pageId="plan-optimization" instanceId="inst_plan_optimal" />
         </div>
 
+        {/* 条件改进分支（AC02 + 修复轮 F2）：分支实例渲染在独立组装值域内
+            （嵌套同页 G4AssemblyProvider）——值域生命周期与分支可见性一致：
+            选「是」关闭分支时 context 经 SET_IS_OPTIMAL 清空改进方案，分支
+            值域随之消亡（不残留旧输入），再选「否」从空方案开始（显示=
+            context=提交派生三一致）。恢复链（页面重挂/分支重开）经本
+            Provider 的 RestoreSeeder 从 context 同源种子化。 */}
         {showImproved && (
-          <div className={styles.improveSection}>
-            <div className={planStyles.planSections}>
-              <section className={planStyles.planSection}>
-                <DeclarativeSlot pageId="plan-optimization" instanceId="inst_improved_plan" />
-                <div className={planStyles.planTimeInput}>
-                  <DeclarativeSlot pageId="plan-optimization" instanceId="inst_improved_time" />
-                </div>
-              </section>
+          <G4AssemblyProvider pageId="plan-optimization" traceLogger={traceLogger}>
+            <div className={styles.improveSection}>
+              <div className={planStyles.planSections}>
+                <section className={planStyles.planSection}>
+                  <DeclarativeSlot pageId="plan-optimization" instanceId="inst_improved_plan" />
+                  <div className={planStyles.planTimeInput}>
+                    <DeclarativeSlot pageId="plan-optimization" instanceId="inst_improved_time" />
+                  </div>
+                </section>
+              </div>
             </div>
-          </div>
+          </G4AssemblyProvider>
         )}
       </div>
     </G4AssemblyProvider>

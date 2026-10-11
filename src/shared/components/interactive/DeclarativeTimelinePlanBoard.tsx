@@ -188,6 +188,17 @@ export interface DeclarativeTimelinePlanBoardProps {
    *   身份零影响）。
    */
   initialPlacements?: TimelinePlacement[];
+  /**
+   * 拖拽尝试序号接续种子（HCI-CP-09 修复轮 F1，呈现层可选 props）：
+   * - 条件分支重入/页面重挂重建 scope 时，drag_id 序号从本种子接续
+   *   （种子=同页操作流内本实例已用最大序号），保证同一提交的
+   *   operationList 内 drag_id 全程唯一（历史尝试事件不删除——
+   *   未完成尝试也要追踪是任务语义）；
+   * - 仅 scope 首渲染捕获一次，此后不因 props 变化改写（keyed 重挂
+   *   即新作用域）；不产生任何事件（种子化不是学生操作）；
+   * - 默认 undefined → 0，行为与本 props 引入前一致（对既有模块零影响）。
+   */
+  initialDragSeq?: number;
 }
 
 /**
@@ -199,6 +210,7 @@ export default function DeclarativeTimelinePlanBoard({
   instance,
   disabled = false,
   initialPlacements,
+  initialDragSeq,
 }: DeclarativeTimelinePlanBoardProps) {
   const { pageDeclaration } = useAssemblyPage();
   const scopeKey = `${pageDeclaration.pageId}::${instance.instanceId}::hci.timeline.plan_board@1.0.0`;
@@ -208,6 +220,7 @@ export default function DeclarativeTimelinePlanBoard({
       instance={instance}
       disabled={disabled}
       initialPlacements={initialPlacements}
+      initialDragSeq={initialDragSeq}
     />
   );
 }
@@ -216,10 +229,12 @@ function TimelinePlanBoardScope({
   instance,
   disabled,
   initialPlacements,
+  initialDragSeq,
 }: {
   instance: InstanceDeclaration;
   disabled: boolean;
   initialPlacements?: TimelinePlacement[];
+  initialDragSeq?: number;
 }) {
   const { pageDeclaration, traceLogger, updateInstanceValue, registerFlush } = useAssemblyPage();
   const instanceId = instance.instanceId;
@@ -256,7 +271,16 @@ function TimelinePlanBoardScope({
       : [];
   }
   const placementsRef = useRef<TimelinePlacement[]>(seededPlacementsRef.current);
-  const dragSeqRef = useRef(0);
+  /**
+   * 拖拽尝试序号（F1 接续）：scope 首渲染从 initialDragSeq 种子化——
+   * 条件分支重入/页面重挂后新尝试的 drag_id 序号接续已用最大值，
+   * 同一提交的 operationList 内 drag_id 全程唯一（历史尝试事件保留）。
+   */
+  const dragSeqRef = useRef(
+    typeof initialDragSeq === 'number' && Number.isFinite(initialDragSeq) && initialDragSeq > 0
+      ? Math.floor(initialDragSeq)
+      : 0
+  );
   const placementSeqRef = useRef(
     // 恢复放置的 p 序号接续（如 …_p3 → 后续从 p4 起），保证提交内
     // placementId 全程唯一可追溯

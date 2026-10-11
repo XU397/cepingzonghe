@@ -43,6 +43,14 @@ const taskListSectionsFromDeclaration = () => {
   return body.split('|');
 };
 
+/** 修复轮 F4：页面标题从声明同源渲染（页面源码不维护第二份副本） */
+const pageTitleFromDeclaration = () => {
+  const page = getDeclarationPage('user-solution-design');
+  return (
+    page?.instances.find(instance => instance.fieldId === 'page8_title')?.content?.body || ''
+  );
+};
+
 function SolutionDesignPage() {
   const { state, pageNumber, flowContext } = useG4Context();
 
@@ -59,6 +67,7 @@ function SolutionDesignPage() {
   });
 
   const taskListSections = useMemo(() => taskListSectionsFromDeclaration(), []);
+  const titleText = useMemo(() => pageTitleFromDeclaration(), []);
 
   return (
     <G4AssemblyProvider pageId="user-solution-design" traceLogger={traceLogger}>
@@ -66,7 +75,7 @@ function SolutionDesignPage() {
         <div className={styles.header}>
           <div className={styles.titleRow}>
             <span className={styles.titleBadge}>7</span>
-            <h1 className={styles.title}>火车购票：出发时间</h1>
+            <h1 className={styles.title}>{titleText}</h1>
           </div>
           <p className={styles.prompt}>
             <DeclarationInstructionText
