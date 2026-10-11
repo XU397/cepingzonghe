@@ -1,0 +1,311 @@
+{
+  "registry_type": "content_registry",
+  "registry_version": "g4-experiment-content-registry-1.2.0",
+  "task_family": "train_ticket_purchase_12page",
+  "module_id": "g4-experiment",
+  "declaration_version": "1.2.0",
+  "source": {
+    "repo": "cp",
+    "path": "src/submodules/g4-experiment/declaration.ts"
+  },
+  "pages": {
+    "notices": {
+      "content_blocks": {
+        "notice_item_1": {
+          "instance_id": "inst_notice_item_1",
+          "body": "本次交互课堂总时长约{taskDurationMinutes}分钟，时间结束后系统将自动退出。",
+          "materials": []
+        },
+        "notice_item_2": {
+          "instance_id": "inst_notice_item_2",
+          "body": "你需要完成一次火车购票任务：选择出发站、比较路线与车次、并计算票价等。",
+          "materials": []
+        },
+        "notice_item_3": {
+          "instance_id": "inst_notice_item_3",
+          "body": "请按顺序完成每一页的选择与填写，当前页未完成将无法进入下一步。",
+          "materials": []
+        },
+        "notice_item_4": {
+          "instance_id": "inst_notice_item_4",
+          "body": "不要提前点击“下一步”查看后续内容，确认本页信息后再继续，避免无法返回修改。",
+          "materials": []
+        },
+        "notice_item_5": {
+          "instance_id": "inst_notice_item_5",
+          "body": "如果遇到页面卡住、无法点击或设备异常，请举手示意老师协助处理。",
+          "materials": []
+        },
+        "notice_checkbox": {
+          "instance_id": "inst_notice_checkbox",
+          "body": "我已阅读并理解火车购票注意事项",
+          "materials": []
+        }
+      }
+    },
+    "scenario-intro": {
+      "content_blocks": {
+        "scenario_content": {
+          "instance_id": "inst_scenario_content",
+          "body": "小明一家住在四川省南充市。暑假快来了,住在成都的舅舅邀请小明一家到那里做客。请你帮小明一起规划出行方案吧!",
+          "materials": []
+        }
+      }
+    },
+    "problem-identification": {
+      "content_blocks": {
+        "dialogue_msg_03_01": {
+          "instance_id": "inst_dialogue_msg_1",
+          "title": "uncle",
+          "body": "@小明 你什么时候放暑假呀?",
+          "materials": []
+        },
+        "dialogue_msg_03_02": {
+          "instance_id": "inst_dialogue_msg_2",
+          "title": "ming",
+          "body": "舅舅,我7月8号放暑假!",
+          "materials": []
+        },
+        "dialogue_msg_03_03": {
+          "instance_id": "inst_dialogue_msg_3",
+          "title": "uncle",
+          "body": "这个假期有时间来成都看大熊猫吗?",
+          "materials": []
+        },
+        "dialogue_msg_03_04": {
+          "instance_id": "inst_dialogue_msg_4",
+          "title": "ming",
+          "body": "好呀,我有时间!爸爸妈妈有时间陪我一起去吗?",
+          "materials": []
+        },
+        "dialogue_msg_03_05": {
+          "instance_id": "inst_dialogue_msg_5",
+          "title": "mom",
+          "body": "没问题,我们可以选一个周末去,南充离成都不远。",
+          "materials": []
+        },
+        "dialogue_msg_03_06": {
+          "instance_id": "inst_dialogue_msg_6",
+          "title": "dad",
+          "body": "7月27号怎么样?那天是周六,我们不用上班。",
+          "materials": []
+        },
+        "dialogue_msg_03_07": {
+          "instance_id": "inst_dialogue_msg_7",
+          "title": "ming",
+          "body": "太好啦!那我来负责买火车票吧。",
+          "materials": []
+        },
+        "dialogue_msg_03_08": {
+          "instance_id": "inst_dialogue_msg_8",
+          "title": "uncle",
+          "body": "记得到达站选择成都东站,那里交通方便。@小明",
+          "materials": []
+        },
+        "dialogue_msg_03_09": {
+          "instance_id": "inst_dialogue_msg_9",
+          "title": "mom",
+          "body": "另外路上不要花太长时间,争取在18时30分前到成都东站。",
+          "materials": []
+        }
+      }
+    },
+    "factor-analysis": {
+      "content_blocks": {
+        "factor_prompt": {
+          "instance_id": "inst_factor_prompt",
+          "body": "为解决上述问题,请问小明在购票时需要考虑以下哪些因素?|单击选择你认为正确的选项，再次单击可取消选择（可多选） 。",
+          "materials": []
+        }
+      }
+    },
+    "route-analysis": {
+      "content_blocks": {
+        "page5_instruction": {
+          "instance_id": "inst_page5_instruction",
+          "body": "买火车票首先要考虑出发站。小明家附近有2个火车站：南充站和南充北站。|小明家到这2个火车站共有5条路线。请依次点击左下图【路线】按钮，查看这5条路线，计算【路线1】和【路线5】的路程，并将结果填在右侧表格相应的空格内。",
+          "materials": []
+        }
+      }
+    },
+    "station-recommendation": {
+      "content_blocks": {
+        "page6_instruction": {
+          "instance_id": "inst_page6_instruction",
+          "body": "小明也正确算出了【路线1】和【路线5】的路程，右表是他的计算结果。你建议小明选择哪个车站作为出发站？|可点击下方路线按钮，重新查看路线哦！",
+          "materials": []
+        }
+      }
+    },
+    "timeline-planning-tutorial": {
+      "content_blocks": {
+        "page7_description": {
+          "instance_id": "inst_page7_description",
+          "body": "小明还要思考从家出发的时间。起床后，他要完成以下5件事：|① 洗水壶（1分钟）|② 用水壶烧热水（10分钟）|③ 灌水到保温杯（2分钟）|④ 整理背包（2分钟）|⑤ 吃早饭（6分钟）|。",
+          "materials": []
+        },
+        "page7_note": {
+          "instance_id": "inst_page7_note",
+          "body": "【注】以下5个长方条分别代表上述①-⑤事件，其长度与事件所用时间对应，可拖动至作答区域完成方案设计。",
+          "materials": []
+        },
+        "page7_demo_guide": {
+          "instance_id": "inst_page7_demo_guide",
+          "body": "请点击|播放演示|查看操作动画。动画表示：小明按①、②、⑤、③顺序依次完成4件事，在完成②的同时完成④，总用时为19分钟。",
+          "materials": []
+        },
+        "page7_demo_zone_label": {
+          "instance_id": "inst_page7_demo_zone_label",
+          "body": "时间安排区（请拖入此处）",
+          "materials": []
+        },
+        "page7_title": {
+          "instance_id": "inst_page7_title",
+          "body": "火车购票：出发时间",
+          "materials": []
+        },
+        "page7_total_time_label": {
+          "instance_id": "inst_page7_total_time_label",
+          "body": "总用时：",
+          "materials": []
+        },
+        "page7_minutes_unit": {
+          "instance_id": "inst_page7_minutes_unit",
+          "body": "分钟",
+          "materials": []
+        },
+        "page7_demo_in_progress": {
+          "instance_id": "inst_page7_demo_in_progress",
+          "body": "演示中...",
+          "materials": []
+        },
+        "page7_demo_canvas_aria": {
+          "instance_id": "inst_page7_demo_canvas_aria",
+          "body": "任务条拖拽演示",
+          "materials": []
+        },
+        "page7_time_input_aria": {
+          "instance_id": "inst_page7_time_input_aria",
+          "body": "总用时输入框",
+          "materials": []
+        }
+      }
+    },
+    "user-solution-design": {
+      "content_blocks": {
+        "page8_prompt": {
+          "instance_id": "inst_page8_prompt",
+          "body": "请你拖动长方条，帮小明设计两种不同的事情安排方案吧。",
+          "materials": []
+        },
+        "page8_title": {
+          "instance_id": "inst_page8_title",
+          "body": "火车购票：出发时间",
+          "materials": []
+        },
+        "page8_task_list": {
+          "instance_id": "inst_page8_task_list",
+          "body": "① 洗水壶（1分钟）|② 用水壶烧热水（10分钟）|③ 灌水到保温杯（2分钟）|④ 整理背包（2分钟）|⑤ 吃早饭（6分钟）",
+          "materials": []
+        }
+      }
+    },
+    "plan-optimization": {
+      "content_blocks": {
+        "page9_description": {
+          "instance_id": "inst_page9_description",
+          "body": "如下图，小明也提出了一种安排方案。",
+          "materials": []
+        },
+        "page9_title": {
+          "instance_id": "inst_page9_title",
+          "body": "火车购票：出发时间",
+          "materials": []
+        },
+        "page9_xiaoming_aria": {
+          "instance_id": "inst_page9_xiaoming_aria",
+          "body": "小明的方案展示",
+          "materials": []
+        },
+        "page9_task_list": {
+          "instance_id": "inst_page9_task_list",
+          "body": "① 洗水壶（1分钟）|② 用水壶烧热水（10分钟）|③ 灌水到保温杯（2分钟）|④ 整理背包（2分钟）|⑤ 吃早饭（6分钟）",
+          "materials": []
+        }
+      }
+    },
+    "ticket-filter": {
+      "content_blocks": {
+        "page10_title": {
+          "instance_id": "inst_page10_title",
+          "body": "火车购票：车票选择",
+          "materials": []
+        },
+        "page10_intro": {
+          "instance_id": "inst_page10_intro",
+          "body": "小明最终决定选择出发时间在11时后、乘车时长在2小时内的火车。以下是可供选择的5辆列车信息。",
+          "materials": []
+        },
+        "page10_mom_hint": {
+          "instance_id": "inst_page10_mom_hint",
+          "body": "此外，妈妈提醒小明买车票还要考虑：|1、3张车票为同一车次；|2、到达时间在18时30分前。",
+          "materials": []
+        },
+        "page10_mom_avatar_alt": {
+          "instance_id": "inst_page10_mom_avatar_alt",
+          "body": "妈妈",
+          "materials": []
+        },
+        "page10_instruction": {
+          "instance_id": "inst_page10_instruction",
+          "body": "请从上面的列车表中选出|符合妈妈需求的车次|（可多选），单击点亮车次前的|，再次单击可取消选择。",
+          "materials": []
+        }
+      }
+    },
+    "ticket-pricing": {
+      "content_blocks": {
+        "page11_title": {
+          "instance_id": "inst_page11_title",
+          "body": "火车购票：车票选择",
+          "materials": []
+        },
+        "page11_subtitle": {
+          "instance_id": "inst_page11_subtitle",
+          "body": "以下是符合小明和妈妈要求的列车信息。",
+          "materials": []
+        },
+        "page11_recommend_instruction": {
+          "instance_id": "inst_page11_recommend_instruction",
+          "body": "根据表格信息，为小明推荐一个你认为合适的车次，点亮车次前的|，并在方框内说明理由。",
+          "materials": []
+        },
+        "page11_calc_instruction": {
+          "instance_id": "inst_page11_calc_instruction",
+          "body": "选好方案后，请计算三人总票价。爸爸妈妈为全价成人票，小明为半价儿童票。请利用右侧键盘输入数字和运算符号，在方框内列出计算过程（按|↵|可换行），并自行计算结果。",
+          "materials": []
+        }
+      }
+    },
+    "task-completion": {
+      "content_blocks": {
+        "completion_title": {
+          "instance_id": "inst_completion_title",
+          "body": "任务完成！",
+          "materials": []
+        },
+        "completion_message": {
+          "instance_id": "inst_completion_message",
+          "body": "感谢你帮助小明完成了火车票购买，预祝小明一家在成都度过一个美好假期！",
+          "materials": []
+        },
+        "completion_image_alt": {
+          "instance_id": "inst_completion_image_alt",
+          "body": "小明一家在成都旅游",
+          "materials": []
+        }
+      }
+    }
+  },
+  "registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5"
+}

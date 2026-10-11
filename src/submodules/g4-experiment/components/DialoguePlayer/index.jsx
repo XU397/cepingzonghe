@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import useDialoguePlayer from '../../hooks/useDialoguePlayer';
-import { DIALOGUE_MESSAGES, ROLE_CONFIG } from '../../constants/dialogueMessages';
+import { DIALOGUE_MESSAGES } from '../../constants/dialogueMessages';
+import { ROLE_CONFIG } from './roleConfig';
 import styles from './DialoguePlayer.module.css';
 
 function DialoguePlayer({

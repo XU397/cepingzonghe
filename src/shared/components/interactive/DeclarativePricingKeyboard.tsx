@@ -37,6 +37,14 @@ import styles from './declarative.module.css';
  *
  * disabled（提交锁定，CP-03 F3 模式）：禁用期间键盘与总价输入只读、
  * 零学生事件。
+ *
+ * initialCalculation/initialTotal（呈现层恢复 props，HCI-CP-10）：可选，
+ * 默认 undefined 行为与引入前完全一致（首渲染空文本）。提供时首渲染
+ * 种子化已输入的计算过程/总票价（恢复不是学生操作、零事件；挂载种子化
+ * 快照含恢复值）——与 RouteMap initialMileages（CP-08）/TimelinePlanBoard
+ * initialPlacements（CP-09）同族边界论证：恢复是呈现层关注点，不进组件
+ * 声明、不影响采集语义（恢复后续写经 collector onFocus 以恢复文本为
+ * 基线，只记录新增量——F2 会话语义保持）。
  */
 
 const CALC_PLACEHOLDER = '请在此处输入你的回答。';
@@ -49,21 +57,37 @@ export interface PricingKeyboardSnapshot {
 export default function DeclarativePricingKeyboard({
   instance,
   disabled = false,
+  initialCalculation,
+  initialTotal,
 }: {
   instance: InstanceDeclaration;
   disabled?: boolean;
+  initialCalculation?: string;
+  initialTotal?: string;
 }) {
   const { pageDeclaration } = useAssemblyPage();
   const scopeKey = `${pageDeclaration.pageId}::${instance.instanceId}::hci.pricing.keyboard@1.0.0`;
-  return <PricingKeyboardScope key={scopeKey} instance={instance} disabled={disabled} />;
+  return (
+    <PricingKeyboardScope
+      key={scopeKey}
+      instance={instance}
+      disabled={disabled}
+      initialCalculation={initialCalculation}
+      initialTotal={initialTotal}
+    />
+  );
 }
 
 function PricingKeyboardScope({
   instance,
   disabled,
+  initialCalculation,
+  initialTotal,
 }: {
   instance: InstanceDeclaration;
   disabled: boolean;
+  initialCalculation?: string;
+  initialTotal?: string;
 }) {
   const { traceLogger, updateInstanceValue, registerFlush } = useAssemblyPage();
   const instanceId = instance.instanceId;
@@ -76,10 +100,14 @@ function PricingKeyboardScope({
   const totalLabel = pricing?.totalLabel ?? '总票价';
   const unitLabel = pricing?.unitLabel ?? '元';
 
-  const calcRef = useRef('');
-  const totalRef = useRef('');
-  const [calculationProcess, setCalculationProcess] = useState('');
-  const [totalPrice, setTotalPrice] = useState('');
+  // 恢复值首渲染种子化（默认 undefined → ''，行为与引入前一致；ref 为源、
+  // state 仅镜像——CP-02 F1 纪律）
+  const restoredCalc = initialCalculation ?? '';
+  const restoredTotal = initialTotal ?? '';
+  const calcRef = useRef(restoredCalc);
+  const totalRef = useRef(restoredTotal);
+  const [calculationProcess, setCalculationProcess] = useState(restoredCalc);
+  const [totalPrice, setTotalPrice] = useState(restoredTotal);
 
   const calcCollectorRef = useRef<ReturnType<typeof createTextEventCollector> | null>(null);
   const totalCollectorRef = useRef<ReturnType<typeof createTextEventCollector> | null>(null);

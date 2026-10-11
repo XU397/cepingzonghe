@@ -1,28 +1,35 @@
 import type { TaskDeclaration } from '@shared/assembly/types.ts';
-import { ROUTES, STATIONS } from './constants/routeData';
-import factorOptions from './constants/factorOptions';
-import TASK_BLOCKS from './constants/taskBlocks';
-import { NOTICE_ITEMS, NOTICE_CHECKBOX_LABEL } from './constants/noticesContent';
-import { DIALOGUE_MESSAGES } from './constants/dialogueMessages';
+import { ROUTES, STATIONS } from './constants/routeData.js';
+import factorOptions from './constants/factorOptions.js';
+import TASK_BLOCKS from './constants/taskBlocks.js';
+import { NOTICE_ITEMS, NOTICE_CHECKBOX_LABEL } from './constants/noticesContent.js';
+import { DIALOGUE_MESSAGES } from './constants/dialogueMessages.js';
+import { TRAIN_SCHEDULES } from './constants/trainSchedules.js';
+import { PAGE_CONFIGS } from './constants/pageConfig.js';
 
 /**
- * 四年级火车购票任务声明（HCI-CP-08 建骨架，HCI-CP-09 补页 7-9）。
+ * 四年级火车购票任务声明（HCI-CP-08 建骨架，HCI-CP-09 补页 7-9，
+ * HCI-CP-10 补页 10-12 形成完整十二页并接入正式导出）。
  *
- * 本文件是 g4-experiment 的同源组装配置唯一维护源（页身份接缝）：
+ * 本文件是 g4-experiment 的同源组装配置唯一维护源：
  * - 12 个逻辑页身份与 mapping PAGE_CONFIGS 同源对齐（pageId=旧路由
  *   pageId、order=提交 subPageNum）；
- * - CP-08 迁移逻辑页 1-6；本票（CP-09）补页 7-9 实例（拖拽演示/双方案
- *   设计/条件改进）并升 declarationVersion 1.1.0；页 10-12 登记身份但
- *   instances 为空，仍由旧 PageRouter 实现承载（保留原行为可达）；
- * - 部分迁移边界延续（CP-10 完成后正式导出）：本模块不进
- *   MODULE_EXPORTS；运行时任务级 registry 从本声明同源构建
- *   （trace/taskRegistries.ts），与导出产物共用同一构建函数。
+ * - CP-08 迁移逻辑页 1-6；CP-09 补页 7-9；本票（CP-10）补页 10-12
+ *   实例（车票筛选/车票计价/完成页）并升 declarationVersion 1.2.0
+ *   （整模块十二页完成，实质内容变化）；
+ * - 正式导出接入（本票交付）：本模块进入导出命令 MODULE_EXPORTS，
+ *   随包发布任务清单/页面事实/registry（generated/ 提交进仓）。导出链
+ *   为 Node 22 type-stripping：常量 import 一律带真实扩展名（.js），
+ *   对话文本与头像呈现已数据纯化（dialogueMessages.js 纯数据）；
+ * - 运行时任务级 registry 继续从本声明同源构建（trace/taskRegistries.ts），
+ *   与导出产物共用同一构建函数（身份语义一致）。
  *
  * 迁移纪律（票据 AC01/AC02）：
  * - 题干、素材、页序与必答规则原样保留（材料保真断言见
  *   __tests__/declaration.test.ts，对 g4 既有常量/旧页面正文逐字对照）；
  * - 时间线五项活动/时长与两轨道（主线/并行线）原样取自 g4 既有任务
- *   配置（constants/taskBlocks），本声明不重新设计测评；
+ *   配置（constants/taskBlocks）；车次表/筛选条件原样取自
+ *   constants/trainSchedules，本声明不重新设计测评；
  * - 呈现约束（多行/行数/字数上限）进 presentation（CP-05 F3 纪律：
  *   任务内容变更必须升 declarationVersion 并可被诊断）。
  *
@@ -34,7 +41,7 @@ const G4_TASK_DECLARATION_SOURCE = {
   path: 'src/submodules/g4-experiment/declaration.ts',
 } as const;
 
-/** L2 trace 迁移页（逻辑页 2-9）；页 1 注意事项与页 10-12 为 legacy 页 */
+/** L2 trace 迁移页（逻辑页 2-12，HCI-CP-10 补页 10-12）；页 1 注意事项为唯一 legacy 页 */
 export const G4_L2_TRACE_PAGE_IDS = [
   'scenario-intro',
   'problem-identification',
@@ -44,17 +51,12 @@ export const G4_L2_TRACE_PAGE_IDS = [
   'timeline-planning-tutorial',
   'user-solution-design',
   'plan-optimization',
+  'ticket-filter',
+  'ticket-pricing',
+  'task-completion',
 ] as const;
 
 export const G4_L2_TRACE_PAGE_ID_SET = new Set<string>(G4_L2_TRACE_PAGE_IDS);
-
-/** 未迁移页（CP-10 范围）：登记身份 + 显式接缝事实 */
-const pendingMigrationFact = (order: number) => ({
-  kind: 'constraint' as const,
-  id: `fact_pending_migration_page_${order}`,
-  description:
-    '未迁移页（HCI-CP-10 范围）：保留旧 PageRouter 实现与既有提交行为；本声明仅登记页身份（页序/提交映射接缝），实例配置待后续迁移票补齐。',
-});
 
 /**
  * 时间线五项活动（原值取自 constants/taskBlocks：洗水壶1/烧热水10/灌水2/
@@ -118,10 +120,46 @@ const reviewMapRoutes = mapRoutes.map(route => ({
   mileageEditable: false,
 }));
 
+/**
+ * 车票筛选表格材料（原值取自 constants/trainSchedules；HCI-CP-10）：
+ * 列头/列展示值沿用旧 TicketFilterTable——出发→到达合并展示、
+ * 票价「N元」、余票 0 显示「无」（材料保真断言见 declaration.test）。
+ */
+const trainFilterColumns = [
+  { columnId: 'train_no', label: '车次' },
+  { columnId: 'depart_arrive', label: '出发时间(到达时间)' },
+  { columnId: 'duration', label: '乘车时长' },
+  { columnId: 'first_class', label: '一等座票价(剩余票数)' },
+  { columnId: 'second_class', label: '二等座票价(剩余票数)' },
+];
+
+const seatsText = (seats: number) => (seats > 0 ? `${seats}张` : '无');
+
+/** 车次条目（itemId=车次号——与旧 state.selectedTrains/recommendedTrain 答案值同源，无转换层） */
+const trainFilterItem = (train: (typeof TRAIN_SCHEDULES)[number]) => ({
+  itemId: train.trainNo,
+  displayName: train.trainNo,
+  columnValues: {
+    train_no: train.trainNo,
+    depart_arrive: `${train.departure} → ${train.arrival}`,
+    duration: train.duration,
+    first_class: `${train.adultPrice}元 (${seatsText(train.adultSeats)})`,
+    second_class: `${train.studentPrice}元 (${seatsText(train.studentSeats)})`,
+  },
+});
+
+/** 页 10 全表 5 车次（旧 Page10 TRAIN_SCHEDULES 原样，多选） */
+const page10FilterItems = TRAIN_SCHEDULES.map(trainFilterItem);
+
+/** 页 11 推荐表 2 车次（旧 Page11 FILTERED_TRAINS：D175/C751，单选） */
+const page11FilterItems = TRAIN_SCHEDULES.filter(
+  train => train.trainNo === 'D175' || train.trainNo === 'C751'
+).map(trainFilterItem);
+
 export const G4_TASK_DECLARATION: TaskDeclaration = {
   moduleId: 'g4-experiment',
   moduleName: '4年级火车购票-交互',
-  declarationVersion: '1.1.0',
+  declarationVersion: '1.2.0',
   taskFamily: 'train_ticket_purchase_12page',
   contractRefs: [
     {
@@ -652,30 +690,234 @@ export const G4_TASK_DECLARATION: TaskDeclaration = {
         },
       ],
     },
-    // 逻辑页 10-12：未迁移页（CP-10 范围）——仅登记页身份接缝
+    // 逻辑页 10：车票筛选（L2 页，HCI-CP-10：共享条件筛选多选实例——
+    // 点亮/取消星标为 CHECKBOX_TOGGLE 整组快照；筛选判断是被测行为，
+    // 组件不计算哪些车次符合条件）
     {
       pageId: 'ticket-filter',
       pageType: 'G4_TICKET_FILTER',
       order: 10,
       title: '车票筛选',
-      instances: [],
-      facts: [pendingMigrationFact(10)],
+      instances: [
+        // 修复轮 F4 同款纪律：页面标题入声明（旧页面 h1 逐字）
+        {
+          instanceId: 'inst_page10_title',
+          componentId: 'hci.content.block',
+          fieldId: 'page10_title',
+          content: {
+            body: '火车购票：车票选择',
+          },
+        },
+        {
+          instanceId: 'inst_page10_intro',
+          componentId: 'hci.content.block',
+          fieldId: 'page10_intro',
+          content: {
+            body: '小明最终决定选择出发时间在11时后、乘车时长在2小时内的火车。以下是可供选择的5辆列车信息。',
+          },
+        },
+        {
+          instanceId: 'inst_page10_mom_hint',
+          componentId: 'hci.content.block',
+          fieldId: 'page10_mom_hint',
+          // '|' 分节：提示头 + 妈妈两条提醒（页面分节渲染）
+          content: {
+            body: '此外，妈妈提醒小明买车票还要考虑：|1、3张车票为同一车次；|2、到达时间在18时30分前。',
+          },
+        },
+        {
+          instanceId: 'inst_page10_mom_avatar_alt',
+          componentId: 'hci.content.block',
+          fieldId: 'page10_mom_avatar_alt',
+          content: {
+            body: '妈妈',
+          },
+        },
+        {
+          instanceId: 'inst_page10_instruction',
+          componentId: 'hci.content.block',
+          fieldId: 'page10_instruction',
+          // '|' 分节渲染：高亮段 + 星标图标插段（第 4 节前渲染星形 SVG）
+          content: {
+            body: '请从上面的列车表中选出|符合妈妈需求的车次|（可多选），单击点亮车次前的|，再次单击可取消选择。',
+          },
+        },
+        {
+          instanceId: 'inst_page10_filter',
+          componentId: 'hci.filter.condition',
+          fieldId: 'ticket_filter_selection',
+          required: true,
+          questionText: '请从列车表中选出符合妈妈需求的车次（可多选）',
+          filter: {
+            columns: trainFilterColumns,
+            items: page10FilterItems,
+          },
+        },
+      ],
+      facts: [
+        {
+          kind: 'material',
+          id: 'fact_page10_train_table',
+          description:
+            '车次表为任务材料（原 trainSchedules 5 车次）：车次/出发-到达/乘车时长/一等座（成人）票价与余票/二等座（学生）票价与余票，余票 0 显示「无」',
+          sourceInstanceId: 'inst_page10_filter',
+        },
+        {
+          kind: 'material',
+          id: 'fact_page10_conditions',
+          description:
+            '筛选条件材料：小明约束（出发时间在11时后、乘车时长在2小时内）与妈妈提醒（3张车票为同一车次、到达时间在18时30分前）——哪些车次符合由学生判断，页面不计算匹配',
+        },
+        {
+          kind: 'constraint',
+          id: 'fact_page10_selection_required',
+          description: '至少点亮一个车次方可进入下一页（取消可再点亮，整组快照留痕）',
+          sourceInstanceId: 'inst_page10_filter',
+        },
+      ],
     },
+    // 逻辑页 11：车票计价（L2 页，HCI-CP-10：推荐车次单选实例（替换/
+    // 重复点击保持，无取消路径）+ 推荐理由文本 + 共享计价键盘——原键盘
+    // 布局与「按键追加、回车换行、无退格」规则原样，总票价正整数为
+    // 任务提交规则）
     {
       pageId: 'ticket-pricing',
       pageType: 'G4_TICKET_PRICING',
       order: 11,
       title: '车票计价',
-      instances: [],
-      facts: [pendingMigrationFact(11)],
+      instances: [
+        {
+          instanceId: 'inst_page11_title',
+          componentId: 'hci.content.block',
+          fieldId: 'page11_title',
+          content: {
+            body: '火车购票：车票选择',
+          },
+        },
+        {
+          instanceId: 'inst_page11_subtitle',
+          componentId: 'hci.content.block',
+          fieldId: 'page11_subtitle',
+          content: {
+            body: '以下是符合小明和妈妈要求的列车信息。',
+          },
+        },
+        {
+          instanceId: 'inst_page11_recommend_instruction',
+          componentId: 'hci.content.block',
+          fieldId: 'page11_recommend_instruction',
+          // '|' 分节渲染：星标图标插段（第 2 节后渲染星形 SVG）
+          content: {
+            body: '根据表格信息，为小明推荐一个你认为合适的车次，点亮车次前的|，并在方框内说明理由。',
+          },
+        },
+        {
+          instanceId: 'inst_page11_calc_instruction',
+          componentId: 'hci.content.block',
+          fieldId: 'page11_calc_instruction',
+          // '|' 分节渲染：回车图标插段（↵ 为按钮字形，非正文文本）
+          content: {
+            body: '选好方案后，请计算三人总票价。爸爸妈妈为全价成人票，小明为半价儿童票。请利用右侧键盘输入数字和运算符号，在方框内列出计算过程（按|↵|可换行），并自行计算结果。',
+          },
+        },
+        {
+          instanceId: 'inst_page11_filter',
+          componentId: 'hci.filter.condition',
+          fieldId: 'recommended_train_selection',
+          required: true,
+          questionText: '为小明推荐一个合适的车次',
+          filter: {
+            columns: trainFilterColumns,
+            items: page11FilterItems,
+            selectionMode: 'single',
+          },
+        },
+        {
+          instanceId: 'inst_page11_recommend_reason',
+          componentId: 'hci.text.input',
+          fieldId: 'recommend_reason',
+          questionText: '推荐理由',
+          required: true,
+          placeholder: '请在此处输入你的回答。',
+          presentation: { multiline: true, rows: 2 },
+        },
+        {
+          instanceId: 'inst_page11_pricing',
+          componentId: 'hci.pricing.keyboard',
+          fieldId: 'ticket_pricing',
+          questionText: '三人总票价',
+        },
+      ],
+      facts: [
+        {
+          kind: 'material',
+          id: 'fact_page11_filtered_trains',
+          description:
+            '推荐表为符合小明和妈妈要求的 2 车次（D175/C751，原 Page11 过滤材料）；推荐车次为单值——选另一车次替换、重复点击保持，无取消路径',
+          sourceInstanceId: 'inst_page11_filter',
+        },
+        {
+          kind: 'constraint',
+          id: 'fact_page11_required_fields',
+          description:
+            '须推荐车次、填写推荐理由、列出计算过程并填写正整数总票价方可进入下一页（总票价按 parseInt 语义解析）',
+        },
+        {
+          kind: 'actionable_object',
+          id: 'fact_page11_pricing_keyboard',
+          description:
+            '计价键盘为原 g4 布局（0-9、+ - × ÷、.、=、↵）：按键追加字符、回车换行、无退格/清除/去重——修正路径为回车另起一行或直接编辑总票价输入框',
+          sourceInstanceId: 'inst_page11_pricing',
+        },
+      ],
     },
+    // 逻辑页 12：完成页（L2 页，HCI-CP-10：完成出口经 Frame 下一步统一
+    // 提交后触发 flowContext.onComplete（Flow 999/计时器重置/切换在 Flow
+    // 框架统一机制）；本页无作答）
     {
       pageId: 'task-completion',
       pageType: 'G4_COMPLETION',
       order: 12,
       title: '完成页',
-      instances: [],
-      facts: [pendingMigrationFact(12)],
+      instances: [
+        {
+          instanceId: 'inst_completion_title',
+          componentId: 'hci.content.block',
+          fieldId: 'completion_title',
+          content: {
+            body: '任务完成！',
+          },
+        },
+        {
+          instanceId: 'inst_completion_message',
+          componentId: 'hci.content.block',
+          fieldId: 'completion_message',
+          content: {
+            body: '感谢你帮助小明完成了火车票购买，预祝小明一家在成都度过一个美好假期！',
+          },
+        },
+        {
+          instanceId: 'inst_completion_image_alt',
+          componentId: 'hci.content.block',
+          fieldId: 'completion_image_alt',
+          content: {
+            body: '小明一家在成都旅游',
+          },
+        },
+      ],
+      facts: [
+        {
+          kind: 'material',
+          id: 'fact_completion_image',
+          description: '完成页展示图（G4_Page11.jpg）为页面素材，图片由页面 import 渲染',
+        },
+        {
+          kind: 'system_feedback',
+          id: 'fact_completion_exit',
+          description:
+            '完成出口：点击 Frame「下一步」提交本页（无作答）后触发统一完成机制（flowContext.onComplete → Flow 设置 999 进度、重置计时器并切换）；本页无必答项',
+        },
+      ],
     },
   ],
 };
@@ -683,5 +925,33 @@ export const G4_TASK_DECLARATION: TaskDeclaration = {
 export function getDeclarationPage(pageId: string) {
   return G4_TASK_DECLARATION.pages.find(page => page.pageId === pageId);
 }
+
+/**
+ * 导出页码绑定（HCI-CP-10 正式导出接入）：从本声明页序 + mapping
+ * PAGE_CONFIGS 同源派生（单一维护源，缺绑定即抛错——banana/honey/蒸馒头
+ * 先例）。stepIndex 语义=模块内视图（第一段=页序，manifest 页码
+ * N.NN=encodeCompositePageNum(N, subPageNum)，N=order）；与运行时提交
+ * 页码（第一段=Flow stepIndex+1）为两个既有口径（CP-07 已登记）。
+ */
+export interface G4DeclarationPageConfig {
+  pageId: string;
+  subPageNum: number;
+  stepIndex: number;
+}
+
+export const G4_DECLARATION_PAGE_CONFIGS: G4DeclarationPageConfig[] =
+  G4_TASK_DECLARATION.pages.map(page => {
+    const mappingConfig = PAGE_CONFIGS.find(config => config.pageId === page.pageId);
+    if (!mappingConfig) {
+      throw new Error(
+        `[g4-experiment] 声明页 ${page.pageId} 缺少 mapping 页码绑定`
+      );
+    }
+    return {
+      pageId: page.pageId,
+      subPageNum: mappingConfig.subPageNum,
+      stepIndex: mappingConfig.subPageNum - 1,
+    };
+  });
 
 export default G4_TASK_DECLARATION;

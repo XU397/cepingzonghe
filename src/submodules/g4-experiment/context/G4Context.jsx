@@ -21,6 +21,10 @@ const ACTIONS = {
   SET_SOLUTION_INPUT_TIME: 'SET_SOLUTION_INPUT_TIME',
   SET_IS_OPTIMAL: 'SET_IS_OPTIMAL',
   TOGGLE_TRAIN_SELECTION: 'TOGGLE_TRAIN_SELECTION',
+  // HCI-CP-10：声明式筛选实例（页 10 多选）的整组值回写通道（与
+  // TOGGLE_FACTOR/SET_FACTORS 同款并存模式：单项 toggle 保留 legacy 语义，
+  // 声明页快照 selectedItemIds[] 整组同步）
+  SET_SELECTED_TRAINS: 'SET_SELECTED_TRAINS',
   SET_RECOMMENDED_TRAIN: 'SET_RECOMMENDED_TRAIN',
   SET_RECOMMEND_REASON: 'SET_RECOMMEND_REASON',
   SET_CALCULATION_PROCESS: 'SET_CALCULATION_PROCESS',
@@ -294,6 +298,12 @@ function g4Reducer(state, action) {
       return { ...state, selectedTrains: nextList };
     }
 
+    // HCI-CP-10：声明式筛选实例整组回写（selectedTrains=快照数组）
+    case ACTIONS.SET_SELECTED_TRAINS: {
+      const trains = Array.isArray(action.trains) ? action.trains : [];
+      return { ...state, selectedTrains: trains };
+    }
+
     case ACTIONS.SET_RECOMMENDED_TRAIN:
       return { ...state, recommendedTrain: action.trainNo ?? null };
 
@@ -369,7 +379,7 @@ export function G4Provider({ children, initialPageId = 'notices', userContext = 
   }, []);
 
   // HCI-CP-08：L2 页的 blocked 提示（Frame 层校验拦截后写入，footerSlot 显示；
-  // legacy 页 7-12 仍由页面自身管理错误提示，不消费此状态）
+  // legacy 页（仅注意事项）由页面自身管理错误提示，不消费此状态）
   const [validationError, setValidationError] = useState('');
 
   const navigateToPage = useCallback(
@@ -445,6 +455,11 @@ export function G4Provider({ children, initialPageId = 'notices', userContext = 
   );
   const toggleTrainSelection = useCallback(
     trainNo => dispatch({ type: ACTIONS.TOGGLE_TRAIN_SELECTION, trainNo }),
+    [dispatch]
+  );
+  // HCI-CP-10：声明式筛选实例（页 10）整组回写
+  const setSelectedTrainsBatch = useCallback(
+    trains => dispatch({ type: ACTIONS.SET_SELECTED_TRAINS, trains }),
     [dispatch]
   );
   const setRecommendedTrain = useCallback(
@@ -633,6 +648,7 @@ export function G4Provider({ children, initialPageId = 'notices', userContext = 
       setSolutionInputTime,
       setIsOptimal,
       toggleTrainSelection,
+      setSelectedTrainsBatch,
       setRecommendedTrain,
       setRecommendReason,
       setCalculationProcess,
@@ -673,6 +689,7 @@ export function G4Provider({ children, initialPageId = 'notices', userContext = 
       setSolutionInputTime,
       setIsOptimal,
       toggleTrainSelection,
+      setSelectedTrainsBatch,
       setRecommendedTrain,
       setRecommendReason,
       setCalculationProcess,

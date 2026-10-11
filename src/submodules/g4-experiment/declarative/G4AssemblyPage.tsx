@@ -11,6 +11,8 @@ import {
   DeclarativeTextInput,
   DeclarativeRouteMap,
   DeclarativeTimelinePlanBoard,
+  DeclarativeConditionFilter,
+  DeclarativePricingKeyboard,
 } from '@shared/components/interactive';
 import type { TimelinePlacement } from '@shared/components/interactive/DeclarativeTimelinePlanBoard';
 import { BUILTIN_COMPONENT_DECLARATIONS } from '@shared/assembly/builtinComponentDeclarations';
@@ -146,6 +148,47 @@ export function DeclarativeSlot({ pageId, instanceId }: { pageId: string; instan
       />
     );
   }
+  if (kind === 'condition_filter') {
+    // 已选条目经 initialSelectedItemIds 进入共享筛选（HCI-CP-10 恢复路径，
+    // 首渲染一致；恢复零事件）
+    const restored = restoreInstanceValueFromState(pageId, instanceId, state);
+    const restoredItemIds =
+      restored && typeof restored === 'object'
+        ? (restored as { selectedItemIds?: string[] }).selectedItemIds
+        : undefined;
+    return (
+      <DeclarativeConditionFilter
+        instance={instance}
+        {...(restoredItemIds && restoredItemIds.length > 0
+          ? { initialSelectedItemIds: restoredItemIds }
+          : {})}
+      />
+    );
+  }
+  if (kind === 'pricing_input') {
+    // 已输入计算过程/总票价经 initialCalculation/initialTotal 进入共享
+    // 计价键盘（HCI-CP-10 恢复路径，首渲染一致；恢复零事件）
+    const restored = restoreInstanceValueFromState(pageId, instanceId, state);
+    const restoredCalc =
+      restored && typeof restored === 'object'
+        ? (restored as { calculationProcess?: string }).calculationProcess
+        : undefined;
+    const restoredTotal =
+      restored && typeof restored === 'object'
+        ? (restored as { totalPrice?: string }).totalPrice
+        : undefined;
+    return (
+      <DeclarativePricingKeyboard
+        instance={instance}
+        {...(typeof restoredCalc === 'string' && restoredCalc.length > 0
+          ? { initialCalculation: restoredCalc }
+          : {})}
+        {...(typeof restoredTotal === 'string' && restoredTotal.length > 0
+          ? { initialTotal: restoredTotal }
+          : {})}
+      />
+    );
+  }
   return null;
 }
 
@@ -236,6 +279,16 @@ function useValueWriters() {
         context.setSolutionInputTime(patch.solutionId, patch.time);
       },
       isOptimal: (value: unknown) => context.setIsOptimal(value as boolean | null),
+      // HCI-CP-10：车票筛选/计价实例（页 10/11 声明实例回写）
+      selectedTrains: (value: unknown) =>
+        context.setSelectedTrainsBatch(Array.isArray(value) ? (value as string[]) : []),
+      recommendedTrain: (value: unknown) => context.setRecommendedTrain((value as string) ?? null),
+      recommendReason: (value: unknown) => context.setRecommendReason(String(value ?? '')),
+      pricingSnapshot: (value: unknown) => {
+        const patch = value as { calculationProcess: string; totalPrice: string };
+        context.setCalculationProcess(patch.calculationProcess);
+        context.setTotalPrice(patch.totalPrice);
+      },
     }),
     // G4Context 的 setters 均为 useCallback 稳定引用
     // eslint-disable-next-line react-hooks/exhaustive-deps
