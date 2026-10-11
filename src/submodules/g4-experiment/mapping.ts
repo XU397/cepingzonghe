@@ -684,3 +684,40 @@ export function getTracePageConfigByLegacyPageId(
   if (!pageId) return undefined;
   return TRACE_PAGE_CONFIGS.find(config => config.legacyPageId === pageId);
 }
+
+/**
+ * blocked/timeout missing 键（G4Context getCurrentMissingFields 的中文键）
+ * → L2 fieldId（HCI-CP-10，页感知）：页 6 与页 11 的「推荐理由」同名但
+ * fieldId 不同（station_reason / recommend_reason），按页解析不串页。
+ * 供 Component blocked SUBMIT_ATTEMPT 与 useTimeoutHandler L2 超时
+ * missing_fields 共用（单一映射源）。
+ */
+const L2_MISSING_FIELD_BY_PAGE: Record<string, Record<string, string>> = {
+  'problem-identification': { 问题输入框: 'input_question_1' },
+  'factor-analysis': { 选中因素: 'factor_selection' },
+  'route-analysis': {
+    路线1路程: 'route_map_analysis__mileage_route_1',
+    路线5路程: 'route_map_analysis__mileage_route_5',
+  },
+  'station-recommendation': {
+    推荐出发站: 'station_selection',
+    推荐理由: 'station_reason',
+  },
+  'ticket-filter': { 车次选择: 'ticket_filter_selection' },
+  'ticket-pricing': {
+    推荐车次: 'recommended_train_selection',
+    推荐理由: 'recommend_reason',
+    计算过程: 'ticket_pricing__calc_process',
+    总票价: 'ticket_pricing__total_price',
+  },
+};
+
+export function mapMissingFieldsToL2FieldIds(
+  pageId: string | null | undefined,
+  missing: string[]
+): string[] {
+  const fieldByKey = (pageId && L2_MISSING_FIELD_BY_PAGE[pageId]) || {};
+  return (missing || [])
+    .map(key => fieldByKey[key])
+    .filter(Boolean);
+}

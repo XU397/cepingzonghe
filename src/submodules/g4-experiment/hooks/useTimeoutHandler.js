@@ -1,7 +1,7 @@
 import { useEffect, useRef, useCallback } from 'react';
 import EventTypes from '@shared/services/submission/eventTypes.js';
 import { useG4Context } from '../context/G4Context';
-import { getTracePageConfigByLegacyPageId } from '../mapping';
+import { getTracePageConfigByLegacyPageId, mapMissingFieldsToL2FieldIds } from '../mapping';
 
 const TIMEOUT_PLACEHOLDER = '超时未回答';
 
@@ -32,7 +32,14 @@ export function useTimeoutHandler({
   submitOnTimeout,
   onL2TimeoutNavigated,
 }) {
-  const { flowContext, state, logOperation, clearOperations, navigateToPage } = useG4Context();
+  const {
+    flowContext,
+    state,
+    logOperation,
+    clearOperations,
+    navigateToPage,
+    getCurrentMissingFields,
+  } = useG4Context();
   const hasTriggeredRef = useRef(false);
 
   const isL2TracePage = Boolean(getTracePageConfigByLegacyPageId(state?.currentPageId));
@@ -46,7 +53,17 @@ export function useTimeoutHandler({
     if (isL2TracePage && typeof submitOnTimeout === 'function') {
       console.warn(`[g4-experiment] 超时处理（L2 通道）：页面 ${currentPageId} 自动提交并跳转到完成页`);
       try {
-        const submitted = await submitOnTimeout();
+        // L2 超时 missing_fields：共享合同 registry 不含 g4 页（12 页自有
+        // 族），G4Context 页感知必答缺失经 mapping 映射为 L2 fieldId 显式
+        // 传入（timeoutOptions 覆盖路径）
+        const submitted = await submitOnTimeout({
+          timeoutOptions: {
+            missingFields: mapMissingFieldsToL2FieldIds(
+              currentPageId,
+              getCurrentMissingFields?.() || []
+            ),
+          },
+        });
         if (submitted) {
           clearOperations();
           if (typeof onL2TimeoutNavigated === 'function') {
@@ -100,6 +117,7 @@ export function useTimeoutHandler({
   }, [
     clearOperations,
     collectAnswer,
+    getCurrentMissingFields,
     handleNextPage,
     isL2TracePage,
     logOperation,
