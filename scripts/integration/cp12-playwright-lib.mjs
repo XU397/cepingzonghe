@@ -42,13 +42,23 @@ export const UPSTREAM_OBSERVER = `
       if (url.includes('/saveHcMark') && init && init.body instanceof FormData) {
         const fields = {};
         for (const [k, v] of init.body.entries()) fields[k] = typeof v === 'string' ? v : String(v && v.name || v);
-        rec = { ts: new Date().toISOString(), url, batchCode: fields.batchCode, examNo: fields.examNo, mark: fields.mark, status: null };
+        rec = { ts: new Date().toISOString(), url, batchCode: fields.batchCode, examNo: fields.examNo, mark: fields.mark, status: null, bizCode: null };
         window.__cp12Upstream.push(rec);
         persist();
       }
     } catch (e) {}
     const resp = await origFetch(...args);
-    if (rec) { try { rec.status = resp.status; persist(); } catch (e) {} }
+    if (rec) {
+      try { rec.status = resp.status; } catch (e) {}
+      // R4 (review round 2): the receiving endpoint reports business failures
+      // as HTTP 200 + {code:503}; archive the business code from a response
+      // clone so "upstream accepted" can be distinguished from "HTTP ok".
+      try {
+        const body = await resp.clone().json();
+        rec.bizCode = body && body.code !== undefined ? body.code : null;
+      } catch (e) { /* non-JSON body: bizCode stays null */ }
+      persist();
+    }
     return resp;
   };
 })();
@@ -124,13 +134,26 @@ export async function waitForReady(page, { prevHeading = null, timeout = 45000 }
 
 const pageNo = (r) => { try { return JSON.parse(r.mark).pageNumber; } catch { return null; } };
 
+/** "Upstream accepted" = HTTP 200 AND business code 200 (the receiving
+ * endpoint returns business failures as HTTP 200 + {code:503}; checking only
+ * resp.status treated those as success -- review round 2 R4).
+ *
+ * Two-phase semantics in this library:
+ *  - Phase 1 "upstream accepted": submitAndWait below -- the endpoint has
+ *    acknowledged and enqueued the mark (HTTP 200 + biz code 200).
+ *  - Phase 2 "persisted": dump-db-rows.py + verify-upstream-vs-db.py --
+ *    reading the row back from MySQL. An accepted mark is consumed by the
+ *    Redis Stream batch writer asynchronously (2-4s); acceptance alone is
+ *    never used as a persistence claim. */
+export const isAccepted = (r) => !!r && r.status === 200 && r.bizCode === 200;
+
 /** Click the "下一步" submit button and wait for THIS page's saveHcMark to be
- * accepted (HTTP 200) upstream. Observing the fetch alone is not success:
- * during the aborted round an xspj outage produced three fetch attempts per
- * page that never reached the server -- the driver must fail closed on
- * non-200 responses instead of counting mere attempts. */
+ * accepted (HTTP 200 AND business code 200). Observing the fetch alone is not
+ * success: during the aborted round an xspj outage produced three fetch
+ * attempts per page that never reached the server, and a degraded endpoint
+ * can answer HTTP 200 with {code:503} -- both must fail closed here. */
 export async function submitAndWait(page, pageNumber, { timeout = 60000, buttonSelector = 'button:has-text("下一步")' } = {}) {
-  const okBefore = (await readUpstream(page)).filter((r) => pageNo(r) === pageNumber && r.status === 200).length;
+  const okBefore = (await readUpstream(page)).filter((r) => pageNo(r) === pageNumber && isAccepted(r)).length;
   const btn = page.locator(buttonSelector).last();
   await btn.waitFor({ state: 'visible', timeout });
   await btn.click();
@@ -140,13 +163,13 @@ export async function submitAndWait(page, pageNumber, { timeout = 60000, buttonS
   while (Date.now() - start < timeout) {
     const recs = await readUpstream(page);
     const hits = recs.filter((r) => pageNo(r) === pageNumber);
-    const ok = hits.filter((r) => r.status === 200);
+    const ok = hits.filter((r) => isAccepted(r));
     if (ok.length >= target) return hits;
     lastAttempts = hits;
     await sleep(300);
   }
-  throw new Error('page ' + pageNumber + ' not saved (last attempts: '
-    + JSON.stringify((lastAttempts || []).map((r) => r.status)) + ') within ' + timeout + 'ms');
+  throw new Error('page ' + pageNumber + ' not accepted (last attempts http/biz: '
+    + JSON.stringify((lastAttempts || []).map((r) => [r.status, r.bizCode])) + ') within ' + timeout + 'ms');
 }
 
 export async function upstreamCount(page) {

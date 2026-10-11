@@ -79,19 +79,34 @@ def normalize_op_value(event_type, value):
     return c
 
 
+def values_equal(a, b):
+    """Type-strict recursive equality: bool and number never compare equal
+    across types (Python's ``1 == True`` / ``0 == False`` pitfall -- review
+    round 2 R2). bool checks MUST precede numeric/dict/list handling."""
+    if isinstance(a, bool) or isinstance(b, bool):
+        return isinstance(a, bool) and isinstance(b, bool) and a is b
+    if isinstance(a, dict) and isinstance(b, dict):
+        keys = set(a) | set(b)
+        return all(k in a and k in b and values_equal(a[k], b[k]) for k in keys)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(values_equal(x, y) for x, y in zip(a, b))
+    if isinstance(a, (dict, list)) or isinstance(b, (dict, list)):
+        return False
+    return a == b
+
+
 def compare_obj(u, d, ctx, problems):
     """Compare two canonicalized containers field-by-field over the key union."""
-    keys = sorted(set(list(u.keys()) + list(d.keys()))) if isinstance(u, dict) and isinstance(d, dict) else None
-    if keys is None:
-        if u != d:
+    if not (isinstance(u, dict) and isinstance(d, dict)):
+        if not values_equal(u, d):
             problems.append('%s: %r vs %r' % (ctx, u, d))
         return
-    for k in keys:
+    for k in sorted(set(list(u.keys()) + list(d.keys()))):
         if k not in u:
             problems.append('%s.%s missing upstream (db=%r)' % (ctx, k, d[k]))
         elif k not in d:
             problems.append('%s.%s missing in db (upstream=%r)' % (ctx, k, u[k]))
-        elif u[k] != d[k]:
+        elif not values_equal(u[k], d[k]):
             problems.append('%s.%s %r vs %r' % (ctx, k, u[k], d[k]))
 
 
@@ -255,6 +270,23 @@ def _detect(db_mark, upstream_mark):
     return [p for _, problems in report for p in problems]
 
 
+def _type_probe():
+    """values_equal must discriminate bool from number in both directions and
+    inside nested containers, while keeping same-type equalities true."""
+    cases_unequal = [
+        (1, True), (True, 1), (0, False), (False, 0), (2, True),
+        ({'code': 1}, {'code': True}), ([0, 1], [False, 1]),
+        ({'v': {'code': 0}}, {'v': {'code': False}}),
+    ]
+    cases_equal = [
+        (1, 1), (True, True), (False, False), (0, 0),
+        ({'code': 1}, {'code': 1}), ([0, 1], [0, 1]),
+    ]
+    ok = all(not values_equal(a, b) for a, b in cases_unequal)
+    ok = ok and all(values_equal(a, b) for a, b in cases_equal)
+    return ok
+
+
 def self_test():
     upstream_mark, db_mark = _fixture_pair()
     failures = []
@@ -286,6 +318,15 @@ def self_test():
         u['operationList'][2]['value'] = json.dumps({'option_id': 'a', 'value_after': ['a']})
     tampered('non-flow_context op value string vs object', _tamper_op_value_cross_type)
 
+    # R2 (review round 2): bool/number cross-type must NOT compare equal
+    # (Python 1 == True / 0 == False pitfall)
+    def _tamper_op_code_bool(u):
+        u['operationList'][0]['code'] = True  # bool vs DB int 1
+    tampered('operation.code 1 vs true', _tamper_op_code_bool)
+
+    if not _type_probe():
+        failures.append('values_equal type discrimination failed (0<->False or 1<->true treated equal)')
+
     # empty upstream capture must fail closed (previously EXIT0 false-success
     # when 14 DB rows existed but the capture array was empty)
     if not _empty_capture_exit_probe():
@@ -296,8 +337,9 @@ def self_test():
         for f in failures:
             print('  -', f)
         return EXIT_FAIL
-    print('SELF-TEST PASS: 5 negative controls detected (pageDesc/beginTime/imgList/operation.time/'
-          'cross-type "true"), untampered pair semantic-equal, empty capture fails closed')
+    print('SELF-TEST PASS: negative controls detected (pageDesc/beginTime/imgList/operation.time/'
+          'cross-type "true"/code 1<->true bool-number), values_equal type probe (0<->False) passed, '
+          'untampered pair semantic-equal, empty capture fails closed')
     return EXIT_OK
 
 

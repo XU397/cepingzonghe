@@ -14,7 +14,7 @@ import fs from 'fs';
 import path from 'path';
 import { chromium } from 'playwright';
 import {
-  resolveChrome, createRunContext, login, waitForReady, currentHeading,
+  resolveChrome, createRunContext, login, submitAndWait, waitForReady, currentHeading, isAccepted,
   dumpUpstream, shot, log, sleep, readUpstream, UPSTREAM_OBSERVER, BASE_URL,
 } from './cp12-playwright-lib.mjs';
 
@@ -57,7 +57,7 @@ async function genericAnswer() {
 }
 
 const okPages = () => readUpstream(page, EXAM).then((rs) => new Set(
-  rs.filter((r) => r.status === 200).map((r) => JSON.parse(r.mark).pageNumber)));
+  rs.filter((r) => isAccepted(r)).map((r) => JSON.parse(r.mark).pageNumber)));
 
 try {
   log('login (flow restores to the first un-submitted page)');

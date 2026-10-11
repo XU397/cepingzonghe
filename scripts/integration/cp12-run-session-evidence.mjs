@@ -62,14 +62,37 @@ async function genericAnswer() {
   return t;
 }
 
+/**
+ * R5 (review round 2): stop ONLY this run's isolated xspj instance.
+ * Identification is two-factor and fail-closed:
+ *  1. resolve the PID that LISTENS on :8851 (the isolated instance's port);
+ *  2. verify that PID's command line points at THIS worktree's build
+ *     (hci-cp-12-xspj-build) -- same-name jars elsewhere on the machine are
+ *     never matched;
+ *  3. if no listener or the identity check fails, THROW (exit != 0) instead
+ *     of widening the search by jar name.
+ */
+const XSPJ_PORT = 8851;
+const XSPJ_BUILD_MARKER = 'hci-cp-12-xspj-build';
+
 const stopXspj = async () => {
   const { execSync } = await import('node:child_process');
-  // stop ONLY the detached xspj java process we started for this isolated run
-  const out = execSync('powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \'name=\'\'java.exe\'\'\' | Where-Object { $_.CommandLine -match \'xspj_service-seven-pc.jar\' } | Select-Object -ExpandProperty ProcessId"').toString();
-  for (const pid of out.split(/\s+/).filter(Boolean)) {
-    execSync('powershell -NoProfile -Command "Stop-Process -Id ' + pid + ' -Force"');
-    log('xspj stopped, pid', pid);
+  const ps = (cmd) => execSync('powershell -NoProfile -Command "' + cmd + '"').toString().trim();
+  let pid = '';
+  try {
+    pid = ps(`Get-NetTCPConnection -LocalPort ${XSPJ_PORT} -State Listen -ErrorAction Stop | Select-Object -First 1 -ExpandProperty OwningProcess`);
+  } catch (e) {
+    throw new Error('no process listens on :' + XSPJ_PORT + ' -- refusing to stop anything (R5 fail-closed)');
   }
+  if (!/^\d+$/.test(pid)) {
+    throw new Error('could not resolve a numeric PID for :' + XSPJ_PORT + ' (got ' + JSON.stringify(pid) + ') -- refusing to stop');
+  }
+  const cmdline = ps(`(Get-CimInstance Win32_Process -Filter 'ProcessId=${pid}').CommandLine`);
+  if (!cmdline.includes(XSPJ_BUILD_MARKER)) {
+    throw new Error('PID ' + pid + ' on :' + XSPJ_PORT + ' is not the isolated build for this run (cmdline lacks ' + XSPJ_BUILD_MARKER + ': ' + cmdline.slice(0, 160) + ') -- refusing to stop');
+  }
+  ps(`Stop-Process -Id ${pid} -Force`);
+  log('xspj stopped, pid', pid, '(port-bound + build-path verified)');
 };
 const startXspj = async () => {
   const { execSync } = await import('node:child_process');
