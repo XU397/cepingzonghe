@@ -3,6 +3,7 @@ import { useG4Navigation } from './hooks/useG4Navigation';
 import { useTimeoutHandler } from './hooks/useTimeoutHandler';
 import { useErrorHandler } from './hooks/useErrorHandler';
 import { handleSessionExpired } from '@shared/services/submission/handleSessionExpired.js';
+import { usePageSubmissionContext } from '@shared/ui/PageFrame/AssessmentPageFrame.jsx';
 import Page01_Notices from './pages/Page01_Notices';
 import Page02_ScenarioIntro from './pages/Page02_ScenarioIntro';
 import Page03_ProblemId from './pages/Page03_ProblemId';
@@ -37,9 +38,12 @@ export function PageRouter() {
   const { currentPageId } = state;
   const { handleNextPage, lastError } = useG4Navigation();
   const Component = PAGE_COMPONENTS[currentPageId];
+  // HCI-CP-08：L2 页超时经 Frame 超时通道（submitOnTimeout），legacy 页
+  // 保持 useG4Navigation 的页面级提交
+  const { submitOnTimeout } = usePageSubmissionContext();
 
   // 接入超时处理（FR-073）
-  useTimeoutHandler({ handleNextPage, collectAnswer });
+  useTimeoutHandler({ handleNextPage, collectAnswer, submitOnTimeout });
 
   // 接入错误处理（FR-074/075/076）
   const { errorMessage, showRetry, clearError } = useErrorHandler({

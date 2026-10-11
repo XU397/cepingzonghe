@@ -1,203 +1,88 @@
-import { useEffect, useCallback } from 'react';
-import EventTypes from '@shared/services/submission/eventTypes.js';
+import { useEffect, useMemo } from 'react';
 import DialogueChat from '@components/DialogueChat/DialogueChat';
-import { DIALOGUE_MESSAGES } from '../constants/dialogueMessages';
+import { getDeclarationPage } from '../declaration';
 import { useG4Context } from '../context/G4Context';
-import useG4Navigation from '../hooks/useG4Navigation';
+import { useG4TracePageStart } from '../trace/useG4TracePageStart';
+import { G4AssemblyProvider, DeclarativeSlot } from '../declarative/G4AssemblyPage';
 import styles from './Page03_ProblemId.module.css';
 
-const truncateText = (text = '', limit = 50) => {
-  const safeText = String(text ?? '');
-  return safeText.length > limit ? safeText.slice(0, limit) + '...' : safeText;
-};
+/**
+ * 问题识别（HCI-CP-08 声明式骨架，逻辑页 3 / 提交页码 1.03）。
+ *
+ * - 对话动画（DialogueChat）为 g4 专有部件，保留呈现；对话 9 条消息
+ *   唯一源自任务声明（dialogue_msg_03_01..09：title=role，body=正文）。
+ * - 科学问题作答位 = 声明实例 inst_input_question_1（共享文本组件，
+ *   200 字多行；TEXT_FOCUS/CHANGE/BLUR 标准采集链）。
+ * - 必答规则：科学问题非空（HCI-CP-08 缺陷修复——旧链路空答案可跳页，
+ *   前证据 baseBehaviorEvidence E-A；Frame 层统一拦截）。
+ * - 迁移披露：旧对话容器/消息的 legacy input_focus/click 微事件不再
+ *   采集（L2 页 mark 只含合同事件；对话阅读本身无答案语义）。
+ */
+function dialogueMessagesFromDeclaration() {
+  const page = getDeclarationPage('problem-identification');
+  if (!page) {
+    return [];
+  }
+  return page.instances
+    .filter(instance => instance.fieldId.startsWith('dialogue_msg_03_'))
+    .sort((a, b) => a.fieldId.localeCompare(b.fieldId))
+    .map(instance => ({
+      role: instance.content?.title || 'uncle',
+      text: instance.content?.body || '',
+    }));
+}
 
 function Page03_ProblemId() {
-  const { state, setProblemAnswer, logOperation, collectAnswer, flowContext } =
-    useG4Context();
-  const { handleNextPage, isSubmitting, subPageNum } = useG4Navigation();
-  const answerValue = state.problemAnswer || '';
-  const trimmedAnswer = answerValue.trim();
-  const canProceed = trimmedAnswer.length > 0 && !isSubmitting;
+  const { state, pageNumber, flowContext } = useG4Context();
+  const dialogueMessages = useMemo(() => dialogueMessagesFromDeclaration(), []);
 
   useEffect(() => {
-    logOperation({
-      targetElement: '页面',
-      eventType: EventTypes.PAGE_ENTER,
-      value: 'Page_03_问题识别',
-    });
-  }, [logOperation]);
-
-  useEffect(() => {
-    if (flowContext?.updateModuleProgress && subPageNum) {
-      flowContext.updateModuleProgress(String(subPageNum));
+    if (flowContext?.updateModuleProgress && state.currentPageNum) {
+      flowContext.updateModuleProgress(String(state.currentPageNum));
     }
-  }, [flowContext, subPageNum]);
+  }, [flowContext, state.currentPageNum]);
 
-  const handleDialogueFocus = useCallback(() => {
-    logOperation({
-      targetElement: '对话容器',
-      eventType: EventTypes.INPUT_FOCUS,
-      value: '对话框聚焦',
-    });
-  }, [logOperation]);
-
-  const handleDialogueBlur = useCallback(() => {
-    logOperation({
-      targetElement: '对话容器',
-      eventType: EventTypes.INPUT_BLUR,
-      value: '对话框失焦',
-    });
-  }, [logOperation]);
-
-  const handleMessageClick = useCallback((message, index, roleName) => {
-    logOperation({
-      targetElement: `对话消息_${index}`,
-      eventType: EventTypes.CLICK,
-      value: {
-        role: roleName,
-        messageIndex: index,
-        messageText: truncateText(message?.text),
-      },
-    });
-  }, [logOperation]);
-
-  const handleMessageFocus = useCallback((message, index, roleName) => {
-    logOperation({
-      targetElement: `对话消息_${index}`,
-      eventType: EventTypes.INPUT_FOCUS,
-      value: `focus|role=${roleName}|idx=${index}|text=${truncateText(message?.text)}`,
-    });
-  }, [logOperation]);
-
-  const handleMessageBlur = useCallback((message, index, roleName) => {
-    logOperation({
-      targetElement: `对话消息_${index}`,
-      eventType: EventTypes.INPUT_BLUR,
-      value: `blur|role=${roleName}|idx=${index}|text=${truncateText(message?.text)}`,
-    });
-  }, [logOperation]);
-
-  const handleAnswerFocus = () => {
-    logOperation({
-      targetElement: '问题输入框',
-      eventType: EventTypes.INPUT_FOCUS,
-      value: '聚焦',
-    });
-  };
-
-  const handleAnswerBlur = () => {
-    logOperation({
-      targetElement: '问题输入框',
-      eventType: EventTypes.INPUT_BLUR,
-      value: answerValue,
-    });
-  };
-
-  const handleAnswerChange = (event) => {
-    const prev = answerValue;
-    const next = event.target.value;
-    setProblemAnswer(next);
-
-    logOperation({
-      targetElement: '问题输入框',
-      eventType: EventTypes.INPUT_CHANGE,
-      value: { prev, next },
-    });
-
-    if (prev.length > next.length) {
-      logOperation({
-        targetElement: '问题输入框',
-        eventType: EventTypes.INPUT_DELETE,
-        value: { action: 'delete', prevLength: prev.length, nextLength: next.length },
-      });
-    }
-  };
-
-  const handleNext = async () => {
-    if (!trimmedAnswer) {
-      logOperation({
-        targetElement: 'next_button',
-        eventType: EventTypes.CLICK_BLOCKED,
-        value: 'problem_answer_empty',
-      });
-      return;
-    }
-
-    collectAnswer({ targetElement: '问题输入框', value: trimmedAnswer });
-
-    logOperation({
-      targetElement: 'next_button',
-      eventType: EventTypes.CLICK,
-      value: '提交答案',
-    });
-    logOperation({
-      targetElement: '页面',
-      eventType: EventTypes.PAGE_EXIT,
-      value: 'Page_03_问题识别',
-    });
-
-    await handleNextPage({
-      validate: () => trimmedAnswer.length > 0,
-      nextPageId: 'factor-analysis',
-    });
-  };
+  const traceLogger = useG4TracePageStart({
+    pageId: 'problem-identification',
+    pageNumber,
+    flowContext,
+  });
 
   return (
-    <div className={styles.page}>
-      <div className={styles.layout}>
-        {/* Left Column: Dialogue */}
-        <div className={styles.phoneColumn}>
-          <DialogueChat
-            messages={DIALOGUE_MESSAGES}
-            title="火车购票群聊"
-            autoPlay={true}
-            initialDelay={800}
-            onContainerFocus={handleDialogueFocus}
-            onContainerBlur={handleDialogueBlur}
-            onMessageClick={handleMessageClick}
-            onMessageFocus={handleMessageFocus}
-            onMessageBlur={handleMessageBlur}
-            headerStyle={{ background: '#3b82f6' }}
-            style={{
-              width: '100%',
-              height: '100%',
-              borderRadius: '30px',
-            }}
-          />
-        </div>
+    <G4AssemblyProvider pageId="problem-identification" traceLogger={traceLogger}>
+      <div className={styles.page}>
+        <div className={styles.layout}>
+          {/* 左列：群聊对话（专有部件，消息同源自声明） */}
+          <div className={styles.phoneColumn}>
+            <DialogueChat
+              messages={dialogueMessages}
+              title="火车购票群聊"
+              autoPlay
+              initialDelay={800}
+              headerStyle={{ background: '#3b82f6' }}
+              style={{
+                width: '100%',
+                height: '100%',
+                borderRadius: '30px',
+              }}
+            />
+          </div>
 
-        {/* Right Column: Content */}
-        <div className={styles.contentColumn}>
-          <div className={styles.card}>
-
-
-            <div className={styles.questionSection}>
-              <p className={styles.prompt}>
-                根据左侧对话，请写出接下来小明要探究的科学问题？
-              </p>
-            </div>
-
-            <div className={styles.textareaContainer}>
-              <textarea
-                id="problemAnswer"
-                maxLength={200}
-                rows={4}
-                value={answerValue}
-                onChange={handleAnswerChange}
-                onFocus={handleAnswerFocus}
-                onBlur={handleAnswerBlur}
-                placeholder="请在此处输入你的回答..."
-                className={styles.textarea}
-              />
-              <div className={styles.helperRow}>
-                <span className={styles.counter}>{answerValue.length}/200</span>
+          {/* 右列：共享文本作答位（题干经组件 legend 从声明 questionText 渲染，
+              页面不维护题干副本——CP-07 C7R2 纪律） */}
+          <div className={styles.contentColumn}>
+            <div className={styles.card}>
+              <div className={styles.textareaContainer}>
+                <DeclarativeSlot
+                  pageId="problem-identification"
+                  instanceId="inst_input_question_1"
+                />
               </div>
             </div>
-
           </div>
         </div>
       </div>
-    </div>
+    </G4AssemblyProvider>
   );
 }
 

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useReducer } from 'react';
+import { createContext, useCallback, useContext, useMemo, useReducer, useRef, useState } from 'react';
 import { encodeCompositePageNum } from '@shared/utils/pageMapping';
 import { getPageNumByPageId } from '../mapping';
 
@@ -10,6 +10,7 @@ const ACTIONS = {
   SET_NOTICE_CONFIRMED: 'SET_NOTICE_CONFIRMED',
   TICK_NOTICE_COUNTDOWN: 'TICK_NOTICE_COUNTDOWN',
   TOGGLE_FACTOR: 'TOGGLE_FACTOR',
+  SET_FACTORS: 'SET_FACTORS',
   UPDATE_ROUTE_INPUT: 'UPDATE_ROUTE_INPUT',
   SET_SELECTED_STATION: 'SET_SELECTED_STATION',
   SET_STATION_REASON: 'SET_STATION_REASON',
@@ -150,6 +151,15 @@ function g4Reducer(state, action) {
       return { ...state, selectedFactors: updated };
     }
 
+    // HCI-CP-08：声明式骨架页（因素多选）的整组值回写通道。
+    // 与 TOGGLE_FACTOR 单项切换并存：TOGGLE_FACTOR 仍由 legacy 语义使用
+    // （本票后旧 Page04 不再可达，但 reducer 语义保持不变）；声明页的
+    // 共享组件值快照是 optionId[]，经本 action 整组同步到 selectedFactors。
+    case ACTIONS.SET_FACTORS: {
+      const factors = Array.isArray(action.factors) ? action.factors : [];
+      return { ...state, selectedFactors: factors };
+    }
+
     case ACTIONS.UPDATE_ROUTE_INPUT: {
       const { routeId, value } = action.payload || {};
       if (!routeId || !['route1', 'route5'].includes(routeId)) return state;
@@ -259,20 +269,58 @@ const G4Context = createContext(null);
 export function G4Provider({ children, initialPageId = 'notices', userContext = {}, flowContext }) {
   const [state, dispatch] = useReducer(g4Reducer, null, () => createInitialState(initialPageId));
 
+  // HCI-CP-08 C8R1：操作同步快照（ref 镜像）。React dispatch 是异步批处理：
+  // 提交管线的 flushTraceCollectors() 产生的 TEXT_CHANGE/TEXT_BLUR 收尾事件
+  // 经 logOperation dispatch 后，同一同步段内读 state.operations 拿到的仍是
+  // 旧渲染闭包——收尾事件静默丢失。logOperation 在 dispatch 前同步写入本 ref
+  //（code/time 补齐口径与 reducer 一致），getOperationsSnapshot() 提交链路消费，
+  // 保证 flush 与 mark 构造同源不漂移（审查 C8R1 修复）。
+  const operationsRef = useRef([]);
+  const logOperation = useCallback(operation => {
+    const complete = {
+      ...operation,
+      code: operationsRef.current.length + 1,
+      time: operation.time || timestamp(),
+    };
+    operationsRef.current = [...operationsRef.current, complete];
+    dispatch({ type: ACTIONS.LOG_OPERATION, operation: complete });
+  }, []);
+  const getOperationsSnapshot = useCallback(() => operationsRef.current, []);
+  const clearOperationsWithRef = useCallback(() => {
+    operationsRef.current = [];
+    dispatch({ type: ACTIONS.CLEAR_OPERATIONS });
+  }, []);
+
+  // HCI-CP-08：声明式骨架页（逻辑页 2-6）的共享组件 collector 收尾通道。
+  // 页面内 FlushBridge 把 AssemblyPageProvider 的 flushCollectors 注册进来；
+  // Component 提交管线在组装 mark 前统一调用（缺失时共享文本/地图组件的
+  // 提交收尾事件会丢失——CP-05 D1 教训）。legacy 页不注册，行为不变。
+  const traceCollectorFlushersRef = useRef(new Set());
+  const registerTraceCollectorFlush = useCallback(flush => {
+    traceCollectorFlushersRef.current.add(flush);
+    return () => {
+      traceCollectorFlushersRef.current.delete(flush);
+    };
+  }, []);
+  const flushTraceCollectors = useCallback(() => {
+    traceCollectorFlushersRef.current.forEach(flush => {
+      flush();
+    });
+  }, []);
+
+  // HCI-CP-08：L2 页的 blocked 提示（Frame 层校验拦截后写入，footerSlot 显示；
+  // legacy 页 7-12 仍由页面自身管理错误提示，不消费此状态）
+  const [validationError, setValidationError] = useState('');
+
   const navigateToPage = useCallback(
     pageId => dispatch({ type: ACTIONS.NAVIGATE, pageId }),
     [dispatch]
   );
-  const logOperation = useCallback(
-    operation => dispatch({ type: ACTIONS.LOG_OPERATION, operation }),
-    [dispatch]
-  );
+  // logOperation/clearOperations 的实现已前移至 operationsRef 同步快照段
+  //（C8R1）：logOperation 同步写 ref 后 dispatch；clearOperations 同步清 ref。
+  const clearOperations = clearOperationsWithRef;
   const collectAnswer = useCallback(
     answer => dispatch({ type: ACTIONS.COLLECT_ANSWER, answer }),
-    [dispatch]
-  );
-  const clearOperations = useCallback(
-    () => dispatch({ type: ACTIONS.CLEAR_OPERATIONS }),
     [dispatch]
   );
   const setNoticeConfirmed = useCallback(
@@ -289,6 +337,10 @@ export function G4Provider({ children, initialPageId = 'notices', userContext = 
   );
   const toggleFactor = useCallback(
     factor => dispatch({ type: ACTIONS.TOGGLE_FACTOR, factor }),
+    [dispatch]
+  );
+  const setSelectedFactorsBatch = useCallback(
+    factors => dispatch({ type: ACTIONS.SET_FACTORS, factors }),
     [dispatch]
   );
   const updateRouteInput = useCallback(
@@ -359,6 +411,15 @@ export function G4Provider({ children, initialPageId = 'notices', userContext = 
     switch (state.currentPageId) {
       case 'notices':
         return state.noticeCountdown <= 0 && state.noticeConfirmed;
+      case 'problem-identification':
+        // HCI-CP-08 缺陷修复（前证据 baseBehaviorEvidence E-A）：旧链路页面级
+        // 必答检查经隐藏 next-button 触发，但 Frame 在 validateCurrentPage
+        // 放行时直通提交——空答案可跳页（与注意事项第 3 条矛盾）。迁移后
+        // 拦截在 Frame 统一生效。
+        return String(state.problemAnswer || '').trim().length > 0;
+      case 'factor-analysis':
+        // 同上（前证据 E-B）：至少选择一项因素。
+        return Array.isArray(state.selectedFactors) && state.selectedFactors.length > 0;
       case 'route-analysis': {
         const route1 = state.routeInputs?.route1;
         const route5 = state.routeInputs?.route5;
@@ -390,6 +451,8 @@ export function G4Provider({ children, initialPageId = 'notices', userContext = 
     state.currentPageId,
     state.noticeCountdown,
     state.noticeConfirmed,
+    state.problemAnswer,
+    state.selectedFactors,
     state.routeInputs?.route1,
     state.routeInputs?.route5,
     state.selectedStation,
@@ -407,6 +470,16 @@ export function G4Provider({ children, initialPageId = 'notices', userContext = 
         const missing = [];
         if (state.noticeCountdown > 0) missing.push('阅读倒计时未结束');
         if (!state.noticeConfirmed) missing.push('注意事项确认');
+        return missing;
+      }
+      case 'problem-identification': {
+        const missing = [];
+        if (String(state.problemAnswer || '').trim().length === 0) missing.push('问题输入框');
+        return missing;
+      }
+      case 'factor-analysis': {
+        const missing = [];
+        if (!state.selectedFactors?.length) missing.push('选中因素');
         return missing;
       }
       case 'route-analysis': {
@@ -450,6 +523,8 @@ export function G4Provider({ children, initialPageId = 'notices', userContext = 
     state.currentPageId,
     state.noticeCountdown,
     state.noticeConfirmed,
+    state.problemAnswer,
+    state.selectedFactors,
     state.routeInputs?.route1,
     state.routeInputs?.route5,
     state.selectedStation,
@@ -474,6 +549,7 @@ export function G4Provider({ children, initialPageId = 'notices', userContext = 
       confirmNotice,
       tickNoticeCountdown,
       toggleFactor,
+      setSelectedFactorsBatch,
       updateRouteInput,
       setSelectedStation,
       setStationReason,
@@ -493,6 +569,11 @@ export function G4Provider({ children, initialPageId = 'notices', userContext = 
       targetPrefix,
       validateCurrentPage,
       getCurrentMissingFields,
+      registerTraceCollectorFlush,
+      flushTraceCollectors,
+      getOperationsSnapshot,
+      validationError,
+      setValidationError,
     }),
     [
       state,
@@ -506,6 +587,7 @@ export function G4Provider({ children, initialPageId = 'notices', userContext = 
       confirmNotice,
       tickNoticeCountdown,
       toggleFactor,
+      setSelectedFactorsBatch,
       updateRouteInput,
       setSelectedStation,
       setStationReason,
@@ -525,6 +607,10 @@ export function G4Provider({ children, initialPageId = 'notices', userContext = 
       targetPrefix,
       validateCurrentPage,
       getCurrentMissingFields,
+      registerTraceCollectorFlush,
+      flushTraceCollectors,
+      getOperationsSnapshot,
+      validationError,
     ]
   );
 

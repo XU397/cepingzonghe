@@ -67,21 +67,39 @@ export function deriveRouteMapBaseLines(
 export default function DeclarativeRouteMap({
   instance,
   disabled = false,
+  initialMileages,
 }: {
   instance: InstanceDeclaration;
   disabled?: boolean;
+  /**
+   * 呈现层恢复 props（HCI-CP-08）：里程输入的首渲染初始值（恢复场景）。
+   * 与 multiline/maxLength/runLabel 同款边界：只影响首渲染形态，不改变
+   * 采集语义、值结构或组件声明（configKeys/版本不变，任务包身份不受
+   * 影响）；调用方按任务原有恢复规则提供（g4 离页回页恢复已填里程）。
+   * 默认 undefined = 现行行为字节不变（空初始里程）。
+   */
+  initialMileages?: Record<string, string>;
 }) {
   const { pageDeclaration } = useAssemblyPage();
   const scopeKey = `${pageDeclaration.pageId}::${instance.instanceId}::hci.map.route@1.0.0`;
-  return <RouteMapScope key={scopeKey} instance={instance} disabled={disabled} />;
+  return (
+    <RouteMapScope
+      key={scopeKey}
+      instance={instance}
+      disabled={disabled}
+      initialMileages={initialMileages}
+    />
+  );
 }
 
 function RouteMapScope({
   instance,
   disabled,
+  initialMileages,
 }: {
   instance: InstanceDeclaration;
   disabled: boolean;
+  initialMileages?: Record<string, string>;
 }) {
   const { traceLogger, updateInstanceValue, registerFlush } = useAssemblyPage();
   const instanceId = instance.instanceId;
@@ -96,10 +114,16 @@ function RouteMapScope({
   const baseLines = useMemo(() => deriveRouteMapBaseLines(routes), [routes]);
 
   const initialRouteId = routes[0]?.routeId ?? null;
+  const initialMileageSnapshot = useMemo(
+    () => ({ ...(initialMileages || {}) }),
+    // 仅首渲染消费（keyed 重挂即新作用域）
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
   const selectedRouteIdRef = useRef<string | null>(initialRouteId);
-  const mileagesRef = useRef<Record<string, string>>({});
+  const mileagesRef = useRef<Record<string, string>>(initialMileageSnapshot);
   const [selectedRouteId, setSelectedRouteId] = useState<string | null>(initialRouteId);
-  const [mileages, setMileages] = useState<Record<string, string>>({});
+  const [mileages, setMileages] = useState<Record<string, string>>(initialMileageSnapshot);
 
   const editableRoutes = useMemo(
     () => routes.filter(route => route.mileageEditable),

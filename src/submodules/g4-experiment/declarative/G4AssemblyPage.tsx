@@ -1,0 +1,292 @@
+import React, { useEffect, useMemo } from 'react';
+import {
+  AssemblyPageProvider,
+  useAssemblyPage,
+} from '@shared/assembly/runtime/AssemblyPageProvider';
+import type { InstanceDeclaration } from '@shared/assembly/types';
+import type { PageTraceLogger } from '@shared/services/submission/trace/logger';
+import {
+  DeclarativeSingleChoice,
+  DeclarativeMultiChoice,
+  DeclarativeTextInput,
+  DeclarativeRouteMap,
+} from '@shared/components/interactive';
+import { BUILTIN_COMPONENT_DECLARATIONS } from '@shared/assembly/builtinComponentDeclarations';
+import { getDeclarationPage } from '../declaration';
+import { useG4Context } from '../context/G4Context';
+import {
+  deriveStatePatchFromInstanceValue,
+  restoreInstanceValueFromState,
+} from './adapters';
+
+/**
+ * g4 声明式组装页上下文（HCI-CP-08，形态承接 CP-05 banana / CP-06 蜂蜜）。
+ *
+ * 页面文件保留 g4 原有布局与专有部件（对话动画/背景素材图），交互位
+ * （文本/选择/地图路线）从声明渲染共享组件：
+ * - AssemblyPageProvider 提供按 instanceId 隔离的值域与 flush 注册；
+ * - 共享组件值变化经适配层转换回写 G4Context 既有 state 字段
+ *   （answerList 与 validateCurrentPage 管线零改动，答案语义等价）；
+ * - 恢复不是学生操作：值域种子化零事件；文本显示恢复走 initialText
+ *   （首渲染一致）、地图里程走 initialMileages（呈现层 props）、
+ *   选择类经值域恢复（受控读取）。
+ *
+ * 正文渲染（注意事项条目/对话气泡/页面指令）唯一源自任务声明
+ * （DeclarationInstructionText），页面不维护第二份副本（CP-05 R3-1
+ * 纪律）；共享 DeclarativeContent 组件不用于 L2 页（不新增展示事件，
+ * 迁移前 g4 无 CONTENT_EXPOSE 类采集）。
+ */
+
+const componentById = new Map(
+  BUILTIN_COMPONENT_DECLARATIONS.map(c => [c.componentId, c])
+);
+
+export function useG4DeclarationInstance(pageId: string, instanceId: string) {
+  return useMemo(
+    () =>
+      getDeclarationPage(pageId)?.instances.find(inst => inst.instanceId === instanceId),
+    [pageId, instanceId]
+  );
+}
+
+/** 声明实例渲染器：按组件类型分发到共享交互组件（专有部件由页面布局渲染） */
+export function DeclarativeSlot({ pageId, instanceId }: { pageId: string; instanceId: string }) {
+  const instance = useG4DeclarationInstance(pageId, instanceId);
+  const { state } = useG4Context();
+  if (!instance) {
+    return null;
+  }
+  const component = componentById.get(instance.componentId);
+  const kind = component?.componentKind;
+
+  if (kind === 'text_input') {
+    // 恢复值经 initialText 进入共享组件（首渲染初始化 + 值域种子化双达成）
+    const restored = restoreInstanceValueFromState(pageId, instanceId, state);
+    const runtimeInstance =
+      typeof restored === 'string' && restored.length > 0
+        ? { ...instance, initialText: restored }
+        : instance;
+    const presentation = instance.presentation;
+    return (
+      <DeclarativeTextInput
+        instance={runtimeInstance}
+        {...(presentation?.multiline !== undefined ? { multiline: presentation.multiline } : {})}
+        {...(presentation?.rows !== undefined ? { rows: presentation.rows } : {})}
+        {...(presentation?.maxLength !== undefined ? { maxLength: presentation.maxLength } : {})}
+      />
+    );
+  }
+  if (kind === 'single_choice') {
+    return <DeclarativeSingleChoice instance={instance} />;
+  }
+  if (kind === 'multi_choice') {
+    return <DeclarativeMultiChoice instance={instance} />;
+  }
+  if (kind === 'route_map') {
+    // 已填里程经 initialMileages 进入共享组件（首渲染一致，keyed 重挂即新作用域）
+    const restored = restoreInstanceValueFromState(pageId, instanceId, state);
+    const restoredMileages =
+      restored && typeof restored === 'object'
+        ? (restored as { mileages?: Record<string, string> }).mileages
+        : undefined;
+    return (
+      <DeclarativeRouteMap
+        instance={instance}
+        {...(restoredMileages && Object.keys(restoredMileages).length > 0
+          ? { initialMileages: restoredMileages }
+          : {})}
+      />
+    );
+  }
+  return null;
+}
+
+export interface DeclarationHighlightTerm {
+  term: string;
+  className?: string;
+}
+
+/**
+ * 声明正文渲染器——迁移页说明性正文唯一源自任务声明（content.body），
+ * 页面不得维护第二份副本；`{taskDurationMinutes}` 等占位符由调用方插值；
+ * highlightTerms 声明的关键值渲染为高亮片段。
+ */
+export function DeclarationInstructionText({
+  pageId,
+  fieldId,
+  interpolations = {},
+  highlightTerms = [],
+  highlightClassName,
+}: {
+  pageId: string;
+  fieldId: string;
+  interpolations?: Record<string, string | number>;
+  highlightTerms?: Array<string | DeclarationHighlightTerm>;
+  highlightClassName?: string;
+}) {
+  const instance = useMemo(
+    () => getDeclarationPage(pageId)?.instances.find(inst => inst.fieldId === fieldId),
+    [pageId, fieldId]
+  );
+  const body = instance?.content?.body || '';
+  if (!body) {
+    return null;
+  }
+
+  let rendered: string = body;
+  Object.entries(interpolations).forEach(([key, value]) => {
+    rendered = rendered.split(`{${key}}`).join(String(value));
+  });
+
+  const normalizedTerms: DeclarationHighlightTerm[] = highlightTerms.map(term =>
+    typeof term === 'string' ? { term } : term
+  );
+  if (normalizedTerms.length === 0) {
+    return <>{rendered}</>;
+  }
+
+  const pattern = new RegExp(
+    `(${normalizedTerms.map(({ term }) => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`
+  );
+  const parts = rendered.split(pattern);
+  const termByExact = new Map(normalizedTerms.map(item => [item.term, item]));
+  return (
+    <>
+      {parts.map((part, index) => {
+        const matched = termByExact.get(part);
+        return matched ? (
+          <span key={index} className={matched.className ?? highlightClassName}>
+            {part}
+          </span>
+        ) : (
+          part
+        );
+      })}
+    </>
+  );
+}
+
+/** 共享组件值 → G4Context 既有 state 字段的回写表（setters 为稳定引用） */
+function useValueWriters() {
+  const context = useG4Context();
+  return useMemo(
+    () => ({
+      problemAnswer: (value: unknown) => context.setProblemAnswer(String(value ?? '')),
+      selectedFactors: (value: unknown) =>
+        context.setSelectedFactorsBatch(Array.isArray(value) ? value : []),
+      selectedStation: (value: unknown) => context.setSelectedStation(value as string | null),
+      stationReason: (value: unknown) => context.setStationReason(String(value ?? '')),
+      route1: (value: unknown) => context.updateRouteInput('route1', String(value ?? '')),
+      route5: (value: unknown) => context.updateRouteInput('route5', String(value ?? '')),
+    }),
+    // G4Context 的 setters 均为 useCallback 稳定引用
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+}
+
+/**
+ * flush 桥接（CP-05 D1 教训）：把共享组件注册到 AssemblyPageProvider 的
+ * 收尾（collectors 的 flush('submit')）接入 G4Context 通道——Component
+ * 提交管线在组装 mark 前统一调用。缺失时共享文本/地图组件的提交收尾
+ * 事件会丢失。
+ */
+function G4AssemblyFlushBridge() {
+  const contextValue = useG4Context();
+  const { flushCollectors } = useAssemblyPage();
+  const registerTraceCollectorFlush = contextValue?.registerTraceCollectorFlush;
+
+  useEffect(() => {
+    if (typeof registerTraceCollectorFlush !== 'function') {
+      return undefined;
+    }
+    return registerTraceCollectorFlush(flushCollectors);
+  }, [flushCollectors, registerTraceCollectorFlush]);
+
+  return null;
+}
+
+/**
+ * 恢复种子化：挂载时把 G4Context 既有 state 解析为共享实例值（与迁移前
+ * "回到页面恢复已答内容"一致——G4Context state 在页间持久）。恢复初始
+ * 化不是学生操作——不产生 trace 事件，也不向答案路径重复回写（写回写
+ * 的是相同值，幂等）。文本/地图里程的显示恢复由 DeclarativeSlot 的
+ * initialText/initialMileages 路径承担（首渲染一致）；本 Seeder 对全部
+ * 实例幂等种子化值域（选择类实例的显示恢复依赖此处）。
+ */
+function G4RestoreSeeder({ pageId }: { pageId: string }) {
+  const { state } = useG4Context();
+  const { updateInstanceValue } = useAssemblyPage();
+
+  useEffect(() => {
+    const page = getDeclarationPage(pageId);
+    page?.instances.forEach(instance => {
+      const restored = restoreInstanceValueFromState(pageId, instance.instanceId, state);
+      if (restored === undefined) {
+        return;
+      }
+      const isEmpty =
+        restored === '' || (Array.isArray(restored) && restored.length === 0);
+      if (isEmpty) {
+        return;
+      }
+      updateInstanceValue(instance.instanceId, restored);
+    });
+    // 仅挂载时执行一次恢复
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return null;
+}
+
+export interface G4AssemblyProviderProps {
+  pageId: string;
+  /** 页面级 trace logger（useG4TracePageStart 产物；null = 本页无 L2 采集） */
+  traceLogger: PageTraceLogger | null;
+  children: React.ReactNode;
+}
+
+/**
+ * g4 声明页组装外壳（页面布局内使用）：值域 + trace logger + flush 桥接
+ * + 恢复种子化；children 为页面布局（含 DeclarativeSlot 渲染位与专有部件）。
+ */
+export function G4AssemblyProvider({ pageId, traceLogger, children }: G4AssemblyProviderProps) {
+  const pageDeclaration = useMemo(() => getDeclarationPage(pageId), [pageId]);
+  const { pageNumber } = useG4Context();
+  const writers = useValueWriters();
+
+  const handleValueChange = useMemo(
+    () => (instanceId: string, value: unknown) => {
+      const patch = deriveStatePatchFromInstanceValue(pageId, instanceId, value);
+      if (!patch) {
+        return;
+      }
+      Object.entries(patch).forEach(([key, patchValue]) => {
+        const writer = writers[key as keyof typeof writers];
+        if (typeof writer === 'function') {
+          writer(patchValue);
+        }
+      });
+    },
+    [pageId, writers]
+  );
+
+  if (!pageDeclaration) {
+    return <>{children}</>;
+  }
+
+  return (
+    <AssemblyPageProvider
+      pageDeclaration={pageDeclaration}
+      pageNumber={pageNumber}
+      traceLogger={traceLogger}
+      onValueChange={handleValueChange}
+    >
+      <G4AssemblyFlushBridge />
+      <G4RestoreSeeder pageId={pageId} />
+      {children}
+    </AssemblyPageProvider>
+  );
+}
+
+export default G4AssemblyProvider;
