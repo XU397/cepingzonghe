@@ -995,3 +995,162 @@ describe('DeclarativePricingKeyboard (hci.pricing.keyboard, HCI-CP-04)', () => {
     expect(totalInput()).toBeDisabled();
   });
 });
+
+describe('呈现层恢复 props（HCI-CP-10：恢复首渲染种子化，默认 undefined 行为不变）', () => {
+  it('ConditionFilter initialSelectedItemIds：恢复条目首渲染点亮、挂载快照含恢复值、零学生事件；后续取消整组快照从恢复值接续', () => {
+    renderMechanism(
+      <DeclarativeConditionFilter
+        instance={buildFilterInstance()}
+        initialSelectedItemIds={['train_c769', 'train_d175']}
+      />
+    );
+
+    // 恢复条目首渲染点亮
+    expect(unstarOf('train_c769')).toBeTruthy();
+    expect(unstarOf('train_d175')).toBeTruthy();
+    expect(starOf('train_c751')).toBeTruthy();
+    // 恢复不是学生操作：零事件
+    expect(operations).toHaveLength(0);
+    // 挂载种子化快照含恢复值
+    expect(values.inst_filter).toEqual({
+      selectedItemIds: ['train_c769', 'train_d175'],
+    });
+
+    // 后续取消从恢复值接续（value_before=恢复整组）
+    act(() => {
+      fireEvent.click(unstarOf('train_d175'));
+    });
+    const toggle = operations.find(op => op.eventType === 'CHECKBOX_TOGGLE');
+    expect(toggle.value.value_before).toEqual(['train_c769', 'train_d175']);
+    expect(toggle.value.value_after).toEqual(['train_c769']);
+    expect(values.inst_filter).toEqual({ selectedItemIds: ['train_c769'] });
+  });
+
+  it('ConditionFilter 默认（不传 props）行为不变：空选择起步、快照空', () => {
+    renderMechanism(<DeclarativeConditionFilter instance={buildFilterInstance()} />);
+    expect(values.inst_filter).toEqual({ selectedItemIds: [] });
+    expect(operations).toHaveLength(0);
+  });
+
+  it('ConditionFilter single 模式 initialSelectedItemIds：恢复选中重复点击保持（before=after）', () => {
+    renderMechanism(
+      <DeclarativeConditionFilter
+        instance={buildFilterInstance({ filter: { ...filterConfig, selectionMode: 'single' } })}
+        initialSelectedItemIds={['train_d175']}
+      />
+    );
+    expect(values.inst_filter).toEqual({ selectedItemIds: ['train_d175'] });
+    expect(operations).toHaveLength(0);
+    // 重复点击当前条目保持选中（单选无取消路径，如实记录）
+    act(() => {
+      fireEvent.click(starOf('train_d175'));
+    });
+    const select = operations.find(op => op.eventType === 'SELECT_ANSWER');
+    expect(select.value.value_before).toBe('train_d175');
+    expect(select.value.value_after).toBe('train_d175');
+    expect(values.inst_filter).toEqual({ selectedItemIds: ['train_d175'] });
+  });
+
+  it('PricingKeyboard initialCalculation/initialTotal：恢复文本首渲染显示、挂载快照含恢复值、续写以恢复文本为基线', () => {
+    renderMechanism(
+      <DeclarativePricingKeyboard
+        instance={buildPricingInstance()}
+        initialCalculation={'148×2+56\n112÷2'}
+        initialTotal="352"
+      />
+    );
+
+    // 恢复文本首渲染显示（计算过程两行 + 总价）
+    expect(calcLines().map(line => line.textContent)).toEqual(['148×2+56', '112÷2']);
+    expect(totalInput().value).toBe('352');
+    // 恢复不是学生操作：零事件
+    expect(operations).toHaveLength(0);
+    // 挂载种子化快照含恢复值
+    expect(values.inst_pricing).toEqual({ calculationProcess: '148×2+56\n112÷2', totalPrice: '352' });
+
+    // 续写以恢复文本为基线：首按键 TEXT_FOCUS 前值=恢复全文，追加进文本
+    act(() => {
+      fireEvent.click(keyButton('+'));
+    });
+    const focus = operations.find(op => op.eventType === 'TEXT_FOCUS');
+    expect(focus.value.field_id).toBe(pricingCalcFieldId('field_pricing'));
+    expect(focus.value.value_before).toBe('148×2+56\n112÷2');
+    expect(calcLines().map(line => line.textContent)).toEqual(['148×2+56', '112÷2+']);
+    expect(values.inst_pricing).toEqual({
+      calculationProcess: '148×2+56\n112÷2+',
+      totalPrice: '352',
+    });
+  });
+
+  it('PricingKeyboard 默认（不传 props）行为不变：空文本起步、快照空', () => {
+    renderMechanism(<DeclarativePricingKeyboard instance={buildPricingInstance()} />);
+    expect(values.inst_pricing).toEqual({ calculationProcess: '', totalPrice: '' });
+    expect(operations).toHaveLength(0);
+  });
+});
+
+describe('呈现文案声明消费（HCI-CP-10 修复轮 F2：aria/标签模板可由任务声明显式覆盖，默认值保留）', () => {
+  it('ConditionFilter 声明星标/列头 aria 模板：渲染与查询均用声明文案（点亮/取消双态 + {itemId} 插值）', () => {
+    renderMechanism(
+      <DeclarativeConditionFilter
+        instance={buildFilterInstance({
+          filter: {
+            ...filterConfig,
+            selectAriaLabel: '勾选 {itemId}',
+            unselectAriaLabel: '取消勾选 {itemId}',
+            selectionColumnAriaLabel: '标记列',
+          },
+        })}
+      />
+    );
+
+    // 列头 aria 使用声明值
+    expect(screen.getByText('车次').closest('table')!.querySelector('th[aria-label="标记列"]')).toBeTruthy();
+    // 未点亮：声明点亮模板（{itemId} 已插值）
+    const star = screen.getByRole('button', { name: '勾选 train_d175' });
+    act(() => {
+      fireEvent.click(star);
+    });
+    // 点亮后：声明取消模板
+    expect(screen.getByRole('button', { name: '取消勾选 train_d175' })).toBeTruthy();
+    // 共享默认文案不再出现（未被本实例消费）
+    expect(screen.queryByRole('button', { name: '选择条目 train_d175' })).toBeNull();
+  });
+
+  it('ConditionFilter 未声明模板：保留共享默认文案（默认路径回归钉死）', () => {
+    renderMechanism(<DeclarativeConditionFilter instance={buildFilterInstance()} />);
+    expect(screen.getByRole('button', { name: '选择条目 train_d175' })).toBeTruthy();
+    expect(
+      screen.getByText('车次').closest('table')!.querySelector('th[aria-label="选择"]')
+    ).toBeTruthy();
+  });
+
+  it('PricingKeyboard 声明按键 aria/占位/标签：渲染使用声明文案（{key} 插值）', () => {
+    renderMechanism(
+      <DeclarativePricingKeyboard
+        instance={buildPricingInstance({
+          pricing: {
+            totalLabel: '合计',
+            unitLabel: '分',
+            keyAriaLabel: '输入键 {key}',
+            calcPlaceholder: '请列出算式。',
+          },
+        })}
+      />
+    );
+
+    expect(screen.getByLabelText('合计（分）')).toBeTruthy();
+    expect(screen.getByRole('button', { name: '输入键 1' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '输入键 ↵' })).toBeTruthy();
+    expect(screen.getByText('请列出算式。')).toBeTruthy();
+    // 共享默认文案不再出现（未被本实例消费）
+    expect(screen.queryByRole('button', { name: '按键 1' })).toBeNull();
+    expect(screen.queryByLabelText('总票价（元）')).toBeNull();
+  });
+
+  it('PricingKeyboard 未声明模板：保留共享默认文案（默认路径回归钉死）', () => {
+    renderMechanism(<DeclarativePricingKeyboard instance={buildPricingInstance()} />);
+    expect(screen.getByRole('button', { name: '按键 1' })).toBeTruthy();
+    expect(screen.getByText('请在此处输入你的回答。')).toBeTruthy();
+  });
+});

@@ -22,6 +22,7 @@ import { PAGE_CONFIGS as TICKETING_PAGE_CONFIGS } from '../src/submodules/hci-ti
 import { G8_BANANA_TASK_DECLARATION, BANANA_DECLARATION_PAGE_CONFIGS } from '../src/submodules/g8-banana-browning-experiment/declaration.ts';
 import { G7_HONEY_TASK_DECLARATION, HONEY_DECLARATION_PAGE_CONFIGS } from '../src/submodules/g7-honey-viscosity-experiment/declaration.ts';
 import { G7_BUN_TASK_DECLARATION, G7_BUN_DECLARATION_PAGE_CONFIGS } from '../src/submodules/g7-experiment/declaration.ts';
+import { G4_TASK_DECLARATION, G4_DECLARATION_PAGE_CONFIGS } from '../src/submodules/g4-experiment/declaration.ts';
 
 /**
  * HCI 声明合同包生成命令（npm run export:hci-contract-package）。
@@ -120,7 +121,21 @@ const MODULE_EXPORTS: ModuleExportConfig[] = [
       'src/submodules/g7-experiment/generated/task-contract-artifacts.json'
     ),
   },
+  {
+    // HCI-CP-10：第四个真实模块完整导出（四年级火车购票 12 页）——页 1-6
+    // （CP-08）/页 7-9（CP-09）/页 10-12（CP-10）在同一声明补齐后接入正式
+    // 导出；声明/页码绑定同源（G4_DECLARATION_PAGE_CONFIGS 从 mapping
+    // PAGE_CONFIGS 派生，stepIndex=模块内视图页序）。前置已处理：常量
+    // import 带 .js 扩展名、对话数据纯化（dialogueMessages 不再引 JSX）。
+    task: G4_TASK_DECLARATION,
+    pageConfigs: G4_DECLARATION_PAGE_CONFIGS,
+    runtimeArtifactsPath: resolve(
+      REPO_ROOT,
+      'src/submodules/g4-experiment/generated/task-contract-artifacts.json'
+    ),
+  },
 ];
+
 
 const digest = (value: string) => createHash('sha256').update(value, 'utf8').digest('hex');
 

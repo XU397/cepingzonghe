@@ -5,7 +5,8 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 /**
- * g4 真实组件操作 fixtures（HCI-CP-08 建，HCI-CP-09 扩展页 7 演示/页 8 方案）。
+ * g4 真实组件操作 fixtures（HCI-CP-08 建，HCI-CP-09 扩展页 7 演示/页 8 方案，
+ * HCI-CP-10 扩展页 10 筛选/页 11 计价）。
  *
  * 交互全部 fireEvent 驱动真实页面与共享组件；trace 时钟（步进 1s）与
  * trace_id/submit_attempt_id 经 traceCaptureHarness 注入固定工厂——事件
@@ -43,6 +44,8 @@ const OPERATION_FIXTURE = resolve(FIXTURES_DIR, 'g4-page5-operation-fixture.json
 const BOUNDARY_FIXTURE = resolve(FIXTURES_DIR, 'g4-page3-boundary-fixture.json');
 const DEMO_FIXTURE = resolve(FIXTURES_DIR, 'g4-page7-demo-fixture.json');
 const SOLUTIONS_FIXTURE = resolve(FIXTURES_DIR, 'g4-page8-solutions-fixture.json');
+const FILTER_FIXTURE = resolve(FIXTURES_DIR, 'g4-page10-filter-fixture.json');
+const PRICING_FIXTURE = resolve(FIXTURES_DIR, 'g4-page11-pricing-fixture.json');
 const MANIFEST_PATH = resolve(FIXTURES_DIR, 'fixtures-manifest.json');
 
 const UPDATE_MODE = process.env.HCI_UPDATE_FIXTURES === '1';
@@ -67,6 +70,8 @@ interface CapturedMark {
   boundaryFixtureMark: Record<string, unknown> | null;
   demoFixtureMark: Record<string, unknown> | null;
   solutionsFixtureMark: Record<string, unknown> | null;
+  filterFixtureMark: Record<string, unknown> | null;
+  pricingFixtureMark: Record<string, unknown> | null;
 }
 
 const captured: CapturedMark = {
@@ -74,6 +79,8 @@ const captured: CapturedMark = {
   boundaryFixtureMark: null,
   demoFixtureMark: null,
   solutionsFixtureMark: null,
+  filterFixtureMark: null,
+  pricingFixtureMark: null,
 };
 
 const createSteppingClock = (startIso: string) => {
@@ -318,12 +325,103 @@ describe('g4 页 8 方案 fixture（HCI-CP-09：双方案+未完成尝试结局�
   }, 15000);
 });
 
+describe('g4 页 10 筛选 fixture（HCI-CP-10：多选点亮/取消/再点亮 + blocked 边界）', () => {
+  it('capture: blocked 留痕后点亮 D175/C751（含取消再点亮）→ 提交', async () => {
+    submitPageMarkData.mockClear();
+    const harnessNow = createSteppingClock('2026-10-11T12:00:00+08:00');
+    const utils = renderModule('ticket-filter', harnessNow);
+    await waitFor(() => {
+      expect(
+        utils.container.querySelector('[data-filter-table="inst_page10_filter"]')
+      ).toBeTruthy();
+    });
+    // 1) 空选 blocked（不发起请求）
+    await clickFrameNext(utils);
+    expect(submitPageMarkData.mock.calls.length).toBe(0);
+    await waitFor(() => expect(utils.getByTestId('g4-l2-validation-error')).toBeTruthy());
+    // 2) 点亮 D175 → 点亮 C751 → 取消 C751 → 再点亮 C751 → 提交
+    const clickItem = async (itemId: string) => {
+      await act(async () => {
+        fireEvent.click(utils.container.querySelector(`[data-filter-item="${itemId}"]`)!);
+      });
+    };
+    await clickItem('D175');
+    await clickItem('C751');
+    await clickItem('C751');
+    await clickItem('C751');
+    await clickFrameNext(utils);
+    await waitFor(() => expect(submitPageMarkData.mock.calls.length).toBe(1));
+    const mark = lastMark();
+    expect(mark.pageNumber).toBe('1.10');
+    expect(() => g4TaskTraceValidator(mark)).not.toThrow();
+    captured.filterFixtureMark = mark;
+  }, 15000);
+});
+
+describe('g4 页 11 计价 fixture（HCI-CP-10：单选替换/重复保持 + 键盘换行 + 总价修正）', () => {
+  it('capture: 推荐车次替换链 + 理由 + 键盘算式换行 + 总价修正 → 提交', async () => {
+    submitPageMarkData.mockClear();
+    const harnessNow = createSteppingClock('2026-10-11T13:00:00+08:00');
+    const utils = renderModule('ticket-pricing', harnessNow);
+    await waitFor(() => {
+      expect(
+        utils.container.querySelector('[data-filter-table="inst_page11_filter"]')
+      ).toBeTruthy();
+    });
+    // 单选：D175 → 改选 C751（替换）→ 重复点击 C751（保持）
+    await act(async () => {
+      fireEvent.click(utils.container.querySelector('[data-filter-item="D175"]')!);
+    });
+    await act(async () => {
+      fireEvent.click(utils.container.querySelector('[data-filter-item="C751"]')!);
+    });
+    await act(async () => {
+      fireEvent.click(utils.container.querySelector('[data-filter-item="C751"]')!);
+    });
+    // 推荐理由（TEXT 链）
+    const reason = utils.container.querySelector('#inst_page11_recommend_reason')!;
+    await act(async () => {
+      fireEvent.focus(reason);
+      fireEvent.change(reason, { target: { value: 'C751 到达时间在 18 时 30 分前且学生票充足' } });
+      fireEvent.blur(reason);
+    });
+    // 键盘：148×2+56 回车另列 112÷2
+    for (const key of ['1', '4', '8', '×', '2', '+', '5', '6', '↵', '1', '1', '2', '÷', '2']) {
+      await act(async () => {
+        fireEvent.click(utils.container.querySelector(`[data-pricing-key="${key}"]`)!);
+      });
+    }
+    // 总价 352 → 353 修正
+    const total = utils.container.querySelector(
+      '[data-total-price-input="inst_page11_pricing"]'
+    )!;
+    await act(async () => {
+      fireEvent.focus(total);
+      fireEvent.change(total, { target: { value: '352' } });
+      fireEvent.blur(total);
+    });
+    await act(async () => {
+      fireEvent.focus(total);
+      fireEvent.change(total, { target: { value: '353' } });
+      fireEvent.blur(total);
+    });
+    await clickFrameNext(utils);
+    await waitFor(() => expect(submitPageMarkData.mock.calls.length).toBe(1));
+    const mark = lastMark();
+    expect(mark.pageNumber).toBe('1.11');
+    expect(() => g4TaskTraceValidator(mark)).not.toThrow();
+    captured.pricingFixtureMark = mark;
+  }, 15000);
+});
+
 describe('fixtures 锁定与 manifest', () => {
   it('锁定全部 fixture 与 manifest（LF 字节；掩码时钟；UPDATE 单一成功路径写盘）', async () => {
     expect(captured.operationFixtureMark).toBeTruthy();
     expect(captured.boundaryFixtureMark).toBeTruthy();
     expect(captured.demoFixtureMark).toBeTruthy();
     expect(captured.solutionsFixtureMark).toBeTruthy();
+    expect(captured.filterFixtureMark).toBeTruthy();
+    expect(captured.pricingFixtureMark).toBeTruthy();
 
     // 语义不变量（旅程叙述对偶）
     const operationMark = captured.operationFixtureMark as {
@@ -371,19 +469,74 @@ describe('fixtures 锁定与 manifest', () => {
     expect(planTwo.tasks.map((t: { itemId: string }) => t.itemId)).toEqual(['task-5']);
     expect(planTwo.userInputTime).toBe('19');
 
+    // 页 10 fixture 不变量：blocked→success 旅程-叙述对偶 + 整组快照链
+    const filterMark = captured.filterFixtureMark as {
+      operationList: Array<{ eventType: string; value: Record<string, unknown> }>;
+      answerList: Array<{ targetElement: string; value: string }>;
+    };
+    const filterSubmitAttempts = filterMark.operationList.filter(
+      op => op.eventType === 'SUBMIT_ATTEMPT'
+    );
+    expect(filterSubmitAttempts.map(op => op.value.validation_status)).toEqual([
+      'blocked',
+      'success',
+    ]);
+    expect(filterSubmitAttempts[0].value.metadata.missing_fields).toEqual([
+      'ticket_filter_selection',
+    ]);
+    const filterToggles = filterMark.operationList.filter(op => op.eventType === 'CHECKBOX_TOGGLE');
+    expect(filterToggles.map(op => [op.value.value_before, op.value.value_after])).toEqual([
+      [[], ['D175']],
+      [['D175'], ['D175', 'C751']],
+      [['D175', 'C751'], ['D175']],
+      [['D175'], ['D175', 'C751']],
+    ]);
+    const filterAnswers = Object.fromEntries(
+      filterMark.answerList.map(a => [a.targetElement, a.value])
+    );
+    expect(filterAnswers['P1.10_问题7：请筛选并填写符合妈妈要求的车次。']).toBe('B. D175, C. C751');
+
+    // 页 11 fixture 不变量：单选替换/重复保持链 + 键盘全文收尾 + 四项答案
+    const pricingMark = captured.pricingFixtureMark as {
+      operationList: Array<{ eventType: string; value: Record<string, unknown> }>;
+      answerList: Array<{ targetElement: string; value: string }>;
+    };
+    const pricingSelects = pricingMark.operationList.filter(op => op.eventType === 'SELECT_ANSWER');
+    expect(pricingSelects.map(op => [op.value.value_before, op.value.value_after])).toEqual([
+      [null, 'D175'],
+      ['D175', 'C751'],
+      ['C751', 'C751'],
+    ]);
+    const calcBlurFinal = pricingMark.operationList
+      .filter(
+        op => op.eventType === 'TEXT_BLUR' && op.value.field_id === 'ticket_pricing__calc_process'
+      )
+      .pop();
+    expect(calcBlurFinal.value.value_after).toBe('148×2+56\n112÷2');
+    const pricingAnswers = Object.fromEntries(
+      pricingMark.answerList.map(a => [a.targetElement, a.value])
+    );
+    expect(pricingAnswers['P1.11_问题8a：请推荐一个最合适的车次。']).toBe('B. C751');
+    expect(pricingAnswers['P1.11_问题8c：请填写三人总票价的计算过程。']).toBe('148×2+56\n112÷2');
+    expect(pricingAnswers['P1.11_问题8d：请填写三人总票价（单位：元）。']).toBe('353');
+
     const operationText = `${JSON.stringify(captured.operationFixtureMark, null, 2)}\n`;
     const boundaryText = `${JSON.stringify(captured.boundaryFixtureMark, null, 2)}\n`;
     const demoText = `${JSON.stringify(captured.demoFixtureMark, null, 2)}\n`;
     const solutionsText = `${JSON.stringify(captured.solutionsFixtureMark, null, 2)}\n`;
+    const filterText = `${JSON.stringify(captured.filterFixtureMark, null, 2)}\n`;
+    const pricingText = `${JSON.stringify(captured.pricingFixtureMark, null, 2)}\n`;
 
     if (UPDATE_MODE) {
       writeFileSync(OPERATION_FIXTURE, operationText, 'utf-8');
       writeFileSync(BOUNDARY_FIXTURE, boundaryText, 'utf-8');
       writeFileSync(DEMO_FIXTURE, demoText, 'utf-8');
       writeFileSync(SOLUTIONS_FIXTURE, solutionsText, 'utf-8');
+      writeFileSync(FILTER_FIXTURE, filterText, 'utf-8');
+      writeFileSync(PRICING_FIXTURE, pricingText, 'utf-8');
       const manifest = {
-        fixture_set: 'g4-experiment HCI-CP-08/09 (declarative skeleton, pages 2-9)',
-        declaration_version: '1.1.0',
+        fixture_set: 'g4-experiment HCI-CP-08/09/10 (declarative skeleton, pages 2-12)',
+        declaration_version: '1.2.0',
         module_id: 'g4-experiment',
         field_registry_version: g4FieldRegistry.registry_version,
         field_registry_hash: g4FieldRegistry.registry_hash,
@@ -415,13 +568,25 @@ describe('fixtures 锁定与 manifest', () => {
             journey:
               'Page08 双方案设计完整旅程（HCI-CP-09）：方案一 洗水壶 complete(主线 m5)+烧热水 complete(并行线 m0，跨轨道并行事实)+吃早饭 cancel(放回调色板)+整理背包 outside_target(zone_board_void)；方案二 吃早饭 complete(主线 m4)；总用时 15/19 TEXT 链 → SUBMIT_ATTEMPT(success)；5 次尝试全部成对，answerList 含各自 placements',
           },
+          {
+            file: 'g4-page10-filter-fixture.json',
+            sha256_lf: sha256(filterText),
+            journey:
+              'Page10 车票筛选边界+完整旅程（HCI-CP-10）：空选 SUBMIT_ATTEMPT(blocked, missing_fields=[ticket_filter_selection]) 留痕不请求 → 点亮 D175/C751 → 取消 C751 → 再点亮 C751（CHECKBOX_TOGGLE×4 整组前后快照）→ SUBMIT_ATTEMPT(success)；answerList Q7=B. D175, C. C751（画面同源）',
+          },
+          {
+            file: 'g4-page11-pricing-fixture.json',
+            sha256_lf: sha256(pricingText),
+            journey:
+              'Page11 车票计价完整旅程（HCI-CP-10）：推荐车次单选 D175→替换 C751→重复点击保持（SELECT_ANSWER×3，value_before 链）+ 推荐理由 TEXT 链 + 键盘 148×2+56 回车另列 112÷2（calc 派生字段 TEXT 合并）+ 总价 352→353 修正 → SUBMIT_ATTEMPT(success)；answerList 四项旧形态（B. C751/理由/计算过程全文/353）',
+          },
         ],
         hash_definition:
           '真实组件旅程捕获（traceCaptureHarness 固定时钟/ID 工厂）；beginTime/endTime 为真实系统时钟无缝隙——比对经掩码（<MASKED_CLOCK>）；文件字节为 LF（再生成与比对均 LF 归一）；页 7 演示动画为真实时钟动画（事件时间走 harness 步进时钟）',
         regenerate_command:
           'HCI_UPDATE_FIXTURES=1 npx vitest run src/submodules/g4-experiment/__tests__/operationFixtures.test.tsx',
         scope_note:
-          '覆盖 g4 声明式骨架页 2-9 的代表性交互（地图/文本/blocked 边界/系统演示/双方案拖拽四结局）；页 10-12 保留 legacy 实现（HCI-CP-10 迁移范围），不在本 fixture 集内',
+          '覆盖 g4 声明式骨架页 2-12 的代表性交互（地图/文本/blocked 边界/系统演示/双方案拖拽四结局/车票筛选多选/计价单选+键盘）；页 1 注意事项为 legacy 页（不在本集）；十二页连续矩阵见 g4FrameIntegration',
       };
       writeFileSync(MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`, 'utf-8');
     }
@@ -430,22 +595,28 @@ describe('fixtures 锁定与 manifest', () => {
     expect(existsSync(BOUNDARY_FIXTURE)).toBe(true);
     expect(existsSync(DEMO_FIXTURE)).toBe(true);
     expect(existsSync(SOLUTIONS_FIXTURE)).toBe(true);
+    expect(existsSync(FILTER_FIXTURE)).toBe(true);
+    expect(existsSync(PRICING_FIXTURE)).toBe(true);
     expect(existsSync(MANIFEST_PATH)).toBe(true);
 
     const committedOperation = readFixtureText(OPERATION_FIXTURE);
     const committedBoundary = readFixtureText(BOUNDARY_FIXTURE);
     const committedDemo = readFixtureText(DEMO_FIXTURE);
     const committedSolutions = readFixtureText(SOLUTIONS_FIXTURE);
+    const committedFilter = readFixtureText(FILTER_FIXTURE);
+    const committedPricing = readFixtureText(PRICING_FIXTURE);
     const committedManifest = readFixtureText(MANIFEST_PATH);
 
     expect(maskClockFields(committedOperation)).toBe(maskClockFields(operationText));
     expect(maskClockFields(committedBoundary)).toBe(maskClockFields(boundaryText));
     expect(maskClockFields(committedDemo)).toBe(maskClockFields(demoText));
     expect(maskClockFields(committedSolutions)).toBe(maskClockFields(solutionsText));
+    expect(maskClockFields(committedFilter)).toBe(maskClockFields(filterText));
+    expect(maskClockFields(committedPricing)).toBe(maskClockFields(pricingText));
 
     const manifest = JSON.parse(committedManifest);
-    expect(manifest.declaration_version).toBe('1.1.0');
-    expect(manifest.fixtures).toHaveLength(4);
+    expect(manifest.declaration_version).toBe('1.2.0');
+    expect(manifest.fixtures).toHaveLength(6);
     manifest.fixtures.forEach((entry: { file: string; sha256_lf: string }) => {
       const text = readFixtureText(resolve(FIXTURES_DIR, entry.file));
       expect(sha256(text)).toBe(entry.sha256_lf);

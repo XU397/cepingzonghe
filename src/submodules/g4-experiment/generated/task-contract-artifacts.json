@@ -1,0 +1,93 @@
+{
+  "generatedBy": {
+    "repo": "cp",
+    "generator": "export-hci-contract-package",
+    "generatorVersion": "1.0.0",
+    "regeneratedByCommand": "npm run export:hci-contract-package"
+  },
+  "moduleId": "g4-experiment",
+  "declarationVersion": "1.2.0",
+  "schemaVersionLiteral": "hci-common-l2-contract-1.1.0",
+  "fieldRegistryVersion": "g4-experiment-field-registry-1.2.0",
+  "fieldRegistryHash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+  "contentRegistryVersion": "g4-experiment-content-registry-1.2.0",
+  "contentRegistryHash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+  "bundleHash": "3f6c2bbab80314420157cb3b321e2f6b7848f0b1532fcd1c5f6af8d96013323c",
+  "contractCopies": {
+    "hci_common_l2_contract.v1.1.0.json": "e70b13bb7bb49ca7ebba6ad537b141f76118eb2619c85a6b3aa7b78d15b5ff75"
+  },
+  "pageNumberBindings": [
+    {
+      "pageId": "notices",
+      "subPageNum": 1,
+      "stepIndex": 0,
+      "pageNumber": "1.01"
+    },
+    {
+      "pageId": "scenario-intro",
+      "subPageNum": 2,
+      "stepIndex": 1,
+      "pageNumber": "2.02"
+    },
+    {
+      "pageId": "problem-identification",
+      "subPageNum": 3,
+      "stepIndex": 2,
+      "pageNumber": "3.03"
+    },
+    {
+      "pageId": "factor-analysis",
+      "subPageNum": 4,
+      "stepIndex": 3,
+      "pageNumber": "4.04"
+    },
+    {
+      "pageId": "route-analysis",
+      "subPageNum": 5,
+      "stepIndex": 4,
+      "pageNumber": "5.05"
+    },
+    {
+      "pageId": "station-recommendation",
+      "subPageNum": 6,
+      "stepIndex": 5,
+      "pageNumber": "6.06"
+    },
+    {
+      "pageId": "timeline-planning-tutorial",
+      "subPageNum": 7,
+      "stepIndex": 6,
+      "pageNumber": "7.07"
+    },
+    {
+      "pageId": "user-solution-design",
+      "subPageNum": 8,
+      "stepIndex": 7,
+      "pageNumber": "8.08"
+    },
+    {
+      "pageId": "plan-optimization",
+      "subPageNum": 9,
+      "stepIndex": 8,
+      "pageNumber": "9.09"
+    },
+    {
+      "pageId": "ticket-filter",
+      "subPageNum": 10,
+      "stepIndex": 9,
+      "pageNumber": "10.10"
+    },
+    {
+      "pageId": "ticket-pricing",
+      "subPageNum": 11,
+      "stepIndex": 10,
+      "pageNumber": "11.11"
+    },
+    {
+      "pageId": "task-completion",
+      "subPageNum": 12,
+      "stepIndex": 11,
+      "pageNumber": "12.12"
+    }
+  ]
+}

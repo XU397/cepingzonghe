@@ -17,6 +17,8 @@ import { G4ExperimentComponent } from '../Component';
 import { G4Provider, useG4Context } from '../context/G4Context';
 import Page03_ProblemId from '../pages/Page03_ProblemId';
 import Page05_RouteAnalysis from '../pages/Page05_RouteAnalysis';
+import TicketFilterPage from '../pages/TicketFilterPage';
+import TicketPricingPage from '../pages/TicketPricingPage';
 import { createTaskTraceValidator } from '@shared/assembly/runtime/createTaskTraceValidator';
 import {
   g4FieldRegistry,
@@ -599,5 +601,404 @@ describe('恢复（G4Context state 持久下的页面重挂——生产回页不
     // 重挂前首会话收尾：blur 未发生在重挂前（change 后直接 remount），
     // TEXT 事件集里不应有 TEXT_BLUR（dispose 收尾在 flush 窗口外零事件）
     expect(textEvents.filter(op => op.eventType === 'TEXT_BLUR').length).toBe(0);
+  });
+});
+
+describe('页 10 车票筛选（HCI-CP-10 L2：条件筛选多选 + blocked + 答案旧形态）', () => {
+  it('空选 blocked：SUBMIT_ATTEMPT(blocked, missing_fields) 留痕不提交 + 旧文案提示', async () => {
+    const utils = renderModule('ticket-filter');
+    await waitFor(() =>
+      expect(utils.container.querySelector('[data-filter-table="inst_page10_filter"]')).toBeTruthy()
+    );
+    await clickFrameNext(utils);
+    expect(submitPageMarkData.mock.calls.length).toBe(0);
+    await waitFor(() => expect(utils.getByTestId('g4-l2-validation-error')).toBeTruthy());
+    expect(utils.getByTestId('g4-l2-validation-error').textContent).toBe(
+      '请至少选择一个符合条件的车次'
+    );
+    // 正文从声明同源渲染（标题/妈妈提醒/操作说明）
+    expect(utils.container.textContent).toContain('火车购票：车票选择');
+    expect(utils.container.textContent).toContain('此外，妈妈提醒小明买车票还要考虑：');
+    expect(utils.container.textContent).toContain('1、3张车票为同一车次；');
+    // 修复轮 F3：妈妈头像 alt/name 从声明渲染（回灌页面硬编码即红——
+    // alt 唯一源自 inst_page10_mom_avatar_alt；头像名 span 同源）
+    const momAvatarImage = utils.container.querySelector('img[src*="mamaT"]');
+    expect(momAvatarImage).toBeTruthy();
+    expect(momAvatarImage.alt).toBe('妈妈');
+    expect(momAvatarImage.closest('div')?.parentElement?.textContent).toContain('妈妈');
+    // 5 车次全表材料（余票 0 显示无）
+    expect(utils.container.textContent).toContain('60元 (无)');
+  });
+
+  it('点亮/取消/再点亮 CHECKBOX_TOGGLE 整组快照 + 提交：答案 Q7 旧形态（B. D175, C. C751）', async () => {
+    const utils = renderModule('ticket-filter');
+    await waitFor(() =>
+      expect(utils.container.querySelector('[data-filter-table="inst_page10_filter"]')).toBeTruthy()
+    );
+    await act(async () => {
+      fireEvent.click(utils.container.querySelector('[data-filter-item="D175"]'));
+    });
+    await act(async () => {
+      fireEvent.click(utils.container.querySelector('[data-filter-item="C751"]'));
+    });
+    // 取消路径（取消不解释为放弃，整组快照留痕）
+    await act(async () => {
+      fireEvent.click(utils.container.querySelector('[data-filter-item="C751"]'));
+    });
+    await act(async () => {
+      fireEvent.click(utils.container.querySelector('[data-filter-item="C751"]'));
+    });
+    await clickFrameNext(utils);
+    await waitFor(() => expect(submitPageMarkData.mock.calls.length).toBe(1));
+    const mark = lastMark();
+    expect(mark.pageNumber).toBe('1.10');
+    expect(() => g4TaskTraceValidator(mark)).not.toThrow();
+    const toggles = mark.operationList.filter(op => op.eventType === 'CHECKBOX_TOGGLE');
+    expect(toggles.map(op => [op.value.value_before, op.value.value_after])).toEqual([
+      [[], ['D175']],
+      [['D175'], ['D175', 'C751']],
+      [['D175', 'C751'], ['D175']],
+      [['D175'], ['D175', 'C751']],
+    ]);
+    expect(toggles[0].value.question_id).toBe('ticket_filter_selection');
+    // 答案=画面同源（Q7 映射题干 + 旧格式化形态 'B. D175, C. C751'）
+    const answerMap = Object.fromEntries(mark.answerList.map(a => [a.targetElement, a.value]));
+    expect(answerMap['P1.10_问题7：请筛选并填写符合妈妈要求的车次。']).toBe('B. D175, C. C751');
+  });
+});
+
+describe('页 11 车票计价（HCI-CP-10 L2：单选替换/重复保持 + 键盘计价 + 四分支 blocked）', () => {
+  const fillReason = async (utils, text) => {
+    const reason = utils.container.querySelector('#inst_page11_recommend_reason');
+    await act(async () => {
+      fireEvent.focus(reason);
+      fireEvent.change(reason, { target: { value: text } });
+      fireEvent.blur(reason);
+    });
+  };
+  const pressKeys = async (utils, keys) => {
+    for (const key of keys) {
+      const btn = utils.container.querySelector(`[data-pricing-key="${key}"]`);
+      expect(btn, `pricing key ${key}`).toBeTruthy();
+      await act(async () => {
+        fireEvent.click(btn);
+      });
+    }
+  };
+  const setTotal = async (utils, text) => {
+    const total = utils.container.querySelector('[data-total-price-input="inst_page11_pricing"]');
+    await act(async () => {
+      fireEvent.focus(total);
+      fireEvent.change(total, { target: { value: text } });
+      fireEvent.blur(total);
+    });
+  };
+
+  it('四分支 blocked 按优先级（旧文案逐字）+ missing_fields L2 fieldId 映射', async () => {
+    const utils = renderModule('ticket-pricing');
+    await waitFor(() =>
+      expect(utils.container.querySelector('[data-filter-table="inst_page11_filter"]')).toBeTruthy()
+    );
+    // 1) 无推荐车次
+    await clickFrameNext(utils);
+    expect(submitPageMarkData.mock.calls.length).toBe(0);
+    await waitFor(() =>
+      expect(utils.getByTestId('g4-l2-validation-error').textContent).toBe('请选择推荐的车次')
+    );
+    // 2) 有车次无理由
+    await act(async () => {
+      fireEvent.click(utils.container.querySelector('[data-filter-item="D175"]'));
+    });
+    await clickFrameNext(utils);
+    await waitFor(() =>
+      expect(utils.getByTestId('g4-l2-validation-error').textContent).toBe('请填写推荐理由')
+    );
+    // 3) 无计算过程
+    await fillReason(utils, '到达时间最早且余票充足');
+    await clickFrameNext(utils);
+    await waitFor(() =>
+      expect(utils.getByTestId('g4-l2-validation-error').textContent).toBe('请输入计算过程')
+    );
+    // 4) 无效总价（'0' 非正整数）
+    await pressKeys(utils, ['1', '4', '8']);
+    await setTotal(utils, '0');
+    await clickFrameNext(utils);
+    await waitFor(() =>
+      expect(utils.getByTestId('g4-l2-validation-error').textContent).toBe(
+        '请输入有效的总票价（正整数）'
+      )
+    );
+    expect(submitPageMarkData.mock.calls.length).toBe(0);
+  });
+
+  it('推荐车次单选替换/重复点击保持（SELECT_ANSWER）+ 键盘换行 + 总价修正 → 提交答案四项旧形态', async () => {
+    const utils = renderModule('ticket-pricing');
+    await waitFor(() =>
+      expect(utils.container.querySelector('[data-filter-table="inst_page11_filter"]')).toBeTruthy()
+    );
+    // 单选：选 D175 → 改选 C751（替换）→ 重复点击 C751（保持）
+    await act(async () => {
+      fireEvent.click(utils.container.querySelector('[data-filter-item="D175"]'));
+    });
+    await act(async () => {
+      fireEvent.click(utils.container.querySelector('[data-filter-item="C751"]'));
+    });
+    await act(async () => {
+      fireEvent.click(utils.container.querySelector('[data-filter-item="C751"]'));
+    });
+    await fillReason(utils, 'C751 到达时间在 18 时 30 分前且学生票充足');
+    // 键盘：148×2+56 回车另列 112÷2（修正路径=另起一行）；总价 352→353 修正
+    await pressKeys(utils, ['1', '4', '8', '×', '2', '+', '5', '6', '↵', '1', '1', '2', '÷', '2']);
+    await setTotal(utils, '352');
+    await setTotal(utils, '353');
+    await clickFrameNext(utils);
+    await waitFor(() => expect(submitPageMarkData.mock.calls.length).toBe(1));
+    const mark = lastMark();
+    expect(mark.pageNumber).toBe('1.11');
+    expect(() => g4TaskTraceValidator(mark)).not.toThrow();
+    // 单选链：替换（value_before=D175）+ 重复点击保持（before=after）
+    const selects = mark.operationList.filter(op => op.eventType === 'SELECT_ANSWER');
+    expect(selects.map(op => [op.value.value_before, op.value.value_after])).toEqual([
+      [null, 'D175'],
+      ['D175', 'C751'],
+      ['C751', 'C751'],
+    ]);
+    expect(selects[0].value.question_id).toBe('recommended_train_selection');
+    // 键盘 TEXT 链（派生字段）+ 回车换行并入文本；最终 TEXT_BLUR 全文收尾
+    const calcEvents = mark.operationList.filter(
+      op => op.value?.field_id === 'ticket_pricing__calc_process'
+    );
+    expect(calcEvents.length).toBeGreaterThan(0);
+    const calcBlur = calcEvents.filter(op => op.eventType === 'TEXT_BLUR').pop();
+    expect(calcBlur.value.value_after).toBe('148×2+56\n112÷2');
+    const totalEvents = mark.operationList.filter(
+      op => op.value?.field_id === 'ticket_pricing__total_price'
+    );
+    expect(totalEvents.length).toBeGreaterThan(0);
+    // 答案四项旧形态（Q8a 字母前缀 / Q8b 理由 / Q8c 计算过程全文 / Q8d 总价）
+    const answerMap = Object.fromEntries(mark.answerList.map(a => [a.targetElement, a.value]));
+    expect(answerMap['P1.11_问题8a：请推荐一个最合适的车次。']).toBe('B. C751');
+    expect(answerMap['P1.11_问题8b：请说明你推荐该车次的理由。']).toBe(
+      'C751 到达时间在 18 时 30 分前且学生票充足'
+    );
+    expect(answerMap['P1.11_问题8c：请填写三人总票价的计算过程。']).toBe('148×2+56\n112÷2');
+    expect(answerMap['P1.11_问题8d：请填写三人总票价（单位：元）。']).toBe('353');
+  });
+});
+
+describe('页 10/11 呈现文案声明消费（修复轮 F2：标签/单位/aria 显式入声明，不再隐式消费共享默认）', () => {
+  it('页 10：星标/列头 aria 来自声明值（点亮前后双态）', async () => {
+    const utils = renderModule('ticket-filter');
+    await waitFor(() =>
+      expect(utils.container.querySelector('[data-filter-table="inst_page10_filter"]')).toBeTruthy()
+    );
+    // 星标列头 aria（声明 selectionColumnAriaLabel='选择'）
+    expect(
+      utils.container.querySelector('[data-filter-table="inst_page10_filter"] th[aria-label="选择"]')
+    ).toBeTruthy();
+    // 未点亮：选择条目模板（声明 selectAriaLabel）
+    const star = utils.container.querySelector('[data-filter-item="D175"]');
+    expect(star.getAttribute('aria-label')).toBe('选择条目 D175');
+    await act(async () => {
+      fireEvent.click(star);
+    });
+    // 点亮后：取消选择条目模板（声明 unselectAriaLabel）
+    expect(star.getAttribute('aria-label')).toBe('取消选择条目 D175');
+  });
+
+  it('页 11：单选星标 aria 保持声明点亮模板；计价总价标签/单位/按键 aria/占位来自声明值', async () => {
+    const utils = renderModule('ticket-pricing');
+    await waitFor(() =>
+      expect(utils.container.querySelector('[data-pricing-keyboard="inst_page11_pricing"]')).toBeTruthy()
+    );
+    // 单选星标：点亮与重复点击均保持点亮模板（无取消路径）
+    const star = utils.container.querySelector('[data-filter-item="D175"]');
+    expect(star.getAttribute('aria-label')).toBe('选择条目 D175');
+    await act(async () => {
+      fireEvent.click(star);
+    });
+    expect(star.getAttribute('aria-label')).toBe('选择条目 D175');
+    expect(
+      utils.container.querySelector('[data-filter-table="inst_page11_filter"] th[aria-label="选择"]')
+    ).toBeTruthy();
+
+    // 计价键盘：总价标签+单位（声明 totalLabel/unitLabel）渲染于 label 与输入 aria
+    const totalInput = utils.container.querySelector(
+      '[data-total-price-input="inst_page11_pricing"]'
+    );
+    expect(totalInput.getAttribute('aria-label')).toBe('总票价（元）');
+    expect(utils.container.textContent).toContain('总票价（元）');
+    // 按键 aria（声明 keyAriaLabel='按键 {key}'）
+    expect(
+      utils.container.querySelector('[data-pricing-key="1"]').getAttribute('aria-label')
+    ).toBe('按键 1');
+    expect(
+      utils.container.querySelector('[data-pricing-key="↵"]').getAttribute('aria-label')
+    ).toBe('按键 ↵');
+    // 计算过程空态占位（声明 calcPlaceholder）
+    expect(utils.container.querySelector('[data-calc-display="inst_page11_pricing"]').textContent)
+      .toBe('请在此处输入你的回答。');
+  });
+});
+
+describe('页 12 完成页（HCI-CP-10 L2：正文声明同源 + 无作答出口）', () => {
+  it('完成页正文从声明渲染（标题/致谢语/图片 aria）；无必答直通', async () => {
+    const onComplete = vi.fn();
+    const utils = renderModule('task-completion', {
+      flowContext: {
+        flowId: 'flow-1',
+        submoduleId: 'g4-experiment',
+        stepIndex: 0,
+        updateModuleProgress: vi.fn(),
+        onComplete,
+      },
+    });
+    await waitFor(() => expect(utils.container.textContent).toContain('任务完成！'));
+    expect(utils.container.textContent).toContain(
+      '感谢你帮助小明完成了火车票购买，预祝小明一家在成都度过一个美好假期！'
+    );
+    expect(utils.container.querySelector('img[alt="小明一家在成都旅游"]')).toBeTruthy();
+    await clickFrameNext(utils);
+    await waitFor(() => expect(submitPageMarkData.mock.calls.length).toBe(1));
+    const mark = lastMark();
+    expect(mark.pageNumber).toBe('1.12');
+    expect(mark.answerList).toEqual([]);
+    expect(() => g4TaskTraceValidator(mark)).not.toThrow();
+    await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
+  });
+});
+
+describe('恢复（HCI-CP-10：页 10/11 页面重挂三一致）', () => {
+  const { useState } = React;
+  function OperationsProbe() {
+    const { state } = useG4Context();
+    return <span data-testid="operations-probe">{JSON.stringify(state.operations)}</span>;
+  }
+  function PageRemountHarness({ initialPageId, renderPage }) {
+    const [remountKey, setRemountKey] = useState(0);
+    return (
+      <G4Provider initialPageId={initialPageId}>
+        {renderPage(remountKey)}
+        <OperationsProbe />
+        <button type="button" data-testid="remount-page" onClick={() => setRemountKey(k => k + 1)}>
+          remount
+        </button>
+      </G4Provider>
+    );
+  }
+
+  it('页 10 已选车次页面重挂：显示=答案=快照（initialSelectedItemIds 路径，恢复零事件）', async () => {
+    let harnessUtils;
+    await act(async () => {
+      harnessUtils = render(
+        <PageRemountHarness
+          initialPageId="ticket-filter"
+          renderPage={key => <TicketFilterPage key={key} />}
+        />
+      );
+    });
+    await waitFor(() =>
+      expect(
+        harnessUtils.container.querySelector('[data-filter-table="inst_page10_filter"]')
+      ).toBeTruthy()
+    );
+    await act(async () => {
+      fireEvent.click(harnessUtils.container.querySelector('[data-filter-item="D175"]'));
+      fireEvent.click(harnessUtils.container.querySelector('[data-filter-item="C751"]'));
+    });
+    const opsBefore = JSON.parse(harnessUtils.getByTestId('operations-probe').textContent).filter(
+      op => op.eventType === 'CHECKBOX_TOGGLE'
+    ).length;
+    await act(async () => {
+      fireEvent.click(harnessUtils.getByTestId('remount-page'));
+    });
+    // 重挂后星标保持点亮（initialSelectedItemIds 首渲染种子化）
+    await waitFor(() => {
+      expect(
+        harnessUtils.container.querySelector('[data-filter-item="D175"]')
+      ).toBeTruthy();
+    });
+    expect(
+      harnessUtils.container.querySelector('[data-filter-item="D175"]').getAttribute('aria-pressed')
+    ).toBe('true');
+    expect(
+      harnessUtils.container.querySelector('[data-filter-item="C751"]').getAttribute('aria-pressed')
+    ).toBe('true');
+    // 恢复不是学生操作：零新增事件
+    const opsAfter = JSON.parse(harnessUtils.getByTestId('operations-probe').textContent).filter(
+      op => op.eventType === 'CHECKBOX_TOGGLE'
+    ).length;
+    expect(opsAfter).toBe(opsBefore);
+    // 恢复后取消路径仍可用（重入非只读）
+    await act(async () => {
+      fireEvent.click(harnessUtils.container.querySelector('[data-filter-item="C751"]'));
+    });
+    expect(
+      harnessUtils.container.querySelector('[data-filter-item="C751"]').getAttribute('aria-pressed')
+    ).toBe('false');
+  });
+
+  it('页 11 已填推荐/理由/计算/总价页面重挂：四输入显示恢复（initialCalculation/initialTotal 路径）', async () => {
+    let harnessUtils;
+    await act(async () => {
+      harnessUtils = render(
+        <PageRemountHarness
+          initialPageId="ticket-pricing"
+          renderPage={key => <TicketPricingPage key={key} />}
+        />
+      );
+    });
+    await waitFor(() =>
+      expect(
+        harnessUtils.container.querySelector('[data-filter-table="inst_page11_filter"]')
+      ).toBeTruthy()
+    );
+    await act(async () => {
+      fireEvent.click(harnessUtils.container.querySelector('[data-filter-item="D175"]'));
+    });
+    const reason = harnessUtils.container.querySelector('#inst_page11_recommend_reason');
+    await act(async () => {
+      fireEvent.focus(reason);
+      fireEvent.change(reason, { target: { value: '时间合适' } });
+      fireEvent.blur(reason);
+    });
+    await act(async () => {
+      fireEvent.click(harnessUtils.container.querySelector('[data-pricing-key="1"]'));
+      fireEvent.click(harnessUtils.container.querySelector('[data-pricing-key="4"]'));
+      fireEvent.click(harnessUtils.container.querySelector('[data-pricing-key="8"]'));
+    });
+    const total = harnessUtils.container.querySelector(
+      '[data-total-price-input="inst_page11_pricing"]'
+    );
+    await act(async () => {
+      fireEvent.focus(total);
+      fireEvent.change(total, { target: { value: '352' } });
+      fireEvent.blur(total);
+    });
+    await act(async () => {
+      fireEvent.click(harnessUtils.getByTestId('remount-page'));
+    });
+    // 重挂后四输入恢复（车次星标/理由文本/计算过程行/总价）
+    await waitFor(() =>
+      expect(
+        harnessUtils.container
+          .querySelector('[data-filter-item="D175"]')
+          .getAttribute('aria-pressed')
+      ).toBe('true')
+    );
+    await waitFor(() =>
+      expect(harnessUtils.container.querySelector('#inst_page11_recommend_reason').value).toBe(
+        '时间合适'
+      )
+    );
+    expect(harnessUtils.container.textContent).toContain('148');
+    expect(
+      harnessUtils.container.querySelector('[data-total-price-input="inst_page11_pricing"]').value
+    ).toBe('352');
+    // 恢复后继续按键：以恢复文本为基线续写（重入非只读）
+    await act(async () => {
+      fireEvent.click(harnessUtils.container.querySelector('[data-pricing-key="+"]'));
+    });
+    expect(harnessUtils.container.textContent).toContain('148+');
   });
 });

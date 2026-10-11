@@ -1,17 +1,17 @@
 /**
  * 4年级火车购票实验子模块主组件
  *
- * HCI-CP-08 部分迁移形态（CP-09 扩展至逻辑页 1-9）：逻辑页 1-9 接入
- * 声明式骨架（页 1 注意事项 legacy 提交、正文声明同源；页 2-9 声明式
- * 骨架 + L2 trace 提交——CP-09 补页 7 拖拽演示/页 8 双方案设计/页 9
- * 条件改进），页 10-12 保留旧 PageRouter 实现与 legacy 提交。
+ * HCI-CP-08 建骨架、CP-09 补页 7-9，HCI-CP-10 补页 10-12 形成完整
+ * 十二页：逻辑页 2-12 声明式骨架 + L2 trace 提交（页 10 车票筛选/
+ * 页 11 车票计价/页 12 完成页——本票迁移），页 1 注意事项保持 legacy
+ * 提交（40s 倒计时 + 勾选 + legacy 事件链，正文声明同源）。
  *
  * 提交管线按页分流（蜂蜜 Component 先例）：
- * - L2 页（2-9）：lifecycleMode='l2-trace' + 任务级校验器
+ * - L2 页（2-12）：lifecycleMode='l2-trace' + 任务级校验器
  *   （createTaskTraceValidator，registry 从 declaration 同源构建）；
  *   onNext 走 START_PAGE/SUBMIT_ATTEMPT(emit:false) 合并 → markOverride；
- * - legacy 页（1、10-12）：usePageSubmission legacy 模式原样（生命周期
- *   补齐/flow_context/validateMarkObject）。
+ * - legacy 页（仅页 1 注意事项）：usePageSubmission legacy 模式原样
+ *   （生命周期补齐/flow_context/validateMarkObject）。
  */
 
 import { useCallback, useEffect, useMemo } from 'react';
@@ -41,14 +41,15 @@ import {
   getSubPageNumByPageId,
   getTotalSteps,
   getTracePageConfigByLegacyPageId,
+  mapMissingFieldsToL2FieldIds,
 } from './mapping';
 
 const DISPLAY_NAME = '4年级火车购票-交互';
 
 /**
  * 任务级 L2 校验器（registry 从 g4 任务声明同源构建——与 banana/honey/
- * 蒸馒头各自的 registry 互不混用；页 10-12 迁移后由 CP-10 在同一
- * 声明上补实例，registry 随之扩展并升版）。
+ * 蒸馒头各自的 registry 互不混用；HCI-CP-10 补页 10-12 后全 12 页实例
+ * 进入 registry，随声明升版 1.2.0）。
  */
 const g4TaskTraceValidator = createTaskTraceValidator({
   fieldRegistry: g4FieldRegistry,
@@ -62,22 +63,19 @@ const createSubmitAttemptId = () =>
 const isRecordValue = value =>
   Boolean(value && typeof value === 'object' && !Array.isArray(value));
 
-/** blocked missing 键（G4Context getCurrentMissingFields）→ L2 fieldId */
-const L2_MISSING_FIELD_BY_KEY = {
-  问题输入框: 'input_question_1',
-  选中因素: 'factor_selection',
-  路线1路程: 'route_map_analysis__mileage_route_1',
-  路线5路程: 'route_map_analysis__mileage_route_5',
-  推荐出发站: 'station_selection',
-  推荐理由: 'station_reason',
-};
+/**
+ * blocked missing 键（G4Context getCurrentMissingFields）→ L2 fieldId。
+ * 页感知映射（HCI-CP-10）实现在 mapping.mapMissingFieldsToL2FieldIds
+ * （单一映射源）：页 6 与页 11 的 missing 键「推荐理由」同名但 fieldId
+ * 不同（station_reason / recommend_reason），按页解析不再串页。
+ */
+const mapMissingFieldsForL2 = (pageId, missing) =>
+  mapMissingFieldsToL2FieldIds(pageId, missing);
 
-const mapMissingFieldsForL2 = missing =>
-  (missing || [])
-    .map(key => L2_MISSING_FIELD_BY_KEY[key])
-    .filter(Boolean);
-
-/** L2 页 blocked 提示文案（页 5/6 保留旧文案分支；页 3/4 为缺陷修复配套新增提示） */
+/**
+ * L2 页 blocked 提示文案（页 5/6 保留旧文案分支；页 3/4 为缺陷修复配套
+ * 新增提示；页 10/11 为 HCI-CP-10 迁移页——旧页面 blocked 文案逐字）。
+ */
 const buildL2BlockedMessage = (pageId, state) => {
   if (pageId === 'route-analysis') {
     const route1Empty = String(state.routeInputs?.route1 ?? '').trim().length === 0;
@@ -98,6 +96,17 @@ const buildL2BlockedMessage = (pageId, state) => {
   }
   if (pageId === 'factor-analysis') {
     return '请至少选择一个购票需要考虑的因素';
+  }
+  // 页 10（旧 Page10 handleSubmit 文案逐字）
+  if (pageId === 'ticket-filter') {
+    return '请至少选择一个符合条件的车次';
+  }
+  // 页 11（旧 Page11 handleSubmit 四分支按优先级逐字）
+  if (pageId === 'ticket-pricing') {
+    if (!state.recommendedTrain) return '请选择推荐的车次';
+    if (String(state.recommendReason || '').trim().length === 0) return '请填写推荐理由';
+    if (String(state.calculationProcess || '').trim().length === 0) return '请输入计算过程';
+    return '请输入有效的总票价（正整数）';
   }
   return '请完成当前页面必填项';
 };
@@ -424,7 +433,7 @@ function G4ExperimentFrame({ userContext, flowContext, traceCaptureHarness }) {
   const handleFrameNext = useCallback(
     async ({ defaultSubmit, submit }) => {
       if (isL2TracePage && tracePageConfig && frameTraceLogger) {
-        // L2 页（逻辑页 2-6）：Frame 层统一校验/提交（蜂蜜先例管线）
+        // L2 页（逻辑页 2-12）：Frame 层统一校验/提交（蜂蜜先例管线）
         flushTraceCollectors();
 
         if (!canProceed) {
@@ -432,7 +441,7 @@ function G4ExperimentFrame({ userContext, flowContext, traceCaptureHarness }) {
           setValidationError(buildL2BlockedMessage(currentPageId, state));
           frameTraceLogger.submitAttempt({
             validationStatus: 'blocked',
-            missingFields: mapMissingFieldsForL2(missing),
+            missingFields: mapMissingFieldsForL2(currentPageId, missing),
             targetId: 'next_button',
             submitTrigger: 'next_button',
             // 合同 actor_convention：用户发起的提交尝试 actor=student
@@ -504,7 +513,7 @@ function G4ExperimentFrame({ userContext, flowContext, traceCaptureHarness }) {
         return true;
       }
 
-      // legacy 页（注意事项 + 页 10-12）：原管线
+      // legacy 页（仅注意事项）：原管线
       if (!canProceed) {
         const pageNextButton = document.querySelector('[data-testid="next-button"]');
         if (pageNextButton) {

@@ -192,6 +192,7 @@ describe('real export command path (F1/R3-1)', () => {
           'src/submodules/g8-banana-browning-experiment',
           'src/submodules/g7-honey-viscosity-experiment',
           'src/submodules/g7-experiment',
+          'src/submodules/g4-experiment',
         ],
         { cwd: REPO_ROOT }
       );
@@ -233,6 +234,9 @@ describe('real export command path (F1/R3-1)', () => {
         'src/submodules/g7-experiment/generated/task-contract-artifacts.json',
         'src/submodules/g7-experiment/generated/field-registry.json',
         'src/submodules/g7-experiment/generated/content-registry.json',
+        'src/submodules/g4-experiment/generated/task-contract-artifacts.json',
+        'src/submodules/g4-experiment/generated/field-registry.json',
+        'src/submodules/g4-experiment/generated/content-registry.json',
       ].map(rel => path.join(tmp, rel));
       const runtimeOriginals = new Map(
         runtimeFiles.map(filePath => [filePath, readFileSync(filePath, 'utf8')])
@@ -248,6 +252,7 @@ describe('real export command path (F1/R3-1)', () => {
         'g8-banana-browning-experiment',
         'g7-honey-viscosity-experiment',
         'g7-experiment',
+        'g4-experiment',
       ]) {
         const distDir = path.join(tmp, 'dist/hci-contract-package', moduleId);
         await mkdir(distDir, { recursive: true });

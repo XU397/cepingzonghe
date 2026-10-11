@@ -1,8 +1,9 @@
 /**
- * g4 声明式骨架适配层值转换（HCI-CP-08；HCI-CP-09 扩展时间线方案实例）。
+ * g4 声明式骨架适配层值转换（HCI-CP-08；HCI-CP-09 扩展时间线方案实例；
+ * HCI-CP-10 扩展车票筛选/计价实例）。
  *
- * 共享组件值（optionId/optionId[]/string/地图快照/时间线方案快照）↔
- * G4Context 既有 state 字段（旧答案键形态）双向转换：
+ * 共享组件值（optionId/optionId[]/string/地图快照/时间线方案快照/筛选
+ * 快照/计价快照）↔ G4Context 既有 state 字段（旧答案键形态）双向转换：
  * - 回写方向（onValueChange）：共享值 → 旧 state 字段——Component 的
  *   answerList（derivedAnswerSource）与 validateCurrentPage 管线零改动，
  *   answerList 输出与迁移前语义一致；
@@ -13,6 +14,10 @@
  * {placements, relationships} 经本层写入 state.solutions/improvedSolution
  * （tasks=placements）——方案答案自此与画面同源；是否最优单选经声明
  * 选项序派生 boolean。
+ *
+ * HCI-CP-10：车票筛选条目 itemId=车次号（与旧 state.selectedTrains/
+ * recommendedTrain 答案值同源，无转换层）；计价键盘快照
+ * {calculationProcess, totalPrice} 整组回写既有 state 字段。
  *
  * C8R2（延续）：选项业务值（factor id/站名）与 optionId 的映射从任务
  * 声明同源派生（调用时读取，不维护第二份字面副本）——声明选项标签
@@ -25,10 +30,32 @@ interface TimelinePlanSnapshotLike {
   relationships?: Array<Record<string, unknown>>;
 }
 
+interface ConditionFilterSnapshotLike {
+  selectedItemIds?: unknown[];
+}
+
+interface PricingKeyboardSnapshotLike {
+  calculationProcess?: unknown;
+  totalPrice?: unknown;
+}
+
 const asPlanSnapshot = (value: unknown): TimelinePlanSnapshotLike | null =>
   value && typeof value === 'object' && !Array.isArray(value)
     ? (value as TimelinePlanSnapshotLike)
     : null;
+
+const asFilterSnapshot = (value: unknown): ConditionFilterSnapshotLike | null =>
+  value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as ConditionFilterSnapshotLike)
+    : null;
+
+const asPricingSnapshot = (value: unknown): PricingKeyboardSnapshotLike | null =>
+  value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as PricingKeyboardSnapshotLike)
+    : null;
+
+const asStringList = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
 
 const instanceOptionsOf = (pageId: string, instanceId: string) =>
   getDeclarationPage(pageId)?.instances.find(
@@ -193,6 +220,40 @@ export function deriveStatePatchFromInstanceValue(
       const derived = deriveOptimalMaps().booleanByOption[value];
       return { isOptimal: typeof derived === 'boolean' ? derived : null };
     }
+    // HCI-CP-10：页 10 车票筛选多选——selectedItemIds（车次号数组）→
+    // state.selectedTrains（旧答案值形态同源，无转换）
+    case 'inst_page10_filter': {
+      const snapshot = asFilterSnapshot(value);
+      if (!snapshot) {
+        return null;
+      }
+      return { selectedTrains: asStringList(snapshot.selectedItemIds) };
+    }
+    // 页 11 推荐车次单选——数组至多一项，空数组=未选择
+    case 'inst_page11_filter': {
+      const snapshot = asFilterSnapshot(value);
+      if (!snapshot) {
+        return null;
+      }
+      const selected = asStringList(snapshot.selectedItemIds);
+      return { recommendedTrain: selected.length > 0 ? selected[0] : null };
+    }
+    case 'inst_page11_recommend_reason':
+      return { recommendReason: typeof value === 'string' ? value : '' };
+    // 页 11 计价键盘快照——计算过程与总票价整组回写既有 state 字段
+    case 'inst_page11_pricing': {
+      const snapshot = asPricingSnapshot(value);
+      if (!snapshot) {
+        return null;
+      }
+      return {
+        pricingSnapshot: {
+          calculationProcess:
+            typeof snapshot.calculationProcess === 'string' ? snapshot.calculationProcess : '',
+          totalPrice: typeof snapshot.totalPrice === 'string' ? snapshot.totalPrice : '',
+        },
+      };
+    }
     default:
       return null;
   }
@@ -293,6 +354,30 @@ export function restoreInstanceValueFromState(
       const isOptimal = state.isOptimal;
       if (typeof isOptimal !== 'boolean') return undefined;
       return deriveOptimalMaps().optionByBoolean[String(isOptimal)];
+    }
+    // HCI-CP-10：页 10/11 车票筛选与页 11 计价恢复（重挂三一致路径）
+    case 'inst_page10_filter': {
+      const trains = state.selectedTrains;
+      const selected = Array.isArray(trains) ? asStringList(trains) : [];
+      return selected.length > 0 ? { selectedItemIds: [...selected] } : undefined;
+    }
+    case 'inst_page11_filter': {
+      const recommended = state.recommendedTrain;
+      return typeof recommended === 'string' && recommended
+        ? { selectedItemIds: [recommended] }
+        : undefined;
+    }
+    case 'inst_page11_recommend_reason': {
+      const text = String(state.recommendReason ?? '');
+      return text.length > 0 ? text : undefined;
+    }
+    case 'inst_page11_pricing': {
+      const calculationProcess = String(state.calculationProcess ?? '');
+      const totalPrice = String(state.totalPrice ?? '');
+      if (calculationProcess.length === 0 && totalPrice.length === 0) {
+        return undefined;
+      }
+      return { calculationProcess, totalPrice };
     }
     default:
       return undefined;

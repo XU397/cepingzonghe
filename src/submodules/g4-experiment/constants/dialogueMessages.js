@@ -1,12 +1,11 @@
-import { UncleAvatar, MingAvatar, MomAvatar, DadAvatar } from '../components/DialoguePlayer/DialogueAvatars';
-
-export const ROLE_CONFIG = {
-  uncle: { name: '舅舅', align: 'left', bubbleColor: 'var(--g4-bubble-blue)', avatar: UncleAvatar },
-  mom: { name: '妈妈', align: 'left', bubbleColor: 'var(--g4-bubble-blue)', avatar: MomAvatar },
-  dad: { name: '爸爸', align: 'left', bubbleColor: 'var(--g4-bubble-blue)', avatar: DadAvatar },
-  ming: { name: '小明', align: 'right', bubbleColor: 'var(--g4-bubble-orange)', avatar: MingAvatar },
-};
-
+/**
+ * 对话消息数据（纯数据模块——HCI-CP-10 数据纯化）。
+ *
+ * 本文件被声明（declaration.ts）经 Node 22 type-stripping 导出链消费：
+ * 对话文本与头像呈现（角色头像 JSX 组件、气泡配色）已分离至呈现层
+ * （components/DialoguePlayer/roleConfig.js）——数据文件不再引入任何
+ * 组件，保证导出链可加载（运行时行为零变化，纯导入适配）。
+ */
 export const DIALOGUE_MESSAGES = [
   { role: 'uncle', text: '@小明 你什么时候放暑假呀?' },
   { role: 'ming', text: '舅舅,我7月8号放暑假!' },

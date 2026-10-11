@@ -13,9 +13,12 @@ import Page06_StationRec from './pages/Page06_StationRec';
 import TimelineTutorialPage from './pages/TimelineTutorialPage';
 import SolutionDesignPage from './pages/SolutionDesignPage';
 import PlanOptimizePage from './pages/PlanOptimizePage';
-import Page10_TicketFilter from './pages/Page10_TicketFilter';
-import Page11_TicketPricing from './pages/Page11_TicketPricing';
-import Page12_Completion from './pages/Page12_Completion';
+// HCI-CP-10：页 10-12 切换声明式骨架（旧 Page10/11/12 文件退役为不可达
+// legacy 存档——生产路由零引用，文件保留；g4LegacyTimelineRisk 红线模块
+// 只读 import 旧页 8/9，退役协调归主控/CP-11）
+import TicketFilterPage from './pages/TicketFilterPage';
+import TicketPricingPage from './pages/TicketPricingPage';
+import TaskCompletionPage from './pages/TaskCompletionPage';
 import styles from './PageRouter.module.css';
 
 const PAGE_COMPONENTS = {
@@ -28,9 +31,9 @@ const PAGE_COMPONENTS = {
   'timeline-planning-tutorial': TimelineTutorialPage,
   'user-solution-design': SolutionDesignPage,
   'plan-optimization': PlanOptimizePage,
-  'ticket-filter': Page10_TicketFilter,
-  'ticket-pricing': Page11_TicketPricing,
-  'task-completion': Page12_Completion,
+  'ticket-filter': TicketFilterPage,
+  'ticket-pricing': TicketPricingPage,
+  'task-completion': TaskCompletionPage,
 };
 
 export function PageRouter() {
@@ -39,7 +42,7 @@ export function PageRouter() {
   const { handleNextPage, lastError } = useG4Navigation();
   const Component = PAGE_COMPONENTS[currentPageId];
   // HCI-CP-08：L2 页超时经 Frame 超时通道（submitOnTimeout），legacy 页
-  // 保持 useG4Navigation 的页面级提交
+  // （仅注意事项）保持 useG4Navigation 的页面级提交
   const { submitOnTimeout } = usePageSubmissionContext();
 
   // 接入超时处理（FR-073）

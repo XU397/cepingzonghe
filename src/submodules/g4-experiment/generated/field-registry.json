@@ -1,0 +1,744 @@
+{
+  "registry_type": "field_registry",
+  "registry_version": "g4-experiment-field-registry-1.2.0",
+  "task_family": "train_ticket_purchase_12page",
+  "module_id": "g4-experiment",
+  "declaration_version": "1.2.0",
+  "source": {
+    "repo": "cp",
+    "path": "src/submodules/g4-experiment/declaration.ts"
+  },
+  "pages": {
+    "notices": {
+      "page_index": 1,
+      "page_type": "G4_NOTICE",
+      "title": "注意事项",
+      "required_fields": [],
+      "fields": {
+        "notice_item_1": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_notice_item_1",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "notice_item_2": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_notice_item_2",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "notice_item_3": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_notice_item_3",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "notice_item_4": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_notice_item_4",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "notice_item_5": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_notice_item_5",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "notice_checkbox": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_notice_checkbox",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        }
+      }
+    },
+    "scenario-intro": {
+      "page_index": 2,
+      "page_type": "G4_SCENARIO",
+      "title": "情景介绍",
+      "required_fields": [],
+      "fields": {
+        "scenario_content": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_scenario_content",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        }
+      }
+    },
+    "problem-identification": {
+      "page_index": 3,
+      "page_type": "G4_PROBLEM_ID",
+      "title": "问题识别",
+      "required_fields": [
+        "input_question_1"
+      ],
+      "fields": {
+        "dialogue_msg_03_01": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_dialogue_msg_1",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "dialogue_msg_03_02": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_dialogue_msg_2",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "dialogue_msg_03_03": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_dialogue_msg_3",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "dialogue_msg_03_04": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_dialogue_msg_4",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "dialogue_msg_03_05": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_dialogue_msg_5",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "dialogue_msg_03_06": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_dialogue_msg_6",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "dialogue_msg_03_07": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_dialogue_msg_7",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "dialogue_msg_03_08": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_dialogue_msg_8",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "dialogue_msg_03_09": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_dialogue_msg_9",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "input_question_1": {
+          "field_role": "text_input",
+          "required": true,
+          "instance_id": "inst_input_question_1",
+          "component_id": "hci.text.input",
+          "component_version": "1.0.0",
+          "question_text": "根据左侧对话，请写出接下来小明要探究的科学问题？"
+        }
+      }
+    },
+    "factor-analysis": {
+      "page_index": 4,
+      "page_type": "G4_FACTOR",
+      "title": "因素分析",
+      "required_fields": [
+        "factor_selection"
+      ],
+      "fields": {
+        "factor_prompt": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_factor_prompt",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "factor_selection": {
+          "field_role": "checkbox_group",
+          "required": true,
+          "instance_id": "inst_factor_selection",
+          "component_id": "hci.choice.multi",
+          "component_version": "1.0.0",
+          "question_text": "为解决上述问题,请问小明在购票时需要考虑以下哪些因素?",
+          "options": {
+            "option_a": {
+              "option_index": 1,
+              "label": "小明家到出发站的路程"
+            },
+            "option_b": {
+              "option_index": 2,
+              "label": "火车车厢数"
+            },
+            "option_c": {
+              "option_index": 3,
+              "label": "成都东站到舅舅家的路程"
+            },
+            "option_d": {
+              "option_index": 4,
+              "label": "火车到达时间"
+            },
+            "option_e": {
+              "option_index": 5,
+              "label": "剩余车票数"
+            },
+            "option_f": {
+              "option_index": 6,
+              "label": "火车发展历史"
+            }
+          }
+        }
+      }
+    },
+    "route-analysis": {
+      "page_index": 5,
+      "page_type": "G4_ROUTE",
+      "title": "出发站交互",
+      "required_fields": [],
+      "fields": {
+        "page5_instruction": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_page5_instruction",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "route_map_analysis": {
+          "field_role": "route_map",
+          "required": false,
+          "instance_id": "inst_route_map_analysis",
+          "component_id": "hci.map.route",
+          "component_version": "1.0.0",
+          "question_text": "依次点击【路线】按钮查看 5 条路线，计算【路线1】和【路线5】的路程并填入表格",
+          "options": {
+            "route_1": {
+              "option_index": 1,
+              "label": "路线 1"
+            },
+            "route_2": {
+              "option_index": 2,
+              "label": "路线 2"
+            },
+            "route_3": {
+              "option_index": 3,
+              "label": "路线 3"
+            },
+            "route_4": {
+              "option_index": 4,
+              "label": "路线 4"
+            },
+            "route_5": {
+              "option_index": 5,
+              "label": "路线 5"
+            }
+          }
+        },
+        "route_map_analysis__mileage_route_1": {
+          "field_role": "route_mileage_input",
+          "required": false,
+          "instance_id": "inst_route_map_analysis",
+          "component_id": "hci.map.route",
+          "component_version": "1.0.0"
+        },
+        "route_map_analysis__mileage_route_5": {
+          "field_role": "route_mileage_input",
+          "required": false,
+          "instance_id": "inst_route_map_analysis",
+          "component_id": "hci.map.route",
+          "component_version": "1.0.0"
+        }
+      }
+    },
+    "station-recommendation": {
+      "page_index": 6,
+      "page_type": "G4_STATION",
+      "title": "出发站结论",
+      "required_fields": [
+        "station_selection",
+        "station_reason"
+      ],
+      "fields": {
+        "page6_instruction": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_page6_instruction",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "station_selection": {
+          "field_role": "radio_group",
+          "required": true,
+          "instance_id": "inst_station_selection",
+          "component_id": "hci.choice.single",
+          "component_version": "1.0.0",
+          "question_text": "你建议小明选择哪个车站作为出发站？",
+          "options": {
+            "option_a": {
+              "option_index": 1,
+              "label": "南充北站"
+            },
+            "option_b": {
+              "option_index": 2,
+              "label": "南充站"
+            }
+          }
+        },
+        "station_reason": {
+          "field_role": "text_input",
+          "required": true,
+          "instance_id": "inst_station_reason",
+          "component_id": "hci.text.input",
+          "component_version": "1.0.0",
+          "question_text": "推荐理由"
+        },
+        "route_map_review": {
+          "field_role": "route_map",
+          "required": false,
+          "instance_id": "inst_route_map_review",
+          "component_id": "hci.map.route",
+          "component_version": "1.0.0",
+          "question_text": "重新查看路线（复查地图，表格为各路线全程里程）",
+          "options": {
+            "route_1": {
+              "option_index": 1,
+              "label": "路线 1"
+            },
+            "route_2": {
+              "option_index": 2,
+              "label": "路线 2"
+            },
+            "route_3": {
+              "option_index": 3,
+              "label": "路线 3"
+            },
+            "route_4": {
+              "option_index": 4,
+              "label": "路线 4"
+            },
+            "route_5": {
+              "option_index": 5,
+              "label": "路线 5"
+            }
+          }
+        }
+      }
+    },
+    "timeline-planning-tutorial": {
+      "page_index": 7,
+      "page_type": "G4_TIMELINE_TUTORIAL",
+      "title": "时间规划演示",
+      "required_fields": [],
+      "fields": {
+        "page7_description": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_page7_description",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "page7_note": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_page7_note",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "page7_demo_guide": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_page7_demo_guide",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "page7_demo_zone_label": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_page7_demo_zone_label",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "page7_title": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_page7_title",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "page7_total_time_label": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_page7_total_time_label",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "page7_minutes_unit": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_page7_minutes_unit",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "page7_demo_in_progress": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_page7_demo_in_progress",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "page7_demo_canvas_aria": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_page7_demo_canvas_aria",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "page7_time_input_aria": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_page7_time_input_aria",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        }
+      }
+    },
+    "user-solution-design": {
+      "page_index": 8,
+      "page_type": "G4_SOLUTION_DESIGN",
+      "title": "方案设计",
+      "required_fields": [],
+      "fields": {
+        "page8_prompt": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_page8_prompt",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "page8_title": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_page8_title",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "page8_task_list": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_page8_task_list",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "solution_plan_one": {
+          "field_role": "timeline_plan_board",
+          "required": false,
+          "instance_id": "inst_solution_plan_one",
+          "component_id": "hci.timeline.plan_board",
+          "component_version": "1.0.0",
+          "question_text": "方案一（请拖入此处）"
+        },
+        "solution_plan_two": {
+          "field_role": "timeline_plan_board",
+          "required": false,
+          "instance_id": "inst_solution_plan_two",
+          "component_id": "hci.timeline.plan_board",
+          "component_version": "1.0.0",
+          "question_text": "方案二（请拖入此处）"
+        },
+        "solution_one_time": {
+          "field_role": "text_input",
+          "required": false,
+          "instance_id": "inst_solution_one_time",
+          "component_id": "hci.text.input",
+          "component_version": "1.0.0",
+          "question_text": "总用时"
+        },
+        "solution_two_time": {
+          "field_role": "text_input",
+          "required": false,
+          "instance_id": "inst_solution_two_time",
+          "component_id": "hci.text.input",
+          "component_version": "1.0.0",
+          "question_text": "总用时"
+        }
+      }
+    },
+    "plan-optimization": {
+      "page_index": 9,
+      "page_type": "G4_PLAN_OPTIMIZATION",
+      "title": "方案评估",
+      "required_fields": [],
+      "fields": {
+        "page9_description": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_page9_description",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "page9_title": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_page9_title",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "page9_xiaoming_aria": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_page9_xiaoming_aria",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "page9_task_list": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_page9_task_list",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "plan_optimal": {
+          "field_role": "radio_group",
+          "required": false,
+          "instance_id": "inst_plan_optimal",
+          "component_id": "hci.choice.single",
+          "component_version": "1.0.0",
+          "question_text": "请问小明的方案是否是用时最短的方案？",
+          "options": {
+            "option_a": {
+              "option_index": 1,
+              "label": "是"
+            },
+            "option_b": {
+              "option_index": 2,
+              "label": "否"
+            }
+          }
+        },
+        "improved_plan": {
+          "field_role": "timeline_plan_board",
+          "required": false,
+          "instance_id": "inst_improved_plan",
+          "component_id": "hci.timeline.plan_board",
+          "component_version": "1.0.0",
+          "question_text": "改进方案（请拖入此处）"
+        },
+        "improved_time": {
+          "field_role": "text_input",
+          "required": false,
+          "instance_id": "inst_improved_time",
+          "component_id": "hci.text.input",
+          "component_version": "1.0.0",
+          "question_text": "总用时"
+        }
+      }
+    },
+    "ticket-filter": {
+      "page_index": 10,
+      "page_type": "G4_TICKET_FILTER",
+      "title": "车票筛选",
+      "required_fields": [
+        "ticket_filter_selection"
+      ],
+      "fields": {
+        "page10_title": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_page10_title",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "page10_intro": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_page10_intro",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "page10_mom_hint": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_page10_mom_hint",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "page10_mom_avatar_alt": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_page10_mom_avatar_alt",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "page10_instruction": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_page10_instruction",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "ticket_filter_selection": {
+          "field_role": "condition_filter",
+          "required": true,
+          "instance_id": "inst_page10_filter",
+          "component_id": "hci.filter.condition",
+          "component_version": "1.1.0",
+          "question_text": "请从列车表中选出符合妈妈需求的车次（可多选）",
+          "options": {
+            "C769": {
+              "option_index": 1,
+              "label": "C769"
+            },
+            "D175": {
+              "option_index": 2,
+              "label": "D175"
+            },
+            "C751": {
+              "option_index": 3,
+              "label": "C751"
+            },
+            "C757": {
+              "option_index": 4,
+              "label": "C757"
+            },
+            "D163": {
+              "option_index": 5,
+              "label": "D163"
+            }
+          }
+        }
+      }
+    },
+    "ticket-pricing": {
+      "page_index": 11,
+      "page_type": "G4_TICKET_PRICING",
+      "title": "车票计价",
+      "required_fields": [
+        "recommended_train_selection",
+        "recommend_reason"
+      ],
+      "fields": {
+        "page11_title": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_page11_title",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "page11_subtitle": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_page11_subtitle",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "page11_recommend_instruction": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_page11_recommend_instruction",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "page11_calc_instruction": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_page11_calc_instruction",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "recommended_train_selection": {
+          "field_role": "condition_filter",
+          "required": true,
+          "instance_id": "inst_page11_filter",
+          "component_id": "hci.filter.condition",
+          "component_version": "1.1.0",
+          "question_text": "为小明推荐一个合适的车次",
+          "options": {
+            "D175": {
+              "option_index": 1,
+              "label": "D175"
+            },
+            "C751": {
+              "option_index": 2,
+              "label": "C751"
+            }
+          }
+        },
+        "recommend_reason": {
+          "field_role": "text_input",
+          "required": true,
+          "instance_id": "inst_page11_recommend_reason",
+          "component_id": "hci.text.input",
+          "component_version": "1.0.0",
+          "question_text": "推荐理由"
+        },
+        "ticket_pricing": {
+          "field_role": "pricing_input",
+          "required": false,
+          "instance_id": "inst_page11_pricing",
+          "component_id": "hci.pricing.keyboard",
+          "component_version": "1.0.0",
+          "question_text": "三人总票价"
+        },
+        "ticket_pricing__calc_process": {
+          "field_role": "pricing_calc_input",
+          "required": false,
+          "instance_id": "inst_page11_pricing",
+          "component_id": "hci.pricing.keyboard",
+          "component_version": "1.0.0"
+        },
+        "ticket_pricing__total_price": {
+          "field_role": "pricing_total_input",
+          "required": false,
+          "instance_id": "inst_page11_pricing",
+          "component_id": "hci.pricing.keyboard",
+          "component_version": "1.0.0"
+        }
+      }
+    },
+    "task-completion": {
+      "page_index": 12,
+      "page_type": "G4_COMPLETION",
+      "title": "完成页",
+      "required_fields": [],
+      "fields": {
+        "completion_title": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_completion_title",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "completion_message": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_completion_message",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "completion_image_alt": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_completion_image_alt",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        }
+      }
+    }
+  },
+  "registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4"
+}
