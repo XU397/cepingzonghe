@@ -10,7 +10,9 @@ import {
   DeclarativeMultiChoice,
   DeclarativeTextInput,
   DeclarativeRouteMap,
+  DeclarativeTimelinePlanBoard,
 } from '@shared/components/interactive';
+import type { TimelinePlacement } from '@shared/components/interactive/DeclarativeTimelinePlanBoard';
 import { BUILTIN_COMPONENT_DECLARATIONS } from '@shared/assembly/builtinComponentDeclarations';
 import { getDeclarationPage } from '../declaration';
 import { useG4Context } from '../context/G4Context';
@@ -40,6 +42,32 @@ import {
 const componentById = new Map(
   BUILTIN_COMPONENT_DECLARATIONS.map(c => [c.componentId, c])
 );
+
+/**
+ * 同页操作流内本实例已用的最大拖拽尝试序号（HCI-CP-09 修复轮 F1）：
+ * 从 G4Context operations 的 DRAG_START.drag_id（`${instanceId}_drag_N`）
+ * 解析——条件分支重入/页面重挂重建编排板 scope 时作为 initialDragSeq
+ * 种子，使新尝试 ID 接续而非归零（历史尝试事件不删除，同一提交内
+ * drag_id 全程唯一；operations 提交成功即清空，无跨页累积）。
+ */
+const maxDragSeqInOperations = (
+  operations: Array<Record<string, unknown>> | undefined,
+  instanceId: string
+): number => {
+  const prefix = `${instanceId}_drag_`;
+  return (operations ?? []).reduce((max, operation) => {
+    if (operation?.eventType !== 'DRAG_START') {
+      return max;
+    }
+    const value = operation.value as { drag_id?: unknown } | undefined;
+    const dragId = value?.drag_id;
+    if (typeof dragId !== 'string' || !dragId.startsWith(prefix)) {
+      return max;
+    }
+    const seq = Number.parseInt(dragId.slice(prefix.length), 10);
+    return Number.isFinite(seq) && seq > max ? seq : max;
+  }, 0);
+};
 
 export function useG4DeclarationInstance(pageId: string, instanceId: string) {
   return useMemo(
@@ -95,6 +123,26 @@ export function DeclarativeSlot({ pageId, instanceId }: { pageId: string; instan
         {...(restoredMileages && Object.keys(restoredMileages).length > 0
           ? { initialMileages: restoredMileages }
           : {})}
+      />
+    );
+  }
+  if (kind === 'timeline_plan') {
+    // 已放置方案经 initialPlacements 进入共享编排板（HCI-CP-09 恢复路径，
+    // 首渲染一致；重挂后拖拽序列接续已恢复的 placementId 递增）
+    const restored = restoreInstanceValueFromState(pageId, instanceId, state);
+    const restoredPlacements =
+      restored && typeof restored === 'object'
+        ? (restored as { placements?: Array<Record<string, unknown>> }).placements
+        : undefined;
+    // F1：drag_id 序号从 operations 接续（条件重入/重挂后不与历史尝试冲突）
+    const dragSeqSeed = maxDragSeqInOperations(state.operations, instanceId);
+    return (
+      <DeclarativeTimelinePlanBoard
+        instance={instance}
+        {...(restoredPlacements && restoredPlacements.length > 0
+          ? { initialPlacements: restoredPlacements as TimelinePlacement[] }
+          : {})}
+        {...(dragSeqSeed > 0 ? { initialDragSeq: dragSeqSeed } : {})}
       />
     );
   }
@@ -178,6 +226,16 @@ function useValueWriters() {
       stationReason: (value: unknown) => context.setStationReason(String(value ?? '')),
       route1: (value: unknown) => context.updateRouteInput('route1', String(value ?? '')),
       route5: (value: unknown) => context.updateRouteInput('route5', String(value ?? '')),
+      // HCI-CP-09：时间线方案快照/总用时/是否最优（页 8/9 声明实例回写）
+      solutionPlan: (value: unknown) => {
+        const patch = value as { solutionId: string; tasks: unknown[]; relationships: unknown[] };
+        context.setSolutionPlan(patch.solutionId, patch.tasks, patch.relationships);
+      },
+      solutionInputTime: (value: unknown) => {
+        const patch = value as { solutionId: string; time: string };
+        context.setSolutionInputTime(patch.solutionId, patch.time);
+      },
+      isOptimal: (value: unknown) => context.setIsOptimal(value as boolean | null),
     }),
     // G4Context 的 setters 均为 useCallback 稳定引用
     // eslint-disable-next-line react-hooks/exhaustive-deps

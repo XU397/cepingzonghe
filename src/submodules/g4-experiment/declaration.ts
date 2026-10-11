@@ -1,28 +1,28 @@
 import type { TaskDeclaration } from '@shared/assembly/types.ts';
 import { ROUTES, STATIONS } from './constants/routeData';
 import factorOptions from './constants/factorOptions';
+import TASK_BLOCKS from './constants/taskBlocks';
 import { NOTICE_ITEMS, NOTICE_CHECKBOX_LABEL } from './constants/noticesContent';
 import { DIALOGUE_MESSAGES } from './constants/dialogueMessages';
 
 /**
- * 四年级火车购票任务声明（HCI-CP-08，部分迁移票）。
+ * 四年级火车购票任务声明（HCI-CP-08 建骨架，HCI-CP-09 补页 7-9）。
  *
  * 本文件是 g4-experiment 的同源组装配置唯一维护源（页身份接缝）：
  * - 12 个逻辑页身份与 mapping PAGE_CONFIGS 同源对齐（pageId=旧路由
- *   pageId、order=提交 subPageNum）——CP-09/10 在同一声明上继续补页
- *   7-12 的实例配置，不另起第二份页身份源；
- * - 本票只迁移逻辑页 1-6（页 1 注意事项保持 legacy 提交、正文入声明
- *   同源渲染；页 2-6 换声明式骨架 + L2 trace）；页 7-12 登记身份但
+ *   pageId、order=提交 subPageNum）；
+ * - CP-08 迁移逻辑页 1-6；本票（CP-09）补页 7-9 实例（拖拽演示/双方案
+ *   设计/条件改进）并升 declarationVersion 1.1.0；页 10-12 登记身份但
  *   instances 为空，仍由旧 PageRouter 实现承载（保留原行为可达）；
- * - 本票不导出合同包（MODULE_EXPORTS 不含 g4-experiment）：部分迁移
- *   声明不得作为对用户缺页的新模块暴露给合同消费方；完整声明导出
- *   归 CP-09/10 完成后。运行时任务级 registry 从本声明同源构建
+ * - 部分迁移边界延续（CP-10 完成后正式导出）：本模块不进
+ *   MODULE_EXPORTS；运行时任务级 registry 从本声明同源构建
  *   （trace/taskRegistries.ts），与导出产物共用同一构建函数。
  *
  * 迁移纪律（票据 AC01/AC02）：
  * - 题干、素材、页序与必答规则原样保留（材料保真断言见
- *   __tests__/declaration.test.ts，对 g4 既有常量逐字对照）；
- * - 地图站点/路线/分段里程/全程里程取自 constants/routeData（原值）；
+ *   __tests__/declaration.test.ts，对 g4 既有常量/旧页面正文逐字对照）；
+ * - 时间线五项活动/时长与两轨道（主线/并行线）原样取自 g4 既有任务
+ *   配置（constants/taskBlocks），本声明不重新设计测评；
  * - 呈现约束（多行/行数/字数上限）进 presentation（CP-05 F3 纪律：
  *   任务内容变更必须升 declarationVersion 并可被诊断）。
  *
@@ -34,24 +34,63 @@ const G4_TASK_DECLARATION_SOURCE = {
   path: 'src/submodules/g4-experiment/declaration.ts',
 } as const;
 
-/** L2 trace 迁移页（逻辑页 2-6）；页 1 注意事项与页 7-12 为 legacy 页 */
+/** L2 trace 迁移页（逻辑页 2-9）；页 1 注意事项与页 10-12 为 legacy 页 */
 export const G4_L2_TRACE_PAGE_IDS = [
   'scenario-intro',
   'problem-identification',
   'factor-analysis',
   'route-analysis',
   'station-recommendation',
+  'timeline-planning-tutorial',
+  'user-solution-design',
+  'plan-optimization',
 ] as const;
 
 export const G4_L2_TRACE_PAGE_ID_SET = new Set<string>(G4_L2_TRACE_PAGE_IDS);
 
-/** 未迁移页（CP-09/10 范围）：登记身份 + 显式接缝事实 */
+/** 未迁移页（CP-10 范围）：登记身份 + 显式接缝事实 */
 const pendingMigrationFact = (order: number) => ({
   kind: 'constraint' as const,
   id: `fact_pending_migration_page_${order}`,
   description:
-    '未迁移页（HCI-CP-09/10 范围）：保留旧 PageRouter 实现与既有提交行为；本声明仅登记页身份（页序/提交映射接缝），实例配置待后续迁移票补齐。',
+    '未迁移页（HCI-CP-10 范围）：保留旧 PageRouter 实现与既有提交行为；本声明仅登记页身份（页序/提交映射接缝），实例配置待后续迁移票补齐。',
 });
+
+/**
+ * 时间线五项活动（原值取自 constants/taskBlocks：洗水壶1/烧热水10/灌水2/
+ * 整理背包2/吃早饭6 分钟）——页 7 演示、页 8 双方案与页 9 改进方案共用
+ * 同一活动集合（单一维护源；itemId 沿用旧 TASK_BLOCKS 的 task-1..5，
+ * 与旧 TASK_DROP 事件的 taskId 连续）。
+ */
+export const G4_TIMELINE_ITEMS = TASK_BLOCKS.map((block, index) => ({
+  itemId: block.id,
+  label: block.label,
+  durationMinutes: block.duration,
+  orderIndex: index + 1,
+}));
+
+/** 时间线两轨道：主线（串行）/并行线（跨轨道时间重叠=并行） */
+export const G4_TIMELINE_TRACKS = [
+  { trackId: 'track_main', label: '主线' },
+  { trackId: 'track_sub', label: '并行线' },
+] as const;
+
+const g4TimelineConfig = () => ({
+  items: G4_TIMELINE_ITEMS.map(item => ({ ...item })),
+  tracks: G4_TIMELINE_TRACKS.map(track => ({ ...track })),
+});
+
+/** 页 7-9 任务列表正文（旧页面五段彩色任务条文本，'|' 分节） */
+const TIMELINE_TASK_ITEM_SECTIONS = [
+  '① 洗水壶（1分钟）',
+  '② 用水壶烧热水（10分钟）',
+  '③ 灌水到保温杯（2分钟）',
+  '④ 整理背包（2分钟）',
+  '⑤ 吃早饭（6分钟）',
+];
+
+/** 页 7-9 页面标题正文（旧页面 h1 逐字；HCI-CP-09 修复轮 F4 入声明） */
+const PAGE_HEADER_TITLE_TEXT = '火车购票：出发时间';
 
 /** 地图站点材料（原值取自 constants/routeData） */
 const mapStations = STATIONS.map(station => ({
@@ -82,7 +121,7 @@ const reviewMapRoutes = mapRoutes.map(route => ({
 export const G4_TASK_DECLARATION: TaskDeclaration = {
   moduleId: 'g4-experiment',
   moduleName: '4年级火车购票-交互',
-  declarationVersion: '1.0.0',
+  declarationVersion: '1.1.0',
   taskFamily: 'train_ticket_purchase_12page',
   contractRefs: [
     {
@@ -326,31 +365,294 @@ export const G4_TASK_DECLARATION: TaskDeclaration = {
         },
       ],
     },
-    // 逻辑页 7-12：未迁移页（CP-09/10 范围）——仅登记页身份接缝
+    // 逻辑页 7：拖拽演示（L2 页：系统演示区 + CONTENT_ACTIVATE/EXPOSE
+    // 采集——演示播放为学生激活（actor=student）、演示完成为系统呈现
+    // （actor=system），学生拖拽只发生在页 8/9（DRAG_* 事件族））
     {
       pageId: 'timeline-planning-tutorial',
       pageType: 'G4_TIMELINE_TUTORIAL',
       order: 7,
       title: '时间规划演示',
-      instances: [],
-      facts: [pendingMigrationFact(7)],
+      instances: [
+        {
+          instanceId: 'inst_page7_description',
+          componentId: 'hci.content.block',
+          fieldId: 'page7_description',
+          content: {
+            body: [
+              '小明还要思考从家出发的时间。起床后，他要完成以下5件事：',
+              ...TIMELINE_TASK_ITEM_SECTIONS,
+              '。',
+            ].join('|'),
+          },
+        },
+        {
+          instanceId: 'inst_page7_note',
+          componentId: 'hci.content.block',
+          fieldId: 'page7_note',
+          content: {
+            body: '【注】以下5个长方条分别代表上述①-⑤事件，其长度与事件所用时间对应，可拖动至作答区域完成方案设计。',
+          },
+        },
+        {
+          instanceId: 'inst_page7_demo_guide',
+          componentId: 'hci.content.block',
+          fieldId: 'page7_demo_guide',
+          content: {
+            body: '请点击|播放演示|查看操作动画。动画表示：小明按①、②、⑤、③顺序依次完成4件事，在完成②的同时完成④，总用时为19分钟。',
+          },
+        },
+        {
+          instanceId: 'inst_page7_demo_zone_label',
+          componentId: 'hci.content.block',
+          fieldId: 'page7_demo_zone_label',
+          content: {
+            body: '时间安排区（请拖入此处）',
+          },
+        },
+        // 修复轮 F4：页面标题/总用时标签/单位/演示中文案/aria 标签入声明
+        //（正文同源红线——页面源码不再维护第二份副本；旧页面逐字材料）
+        {
+          instanceId: 'inst_page7_title',
+          componentId: 'hci.content.block',
+          fieldId: 'page7_title',
+          content: {
+            body: PAGE_HEADER_TITLE_TEXT,
+          },
+        },
+        {
+          instanceId: 'inst_page7_total_time_label',
+          componentId: 'hci.content.block',
+          fieldId: 'page7_total_time_label',
+          content: {
+            body: '总用时：',
+          },
+        },
+        {
+          instanceId: 'inst_page7_minutes_unit',
+          componentId: 'hci.content.block',
+          fieldId: 'page7_minutes_unit',
+          content: {
+            body: '分钟',
+          },
+        },
+        {
+          instanceId: 'inst_page7_demo_in_progress',
+          componentId: 'hci.content.block',
+          fieldId: 'page7_demo_in_progress',
+          content: {
+            body: '演示中...',
+          },
+        },
+        {
+          instanceId: 'inst_page7_demo_canvas_aria',
+          componentId: 'hci.content.block',
+          fieldId: 'page7_demo_canvas_aria',
+          content: {
+            body: '任务条拖拽演示',
+          },
+        },
+        {
+          instanceId: 'inst_page7_time_input_aria',
+          componentId: 'hci.content.block',
+          fieldId: 'page7_time_input_aria',
+          content: {
+            body: '总用时输入框',
+          },
+        },
+      ],
+      facts: [
+        {
+          kind: 'material',
+          id: 'fact_page7_demo_items',
+          description:
+            '演示与方案设计共用的五项活动材料：洗水壶1分钟/烧热水10分钟/灌水2分钟/整理背包2分钟/吃早饭6分钟（原 taskBlocks 配置，长度与用时对应）',
+        },
+        {
+          kind: 'actionable_object',
+          id: 'fact_page7_demo_play_button',
+          description:
+            '「播放演示」按钮：学生点击后播放系统演示动画（小明按①②⑤③串行、②同时④并行的示例安排），演示区画布对学生只读不可拖拽',
+        },
+        {
+          kind: 'system_feedback',
+          id: 'fact_page7_demo_completion',
+          description:
+            '演示完成时系统在演示区总用时输入框呈现示例总用时 19 分钟（系统呈现，非学生作答）；本页无必答项',
+        },
+      ],
     },
+    // 逻辑页 8：方案设计（L2 页：两套独立时间线方案 + 各自总用时输入；
+    // 方案无必答（原任务规则），未放置/取消/区域外结束不阻断提交）
     {
       pageId: 'user-solution-design',
       pageType: 'G4_SOLUTION_DESIGN',
       order: 8,
       title: '方案设计',
-      instances: [],
-      facts: [pendingMigrationFact(8)],
+      instances: [
+        {
+          instanceId: 'inst_page8_prompt',
+          componentId: 'hci.content.block',
+          fieldId: 'page8_prompt',
+          content: {
+            body: '请你拖动长方条，帮小明设计两种不同的事情安排方案吧。',
+          },
+        },
+        // 修复轮 F4：页面标题入声明（旧页面 h1 逐字）
+        {
+          instanceId: 'inst_page8_title',
+          componentId: 'hci.content.block',
+          fieldId: 'page8_title',
+          content: {
+            body: PAGE_HEADER_TITLE_TEXT,
+          },
+        },
+        {
+          instanceId: 'inst_page8_task_list',
+          componentId: 'hci.content.block',
+          fieldId: 'page8_task_list',
+          content: {
+            body: TIMELINE_TASK_ITEM_SECTIONS.join('|'),
+          },
+        },
+        {
+          instanceId: 'inst_solution_plan_one',
+          componentId: 'hci.timeline.plan_board',
+          fieldId: 'solution_plan_one',
+          questionText: '方案一（请拖入此处）',
+          timeline: g4TimelineConfig(),
+        },
+        {
+          instanceId: 'inst_solution_plan_two',
+          componentId: 'hci.timeline.plan_board',
+          fieldId: 'solution_plan_two',
+          questionText: '方案二（请拖入此处）',
+          timeline: g4TimelineConfig(),
+        },
+        {
+          instanceId: 'inst_solution_one_time',
+          componentId: 'hci.text.input',
+          fieldId: 'solution_one_time',
+          questionText: '总用时',
+          // 旧输入规则：至多 3 位（原 slice(0,3) 的浏览器级约束形态）
+          presentation: { maxLength: 3 },
+        },
+        {
+          instanceId: 'inst_solution_two_time',
+          componentId: 'hci.text.input',
+          fieldId: 'solution_two_time',
+          questionText: '总用时',
+          presentation: { maxLength: 3 },
+        },
+      ],
+      facts: [
+        {
+          kind: 'constraint',
+          id: 'fact_page8_two_plans',
+          description:
+            '两套方案为两个独立实例：放置、位置调整、移回调色板与重置均只作用于本方案，互不串用',
+        },
+        {
+          kind: 'constraint',
+          id: 'fact_page8_no_required',
+          description:
+            '方案无必答约束（原任务规则）：未放置、取消与区域外结束不阻断提交，尝试事实保留在操作记录中',
+        },
+        {
+          kind: 'actionable_object',
+          id: 'fact_page8_time_input',
+          description: '每套方案各有一个总用时输入（至多 3 位），随方案一起进入结构化答案',
+        },
+      ],
     },
+    // 逻辑页 9：方案评估（L2 页：小明方案只读展示 + 是否最优单选（条件
+    // 分支保留：选“否”才显示改进方案区）+ 改进方案编排板与总用时）
     {
       pageId: 'plan-optimization',
       pageType: 'G4_PLAN_OPTIMIZATION',
       order: 9,
       title: '方案评估',
-      instances: [],
-      facts: [pendingMigrationFact(9)],
+      instances: [
+        {
+          instanceId: 'inst_page9_description',
+          componentId: 'hci.content.block',
+          fieldId: 'page9_description',
+          content: {
+            body: '如下图，小明也提出了一种安排方案。',
+          },
+        },
+        // 修复轮 F4：页面标题与只读展示区 aria 标签入声明（旧页面逐字材料）
+        {
+          instanceId: 'inst_page9_title',
+          componentId: 'hci.content.block',
+          fieldId: 'page9_title',
+          content: {
+            body: PAGE_HEADER_TITLE_TEXT,
+          },
+        },
+        {
+          instanceId: 'inst_page9_xiaoming_aria',
+          componentId: 'hci.content.block',
+          fieldId: 'page9_xiaoming_aria',
+          content: {
+            body: '小明的方案展示',
+          },
+        },
+        {
+          instanceId: 'inst_page9_task_list',
+          componentId: 'hci.content.block',
+          fieldId: 'page9_task_list',
+          content: {
+            body: TIMELINE_TASK_ITEM_SECTIONS.join('|'),
+          },
+        },
+        {
+          instanceId: 'inst_plan_optimal',
+          componentId: 'hci.choice.single',
+          fieldId: 'plan_optimal',
+          questionText: '请问小明的方案是否是用时最短的方案？',
+          // 非必答（原任务规则：未选可推进；条件分支不改为统一必答）
+          options: [
+            { optionId: 'option_a', label: '是' },
+            { optionId: 'option_b', label: '否' },
+          ],
+        },
+        {
+          instanceId: 'inst_improved_plan',
+          componentId: 'hci.timeline.plan_board',
+          fieldId: 'improved_plan',
+          questionText: '改进方案（请拖入此处）',
+          timeline: g4TimelineConfig(),
+        },
+        {
+          instanceId: 'inst_improved_time',
+          componentId: 'hci.text.input',
+          fieldId: 'improved_time',
+          questionText: '总用时',
+          presentation: { maxLength: 3 },
+        },
+      ],
+      facts: [
+        {
+          kind: 'material',
+          id: 'fact_page9_xiaoming_plan',
+          description:
+            '小明的方案为只读展示材料：主线依次④整理背包、①洗水壶、②烧热水，并行线在②时段⑤吃早饭，示例总用时 15 分钟（不可交互）',
+        },
+        {
+          kind: 'constraint',
+          id: 'fact_page9_conditional_improvement',
+          description:
+            '改进方案区按原条件分支显示：仅当“是否最优”选择“否”时出现改进方案编排板与总用时输入；选择“是”时该分支不进入（不删除分支、不改为统一必答）',
+        },
+        {
+          kind: 'constraint',
+          id: 'fact_page9_no_required',
+          description: '本页无必答项（原任务规则）：单选未选、改进方案未放置均可推进',
+        },
+      ],
     },
+    // 逻辑页 10-12：未迁移页（CP-10 范围）——仅登记页身份接缝
     {
       pageId: 'ticket-filter',
       pageType: 'G4_TICKET_FILTER',

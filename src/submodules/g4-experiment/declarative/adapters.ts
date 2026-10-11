@@ -1,19 +1,34 @@
 /**
- * g4 声明式骨架适配层值转换（HCI-CP-08）。
+ * g4 声明式骨架适配层值转换（HCI-CP-08；HCI-CP-09 扩展时间线方案实例）。
  *
- * 共享组件值（optionId/optionId[]/string/地图快照）↔ G4Context 既有
- * state 字段（旧答案键形态）双向转换：
+ * 共享组件值（optionId/optionId[]/string/地图快照/时间线方案快照）↔
+ * G4Context 既有 state 字段（旧答案键形态）双向转换：
  * - 回写方向（onValueChange）：共享值 → 旧 state 字段——Component 的
  *   answerList（derivedAnswerSource）与 validateCurrentPage 管线零改动，
  *   answerList 输出与迁移前语义一致；
  * - 恢复方向（离页回页/重挂）：state 字段 → 共享实例值（RestoreSeeder
  *   与 initialText 消费，恢复不是学生操作、零事件）。
  *
- * C8R2：选项业务值（factor id/站名）与 optionId 的映射**从任务声明同源
- * 派生**（调用时读取，不在本文件维护第二份字面副本）——声明选项标签
+ * HCI-CP-09（E1 修复）：时间线编排板发布的结构化快照
+ * {placements, relationships} 经本层写入 state.solutions/improvedSolution
+ * （tasks=placements）——方案答案自此与画面同源；是否最优单选经声明
+ * 选项序派生 boolean。
+ *
+ * C8R2（延续）：选项业务值（factor id/站名）与 optionId 的映射从任务
+ * 声明同源派生（调用时读取，不维护第二份字面副本）——声明选项标签
  * 变化时 DOM、事件 metadata 与最终答案一致变化，不静默分叉。
  */
 import { getDeclarationPage } from '../declaration';
+
+interface TimelinePlanSnapshotLike {
+  placements?: Array<Record<string, unknown>>;
+  relationships?: Array<Record<string, unknown>>;
+}
+
+const asPlanSnapshot = (value: unknown): TimelinePlanSnapshotLike | null =>
+  value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as TimelinePlanSnapshotLike)
+    : null;
 
 const instanceOptionsOf = (pageId: string, instanceId: string) =>
   getDeclarationPage(pageId)?.instances.find(
@@ -69,6 +84,35 @@ const MILEAGE_STATE_KEY_BY_ROUTE: Record<string, 'route1' | 'route5'> = {
   route_5: 'route5',
 };
 
+/** 时间线方案实例 → G4Context solutionId（页 8 双方案/页 9 改进方案） */
+const SOLUTION_ID_BY_PLAN_INSTANCE: Record<string, string> = {
+  inst_solution_plan_one: 'solution1',
+  inst_solution_plan_two: 'solution2',
+  inst_improved_plan: 'solution-improved',
+};
+
+/** 总用时输入实例 → G4Context solutionId */
+const SOLUTION_ID_BY_TIME_INSTANCE: Record<string, string> = {
+  inst_solution_one_time: 'solution1',
+  inst_solution_two_time: 'solution2',
+  inst_improved_time: 'solution-improved',
+};
+
+/** 页 9 是否最优单选：optionId ↔ boolean 从声明 inst_plan_optimal 选项序派生（首项=是） */
+const deriveOptimalMaps = () => {
+  const options = instanceOptionsOf('plan-optimization', 'inst_plan_optimal');
+  return {
+    booleanByOption: {
+      [options[0]?.optionId ?? 'option_a']: true,
+      [options[1]?.optionId ?? 'option_b']: false,
+    } as Record<string, boolean>,
+    optionByBoolean: {
+      true: options[0]?.optionId ?? 'option_a',
+      false: options[1]?.optionId ?? 'option_b',
+    } as Record<string, string>,
+  };
+};
+
 interface RouteMapSnapshotLike {
   selectedRouteId?: string | null;
   mileages?: Record<string, string>;
@@ -111,6 +155,43 @@ export function deriveStatePatchFromInstanceValue(
         patch[stateKey] = typeof mileage === 'string' ? mileage : '';
       });
       return patch;
+    }
+    // HCI-CP-09：时间线方案快照 → state.solutions/improvedSolution
+    //（E1 修复：放置整组进 context，answerList 与画面同源）
+    case 'inst_solution_plan_one':
+    case 'inst_solution_plan_two':
+    case 'inst_improved_plan': {
+      const solutionId = SOLUTION_ID_BY_PLAN_INSTANCE[instanceId];
+      const snapshot = asPlanSnapshot(value);
+      if (!snapshot) {
+        return null;
+      }
+      return {
+        solutionPlan: {
+          solutionId,
+          tasks: Array.isArray(snapshot.placements) ? snapshot.placements : [],
+          relationships: Array.isArray(snapshot.relationships) ? snapshot.relationships : [],
+        },
+      };
+    }
+    // 方案总用时输入：保留学生输入原文（AC03 一致性；旧行为的数字
+    // 归一在票报告披露），长度沿旧规则截 3 位
+    case 'inst_solution_one_time':
+    case 'inst_solution_two_time':
+    case 'inst_improved_time':
+      return {
+        solutionInputTime: {
+          solutionId: SOLUTION_ID_BY_TIME_INSTANCE[instanceId],
+          time: typeof value === 'string' ? value.slice(0, 3) : '',
+        },
+      };
+    // 页 9 是否最优：optionId → boolean（选项序从声明派生）
+    case 'inst_plan_optimal': {
+      if (typeof value !== 'string' || !value) {
+        return { isOptimal: null };
+      }
+      const derived = deriveOptimalMaps().booleanByOption[value];
+      return { isOptimal: typeof derived === 'boolean' ? derived : null };
     }
     default:
       return null;
@@ -163,6 +244,55 @@ export function restoreInstanceValueFromState(
       return hasAny
         ? { selectedRouteId: null, mileages: { ...mileages } }
         : undefined;
+    }
+    // HCI-CP-09：时间线方案恢复——context 中的 placements/relationships
+    // 回填为共享实例值（编排板经 initialPlacements 消费，恢复零事件）
+    case 'inst_solution_plan_one':
+    case 'inst_solution_plan_two': {
+      const solution =
+        (state.solutions as Record<string, { tasks?: unknown[]; relationships?: unknown[] }> | undefined)?.[
+          SOLUTION_ID_BY_PLAN_INSTANCE[instanceId]
+        ];
+      if (!solution || !Array.isArray(solution.tasks) || solution.tasks.length === 0) {
+        return undefined;
+      }
+      return {
+        placements: solution.tasks,
+        relationships: Array.isArray(solution.relationships) ? solution.relationships : [],
+      };
+    }
+    case 'inst_improved_plan': {
+      const improved = state.improvedSolution as
+        | { tasks?: unknown[]; relationships?: unknown[] }
+        | null
+        | undefined;
+      if (!improved || !Array.isArray(improved.tasks) || improved.tasks.length === 0) {
+        return undefined;
+      }
+      return {
+        placements: improved.tasks,
+        relationships: Array.isArray(improved.relationships) ? improved.relationships : [],
+      };
+    }
+    // 总用时输入恢复（initialText 路径）
+    case 'inst_solution_one_time':
+    case 'inst_solution_two_time': {
+      const solution = (
+        state.solutions as Record<string, { userInputTime?: unknown }> | undefined
+      )?.[SOLUTION_ID_BY_TIME_INSTANCE[instanceId]];
+      const time = solution?.userInputTime;
+      return typeof time === 'string' && time.length > 0 ? time : undefined;
+    }
+    case 'inst_improved_time': {
+      const time = (state.improvedSolution as { userInputTime?: unknown } | null | undefined)
+        ?.userInputTime;
+      return typeof time === 'string' && time.length > 0 ? time : undefined;
+    }
+    // 页 9 是否最优恢复（受控读取，选项序从声明派生）
+    case 'inst_plan_optimal': {
+      const isOptimal = state.isOptimal;
+      if (typeof isOptimal !== 'boolean') return undefined;
+      return deriveOptimalMaps().optionByBoolean[String(isOptimal)];
     }
     default:
       return undefined;

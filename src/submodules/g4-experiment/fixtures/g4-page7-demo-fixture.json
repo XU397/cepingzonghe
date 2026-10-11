@@ -1,0 +1,124 @@
+{
+  "pageNumber": "1.07",
+  "pageDesc": "拖拽演示",
+  "operationList": [
+    {
+      "code": 1,
+      "targetElement": "P1.07_page",
+      "eventType": "START_PAGE",
+      "value": {
+        "trace_id": "trace_g4_fixture_1",
+        "page_id": "timeline-planning-tutorial",
+        "page_type": "G4_TIMELINE_TUTORIAL",
+        "target_id": "page",
+        "target_type": "page",
+        "metadata": {
+          "actor": "system",
+          "flow_context": null,
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.1.0",
+          "field_registry_hash": "5c793fdada43114dafad6b0ff6ea13931dd99fe9495bf48b2e0322b76108d1d5",
+          "content_registry_version": "g4-experiment-content-registry-1.1.0",
+          "content_registry_hash": "645e53ca98d7d9a0c771c0ce0fb1f6b746e8be87d4f4eb70c9b5c68eafb0c595",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 6,
+          "legacy_page_id": "timeline-planning-tutorial"
+        }
+      },
+      "time": "2026-10-11T10:00:01.000+08:00",
+      "pageId": "timeline-planning-tutorial"
+    },
+    {
+      "code": 2,
+      "targetElement": "P1.07_page7_demo_guide",
+      "eventType": "CONTENT_ACTIVATE",
+      "value": {
+        "trace_id": "trace_g4_fixture_2",
+        "page_id": "timeline-planning-tutorial",
+        "page_type": "G4_TIMELINE_TUTORIAL",
+        "target_id": "page7_demo_guide",
+        "target_type": "content",
+        "content_id": "page7_demo_guide",
+        "metadata": {
+          "actor": "student",
+          "material": "demo_play",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.1.0",
+          "field_registry_hash": "5c793fdada43114dafad6b0ff6ea13931dd99fe9495bf48b2e0322b76108d1d5",
+          "content_registry_version": "g4-experiment-content-registry-1.1.0",
+          "content_registry_hash": "645e53ca98d7d9a0c771c0ce0fb1f6b746e8be87d4f4eb70c9b5c68eafb0c595",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 6,
+          "legacy_page_id": "timeline-planning-tutorial"
+        }
+      },
+      "time": "2026-10-11T10:00:02.000+08:00",
+      "pageId": "timeline-planning-tutorial"
+    },
+    {
+      "code": 3,
+      "targetElement": "P1.07_page7_demo_guide",
+      "eventType": "CONTENT_EXPOSE",
+      "value": {
+        "trace_id": "trace_g4_fixture_3",
+        "page_id": "timeline-planning-tutorial",
+        "page_type": "G4_TIMELINE_TUTORIAL",
+        "target_id": "page7_demo_guide",
+        "target_type": "content",
+        "content_id": "page7_demo_guide",
+        "metadata": {
+          "actor": "system",
+          "demo_outcome": "timeline_demo_completed",
+          "total_minutes": "19",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.1.0",
+          "field_registry_hash": "5c793fdada43114dafad6b0ff6ea13931dd99fe9495bf48b2e0322b76108d1d5",
+          "content_registry_version": "g4-experiment-content-registry-1.1.0",
+          "content_registry_hash": "645e53ca98d7d9a0c771c0ce0fb1f6b746e8be87d4f4eb70c9b5c68eafb0c595",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 6,
+          "legacy_page_id": "timeline-planning-tutorial"
+        }
+      },
+      "time": "2026-10-11T10:00:03.000+08:00",
+      "pageId": "timeline-planning-tutorial"
+    },
+    {
+      "code": 4,
+      "targetElement": "P1.07_next_button",
+      "eventType": "SUBMIT_ATTEMPT",
+      "value": {
+        "trace_id": "trace_g4_fixture_5",
+        "page_id": "timeline-planning-tutorial",
+        "page_type": "G4_TIMELINE_TUTORIAL",
+        "target_id": "next_button",
+        "target_type": "button",
+        "submit_attempt_id": "submit_g4_fixture_1",
+        "validation_status": "success",
+        "metadata": {
+          "missing_fields": [],
+          "submit_trigger": "next_button",
+          "actor": "student",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.1.0",
+          "field_registry_hash": "5c793fdada43114dafad6b0ff6ea13931dd99fe9495bf48b2e0322b76108d1d5",
+          "content_registry_version": "g4-experiment-content-registry-1.1.0",
+          "content_registry_hash": "645e53ca98d7d9a0c771c0ce0fb1f6b746e8be87d4f4eb70c9b5c68eafb0c595",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 6,
+          "legacy_page_id": "timeline-planning-tutorial"
+        }
+      },
+      "time": "2026-10-11T10:00:05.000+08:00",
+      "pageId": "timeline-planning-tutorial"
+    }
+  ],
+  "answerList": [],
+  "beginTime": "2026-10-11 10:23:52",
+  "endTime": "2026-10-11 10:23:55",
+  "imgList": []
+}

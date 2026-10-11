@@ -88,21 +88,12 @@ export const QUESTION_TEXT_MAP: Record<string, string> = {
 };
 
 export const QUESTION_OPTIONS_MAP: Record<string, Record<string, string>> = {
-  // Q2/Q4a 的选项标签从任务声明同源派生（HCI-CP-08 C8R2：声明选项标签
-  // 变化时 DOM、事件 metadata 与最终答案格式化一致变化，不静默分叉）；
-  // 见 getQuestionOptions——本静态表不再维护这两题的标签副本。
-  // Q6a/Q7/Q8a 属未迁移页（legacy 页 9/10/11，选项材料在页面实现），
-  // 正式迁移（CP-09/10）时随声明接入派生。
-  Q6a: {
-    A: '是',
-    B: '否',
-    是: '是',
-    否: '否',
-    yes: '是',
-    no: '否',
-    true: '是',
-    false: '否',
-  },
+  // Q2/Q4a/Q6a 的选项标签从任务声明同源派生（HCI-CP-08 C8R2 先例，
+  // HCI-CP-09 扩展至 Q6a）：声明选项标签变化时 DOM、事件 metadata 与
+  // 最终答案格式化一致变化，不静默分叉；见 getQuestionOptions——本静态表
+  // 不再维护这三题的标签副本。
+  // Q7/Q8a 属未迁移页（legacy 页 10/11，选项材料在页面实现），
+  // 正式迁移（CP-10）时随声明接入派生。
   Q7: {
     A: 'C769',
     B: 'D175',
@@ -234,18 +225,20 @@ const formatSingleOptionValue = (options: Record<string, string>, raw: string): 
 };
 
 /**
- * 问题选项映射获取（HCI-CP-08 C8R2）：
- * - Q2/Q4a（迁移页答案格式化）从任务声明同源派生（调用时读取——
+ * 问题选项映射获取（HCI-CP-08 C8R2，HCI-CP-09 扩展 Q6a）：
+ * - Q2/Q4a/Q6a（迁移页答案格式化）从任务声明同源派生（调用时读取——
  *   字母键按声明选项顺序生成，业务值键同步登记），声明标签变化时
  *   最终答案的 'A. xxx' 形态一致变化；
  * - 其余问题（未迁移 legacy 页）沿用静态表。
  */
 const getQuestionOptions = (questionId: string): Record<string, string> | undefined => {
-  if (questionId === 'Q2' || questionId === 'Q4a') {
+  if (questionId === 'Q2' || questionId === 'Q4a' || questionId === 'Q6a') {
     const target =
       questionId === 'Q2'
         ? { pageId: 'factor-analysis', instanceId: 'inst_factor_selection' }
-        : { pageId: 'station-recommendation', instanceId: 'inst_station_selection' };
+        : questionId === 'Q4a'
+          ? { pageId: 'station-recommendation', instanceId: 'inst_station_selection' }
+          : { pageId: 'plan-optimization', instanceId: 'inst_plan_optimal' };
     const options =
       getDeclarationPage(target.pageId)?.instances.find(
         instance => instance.instanceId === target.instanceId
@@ -264,9 +257,33 @@ const getQuestionOptions = (questionId: string): Record<string, string> | undefi
         }
       }
     });
+    if (questionId === 'Q6a') {
+      // HCI-CP-09 修复轮 F3：Q6a 的答案值域固定业务值（是/否）按选项序
+      // （首项=是）映射到声明当前标签——即使提交源仍携带业务值，格式化
+      // 也解析到声明标签（声明变异 → 提交值随变，不再静默分叉）
+      derived['是'] = options[0]?.label ?? '是';
+      derived['否'] = options[1]?.label ?? '否';
+    }
     return derived;
   }
   return QUESTION_OPTIONS_MAP[questionId];
+};
+
+/**
+ * Q6a 是否最优的提交源业务值（HCI-CP-09 修复轮 F3）：从声明
+ * inst_plan_optimal 选项同源派生（首项=是/次项=否的选项序语义与适配层
+ * deriveOptimalMaps 一致）——Component 的 derivedAnswerSource 消费，
+ * 声明标签变异时提交值随变，不再固定「是/否」字面量。
+ * 回退值仅在声明异常缺失时兜底（正常运行不可达——声明经
+ * validateTaskDeclaration 校验）。
+ */
+export const getPlanOptimalAnswerValue = (isOptimal: boolean): string => {
+  const options =
+    getDeclarationPage('plan-optimization')?.instances.find(
+      instance => instance.instanceId === 'inst_plan_optimal'
+    )?.options ?? [];
+  const label = isOptimal ? options[0]?.label : options[1]?.label;
+  return typeof label === 'string' && label.length > 0 ? label : isOptimal ? '是' : '否';
 };
 
 const formatAnswerValue = (questionId: string, value: unknown): string => {
@@ -484,9 +501,10 @@ export interface TracePageConfig {
 }
 
 /**
- * L2 trace 页集合（逻辑页 2-6）。页 1 注意事项与页 7-12 保持 legacy
- * 提交（部分迁移接缝：页 7-12 由 CP-09/10 迁移后并入）。
- * standardPageId=任务声明 pageId（g4 12 页自有族，无 13 页族标准 ID）。
+ * L2 trace 页集合（逻辑页 2-9；HCI-CP-08 迁移 2-6，HCI-CP-09 迁移 7-9）。
+ * 页 1 注意事项与页 10-12 保持 legacy 提交（部分迁移接缝：页 10-12 由
+ * CP-10 迁移后并入）。standardPageId=任务声明 pageId（g4 12 页自有族，
+ * 无 13 页族标准 ID）。
  */
 export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
   {
@@ -557,6 +575,51 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
       routeMileageFieldId('route_map_review', 'route_1'),
     ],
     contentIds: ['page6_instruction'],
+  },
+  {
+    legacyPageId: 'timeline-planning-tutorial',
+    standardPageId: 'timeline-planning-tutorial',
+    pageIndex: 6,
+    pageType: 'G4_TIMELINE_TUTORIAL',
+    lifecycleMode: 'l2-trace',
+    // 演示页无必答（原任务规则）；演示事件族 CONTENT_ACTIVATE（学生激活）
+    // / CONTENT_EXPOSE（系统呈现完成）经 content registry 校验
+    requiredFields: [],
+    contentIds: [
+      'page7_description',
+      'page7_note',
+      'page7_demo_guide',
+      'page7_demo_zone_label',
+      // 修复轮 F4：页面标题/标签/aria 文案实例（正文同源登记）
+      'page7_title',
+      'page7_total_time_label',
+      'page7_minutes_unit',
+      'page7_demo_in_progress',
+      'page7_demo_canvas_aria',
+      'page7_time_input_aria',
+    ],
+  },
+  {
+    legacyPageId: 'user-solution-design',
+    standardPageId: 'user-solution-design',
+    pageIndex: 7,
+    pageType: 'G4_SOLUTION_DESIGN',
+    lifecycleMode: 'l2-trace',
+    // 方案无必答（原任务规则：未放置/取消/区域外结束不阻断提交）
+    requiredFields: [],
+    fieldIds: ['solution_plan_one', 'solution_plan_two', 'solution_one_time', 'solution_two_time'],
+    contentIds: ['page8_prompt', 'page8_task_list', 'page8_title'],
+  },
+  {
+    legacyPageId: 'plan-optimization',
+    standardPageId: 'plan-optimization',
+    pageIndex: 8,
+    pageType: 'G4_PLAN_OPTIMIZATION',
+    lifecycleMode: 'l2-trace',
+    // 无必答（原任务规则：单选未选、改进未放置均可推进；条件分支保留）
+    requiredFields: [],
+    fieldIds: ['plan_optimal', 'improved_plan', 'improved_time'],
+    contentIds: ['page9_description', 'page9_task_list', 'page9_title', 'page9_xiaoming_aria'],
   },
 ];
 
