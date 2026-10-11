@@ -72,3 +72,4 @@ scratch.txt
 
 # HCI-CP-11 教育语境草稿导入请求体（构建器可再生；教研文字唯一源在 education-drafts/modules/）
 education-drafts/import-requests/
+.cp12-run/
