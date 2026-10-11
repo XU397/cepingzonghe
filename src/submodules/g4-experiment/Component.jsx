@@ -1,16 +1,16 @@
 /**
  * 4年级火车购票实验子模块主组件
  *
- * HCI-CP-08 部分迁移形态：逻辑页 1-6 接入声明式骨架（页 1 注意事项
- * legacy 提交、正文声明同源；页 2-6 声明式骨架 + L2 trace 提交），页
- * 7-12 保留旧 PageRouter 实现与 legacy 提交（接缝：同一 G4Context 页
- * 路由，6→7 过渡无向后导航/新计时规则）。
+ * HCI-CP-08 部分迁移形态（CP-09 扩展至逻辑页 1-9）：逻辑页 1-9 接入
+ * 声明式骨架（页 1 注意事项 legacy 提交、正文声明同源；页 2-9 声明式
+ * 骨架 + L2 trace 提交——CP-09 补页 7 拖拽演示/页 8 双方案设计/页 9
+ * 条件改进），页 10-12 保留旧 PageRouter 实现与 legacy 提交。
  *
  * 提交管线按页分流（蜂蜜 Component 先例）：
- * - L2 页（2-6）：lifecycleMode='l2-trace' + 任务级校验器
+ * - L2 页（2-9）：lifecycleMode='l2-trace' + 任务级校验器
  *   （createTaskTraceValidator，registry 从 declaration 同源构建）；
  *   onNext 走 START_PAGE/SUBMIT_ATTEMPT(emit:false) 合并 → markOverride；
- * - legacy 页（1、7-12）：usePageSubmission legacy 模式原样（生命周期
+ * - legacy 页（1、10-12）：usePageSubmission legacy 模式原样（生命周期
  *   补齐/flow_context/validateMarkObject）。
  */
 
@@ -46,7 +46,7 @@ const DISPLAY_NAME = '4年级火车购票-交互';
 
 /**
  * 任务级 L2 校验器（registry 从 g4 任务声明同源构建——与 banana/honey/
- * 蒸馒头各自的 registry 互不混用；页 7-12 迁移后由 CP-09/10 在同一
+ * 蒸馒头各自的 registry 互不混用；页 10-12 迁移后由 CP-10 在同一
  * 声明上补实例，registry 随之扩展并升版）。
  */
 const g4TaskTraceValidator = createTaskTraceValidator({
@@ -499,7 +499,7 @@ function G4ExperimentFrame({ userContext, flowContext, traceCaptureHarness }) {
         return true;
       }
 
-      // legacy 页（注意事项 + 页 7-12）：原管线
+      // legacy 页（注意事项 + 页 10-12）：原管线
       if (!canProceed) {
         const pageNextButton = document.querySelector('[data-testid="next-button"]');
         if (pageNextButton) {

@@ -10,7 +10,9 @@ import {
   DeclarativeMultiChoice,
   DeclarativeTextInput,
   DeclarativeRouteMap,
+  DeclarativeTimelinePlanBoard,
 } from '@shared/components/interactive';
+import type { TimelinePlacement } from '@shared/components/interactive/DeclarativeTimelinePlanBoard';
 import { BUILTIN_COMPONENT_DECLARATIONS } from '@shared/assembly/builtinComponentDeclarations';
 import { getDeclarationPage } from '../declaration';
 import { useG4Context } from '../context/G4Context';
@@ -98,6 +100,23 @@ export function DeclarativeSlot({ pageId, instanceId }: { pageId: string; instan
       />
     );
   }
+  if (kind === 'timeline_plan') {
+    // 已放置方案经 initialPlacements 进入共享编排板（HCI-CP-09 恢复路径，
+    // 首渲染一致；重挂后拖拽序列接续已恢复的 placementId 递增）
+    const restored = restoreInstanceValueFromState(pageId, instanceId, state);
+    const restoredPlacements =
+      restored && typeof restored === 'object'
+        ? (restored as { placements?: Array<Record<string, unknown>> }).placements
+        : undefined;
+    return (
+      <DeclarativeTimelinePlanBoard
+        instance={instance}
+        {...(restoredPlacements && restoredPlacements.length > 0
+          ? { initialPlacements: restoredPlacements as TimelinePlacement[] }
+          : {})}
+      />
+    );
+  }
   return null;
 }
 
@@ -178,6 +197,16 @@ function useValueWriters() {
       stationReason: (value: unknown) => context.setStationReason(String(value ?? '')),
       route1: (value: unknown) => context.updateRouteInput('route1', String(value ?? '')),
       route5: (value: unknown) => context.updateRouteInput('route5', String(value ?? '')),
+      // HCI-CP-09：时间线方案快照/总用时/是否最优（页 8/9 声明实例回写）
+      solutionPlan: (value: unknown) => {
+        const patch = value as { solutionId: string; tasks: unknown[]; relationships: unknown[] };
+        context.setSolutionPlan(patch.solutionId, patch.tasks, patch.relationships);
+      },
+      solutionInputTime: (value: unknown) => {
+        const patch = value as { solutionId: string; time: string };
+        context.setSolutionInputTime(patch.solutionId, patch.time);
+      },
+      isOptimal: (value: unknown) => context.setIsOptimal(value as boolean | null),
     }),
     // G4Context 的 setters 均为 useCallback 稳定引用
     // eslint-disable-next-line react-hooks/exhaustive-deps

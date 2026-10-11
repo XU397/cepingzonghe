@@ -77,6 +77,8 @@ interface TimelinePlacement {
   durationMinutes: number;
 }
 
+export type { TimelinePlacement };
+
 export interface TimelinePlacementRelationship {
   aPlacementId: string;
   bPlacementId: string;
@@ -170,34 +172,54 @@ const buildGeometry = (instance: InstanceDeclaration): BoardGeometry => {
   return { paletteItemX, boardWidth, boardHeight };
 };
 
+export interface DeclarativeTimelinePlanBoardProps {
+  instance: InstanceDeclaration;
+  /**
+   * 提交等待窗口等场景的显式锁定（HCI-CP-03 F3）。
+   */
+  disabled?: boolean;
+  /**
+   * 恢复场景的初始放置（HCI-CP-09，呈现层可选 props——CP-08
+   * DeclarativeRouteMap initialMileages 先例）：
+   * - 仅在 scope 首渲染时种子化 placementsRef（含 placementId 序号接续，
+   *   后续新放置的 p 序号不与已恢复放置冲突）并发布等值快照；
+   * - 不产生任何学生事件（恢复不是学生操作）；keyed 重挂即新作用域；
+   * - 默认 undefined 时行为与本 props 引入前逐字节一致（对既有模块
+   *   身份零影响）。
+   */
+  initialPlacements?: TimelinePlacement[];
+}
+
 /**
  * 声明式共享时间线编排板外壳：按「页面+实例+组件版本」身份 keyed 重挂
  * 内部作用域组件（沿用 CP-02 R2a 先例：keyed 重挂是唯一状态重建机制，
  * 不使用渲染期 ref 改写）。身份变化 = 全新方案会话。
- *
- * `disabled`（HCI-CP-03 F3）：提交等待窗口等场景的显式锁定——禁用期间
- * 不开始新拖拽、不重置（不产生任何学生事件），仅保留只读画面。
  */
 export default function DeclarativeTimelinePlanBoard({
   instance,
   disabled = false,
-}: {
-  instance: InstanceDeclaration;
-  disabled?: boolean;
-}) {
+  initialPlacements,
+}: DeclarativeTimelinePlanBoardProps) {
   const { pageDeclaration } = useAssemblyPage();
   const scopeKey = `${pageDeclaration.pageId}::${instance.instanceId}::hci.timeline.plan_board@1.0.0`;
   return (
-    <TimelinePlanBoardScope key={scopeKey} instance={instance} disabled={disabled} />
+    <TimelinePlanBoardScope
+      key={scopeKey}
+      instance={instance}
+      disabled={disabled}
+      initialPlacements={initialPlacements}
+    />
   );
 }
 
 function TimelinePlanBoardScope({
   instance,
   disabled,
+  initialPlacements,
 }: {
   instance: InstanceDeclaration;
   disabled: boolean;
+  initialPlacements?: TimelinePlacement[];
 }) {
   const { pageDeclaration, traceLogger, updateInstanceValue, registerFlush } = useAssemblyPage();
   const instanceId = instance.instanceId;
@@ -222,13 +244,33 @@ function TimelinePlanBoardScope({
   /**
    * 批处理安全的当前值源（沿用 CP-02 F1/F2 教训）：放置状态与拖拽计数
    * 以 ref 为源，state 仅作渲染镜像；采集与快照发布不进入 state 更新器。
+   *
+   * initialPlacements（HCI-CP-09 恢复路径）：仅 scope 首渲染捕获一次
+   * 种子（含 placementId 序号接续——恢复后新放置的 p 序号不与已恢复
+   * 放置冲突）；此后不因 props 引用变化改写（keyed 重挂即新作用域）。
    */
-  const placementsRef = useRef<TimelinePlacement[]>([]);
+  const seededPlacementsRef = useRef<TimelinePlacement[] | null>(null);
+  if (seededPlacementsRef.current === null) {
+    seededPlacementsRef.current = initialPlacements
+      ? initialPlacements.map(placement => ({ ...placement }))
+      : [];
+  }
+  const placementsRef = useRef<TimelinePlacement[]>(seededPlacementsRef.current);
   const dragSeqRef = useRef(0);
-  const placementSeqRef = useRef(0);
+  const placementSeqRef = useRef(
+    // 恢复放置的 p 序号接续（如 …_p3 → 后续从 p4 起），保证提交内
+    // placementId 全程唯一可追溯
+    seededPlacementsRef.current.reduce((max, placement) => {
+      const match = /_p(\d+)$/.exec(placement.placementId);
+      const seq = match ? Number.parseInt(match[1], 10) : 0;
+      return Number.isFinite(seq) && seq > max ? seq : max;
+    }, 0)
+  );
   const activeDragRef = useRef<ActiveDrag | null>(null);
 
-  const [placements, setPlacements] = useState<TimelinePlacement[]>([]);
+  const [placements, setPlacements] = useState<TimelinePlacement[]>(
+    seededPlacementsRef.current
+  );
   const [ghost, setGhost] = useState<{ itemId: string; x: number; y: number; width: number } | null>(
     null
   );

@@ -10,9 +10,9 @@ import Page03_ProblemId from './pages/Page03_ProblemId';
 import Page04_FactorAnalysis from './pages/Page04_FactorAnalysis';
 import Page05_RouteAnalysis from './pages/Page05_RouteAnalysis';
 import Page06_StationRec from './pages/Page06_StationRec';
-import Page07_TimelineTutorial from './pages/Page07_TimelineTutorial';
-import Page08_SolutionDesign from './pages/Page08_SolutionDesign';
-import Page09_PlanOptimize from './pages/Page09_PlanOptimize';
+import TimelineTutorialPage from './pages/TimelineTutorialPage';
+import SolutionDesignPage from './pages/SolutionDesignPage';
+import PlanOptimizePage from './pages/PlanOptimizePage';
 import Page10_TicketFilter from './pages/Page10_TicketFilter';
 import Page11_TicketPricing from './pages/Page11_TicketPricing';
 import Page12_Completion from './pages/Page12_Completion';
@@ -25,9 +25,9 @@ const PAGE_COMPONENTS = {
   'factor-analysis': Page04_FactorAnalysis,
   'route-analysis': Page05_RouteAnalysis,
   'station-recommendation': Page06_StationRec,
-  'timeline-planning-tutorial': Page07_TimelineTutorial,
-  'user-solution-design': Page08_SolutionDesign,
-  'plan-optimization': Page09_PlanOptimize,
+  'timeline-planning-tutorial': TimelineTutorialPage,
+  'user-solution-design': SolutionDesignPage,
+  'plan-optimization': PlanOptimizePage,
   'ticket-filter': Page10_TicketFilter,
   'ticket-pricing': Page11_TicketPricing,
   'task-completion': Page12_Completion,

@@ -16,6 +16,9 @@ const ACTIONS = {
   SET_STATION_REASON: 'SET_STATION_REASON',
   UPDATE_SOLUTION: 'UPDATE_SOLUTION',
   SET_SOLUTION_TIME: 'SET_SOLUTION_TIME',
+  // HCI-CP-09：声明式时间线方案（页 8 双方案/页 9 改进方案）的回写通道
+  SET_SOLUTION_PLAN: 'SET_SOLUTION_PLAN',
+  SET_SOLUTION_INPUT_TIME: 'SET_SOLUTION_INPUT_TIME',
   SET_IS_OPTIMAL: 'SET_IS_OPTIMAL',
   TOGGLE_TRAIN_SELECTION: 'TOGGLE_TRAIN_SELECTION',
   SET_RECOMMENDED_TRAIN: 'SET_RECOMMENDED_TRAIN',
@@ -215,6 +218,63 @@ function g4Reducer(state, action) {
       };
     }
 
+    // HCI-CP-09：共享时间线编排板的结构化方案快照回写（E1 修复通道）：
+    // 页面局部放置状态经适配层整组写入 context（tasks=placement 数组，
+    // relationships=串行/并行事实派生），answerList 的 方案一/方案二/
+    // 改进方案（derivedAnswerSource）与画面自此同源。userInputTime 不在此
+    // 通道（由 SET_SOLUTION_INPUT_TIME 维护，回写保留既有值）。
+    case ACTIONS.SET_SOLUTION_PLAN: {
+      const { solutionId, tasks, relationships } = action.payload || {};
+      if (!solutionId) return state;
+      const normalizedTasks = Array.isArray(tasks) ? tasks : [];
+      const normalizedRelationships = Array.isArray(relationships) ? relationships : [];
+      if (solutionId === 'solution-improved') {
+        const base = state.improvedSolution || createEmptySolution('solution-improved');
+        return {
+          ...state,
+          improvedSolution: {
+            ...base,
+            tasks: normalizedTasks,
+            relationships: normalizedRelationships,
+          },
+        };
+      }
+      const current = state.solutions[solutionId] || createEmptySolution(solutionId);
+      return {
+        ...state,
+        solutions: {
+          ...state.solutions,
+          [solutionId]: {
+            ...current,
+            tasks: normalizedTasks,
+            relationships: normalizedRelationships,
+          },
+        },
+      };
+    }
+
+    // HCI-CP-09：方案总用时输入回写——保留学生输入原文（字符串），
+    // 与画面/局部状态一致（AC03：局部=context=提交派生一致）；不沿用
+    // SET_SOLUTION_TIME 的数字解析（旧行为会把非数字静默归 null，造成
+    // 画面与答案失联——修复口径见票报告）。
+    case ACTIONS.SET_SOLUTION_INPUT_TIME: {
+      const { solutionId, time } = action.payload || {};
+      if (!solutionId) return state;
+      const timeText = typeof time === 'string' ? time.slice(0, 3) : '';
+      if (solutionId === 'solution-improved') {
+        const base = state.improvedSolution || createEmptySolution('solution-improved');
+        return { ...state, improvedSolution: { ...base, userInputTime: timeText } };
+      }
+      const current = state.solutions[solutionId] || createEmptySolution(solutionId);
+      return {
+        ...state,
+        solutions: {
+          ...state.solutions,
+          [solutionId]: { ...current, userInputTime: timeText },
+        },
+      };
+    }
+
     case ACTIONS.SET_IS_OPTIMAL: {
       const isOptimal = action.isOptimal ?? null;
       return {
@@ -363,6 +423,20 @@ export function G4Provider({ children, initialPageId = 'notices', userContext = 
   const setSolutionTime = useCallback(
     (solutionId, time) =>
       dispatch({ type: ACTIONS.SET_SOLUTION_TIME, payload: { solutionId, time } }),
+    [dispatch]
+  );
+  // HCI-CP-09：时间线方案快照/总用时文本回写（声明式页 8/9 适配层消费）
+  const setSolutionPlan = useCallback(
+    (solutionId, tasks, relationships) =>
+      dispatch({
+        type: ACTIONS.SET_SOLUTION_PLAN,
+        payload: { solutionId, tasks, relationships },
+      }),
+    [dispatch]
+  );
+  const setSolutionInputTime = useCallback(
+    (solutionId, time) =>
+      dispatch({ type: ACTIONS.SET_SOLUTION_INPUT_TIME, payload: { solutionId, time } }),
     [dispatch]
   );
   const setIsOptimal = useCallback(
@@ -555,6 +629,8 @@ export function G4Provider({ children, initialPageId = 'notices', userContext = 
       setStationReason,
       updateSolution,
       setSolutionTime,
+      setSolutionPlan,
+      setSolutionInputTime,
       setIsOptimal,
       toggleTrainSelection,
       setRecommendedTrain,
@@ -593,6 +669,8 @@ export function G4Provider({ children, initialPageId = 'notices', userContext = 
       setStationReason,
       updateSolution,
       setSolutionTime,
+      setSolutionPlan,
+      setSolutionInputTime,
       setIsOptimal,
       toggleTrainSelection,
       setRecommendedTrain,
