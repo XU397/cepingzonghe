@@ -1,36 +1,48 @@
 /**
- * R4 (review round 2) offline negative control: the shared driver must treat
- * "HTTP 200 + {code:503}" business failures as NOT accepted.
+ * R4 offline negative control (fix round 3): MUST exercise the REAL
+ * submitAndWait() call chain, not the isAccepted predicate alone (review
+ * round 3 F3 -- a bypassing probe kept passing even if submitAndWait
+ * degraded to HTTP-status-only checking).
  *
- * Spins a local mock endpoint answering /stu/saveHcMark with HTTP 200 and a
- * configurable business code, drives the real observer (fetch wrapper from
- * cp12-playwright-lib) in a real Chromium page, and asserts:
- *   1. bizCode=503 response -> captured record has {status:200, bizCode:503}
- *      and isAccepted(rec) === false (submitAndWait must fail);
- *   2. bizCode=200 response -> isAccepted(rec) === true (control).
- * Exit 0 only when both hold.
+ * A local mock serves a page whose "下一步" button performs the same
+ * FormData fetch the product does; the observer from cp12-playwright-lib is
+ * injected via the real addInitScript path. The control then:
+ *   - 200+{code:503}: submitAndWait(page,'1.01') MUST REJECT;
+ *   - 200+{code:200}: submitAndWait(page,'1.01') MUST RESOLVE;
+ *   - the page itself could still read the original response body after the
+ *     observer's clone() (no body double-consumption).
+ * Exit 0 only when all three hold.
  *
  * Usage: node scripts/integration/cp12-r4-offline-negative-control.mjs
  */
 import http from 'node:http';
 import { chromium } from 'playwright';
-import { resolveChrome, UPSTREAM_OBSERVER, isAccepted } from './cp12-playwright-lib.mjs';
+import { resolveChrome, UPSTREAM_OBSERVER, submitAndWait } from './cp12-playwright-lib.mjs';
 
 let bizMode = '503';
 const server = http.createServer((req, res) => {
-  if (req.url === '/' && req.method === 'GET') {
-    res.writeHead(200, { 'Content-Type': 'text/html' });
-    res.end('<!doctype html><title>r4-mock</title>');
+  if (req.method === 'GET' && req.url === '/') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(`<!doctype html><html><body>
+      <button id="next" type="button">下一步</button>
+      <script>
+        document.getElementById('next').addEventListener('click', async () => {
+          const fd = new FormData();
+          fd.append('batchCode', 'CP12R4NEG');
+          fd.append('examNo', 'CP12R4NEG01');
+          fd.append('mark', JSON.stringify({ pageNumber: '1.01' }));
+          const r = await fetch('/stu/saveHcMark', { method: 'POST', body: fd });
+          // prove the ORIGINAL body is still readable after the observer's clone()
+          let code = null; try { code = (await r.json()).code; } catch (e) {}
+          window.__r4BodyRead = { status: r.status, code };
+        });
+      </script></body></html>`);
     return;
   }
   let body = '';
   req.on('data', (c) => { body += c; });
   req.on('end', () => {
-    res.writeHead(200, {
-      'Content-Type': 'application/json',
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Headers': '*',
-    });
+    res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify(bizMode === '200'
       ? { code: 200, msg: 'ok', obj: null }
       : { code: 503, msg: 'queue unavailable (mocked business failure)' }));
@@ -41,39 +53,40 @@ const port = server.address().port;
 console.log('[r4] mock endpoint on 127.0.0.1:' + port + ' (mode=' + bizMode + ')');
 
 const browser = await chromium.launch({ headless: true, executablePath: resolveChrome() });
-const context = await browser.newContext();
-await context.addInitScript(UPSTREAM_OBSERVER);
-const page = await context.newPage();
-// same-origin landing on the mock server (about:blank blocks network fetches)
-await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'domcontentloaded' });
-
-async function postCapture() {
-  return page.evaluate(async () => {
-    const fd = new FormData();
-    fd.append('batchCode', 'CP12R4NEG');
-    fd.append('examNo', 'CP12R4NEG01');
-    fd.append('mark', JSON.stringify({ pageNumber: '1.01' }));
-    await fetch(`/stu/saveHcMark`, { method: 'POST', body: fd });
-    return window.__cp12Upstream;
-  }, port);
-}
-
-let failures = [];
+const failures = [];
 try {
-  // negative: HTTP 200 + {code:503}
-  bizMode = '503';
-  let recs = await postCapture();
-  let rec = recs[recs.length - 1];
-  console.log('[r4] 200+503 captured:', JSON.stringify({ status: rec.status, bizCode: rec.bizCode }));
-  if (rec.status !== 200 || rec.bizCode !== 503) failures.push('capture wrong: ' + JSON.stringify({ status: rec.status, bizCode: rec.bizCode }));
-  if (isAccepted(rec)) failures.push('isAccepted(200+503) must be FALSE -- business failure would be treated as success');
+  const context = await browser.newContext();
+  await context.addInitScript(UPSTREAM_OBSERVER);
+  const page = await context.newPage();
+  await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'domcontentloaded' });
 
-  // control: HTTP 200 + {code:200}
+  // negative: HTTP 200 + {code:503} through the REAL submitAndWait
+  bizMode = '503';
+  try {
+    await submitAndWait(page, '1.01', { timeout: 12000, buttonSelector: '#next' });
+    failures.push('submitAndWait RESOLVED on HTTP200+{code:503} -- business failure treated as success');
+  } catch (e) {
+    console.log('[r4] 200+503 via submitAndWait rejected:', String(e).slice(0, 110));
+  }
+  const bodyRead503 = await page.evaluate(() => window.__r4BodyRead);
+
+  // reset the page state for the control leg (fresh load = fresh observer state)
+  await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'domcontentloaded' });
   bizMode = '200';
-  recs = await postCapture();
-  rec = recs[recs.length - 1];
-  console.log('[r4] 200+200 captured:', JSON.stringify({ status: rec.status, bizCode: rec.bizCode }));
-  if (!isAccepted(rec)) failures.push('isAccepted(200+200) must be TRUE (control)');
+  let resolved200 = false;
+  try {
+    await submitAndWait(page, '1.01', { timeout: 12000, buttonSelector: '#next' });
+    resolved200 = true;
+  } catch (e) {
+    failures.push('submitAndWait REJECTED on HTTP200+{code:200} (control): ' + String(e).slice(0, 110));
+  }
+  const bodyRead200 = await page.evaluate(() => window.__r4BodyRead);
+  console.log('[r4] 200+200 via submitAndWait resolved:', resolved200);
+  console.log('[r4] page-side original body reads:', JSON.stringify({ bodyRead503, bodyRead200 }));
+
+  // the page itself must have been able to read the body both times
+  if (!bodyRead503 || bodyRead503.code !== 503) failures.push('original body unreadable/wrong after observer clone (503 leg): ' + JSON.stringify(bodyRead503));
+  if (!bodyRead200 || bodyRead200.code !== 200) failures.push('original body unreadable/wrong after observer clone (200 leg): ' + JSON.stringify(bodyRead200));
 } finally {
   await browser.close();
   server.close();
@@ -84,4 +97,5 @@ if (failures.length) {
   for (const f of failures) console.error('  -', f);
   process.exit(1);
 }
-console.log('R4 NEGATIVE CONTROL PASS: HTTP200+{code:503} judged NOT accepted; {code:200} control accepted');
+console.log('R4 NEGATIVE CONTROL PASS (real submitAndWait path): 200+{code:503} rejected, '
+  + '200+{code:200} resolved, original response bodies still readable');

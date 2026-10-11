@@ -1,55 +1,110 @@
 /**
- * F5/R3 (review round 2) dedicated multi-device kickout run with FAILURE
- * ASSERTIONS. Context A logs in and stays live; context B immediately
- * re-logs the same account. All three failure conditions are hard asserts
- * (any miss => exit != 0):
+ * F5/R3 kickout run, fix round 3: hardened assertions + redacted artifacts.
  *
- *  A1. the conflict confirm dialog ("该账号正在其他设备使用...") MUST appear
- *      before the kickout can be confirmed;
- *  A2. the second login MUST succeed after confirmation (flow URL reached);
- *  A3. the old session MUST be invalidated: reloading context A lands on the
- *      login page (no silent coexistence).
+ * Failure conditions (any miss => exit != 0):
+ *  B0  baseline: A logged in and the redis active key EQUALS A's session id
+ *      (a redis READ ERROR is a failure, never "kicked out" -- F1);
+ *  A1  the conflict confirm dialog appears;
+ *  A2  the second login reaches the flow after confirmation;
+ *  A3a redis read OK after kickout, value non-empty and != A's session id;
+ *  A3b positive control (behavior): A's saveHcMark call is rejected with
+ *      401 "您的账号已在其他设备登录" (AdminInterceptor.checkKickedOut is on
+ *      the saveHcMark path; /stu/checkSession is NOT -- it 401s for valid
+ *      sessions too and has no discriminating power, review round 3 F1);
+ *  A3c negative control: B's saveHcMark call with the SAME replayed bytes
+ *      succeeds (not the kickout 401) -- proves A3b is A-specific, and since
+ *      the replay bytes are the row's current stored mark, the upsert is a
+ *      no-op (row count and content unchanged);
+ *  S   server log (GBK-decoded; review round 3 F4 -- the detached log is
+ *      written in GBK, previous UTF-8 reads garbled the Chinese lines):
+ *      this run's window contains the LoginService kickout confirmation
+ *      line for the examNo.
  *
- * Server-side evidence: the LoginService kickout confirmation line
- * ("用户确认多端登录，踢出旧会话: examNo=...") is grepped from the detached
- * xspj log AFTER this run started (byte offset marker); the matched lines are
- * archived to kickout-xspj-server-log.txt. If the log line is absent the
- * script prints SERVER-LOG-LINE-MISSING (behavioral evidence remains the hard
- * guarantee; the report must then state the evidence chain accordingly).
+ * F2 credential hygiene: session ids appear ONLY as sha256/16-hex digests in
+ * every artifact and log line this script writes; equality relations are
+ * recorded as booleans. Full values never touch disk.
  *
  * Usage: node scripts/integration/cp12-run-kickout.mjs <outDir> [examNo] [pass]
  */
 import fs from 'fs';
 import path from 'path';
+import crypto from 'node:crypto';
+import { execSync } from 'node:child_process';
 import { chromium } from 'playwright';
 import { resolveChrome, createRunContext, login, shot, log, sleep, UPSTREAM_OBSERVER, BASE_URL } from './cp12-playwright-lib.mjs';
 
-const OUT = process.argv[2] || '.cp12-run/kickout-r2';
+const OUT = process.argv[2] || '.cp12-run/kickout-r3';
 const EXAM = process.argv[3] || 'CP12BUN03';
 const PASS = process.argv[4] || 'cp12t302';
 const XSPJ_LOG = new URL('../../.cp12-run/xspj-8851-detached.log', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+const ACTIVE_KEY = 'xdpj:login:active:' + EXAM;
 fs.mkdirSync(OUT, { recursive: true });
 
 const failures = [];
 const fail = (msg) => { failures.push(msg); log('ASSERT-FAIL:', msg); };
+const digest = (v) => v ? crypto.createHash('sha256').update(String(v)).digest('hex').slice(0, 16) : null;
 
-// remember where the server log ends NOW so only lines emitted during this
-// run count as this run's server-side evidence
-const logOffset = fs.existsSync(XSPJ_LOG) ? fs.statSync(XSPJ_LOG).size : 0;
-
-const browser = await chromium.launch({ headless: true, executablePath: resolveChrome() });
-const { execSync } = await import('node:child_process');
-const ACTIVE_KEY = 'xdpj:login:active:' + EXAM;
-/** Read-only probe of the isolated redis container: xspj writes
- * xdpj:login:active:<examNo> = sessionId on login success and OVERWRITES it
- * when a second login confirms the kickout (LoginController). The key flip
- * is direct server-side evidence of the kickout, independent of log
- * buffering. */
+/** Read-only redis GET with EXPLICIT success discrimination: {ok, value}.
+ * ok=false (exec failure / empty output) is a failure state, never a
+ * kickout verdict (fix round 3 F1). */
 const redisGet = (key) => {
   try {
-    return execSync('docker exec hci-xspj-xs01-redis redis-cli GET ' + key).toString().trim() || null;
-  } catch (e) { return null; }
+    const out = execSync('docker exec hci-xspj-xs01-redis redis-cli GET ' + key).toString();
+    const value = out.trim();
+    if (value === '' ) return { ok: false, value: null, error: 'empty output' };
+    return { ok: true, value, error: null };
+  } catch (e) { return { ok: false, value: null, error: String(e).slice(0, 100) }; }
 };
+
+// byte offset + wall-clock markers so only lines emitted during THIS run count
+const logOffset = fs.existsSync(XSPJ_LOG) ? fs.statSync(XSPJ_LOG).size : 0;
+const runStartedAt = new Date();
+
+/** Read this run's log slice decoded as GBK (F4: the detached log is GBK;
+ * UTF-8 decoding garbles the Chinese kickout lines and defeats grepping). */
+const readLogSliceGbk = () => {
+  const raw = fs.readFileSync(XSPJ_LOG);
+  const buf = raw.subarray(logOffset);
+  let text;
+  try {
+    text = new TextDecoder('gbk').decode(buf);
+  } catch (e) {
+    text = buf.toString('utf-8'); // last resort; gbk is expected to exist in node's ICU
+  }
+  return text;
+};
+
+/** F2 credential hygiene: AdminInterceptor lines like "学生被踢出: ...
+ * currentSession=<uuid>, activeSession=<uuid>" carry FULL session ids inside
+ * the log itself. Archive digests instead (same value -> same digest, so
+ * alignment across lines stays checkable). */
+const sanitizeUuids = (text) => text.replace(
+  /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi,
+  (m) => 'sha256:' + digest(m));
+
+/** Replay the CURRENT stored mark for a page through a context's session:
+ * A (kicked) must get the kickout 401, B (valid) must not. Same bytes =>
+ * the successful upsert is a content no-op. */
+const callSaveHcMark = async (page, batchCode, examNo, markJson) => page.evaluate(async ([bc, en, mk]) => {
+  const fd = new FormData();
+  fd.append('batchCode', bc);
+  fd.append('examNo', en);
+  fd.append('mark', mk);
+  const r = await fetch('/stu/saveHcMark', { method: 'POST', body: fd });
+  let body = null; try { body = await r.json(); } catch (e) {}
+  return { status: r.status, code: body && body.code, msg: body && body.msg };
+}, [batchCode, examNo, markJson]);
+
+// the mark bytes to replay: the CURRENT DB row for page 2.01 of this exam
+// (read back via base64 so the bytes are exactly what is stored)
+const readStoredMark = () => {
+  const sql = "select replace(to_base64(mark), char(10), '') from te_CP12BUN3_hc_mark where exam_no='" + EXAM + "' and page_num=201";
+  const b64 = execSync('docker exec hci-xspj-xs01-mysql mysql -uroot -p' + process.env.CP12_MYSQL_PASS + ' appraisal -N -B -e "' + sql + '"').toString().trim();
+  return Buffer.from(b64, 'base64').toString('utf-8');
+};
+
+const browser = await chromium.launch({ headless: true, executablePath: resolveChrome() });
+let a3b = null, a3c = null, baseline = null, flipped = null, logKickLines = [];
 try {
   // context A: first login, keep the page live
   const ctxA = await createRunContext(browser);
@@ -57,9 +112,6 @@ try {
   const urlA = await login(pageA, EXAM, PASS);
   log('context A logged in:', urlA);
   await shot(pageA, path.join(OUT, '40-contextA-live.png'));
-  // baseline: A's session id must be the active one server-side
-  // (Spring Session default cookie name is SESSION; the cookie VALUE is the
-  // base64 encoding of the raw session id that xspj stores in redis)
   const cookiesA = await ctxA.cookies();
   const sessionCookie = cookiesA.find((c) => c.name === 'SESSION') || cookiesA.find((c) => /^[0-9A-Za-z+/=-]{20,60}$/.test(c.value));
   let sidA = sessionCookie ? sessionCookie.value : null;
@@ -67,10 +119,16 @@ try {
     try {
       const decoded = Buffer.from(sidA, 'base64').toString('utf-8').trim();
       if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(decoded)) sidA = decoded;
-    } catch (e) { /* keep raw cookie value */ }
+    } catch (e) { /* keep raw */ }
   }
-  const activeBefore = redisGet(ACTIVE_KEY);
-  log('A JSESSIONID =', sidA, '| redis active =', activeBefore, '| match:', sidA && sidA === activeBefore);
+  // B0 baseline assertion (hard): redis read OK and active == A sid
+  baseline = redisGet(ACTIVE_KEY);
+  const baselineMatch = !!(sidA && baseline.ok && baseline.value === sidA);
+  log('B0 baseline: redis ok=' + baseline.ok, 'activeDigest=' + digest(baseline.value), 'sidADigest=' + digest(sidA), 'match=' + baselineMatch);
+  if (!baselineMatch) fail('B0 baseline failed (redis ok=' + baseline.ok + ' err=' + (baseline.error || '-') + ')');
+
+  // the exact bytes to replay for A3b/A3c
+  const storedMark = readStoredMark();
 
   // context B: immediate second login (429 cooldown handled)
   const ctxB = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -101,79 +159,71 @@ try {
     await pageB.locator('button.login-submit-button, button[type="submit"]').first().click();
     await sleep(4000);
   }
-  // A1: dialog must have appeared
-  if (!dialogSeen) fail('A1 conflict confirm dialog did NOT appear (no kickout confirmation to assert)');
+  if (!dialogSeen) fail('A1 conflict confirm dialog did NOT appear');
 
-  // A2: second login must succeed after confirmation
   const urlB = pageB.url();
   const bText = await pageB.locator('body').innerText().catch(() => '');
   const bLoggedIn = /\/flow\//.test(urlB) && !/请输入账号/.test(bText);
   await pageB.screenshot({ path: path.join(OUT, '42-contextB-logged-in.png') });
   if (!bLoggedIn) fail('A2 second login did not reach the flow after confirming kickout (url=' + urlB + ')');
 
-  // A3: old session MUST be invalidated. Primary evidence is server-side:
-  // the redis active-login key for this examNo must no longer hold A's
-  // session id (LoginController overwrites it when B's confirmed login
-  // succeeds; AdminInterceptor.checkKickedOut then rejects A's session on its
-  // next request with "您的账号已在其他设备登录"). Behavioral probe: A's
-  // checkSession call must report the kickout / failure.
+  // A3a: redis read OK, non-empty, != A's sid
   await sleep(1200);
-  const activeAfter = redisGet(ACTIVE_KEY);
-  const checkSession = await pageA.evaluate(async ([sid, studentCode]) => {
-    try {
-      const r = await fetch('/stu/checkSession?sessionId=' + encodeURIComponent(sid) + '&studentCode=' + encodeURIComponent(studentCode));
-      let body = null; try { body = await r.json(); } catch (e) {}
-      return { status: r.status, code: body && body.code, msg: body && body.msg };
-    } catch (e) { return { error: String(e).slice(0, 120) }; }
-  }, [sidA, EXAM + 'S']).catch((e) => ({ error: String(e).slice(0, 120) }));
-  await pageA.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
-  await sleep(2000);
-  const urlA2 = pageA.url();
-  const aText = await pageA.locator('body').innerText().catch(() => '');
-  await shot(pageA, path.join(OUT, '43-contextA-kicked.png'));
-  const redisInvalidated = !!sidA && activeAfter !== sidA;
-  const sessionApiReportsKick = !!(checkSession && (
-    (checkSession.msg && checkSession.msg.includes('其他设备'))
-    || (checkSession.code !== undefined && checkSession.code !== 200)));
-  log('A3 redis active now =', activeAfter, '(A sid', sidA + ') -> invalidated:', redisInvalidated);
-  log('A3 checkSession probe:', JSON.stringify(checkSession), '-> reports kick:', sessionApiReportsKick);
-  if (!redisInvalidated) fail('A3 old session still the ACTIVE one server-side (redis ' + ACTIVE_KEY + '=' + activeAfter + ', A sid=' + sidA + ')');
+  flipped = redisGet(ACTIVE_KEY);
+  const flipOk = !!(flipped.ok && flipped.value && baseline.ok && flipped.value !== baseline.value);
+  log('A3a redis after kickout: ok=' + flipped.ok, 'activeDigest=' + digest(flipped.value), 'changed=' + flipOk);
+  if (!flipOk) fail('A3a redis active key did not flip (ok=' + flipped.ok + ' err=' + (flipped.error || '-') + ')');
 
-  // server-side evidence: full log slice of this run + grep-matched lines
-  let serverSlice = '';
-  try {
-    const fd = fs.openSync(XSPJ_LOG, 'r');
-    const len = fs.statSync(XSPJ_LOG).size - logOffset;
-    const buf = Buffer.alloc(Math.max(len, 0));
-    fs.readSync(fd, buf, 0, buf.length, logOffset);
-    fs.closeSync(fd);
-    serverSlice = buf.toString('utf-8');
-  } catch (e) {
-    log('server log slice unreadable:', String(e).slice(0, 80));
-  }
-  const serverLines = serverSlice.split(/\r?\n/)
-    .filter((l) => l.includes('多端登录') || l.includes('踢出旧会话') || l.includes('Rate limit hit'));
-  fs.writeFileSync(path.join(OUT, 'kickout-xspj-server-log-slice.txt'),
-    '# full xspj detached-log slice emitted during this kickout run (offset ' + logOffset + ')\n'
-    + serverSlice, 'utf-8');
+  // A3b positive control: A's saveHcMark must be rejected as kicked-out
+  a3b = await callSaveHcMark(pageA, 'CP12BUN3', EXAM, storedMark).catch((e) => ({ error: String(e).slice(0, 120) }));
+  const a3bKicked = !!(a3b && a3b.status === 401 && a3b.msg && a3b.msg.includes('其他设备'));
+  log('A3b kicked session saveHcMark ->', JSON.stringify(a3b), '=> kicked-rejection:', a3bKicked);
+  if (!a3bKicked) fail('A3b old session saveHcMark was NOT rejected as kicked-out');
+
+  // A3c negative control: B's identical call must NOT get the kickout 401
+  a3c = await callSaveHcMark(pageB, 'CP12BUN3', EXAM, storedMark).catch((e) => ({ error: String(e).slice(0, 120) }));
+  const a3cAccepted = !!(a3c && !(a3c.status === 401 && a3c.msg && a3c.msg.includes('其他设备')));
+  log('A3c valid session saveHcMark ->', JSON.stringify(a3c), '=> not kickout-rejection:', a3cAccepted);
+  if (!a3cAccepted) fail('A3c valid session also rejected as kicked-out (endpoint-wide failure, no discrimination)');
+
+  // S: server log evidence, GBK-decoded, within this run's window
+  await sleep(1500);
+  const slice = readLogSliceGbk();
+  logKickLines = slice.split(/\r?\n/).filter((l) => l.includes('用户确认多端登录，踢出旧会话') && l.includes(EXAM));
+  const hasKickLine = logKickLines.length > 0;
+  log('S server kickout confirmation lines in this window:', logKickLines.length);
+  if (!hasKickLine) fail('S server log kickout confirmation line missing from this run window (GBK-decoded)');
   fs.writeFileSync(path.join(OUT, 'kickout-xspj-server-log.txt'),
-    '# grep(多端登录|踢出旧会话|Rate limit hit) over this run slice\n'
-    + serverLines.join('\n') + '\n', 'utf-8');
-  const hasKickLine = serverLines.some((l) => l.includes('用户确认多端登录，踢出旧会话') && l.includes(EXAM));
-  log('server kickout confirmation line for', EXAM, ':', hasKickLine);
-  if (!hasKickLine) log('SERVER-LOG-LINE-MISSING: behavioral evidence (A1-A3) remains the hard guarantee; report must state the evidence chain');
+    '# LoginService kickout confirmation lines, GBK-decoded, this run window (offset ' + logOffset + ', started ' + runStartedAt.toISOString() + ')\n'
+    + logKickLines.join('\n') + '\n', 'utf-8');
+  // slice archived with uuid-shaped session values digested (F2: interceptor
+  // lines carry currentSession/activeSession in full)
+  fs.writeFileSync(path.join(OUT, 'kickout-xspj-server-log-slice.txt'),
+    '# full detached-log slice of this run, GBK-decoded, uuid session values digested\n'
+    + sanitizeUuids(slice), 'utf-8');
 
+  await shot(pageA, path.join(OUT, '43-contextA-kicked.png'));
+
+  // F2: assertions artifact carries DIGESTS and equality relations only
   fs.writeFileSync(path.join(OUT, 'kickout-assertions.json'), JSON.stringify({
     examNo: EXAM,
+    b0BaselineMatch: baselineMatch,
     a1ConflictDialogShown: dialogSeen,
     a2SecondLoginReachedFlow: bLoggedIn,
-    a3RedisActiveKeyFlippedAwayFromA: redisInvalidated,
-    a3CheckSessionProbe: checkSession,
-    a3CheckSessionReportsKick: sessionApiReportsKick,
-    a3OldContextUrlAfterReload: urlA2,
-    sessionIds: { sidA, activeBefore, activeAfter },
+    a3aRedisReadOkAndKeyFlipped: flipOk,
+    a3bKickedSaveHcMarkRejected401: a3bKicked,
+    a3cValidSessionSaveHcMarkAccepted: a3cAccepted,
     serverKickoutLinePresent: hasKickLine,
-    serverLogLines: serverLines,
+    sessionIdsRedacted: {
+      baselineActiveDigest: digest(baseline && baseline.value),
+      sidADigest: digest(sidA),
+      afterActiveDigest: digest(flipped && flipped.value),
+      baselineEqualsSidA: !!(baseline.ok && sidA && baseline.value === sidA),
+      afterDiffersFromBaseline: !!(flipped.ok && baseline.ok && flipped.value !== baseline.value),
+    },
+    a3bResponse: a3b, // contains only status/code/msg, no credentials
+    a3cResponse: a3c,
+    serverKickLines: logKickLines,
   }, null, 1), 'utf-8');
 } finally {
   await browser.close();
@@ -184,5 +234,5 @@ if (failures.length) {
   for (const f of failures) console.error('  -', f);
   process.exit(1);
 }
-console.log('KICKOUT RUN PASS: A1 conflict dialog shown, A2 second login reached flow, '
-  + 'A3 redis active key flipped away from A + checkSession rejected the old session');
+console.log('KICKOUT RUN PASS: B0 baseline asserted, A1 dialog, A2 second login, '
+  + 'A3a redis read-ok + flip, A3b kicked 401 positive control, A3c valid-session negative control, S GBK log line');
