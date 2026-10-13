@@ -21,9 +21,10 @@ import { PAGE_CONFIGS } from './mapping.ts';
  *   拒绝 science-inquiry v2.2 固定拓扑名（复用 → 真实页全部
  *   ALGORITHM_PAGE_MISMATCH，BE-08 发现 1）；用户 2026-10-13 终裁选项 A
  *   （CP 升版包改名，BE-02 保留名契约不动）。命名遵循代表模块包
- *   HCI_ 与 G4_ 前缀 形态；KB canonical 族拓扑词汇保留在语义段。**蒸馒头拓扑差异：page_12_solution_selection 是末页兼
- *   任务出口（提交成功即 Flow 999），没有独立 task_finish 页**——
- *   不得按 banana/honey 的 14 页拓扑补纯完成页。
+ *   HCI_、G4_ 前缀形态；KB canonical 族拓扑词汇保留在语义段。
+ * - **蒸馒头拓扑差异：page_12_solution_selection 是末页兼任务出口
+ *   （提交成功即 Flow 999），没有独立 task_finish 页**——不得按
+ *   banana/honey 的 14 页拓扑补纯完成页。
  * - 题干、素材、页序、必答与实验次数规则原样保留：D1 自由实验页必做
  *   1 次"计时开始"（requiredExperimentCount=1，对应旧页
  *   hasTimingStartedOnce 门禁）；D2 分析页只必答选择（实验为可选

@@ -2,7 +2,9 @@
 (same read-back discipline as the CP-12 fix-round-1 builder: integer page_num
 as-is, SHA-256 over the actual read-back bytes, SQL OCTET_LENGTH).
 
-Credentials stay out of the repo: password comes from CP12_MYSQL_PASS env.
+Credentials stay out of the repo and out of argv: the password is read from
+the CP12_MYSQL_PASS env var and forwarded to the container-side mysql client
+via MYSQL_PWD (docker exec --env) -- never as a `-p<pwd>` argument (r1/F7).
 
 RUNS covers the four HCI-CP-13 re-run identities (post page-type rename +
 banana registryMetadata wiring):
@@ -27,10 +29,15 @@ RUNS = [
 
 
 def mysql(sql, pwd):
+    # r1/F7: pass the credential via the MYSQL_PWD environment variable instead
+    # of a `-p<pwd>` command-line argument -- an argv-borne password is echoed
+    # by Python tracebacks (CalledProcessError prints process.args), which is
+    # exactly the r0 disclosure event recorded in the report §8.
     proc = subprocess.run(
-        ['docker', 'exec', 'hci-xspj-xs01-mysql', 'mysql', '-uroot', '-p' + pwd,
-         'appraisal', '-N', '-B', '-e', sql],
-        capture_output=True, text=True, check=True)
+        ['docker', 'exec', '--env', 'MYSQL_PWD', 'hci-xspj-xs01-mysql',
+         'mysql', '-uroot', 'appraisal', '-N', '-B', '-e', sql],
+        capture_output=True, text=True, check=True,
+        env={**os.environ, 'MYSQL_PWD': pwd})
     return proc.stdout
 
 

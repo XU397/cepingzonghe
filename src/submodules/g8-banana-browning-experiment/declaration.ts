@@ -20,7 +20,7 @@ import { PAGE_CONFIGS } from './mapping.ts';
  *   拒绝 science-inquiry v2.2 固定拓扑名（复用 → 真实页全部
  *   ALGORITHM_PAGE_MISMATCH，BE-08 发现 1）；用户 2026-10-13 终裁选项 A
  *   （CP 升版包改名，BE-02 保留名契约不动）。命名遵循代表模块包
- *   HCI_ 与 G4_ 前缀 形态；KB canonical 族拓扑词汇保留在语义段。
+ *   HCI_、G4_ 前缀形态；KB canonical 族拓扑词汇保留在语义段。
  * - 题干、素材、页序、必答与实验次数规则原样保留：必答字段以页面
  *   事实记录（fact_required_fields），实验页不设置必做次数。
  * - 模型参数、计算与结果只使用香蕉任务内容（models/ 目录）。

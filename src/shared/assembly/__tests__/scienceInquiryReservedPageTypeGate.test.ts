@@ -22,7 +22,7 @@ import { TRACE_PAGE_CONFIGS as BANANA_TRACE_PAGE_CONFIGS } from '@submodules/g8-
  * 非保留页型名，BE-02 保留名契约不动。
  *
  * 新命名形态（HCI-CP-13）：`<模块命名空间>_<科学探究族拓扑语义>`，
- * 遵循代表模块包 HCI_ 与 G4_ 前缀 命名形态（HCI_EXPERIMENT_SIMULATION、
+ * 遵循代表模块包 HCI_ 或 G4_ 前缀的命名形态（HCI_EXPERIMENT_SIMULATION、
  * G4_SCENARIO 等）：模块命名空间 = HONEY_/BUN_/BANANA_，拓扑语义保留
  * KB canonical 13 页族拓扑词汇（FLOW/TEXT_SINGLE/…），1:1 映射零语义损失。
  *
@@ -122,7 +122,7 @@ describe('science-inquiry packages vs BE-02 reserved page types (HCI-CP-13)', ()
   );
 
   it.each(MODULE_SURFACES.map(surface => [surface.moduleId, surface] as const))(
-    '%s: 页型名遵循 HCI_ 与 G4_ 前缀 命名形态（模块命名空间 + 拓扑语义）',
+    '%s: 页型名遵循 HCI_*/G4_* 命名形态（模块命名空间 + 拓扑语义）',
     (_moduleId, surface) => {
       const pattern = new RegExp(`^${surface.namespace}_[A-Z][A-Z0-9_]*$`);
       for (const page of [
