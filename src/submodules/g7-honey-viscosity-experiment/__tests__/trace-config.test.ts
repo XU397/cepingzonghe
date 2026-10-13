@@ -29,7 +29,8 @@ describe('g7 honey trace page config', () => {
       expect(getTracePageConfigByLegacyPageId(config.legacyPageId)).toBe(config);
       expect(getTracePageConfigByStandardPageId(config.standardPageId)).toBe(config);
       expect(config.lifecycleMode).toBe('l2-trace');
-      expect(config.pageType).toMatch(/^[A-E]\d_/);
+      // HCI-CP-13：页型名自 KB canonical 拓扑名改为 HONEY_<拓扑语义>（非保留，BE-02 保留集零交集）
+      expect(config.pageType).toMatch(/^HONEY_[A-Z][A-Z0-9_]*$/);
     });
   });
 
@@ -123,7 +124,7 @@ describe('g7 honey trace page config', () => {
     // banana 为 0 可跳过）。声明的 fact_required_experiment_count 与此一致
     // （declaration.test.ts 断言）。
     const page08 = getTracePageConfigByLegacyPageId('honey_simulation_explore');
-    expect(page08?.pageType).toBe('D1_SIMULATION_ONLY');
+    expect(page08?.pageType).toBe('HONEY_SIMULATION_ONLY');
     expect(page08?.requiredFields).toEqual([]);
     expect(page08?.requiredExperimentCount).toBe(1);
   });

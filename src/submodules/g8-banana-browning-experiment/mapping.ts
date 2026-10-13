@@ -31,14 +31,14 @@ export interface PageConfig {
 }
 
 export type TracePageType =
-  | 'A1_FLOW'
-  | 'B1_TEXT_SINGLE'
-  | 'B2_TEXT_MULTI_PARALLEL'
-  | 'B3_TEXT_MATRIX_EVALUATION'
-  | 'C1_INFO_SELECTION'
-  | 'D1_SIMULATION_ONLY'
-  | 'D2_SIMULATION_QUESTION'
-  | 'E1_CHART_PLAN_DECISION';
+  | 'BANANA_FLOW'
+  | 'BANANA_TEXT_SINGLE'
+  | 'BANANA_TEXT_MULTI_PARALLEL'
+  | 'BANANA_TEXT_MATRIX_EVALUATION'
+  | 'BANANA_INFO_SELECTION'
+  | 'BANANA_SIMULATION_ONLY'
+  | 'BANANA_SIMULATION_QUESTION'
+  | 'BANANA_CHART_PLAN_DECISION';
 
 export type TraceLifecycleMode = 'l2-trace';
 
@@ -301,7 +301,7 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     legacyPageId: 'page_02_banana_browning',
     standardPageId: 'page_01_intro',
     pageIndex: 1,
-    pageType: 'A1_FLOW',
+    pageType: 'BANANA_FLOW',
     lifecycleMode: 'l2-trace',
     requiredFields: [],
   },
@@ -309,7 +309,7 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     legacyPageId: 'banana_mystery',
     standardPageId: 'page_02_question_generation',
     pageIndex: 2,
-    pageType: 'B1_TEXT_SINGLE',
+    pageType: 'BANANA_TEXT_SINGLE',
     lifecycleMode: 'l2-trace',
     requiredFields: ['input_question_1'],
     contentIds: [
@@ -325,7 +325,7 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     legacyPageId: 'banana_browning_reading',
     standardPageId: 'page_03_factor_selection',
     pageIndex: 3,
-    pageType: 'C1_INFO_SELECTION',
+    pageType: 'BANANA_INFO_SELECTION',
     lifecycleMode: 'l2-trace',
     requiredFields: ['factor_selection'],
     contentIds: [
@@ -340,7 +340,7 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     legacyPageId: 'page_05_banana_browning',
     standardPageId: 'page_04_transition',
     pageIndex: 4,
-    pageType: 'A1_FLOW',
+    pageType: 'BANANA_FLOW',
     lifecycleMode: 'l2-trace',
     requiredFields: [],
   },
@@ -348,7 +348,7 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     legacyPageId: 'banana_browning_design',
     standardPageId: 'page_05_plan_generation',
     pageIndex: 5,
-    pageType: 'B2_TEXT_MULTI_PARALLEL',
+    pageType: 'BANANA_TEXT_MULTI_PARALLEL',
     lifecycleMode: 'l2-trace',
     requiredFields: ['input_idea_1', 'input_idea_2', 'input_idea_3'],
     contentIds: ['plan_generation_instruction'],
@@ -357,7 +357,7 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     legacyPageId: 'banana_browning_evaluation',
     standardPageId: 'page_06_method_evaluation',
     pageIndex: 6,
-    pageType: 'B3_TEXT_MATRIX_EVALUATION',
+    pageType: 'BANANA_TEXT_MATRIX_EVALUATION',
     lifecycleMode: 'l2-trace',
     requiredFields: [
       'method_1_advantage',
@@ -373,7 +373,7 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     legacyPageId: 'page_08_banana_browning',
     standardPageId: 'page_07_experiment_intro',
     pageIndex: 7,
-    pageType: 'A1_FLOW',
+    pageType: 'BANANA_FLOW',
     lifecycleMode: 'l2-trace',
     requiredFields: [],
   },
@@ -381,7 +381,7 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     legacyPageId: 'banana_browning_simulation_main',
     standardPageId: 'page_08_simulation_explore',
     pageIndex: 8,
-    pageType: 'D1_SIMULATION_ONLY',
+    pageType: 'BANANA_SIMULATION_ONLY',
     lifecycleMode: 'l2-trace',
     requiredFields: [],
     experimentParams: {
@@ -392,7 +392,7 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     legacyPageId: 'simulation_question_1',
     standardPageId: 'page_09_experiment_question_1',
     pageIndex: 9,
-    pageType: 'D2_SIMULATION_QUESTION',
+    pageType: 'BANANA_SIMULATION_QUESTION',
     lifecycleMode: 'l2-trace',
     requiredFields: ['question_1_answer'],
     experimentParams: {
@@ -416,7 +416,7 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     legacyPageId: 'simulation_question_2',
     standardPageId: 'page_10_experiment_question_2',
     pageIndex: 10,
-    pageType: 'D2_SIMULATION_QUESTION',
+    pageType: 'BANANA_SIMULATION_QUESTION',
     lifecycleMode: 'l2-trace',
     requiredFields: ['question_2_answer'],
     experimentParams: {
@@ -437,7 +437,7 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     legacyPageId: 'simulation_question_3',
     standardPageId: 'page_11_experiment_question_3',
     pageIndex: 11,
-    pageType: 'D2_SIMULATION_QUESTION',
+    pageType: 'BANANA_SIMULATION_QUESTION',
     lifecycleMode: 'l2-trace',
     requiredFields: ['question_3_answer'],
     experimentParams: {
@@ -459,7 +459,7 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     legacyPageId: 'solution_selection',
     standardPageId: 'page_12_solution_selection',
     pageIndex: 12,
-    pageType: 'E1_CHART_PLAN_DECISION',
+    pageType: 'BANANA_CHART_PLAN_DECISION',
     lifecycleMode: 'l2-trace',
     requiredFields: ['plan_table', 'reason_text'],
     fieldIds: ['chart_evidence_1', 'plan_table', 'reason_text'],
@@ -469,7 +469,7 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     legacyPageId: 'task_completion',
     standardPageId: 'page_13_task_finish',
     pageIndex: 13,
-    pageType: 'A1_FLOW',
+    pageType: 'BANANA_FLOW',
     lifecycleMode: 'l2-trace',
     requiredFields: [],
   },

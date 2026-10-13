@@ -1,5 +1,30 @@
 import { describe, expect, it } from 'vitest';
 import { createPageTraceLogger, validateTraceMark } from '@shared/services/submission/trace';
+import { createTaskTraceValidator } from '@shared/assembly/runtime/createTaskTraceValidator';
+import type {
+  TaskFieldRegistry,
+  TaskContentRegistry,
+} from '@shared/assembly/export/taskRegistry';
+import fieldRegistryJson from '../generated/field-registry.json';
+import contentRegistryJson from '../generated/content-registry.json';
+import runtimeArtifacts from '../generated/task-contract-artifacts.json';
+
+// HCI-CP-13：运行时探针 mark 按蜂蜜任务自身 registry 校验（页型改名后
+// legacy 白名单不再匹配；与 Component 运行时校验器同源）。
+const honeyTaskTraceValidator = createTaskTraceValidator({
+  fieldRegistry: fieldRegistryJson as unknown as TaskFieldRegistry,
+  contentRegistry: contentRegistryJson as unknown as TaskContentRegistry,
+  schemaVersionLiteral: runtimeArtifacts.schemaVersionLiteral,
+});
+
+// 运行时探针携带的 registry 身份（与 useHoneyTraceLogger 注入同源）。
+const HONEY_RUNTIME_REGISTRY_METADATA = {
+  schemaVersion: runtimeArtifacts.schemaVersionLiteral,
+  fieldRegistryVersion: runtimeArtifacts.fieldRegistryVersion,
+  fieldRegistryHash: runtimeArtifacts.fieldRegistryHash,
+  contentRegistryVersion: runtimeArtifacts.contentRegistryVersion,
+  contentRegistryHash: runtimeArtifacts.contentRegistryHash,
+};
 import page01IntroFlow from '../../../../docs/子模块数据上报规范/engineering_contracts/acceptance_cases/page01_intro_flow.json';
 import page02QuestionGeneration from '../../../../docs/子模块数据上报规范/engineering_contracts/acceptance_cases/page02_question_generation.json';
 import page03FactorSelection from '../../../../docs/子模块数据上报规范/engineering_contracts/acceptance_cases/page03_factor_selection.json';
@@ -97,10 +122,15 @@ describe('honey V1 acceptance paths validate against the shared trace contract',
         traceId: () => 'honey-page08-trace',
         submitAttemptId: () => 'honey-page08-submit',
       },
+      registryMetadata: HONEY_RUNTIME_REGISTRY_METADATA,
     });
 
-    logger.startPage({ initial_state: { temperature: 25 } });
-    logger.submitAttempt({ validationStatus: 'success', targetId: 'next_button' });
+    logger.startPage({ actor: 'system', initial_state: { temperature: 25 } });
+    logger.submitAttempt({
+      validationStatus: 'success',
+      targetId: 'next_button',
+      metadata: { actor: 'student' },
+    });
 
     const mark = {
       pageNumber: '1.09',
@@ -115,7 +145,7 @@ describe('honey V1 acceptance paths validate against the shared trace contract',
       })),
     };
 
-    expect(() => validateTraceMark(mark)).not.toThrow();
+    expect(() => honeyTaskTraceValidator(mark)).not.toThrow();
     expect(operations[0].value.page_id).toBe('page_08_simulation_explore');
     expect(operations[1].value.validation_status).toBe('success');
   });
@@ -134,9 +164,10 @@ describe('honey V1 acceptance paths validate against the shared trace contract',
         traceId: () => 'honey-page08-execute-trace',
         expRunId: (_pageId, runSeq) => `page_08_simulation_explore_exp_run_${runSeq}`,
       },
+      registryMetadata: HONEY_RUNTIME_REGISTRY_METADATA,
     });
 
-    logger.startPage({ initial_state: { temperature: 25 } });
+    logger.startPage({ actor: 'system', initial_state: { temperature: 25 } });
     logger.executeExp('page_08_simulation_explore_exp_run_1', {});
 
     const executeEvents = operations.filter(op => op.eventType === 'EXECUTE_EXP');

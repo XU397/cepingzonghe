@@ -598,7 +598,7 @@ describe('HCI-CP-06 逐页交互与事件（共享组件消费）', () => {
       value: {
         trace_id: 'honey-validator-submit',
         page_id: 'page_03_factor_selection',
-        page_type: 'C1_INFO_SELECTION',
+        page_type: 'HONEY_INFO_SELECTION',
         target_id: 'next_button',
         target_type: 'button',
         submit_attempt_id: 'honey-submit-1',
@@ -992,10 +992,10 @@ describe('AC04：蜂蜜与 banana 定义不串用（逐项对照）', () => {
 
   it('registry 身份不同：蜂蜜事件字面量=蜂蜜 registry，非 banana 字面量', () => {
     expect(runtimeArtifacts.fieldRegistryVersion).toBe(
-      'g7-honey-viscosity-experiment-field-registry-1.4.0'
+      'g7-honey-viscosity-experiment-field-registry-1.5.0'
     );
     expect(runtimeArtifacts.contentRegistryVersion).toBe(
-      'g7-honey-viscosity-experiment-content-registry-1.4.0'
+      'g7-honey-viscosity-experiment-content-registry-1.5.0'
     );
     expect(runtimeArtifacts.bundleHash).not.toBe(
       'bf438fc518ca6dabfe348fdb014269917a8981a74a81be2043827fd9aefa61ae'

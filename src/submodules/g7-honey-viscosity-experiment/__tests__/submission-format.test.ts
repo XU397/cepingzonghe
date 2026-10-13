@@ -236,7 +236,7 @@ describe('g7 honey submission format', () => {
     const page08Config = getTracePageConfigByLegacyPageId('honey_simulation_explore');
     expect(page08Config?.requiredFields).toEqual([]);
     expect(page08Config?.requiredExperimentCount).toBe(1);
-    expect(page08Config?.pageType).toBe('D1_SIMULATION_ONLY');
+    expect(page08Config?.pageType).toBe('HONEY_SIMULATION_ONLY');
   });
 
   it('handleFrameNext blocks page_08 when EXECUTE_EXP is missing (D1 requiredExperimentCount=1)', async () => {
@@ -283,7 +283,7 @@ describe('g7 honey submission format', () => {
     // or any A1_FLOW transition-page contract. Assert the static config side of this invariant
     // (the runtime operationList side is covered by the acceptance case page08_must_execute_exp.json).
     const page08Config = getTracePageConfigByLegacyPageId('honey_simulation_explore');
-    expect(page08Config?.pageType).toBe('D1_SIMULATION_ONLY');
+    expect(page08Config?.pageType).toBe('HONEY_SIMULATION_ONLY');
     // The required_experiment_count parameter must NOT leak into field_registry / answerList /
     // operationList payload (design Decision 1 + spec Scenario: 参数不进入 payload). Assert it lives
     // only in TracePageConfig (a local mapping field), not in experimentParams or requiredFields.
@@ -291,9 +291,9 @@ describe('g7 honey submission format', () => {
     expect(page08Config?.requiredFields).toEqual([]);
     // Transition pages (A1_FLOW) are untouched by this change.
     const introConfig = getTracePageConfigByLegacyPageId('honey_intro');
-    expect(introConfig?.pageType).toBe('A1_FLOW');
+    expect(introConfig?.pageType).toBe('HONEY_FLOW');
     const taskFinishConfig = getTracePageConfigByLegacyPageId('honey_task_finish');
-    expect(taskFinishConfig?.pageType).toBe('A1_FLOW');
+    expect(taskFinishConfig?.pageType).toBe('HONEY_FLOW');
   });
 
   it('handleFrameNext blocks D2 analysis page when the answer is missing (validatePage coverage)', async () => {
@@ -350,7 +350,7 @@ describe('g7 honey submission format', () => {
           value: {
             trace_id: 'honey-test-start',
             page_id: 'page_01_intro',
-            page_type: 'A1_FLOW',
+            page_type: 'HONEY_FLOW',
             target_id: 'page',
             target_type: 'page',
             metadata: { ...CANONICAL_TRACE_METADATA, actor: 'system' },
@@ -364,7 +364,7 @@ describe('g7 honey submission format', () => {
           value: {
             trace_id: 'honey-test-submit',
             page_id: 'page_01_intro',
-            page_type: 'A1_FLOW',
+            page_type: 'HONEY_FLOW',
             target_id: 'next_button',
             target_type: 'button',
             submit_attempt_id: 'honey-submit-1',

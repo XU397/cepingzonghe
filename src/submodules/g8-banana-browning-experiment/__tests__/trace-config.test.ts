@@ -24,7 +24,8 @@ describe('g8 banana trace page config', () => {
       expect(getTracePageConfigByLegacyPageId(config.legacyPageId)).toBe(config);
       expect(getTracePageConfigByStandardPageId(config.standardPageId)).toBe(config);
       expect(config.lifecycleMode).toBe('l2-trace');
-      expect(config.pageType).toMatch(/^[A-E]\d_/);
+      // HCI-CP-13：页型名自 KB canonical 拓扑名改为 BANANA_<拓扑语义>（非保留，BE-02 保留集零交集）
+      expect(config.pageType).toMatch(/^BANANA_[A-Z][A-Z0-9_]*$/);
     });
   });
 

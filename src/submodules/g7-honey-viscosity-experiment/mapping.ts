@@ -43,14 +43,14 @@ export interface PageConfig {
 }
 
 export type TracePageType =
-  | 'A1_FLOW'
-  | 'B1_TEXT_SINGLE'
-  | 'B2_TEXT_MULTI_PARALLEL'
-  | 'B3_TEXT_MATRIX_EVALUATION'
-  | 'C1_INFO_SELECTION'
-  | 'D1_SIMULATION_ONLY'
-  | 'D2_SIMULATION_QUESTION'
-  | 'E1_CHART_PLAN_DECISION';
+  | 'HONEY_FLOW'
+  | 'HONEY_TEXT_SINGLE'
+  | 'HONEY_TEXT_MULTI_PARALLEL'
+  | 'HONEY_TEXT_MATRIX_EVALUATION'
+  | 'HONEY_INFO_SELECTION'
+  | 'HONEY_SIMULATION_ONLY'
+  | 'HONEY_SIMULATION_QUESTION'
+  | 'HONEY_CHART_PLAN_DECISION';
 
 export type TraceLifecycleMode = 'l2-trace';
 
@@ -327,7 +327,7 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     legacyPageId: 'honey_intro',
     standardPageId: 'page_01_intro',
     pageIndex: 1,
-    pageType: 'A1_FLOW',
+    pageType: 'HONEY_FLOW',
     lifecycleMode: 'l2-trace',
     requiredFields: [],
     contentIds: ['intro_content_honey'],
@@ -336,7 +336,7 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     legacyPageId: 'honey_question',
     standardPageId: 'page_02_question_generation',
     pageIndex: 2,
-    pageType: 'B1_TEXT_SINGLE',
+    pageType: 'HONEY_TEXT_SINGLE',
     lifecycleMode: 'l2-trace',
     requiredFields: ['input_question_1'],
     contentIds: [
@@ -356,7 +356,7 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     legacyPageId: 'honey_factor_selection',
     standardPageId: 'page_03_factor_selection',
     pageIndex: 3,
-    pageType: 'C1_INFO_SELECTION',
+    pageType: 'HONEY_INFO_SELECTION',
     lifecycleMode: 'l2-trace',
     requiredFields: ['factor_selection'],
     contentIds: [
@@ -375,7 +375,7 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     legacyPageId: 'honey_hypothesis',
     standardPageId: 'page_04_transition',
     pageIndex: 4,
-    pageType: 'A1_FLOW',
+    pageType: 'HONEY_FLOW',
     lifecycleMode: 'l2-trace',
     requiredFields: [],
     contentIds: [
@@ -389,7 +389,7 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     legacyPageId: 'honey_design',
     standardPageId: 'page_05_plan_generation',
     pageIndex: 5,
-    pageType: 'B2_TEXT_MULTI_PARALLEL',
+    pageType: 'HONEY_TEXT_MULTI_PARALLEL',
     lifecycleMode: 'l2-trace',
     requiredFields: ['input_idea_1', 'input_idea_2', 'input_idea_3'],
     contentIds: ['plan_generation_instruction'],
@@ -398,7 +398,7 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     legacyPageId: 'honey_evaluation',
     standardPageId: 'page_06_method_evaluation',
     pageIndex: 6,
-    pageType: 'B3_TEXT_MATRIX_EVALUATION',
+    pageType: 'HONEY_TEXT_MATRIX_EVALUATION',
     lifecycleMode: 'l2-trace',
     requiredFields: [
       'method_1_advantage',
@@ -414,7 +414,7 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     legacyPageId: 'honey_experiment_intro',
     standardPageId: 'page_07_experiment_intro',
     pageIndex: 7,
-    pageType: 'A1_FLOW',
+    pageType: 'HONEY_FLOW',
     lifecycleMode: 'l2-trace',
     requiredFields: [],
     contentIds: [
@@ -427,7 +427,7 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     legacyPageId: 'honey_simulation_explore',
     standardPageId: 'page_08_simulation_explore',
     pageIndex: 8,
-    pageType: 'D1_SIMULATION_ONLY',
+    pageType: 'HONEY_SIMULATION_ONLY',
     lifecycleMode: 'l2-trace',
     requiredFields: [],
     contentIds: ['simulation_instruction_08_01'],
@@ -443,7 +443,7 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     legacyPageId: 'honey_analysis_1',
     standardPageId: 'page_09_experiment_question_1',
     pageIndex: 9,
-    pageType: 'D2_SIMULATION_QUESTION',
+    pageType: 'HONEY_SIMULATION_QUESTION',
     lifecycleMode: 'l2-trace',
     requiredFields: ['question_1_answer'],
     contentIds: ['simulation_instruction_09_01', 'question_09_01'],
@@ -467,7 +467,7 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     legacyPageId: 'honey_analysis_2',
     standardPageId: 'page_10_experiment_question_2',
     pageIndex: 10,
-    pageType: 'D2_SIMULATION_QUESTION',
+    pageType: 'HONEY_SIMULATION_QUESTION',
     lifecycleMode: 'l2-trace',
     requiredFields: ['question_2_answer'],
     contentIds: ['simulation_instruction_10_01', 'question_10_01'],
@@ -492,7 +492,7 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     legacyPageId: 'honey_analysis_3',
     standardPageId: 'page_11_experiment_question_3',
     pageIndex: 11,
-    pageType: 'D2_SIMULATION_QUESTION',
+    pageType: 'HONEY_SIMULATION_QUESTION',
     lifecycleMode: 'l2-trace',
     requiredFields: ['question_3_answer'],
     contentIds: ['simulation_instruction_11_01', 'question_11_01'],
@@ -516,7 +516,7 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     legacyPageId: 'honey_solution',
     standardPageId: 'page_12_solution_selection',
     pageIndex: 12,
-    pageType: 'E1_CHART_PLAN_DECISION',
+    pageType: 'HONEY_CHART_PLAN_DECISION',
     lifecycleMode: 'l2-trace',
     requiredFields: ['plan_table', 'reason_text'],
     fieldIds: ['chart_evidence_1', 'plan_table', 'reason_text'],
@@ -526,7 +526,7 @@ export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
     legacyPageId: 'honey_task_finish',
     standardPageId: 'page_13_task_finish',
     pageIndex: 13,
-    pageType: 'A1_FLOW',
+    pageType: 'HONEY_FLOW',
     lifecycleMode: 'l2-trace',
     requiredFields: [],
     contentIds: ['task_finish_content_13_01'],

@@ -3,17 +3,28 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import EventTypes from '@shared/services/submission/eventTypes.js';
 import {
-  CONTENT_REGISTRY_HASH,
-  CONTENT_REGISTRY_VERSION,
-  FIELD_REGISTRY_HASH,
-  FIELD_REGISTRY_VERSION,
   RULE_CONFIG_HASH,
   RULE_CONFIG_VERSION,
-  TRACE_SCHEMA_VERSION,
 } from '@shared/services/submission/trace';
+import { createTaskTraceValidator } from '@shared/assembly/runtime/createTaskTraceValidator';
+import type {
+  TaskFieldRegistry,
+  TaskContentRegistry,
+} from '@shared/assembly/export/taskRegistry';
 import { encodeCompositePageNum } from '@shared/utils/pageMapping';
-import { validateTraceMark } from '../trace/useBananaTraceLogger';
 import G8BananaBrowningExperiment from '../Component';
+import fieldRegistryJson from '../generated/field-registry.json';
+import contentRegistryJson from '../generated/content-registry.json';
+import runtimeArtifacts from '../generated/task-contract-artifacts.json';
+
+// HCI-CP-13：快照校验切换为香蕉任务自身 registry（对齐 honey/bun/g4 形态；
+// 此前借用共享 legacy v2.2 校验器——BE-08 发现 2，且页型改名后 legacy
+// 页型白名单不再匹配）。
+const bananaTaskTraceValidator = createTaskTraceValidator({
+  fieldRegistry: fieldRegistryJson as unknown as TaskFieldRegistry,
+  contentRegistry: contentRegistryJson as unknown as TaskContentRegistry,
+  schemaVersionLiteral: runtimeArtifacts.schemaVersionLiteral,
+});
 import {
   QUESTION_TEXT_MAP,
   getSubPageNumByPageId,
@@ -34,11 +45,11 @@ const FLOW_CONTEXT = {
   stepIndex: 0,
 };
 const CANONICAL_TRACE_METADATA = {
-  schema_version: TRACE_SCHEMA_VERSION,
-  field_registry_version: FIELD_REGISTRY_VERSION,
-  field_registry_hash: FIELD_REGISTRY_HASH,
-  content_registry_version: CONTENT_REGISTRY_VERSION,
-  content_registry_hash: CONTENT_REGISTRY_HASH,
+  schema_version: runtimeArtifacts.schemaVersionLiteral,
+  field_registry_version: runtimeArtifacts.fieldRegistryVersion,
+  field_registry_hash: runtimeArtifacts.fieldRegistryHash,
+  content_registry_version: runtimeArtifacts.contentRegistryVersion,
+  content_registry_hash: runtimeArtifacts.contentRegistryHash,
   rule_config_version: RULE_CONFIG_VERSION,
   rule_config_hash: RULE_CONFIG_HASH,
 };
@@ -228,7 +239,7 @@ const logL2Operation = (
     value: {
       trace_id: `trace_${config.pageId}_${eventType}_${seconds}`,
       page_id: config.standardPageId,
-      page_type: 'D2_SIMULATION_QUESTION',
+      page_type: 'BANANA_SIMULATION_QUESTION',
       target_id: targetId,
       target_type: targetType,
       ...valuePatch,
@@ -245,6 +256,7 @@ const logL2Operation = (
 
 const logStartPage = (ctx: PageSetupContext, config: L2SimulationConfig, seconds: number) =>
   logL2Operation(ctx, config, L2_SIMULATION_EVENTS.startPage, 'page', 'page', seconds, {}, {
+    actor: 'system',
     initial_state: { selected_option: null },
     flow_context: null,
   });
@@ -288,6 +300,7 @@ const logExecuteExp = (
     seconds,
     { exp_run_id: `banana_days_${day}` },
     {
+      run_seq: 1,
       param_snapshot: { days: day },
       result_snapshot: { day, results },
       click_debounce_applied: false,
@@ -315,6 +328,7 @@ const logSelectAnswer = (
       value_after: optionId,
     },
     {
+      actor: 'student',
       option_text: optionText,
       question_index: config.questionIndex,
       total_question_count: 3,
@@ -389,7 +403,7 @@ describe('g8-banana-browning submission snapshots', () => {
     expect(mark.answerList[0].value).toBe('B. 6天');
     expect(mark.operationList.filter((operation: any) => operation.eventType === EventTypes.FLOW_CONTEXT)).toHaveLength(0);
     expectNoLegacySimulationEvents(mark);
-    expect(() => validateTraceMark(mark)).not.toThrow();
+    expect(() => bananaTaskTraceValidator(mark)).not.toThrow();
 
     expect(toSnapshot(mark)).toMatchInlineSnapshot(`
       {
@@ -407,10 +421,11 @@ describe('g8-banana-browning submission snapshots', () => {
             "targetElement": "P1.10_page",
             "value": {
               "metadata": {
-                "content_registry_hash": "2460fbe2bfea3036543ed10377f795d494797eea0cdcc8f0767843951cc97d35",
-                "content_registry_version": "science-inquiry-content-registry-banana-v2.2",
-                "field_registry_hash": "74dd8696b347e8c1f14fb8e8804492f588fa3a6431ad309a6c9563dffdbe64ce",
-                "field_registry_version": "science-inquiry-field-registry-v2.2",
+                "actor": "system",
+                "content_registry_hash": "94da7873e14579ae897a56b58b8cb6b9c2a86b516fb8fe4d35b1fa8e0130bdd3",
+                "content_registry_version": "g8-banana-browning-experiment-content-registry-1.3.0",
+                "field_registry_hash": "64a47b0f16a161b3425914d422034cfd05634d261e62e134b271fd3f3b026a5b",
+                "field_registry_version": "g8-banana-browning-experiment-field-registry-1.3.0",
                 "flow_context": {
                   "flowId": "flow-banana",
                   "moduleName": "8年级香蕉变黑科学探究",
@@ -425,10 +440,10 @@ describe('g8-banana-browning submission snapshots', () => {
                 "page_index": 9,
                 "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
                 "rule_config_version": "rule-config-v2.2",
-                "schema_version": "science-inquiry-trace-v2.2",
+                "schema_version": "hci-common-l2-contract-1.1.0",
               },
               "page_id": "page_09_experiment_question_1",
-              "page_type": "D2_SIMULATION_QUESTION",
+              "page_type": "BANANA_SIMULATION_QUESTION",
               "target_id": "page",
               "target_type": "page",
               "trace_id": "trace_simulation_question_1_START_PAGE_0",
@@ -440,10 +455,10 @@ describe('g8-banana-browning submission snapshots', () => {
             "targetElement": "P1.10_exp_param_days",
             "value": {
               "metadata": {
-                "content_registry_hash": "2460fbe2bfea3036543ed10377f795d494797eea0cdcc8f0767843951cc97d35",
-                "content_registry_version": "science-inquiry-content-registry-banana-v2.2",
-                "field_registry_hash": "74dd8696b347e8c1f14fb8e8804492f588fa3a6431ad309a6c9563dffdbe64ce",
-                "field_registry_version": "science-inquiry-field-registry-v2.2",
+                "content_registry_hash": "94da7873e14579ae897a56b58b8cb6b9c2a86b516fb8fe4d35b1fa8e0130bdd3",
+                "content_registry_version": "g8-banana-browning-experiment-content-registry-1.3.0",
+                "field_registry_hash": "64a47b0f16a161b3425914d422034cfd05634d261e62e134b271fd3f3b026a5b",
+                "field_registry_version": "g8-banana-browning-experiment-field-registry-1.3.0",
                 "legacy_page_id": "simulation_question_1",
                 "page_index": 9,
                 "param_snapshot": {
@@ -451,10 +466,10 @@ describe('g8-banana-browning submission snapshots', () => {
                 },
                 "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
                 "rule_config_version": "rule-config-v2.2",
-                "schema_version": "science-inquiry-trace-v2.2",
+                "schema_version": "hci-common-l2-contract-1.1.0",
               },
               "page_id": "page_09_experiment_question_1",
-              "page_type": "D2_SIMULATION_QUESTION",
+              "page_type": "BANANA_SIMULATION_QUESTION",
               "param_id": "exp_param_days",
               "param_name": "days",
               "target_id": "exp_param_days",
@@ -472,10 +487,10 @@ describe('g8-banana-browning submission snapshots', () => {
               "exp_run_id": "banana_days_6",
               "metadata": {
                 "click_debounce_applied": false,
-                "content_registry_hash": "2460fbe2bfea3036543ed10377f795d494797eea0cdcc8f0767843951cc97d35",
-                "content_registry_version": "science-inquiry-content-registry-banana-v2.2",
-                "field_registry_hash": "74dd8696b347e8c1f14fb8e8804492f588fa3a6431ad309a6c9563dffdbe64ce",
-                "field_registry_version": "science-inquiry-field-registry-v2.2",
+                "content_registry_hash": "94da7873e14579ae897a56b58b8cb6b9c2a86b516fb8fe4d35b1fa8e0130bdd3",
+                "content_registry_version": "g8-banana-browning-experiment-content-registry-1.3.0",
+                "field_registry_hash": "64a47b0f16a161b3425914d422034cfd05634d261e62e134b271fd3f3b026a5b",
+                "field_registry_version": "g8-banana-browning-experiment-field-registry-1.3.0",
                 "legacy_page_id": "simulation_question_1",
                 "page_index": 9,
                 "param_snapshot": {
@@ -518,10 +533,11 @@ describe('g8-banana-browning submission snapshots', () => {
                 },
                 "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
                 "rule_config_version": "rule-config-v2.2",
-                "schema_version": "science-inquiry-trace-v2.2",
+                "run_seq": 1,
+                "schema_version": "hci-common-l2-contract-1.1.0",
               },
               "page_id": "page_09_experiment_question_1",
-              "page_type": "D2_SIMULATION_QUESTION",
+              "page_type": "BANANA_SIMULATION_QUESTION",
               "target_id": "execute_exp",
               "target_type": "experiment",
               "trace_id": "trace_simulation_question_1_EXECUTE_EXP_3",
@@ -533,22 +549,23 @@ describe('g8-banana-browning submission snapshots', () => {
             "targetElement": "P1.10_question_1_option_b",
             "value": {
               "metadata": {
-                "content_registry_hash": "2460fbe2bfea3036543ed10377f795d494797eea0cdcc8f0767843951cc97d35",
-                "content_registry_version": "science-inquiry-content-registry-banana-v2.2",
-                "field_registry_hash": "74dd8696b347e8c1f14fb8e8804492f588fa3a6431ad309a6c9563dffdbe64ce",
-                "field_registry_version": "science-inquiry-field-registry-v2.2",
+                "actor": "student",
+                "content_registry_hash": "94da7873e14579ae897a56b58b8cb6b9c2a86b516fb8fe4d35b1fa8e0130bdd3",
+                "content_registry_version": "g8-banana-browning-experiment-content-registry-1.3.0",
+                "field_registry_hash": "64a47b0f16a161b3425914d422034cfd05634d261e62e134b271fd3f3b026a5b",
+                "field_registry_version": "g8-banana-browning-experiment-field-registry-1.3.0",
                 "legacy_page_id": "simulation_question_1",
                 "option_text": "6天",
                 "page_index": 9,
                 "question_index": 1,
                 "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
                 "rule_config_version": "rule-config-v2.2",
-                "schema_version": "science-inquiry-trace-v2.2",
+                "schema_version": "hci-common-l2-contract-1.1.0",
                 "total_question_count": 3,
               },
               "option_id": "option_b",
               "page_id": "page_09_experiment_question_1",
-              "page_type": "D2_SIMULATION_QUESTION",
+              "page_type": "BANANA_SIMULATION_QUESTION",
               "question_id": "question_1",
               "target_id": "question_1_option_b",
               "target_type": "radio",
@@ -591,7 +608,7 @@ describe('g8-banana-browning submission snapshots', () => {
     expect(mark.answerList[0].value).toBe('A. 海南香蕉');
     expect(mark.operationList.filter((operation: any) => operation.eventType === EventTypes.FLOW_CONTEXT)).toHaveLength(0);
     expectNoLegacySimulationEvents(mark);
-    expect(() => validateTraceMark(mark)).not.toThrow();
+    expect(() => bananaTaskTraceValidator(mark)).not.toThrow();
 
     const snapshot = toSnapshot(mark);
     expect(snapshot).toMatchObject({
@@ -648,7 +665,7 @@ describe('g8-banana-browning submission snapshots', () => {
     expect(mark.answerList[0].value).toBe('C. 18℃');
     expect(mark.operationList.filter((operation: any) => operation.eventType === EventTypes.FLOW_CONTEXT)).toHaveLength(0);
     expectNoLegacySimulationEvents(mark);
-    expect(() => validateTraceMark(mark)).not.toThrow();
+    expect(() => bananaTaskTraceValidator(mark)).not.toThrow();
 
     const snapshot = toSnapshot(mark);
     expect(snapshot).toMatchObject({

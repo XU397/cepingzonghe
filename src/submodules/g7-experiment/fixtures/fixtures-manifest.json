@@ -5,11 +5,11 @@
   ],
   "declaration": {
     "moduleId": "g7-experiment",
-    "declarationVersion": "1.1.0"
+    "declarationVersion": "1.3.0"
   },
   "files": {
-    "bun-migration-operation-fixture.json": "a80f824fe01704f5eef95f9cf10fa5ad024ce8cde0a7533857f95ee6f3ec3375",
-    "bun-migration-boundary-fixture.json": "37ff981ac4a50277f1657aa0d9ad49e5e6df72a8b39148dacc55b140efb18862"
+    "bun-migration-operation-fixture.json": "04e5a6e3712cca09a2612fa594a868fdb26e9bf7b4a593384dbfc1f31b40c03d",
+    "bun-migration-boundary-fixture.json": "1a318c24badeb8f743078a669621965bddf227e8a6f7b68ea8562e86ef082518"
   },
   "regeneration": "HCI_UPDATE_FIXTURES=1 npx vitest run src/submodules/g7-experiment/__tests__/operationFixtures.test.tsx",
   "hash_definition": "生成器写出的 LF 字节 sha256（beginTime/endTime 为真实系统时钟，无注入缝隙，已掩码为 <MASKED_REAL_CLOCK>；读取按 LF 归一防 CRLF 检出误报）",

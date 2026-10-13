@@ -49,7 +49,7 @@ vi.mock('../trace/useBananaTraceLogger', async () => {
           value: {
             trace_id: `test_trace_start_page_${Date.now()}`,
             page_id: pageId,
-            page_type: 'B1_TEXT_SINGLE',
+            page_type: 'BANANA_TEXT_SINGLE',
             target_type: 'page',
             metadata,
           },
@@ -63,7 +63,7 @@ vi.mock('../trace/useBananaTraceLogger', async () => {
           value: {
             trace_id: `test_trace_text_focus_${Date.now()}`,
             page_id: pageId,
-            page_type: 'B1_TEXT_SINGLE',
+            page_type: 'BANANA_TEXT_SINGLE',
             target_type: 'text',
             field_id: fieldId,
             metadata: {},
@@ -78,7 +78,7 @@ vi.mock('../trace/useBananaTraceLogger', async () => {
           value: {
             trace_id: `test_trace_page_idle_${Date.now()}`,
             page_id: pageId,
-            page_type: 'B1_TEXT_SINGLE',
+            page_type: 'BANANA_TEXT_SINGLE',
             target_type: 'page',
             metadata: {},
           },

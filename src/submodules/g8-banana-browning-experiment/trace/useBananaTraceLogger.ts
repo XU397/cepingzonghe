@@ -3,6 +3,7 @@ import { createPageTraceLogger, validateTraceMark } from '@shared/services/submi
 import type { TraceFlowContext, TraceOperationDraft } from '@shared/services/submission/trace';
 import { getTracePageConfigByLegacyPageId, type PageId } from '../mapping';
 import { useG8BananaBrowningContext } from '../context/G8BananaBrowningContext';
+import runtimeArtifacts from '../generated/task-contract-artifacts.json';
 import type { OperationLog } from '../types';
 
 interface UseBananaTraceLoggerOptions {
@@ -64,6 +65,19 @@ export function useBananaTraceLogger({
       flowContext: stableFlowContext,
       logOperation: (operation: TraceOperationDraft) => {
         logOperation(adaptTraceOperation(operation));
+      },
+      // HCI-CP-13：registry 元数据字面量从香蕉任务自身的同源导出产物
+      // （generated/，sync 测试防漂移）注入——事件携带 g8-banana 包的
+      // field/content registry 身份，对齐 honey/bun/g4 形态（此前缺省
+      // 落共享 legacy v2.2 registry 字面量，BE-08 发现 2：Stage1
+      // FIELD/CONTENT_REGISTRY_VERSION_MISMATCH、保全以
+      // HCI_SAMPLE_NON_HCI_INPUT 拒绝）。
+      registryMetadata: {
+        schemaVersion: runtimeArtifacts.schemaVersionLiteral,
+        fieldRegistryVersion: runtimeArtifacts.fieldRegistryVersion,
+        fieldRegistryHash: runtimeArtifacts.fieldRegistryHash,
+        contentRegistryVersion: runtimeArtifacts.contentRegistryVersion,
+        contentRegistryHash: runtimeArtifacts.contentRegistryHash,
       },
       ...(now ? { now } : {}),
       ...(idFactory ? { idFactory } : {}),
