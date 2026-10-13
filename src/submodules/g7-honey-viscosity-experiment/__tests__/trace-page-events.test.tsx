@@ -59,7 +59,7 @@ const readStartPage = () =>
 
 describe('g7 honey trace page events', () => {
   it('emits a START_PAGE event when a honey A1_FLOW page mounts', async () => {
-    renderHarness({ pageId: 'honey_intro', pageNumber: '1.02', pageType: 'A1_FLOW' });
+    renderHarness({ pageId: 'honey_intro', pageNumber: '1.02', pageType: 'HONEY_FLOW' });
 
     await waitFor(() => {
       expect(readStartPage()).toHaveLength(1);
@@ -70,7 +70,7 @@ describe('g7 honey trace page events', () => {
     expect(startPage.value).toMatchObject({
       trace_id: expect.any(String),
       page_id: 'page_01_intro',
-      page_type: 'A1_FLOW',
+      page_type: 'HONEY_FLOW',
       target_id: 'page',
       target_type: 'page',
     });
@@ -80,7 +80,7 @@ describe('g7 honey trace page events', () => {
     renderHarness({
       pageId: 'honey_simulation_explore',
       pageNumber: '1.09',
-      pageType: 'D1_SIMULATION_ONLY',
+      pageType: 'HONEY_SIMULATION_ONLY',
     });
 
     await waitFor(() => {
@@ -90,7 +90,7 @@ describe('g7 honey trace page events', () => {
     const [startPage] = readStartPage();
     expect(startPage.value).toMatchObject({
       page_id: 'page_08_simulation_explore',
-      page_type: 'D1_SIMULATION_ONLY',
+      page_type: 'HONEY_SIMULATION_ONLY',
     });
   });
 
@@ -98,7 +98,7 @@ describe('g7 honey trace page events', () => {
     const { rerender } = renderHarness({
       pageId: 'honey_question',
       pageNumber: '1.03',
-      pageType: 'B1_TEXT_SINGLE',
+      pageType: 'HONEY_TEXT_SINGLE',
     });
 
     await waitFor(() => {

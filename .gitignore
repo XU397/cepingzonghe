@@ -74,3 +74,8 @@ scratch.txt
 education-drafts/import-requests/
 .cp12-run/
 __pycache__/
+
+# HCI-CP-13 真实流程重跑 scratch（运行产物：trace/视频/日志/xspj 启动脚本；证据归档在需求 KB repo-results）
+.cp13-run/
+# 本票结果报告与附件的 worktree 副本（正式归档=需求 KB repo-results/HCI-CP-13）
+repo-results/

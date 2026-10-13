@@ -1,9 +1,9 @@
 {
   "registry_type": "content_registry",
-  "registry_version": "g8-banana-browning-experiment-content-registry-1.2.0",
+  "registry_version": "g8-banana-browning-experiment-content-registry-1.3.0",
   "task_family": "science_inquiry_13page",
   "module_id": "g8-banana-browning-experiment",
-  "declaration_version": "1.2.0",
+  "declaration_version": "1.3.0",
   "source": {
     "repo": "cp",
     "path": "src/submodules/g8-banana-browning-experiment/declaration.ts"
@@ -217,5 +217,5 @@
       }
     }
   },
-  "registry_hash": "a5c4535dcddbb3c3446d57955620717540d8689789879b13a27502b989d05152"
+  "registry_hash": "94da7873e14579ae897a56b58b8cb6b9c2a86b516fb8fe4d35b1fa8e0130bdd3"
 }

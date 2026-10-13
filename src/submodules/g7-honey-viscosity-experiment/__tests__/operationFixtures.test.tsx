@@ -354,7 +354,7 @@ describe('honey migration operation fixtures (declarative assembly, HCI-CP-06)',
       fixture_ids: [operationFixture.fixture_id, boundaryFixture.fixture_id],
       declaration: {
         moduleId: 'g7-honey-viscosity-experiment',
-        declarationVersion: '1.4.0',
+        declarationVersion: runtimeArtifacts.declarationVersion,
       },
       files: {
         [OPERATION_FIXTURE_FILE]: sha256(operationText),

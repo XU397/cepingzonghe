@@ -7,8 +7,13 @@ import {
   buildPageDesc as buildSharedPageDesc,
 } from '@shared/services/submission/submoduleAdapter';
 import { encodeCompositePageNum } from '@shared/utils/pageMapping';
+import { createTaskTraceValidator } from '@shared/assembly/runtime/createTaskTraceValidator';
+import type {
+  TaskFieldRegistry,
+  TaskContentRegistry,
+} from '@shared/assembly/export/taskRegistry';
 import type { OperationLog, SubmoduleProps } from './types';
-import { validateTraceMark, useBananaTraceLogger } from './trace/useBananaTraceLogger';
+import { useBananaTraceLogger } from './trace/useBananaTraceLogger';
 import {
   BANANA_QUESTION_BY_ANSWER_KEY,
   BANANA_TEXT_FIELD_BY_ANSWER_KEY,
@@ -28,6 +33,28 @@ import {
   type TracePageConfig,
 } from './mapping';
 import { TraceCaptureProvider, type TraceCaptureHarness } from './trace/traceCaptureContext';
+import fieldRegistryJson from './generated/field-registry.json';
+import contentRegistryJson from './generated/content-registry.json';
+import runtimeArtifacts from './generated/task-contract-artifacts.json';
+
+/**
+ * HCI-CP-13：运行时 trace 校验器切换为香蕉任务自身的 registry
+ * （createTaskTraceValidator + generated/ 同源导出产物），对齐
+ * honey/bun/g4 形态。
+ *
+ * 此前 banana 沿用共享 legacy validateTraceMark（banana v2.2 硬编码
+ * registry）+ 日志器缺 registryMetadata（BE-08 cross-repo-findings
+ * 发现 2）：真实 mark 声明共享 legacy registry 身份 → Stage1
+ * FIELD/CONTENT_REGISTRY_VERSION_MISMATCH、保全以
+ * HCI_SAMPLE_NON_HCI_INPUT 拒绝。本票页型名改为 BANANA_<拓扑语义>
+ *（发现 1 修复）后 legacy 校验器的页型白名单不再匹配，事件身份与
+ * 校验统一收敛到香蕉任务 registry。
+ */
+const bananaTaskTraceValidator = createTaskTraceValidator({
+  fieldRegistry: fieldRegistryJson as unknown as TaskFieldRegistry,
+  contentRegistry: contentRegistryJson as unknown as TaskContentRegistry,
+  schemaVersionLiteral: runtimeArtifacts.schemaVersionLiteral,
+});
 
 const Page01Notice = lazy(() => import('./pages/Page01Notice'));
 const Page02BananaBrowning = lazy(() => import('./pages/Page02BananaBrowning'));
@@ -519,7 +546,7 @@ function G8BananaBrowningFrame(
       getFlowContext,
       buildMark: buildSubmissionMark,
       lifecycleMode: isL2TracePage ? 'l2-trace' : 'legacy',
-      traceValidator: isL2TracePage ? validateTraceMark : undefined,
+      traceValidator: isL2TracePage ? bananaTaskTraceValidator : undefined,
       allowProceedOnFailureInDev: Boolean(import.meta.env?.DEV),
       logOperation,
     };
@@ -576,6 +603,7 @@ function G8BananaBrowningFrame(
             ),
             targetId: 'next_button',
             submitTrigger: 'next_button',
+            metadata: { actor: 'student' },
           });
         } else {
           logOperation({
@@ -603,6 +631,8 @@ function G8BananaBrowningFrame(
             targetId: 'page',
             targetType: 'page',
             metadata: {
+              // 任务级校验器（合同 actor_convention）：START_PAGE 为系统事件
+              actor: 'system',
               flow_context: traceFlowContext,
             },
             emit: false,
@@ -619,6 +649,7 @@ function G8BananaBrowningFrame(
             targetId: 'next_button',
             targetType: 'button',
             metadata: {
+              actor: 'student',
               missing_fields: [],
               submit_trigger: 'next_button',
             },

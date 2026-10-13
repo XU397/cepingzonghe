@@ -22,14 +22,23 @@ npm run release:hci-contract-package   # = export → build → export → 一�
 page-facts + field-registry + content-registry + 合同副本）；运行时副本写入
 `src/submodules/<module>/generated/`（随仓提交，sync 测试防漂移）。
 
-四模块当前发布身份（同一次构建实算；七冻结复现值见票报告）：
+四模块当前发布身份（同一次构建实算；七冻结复现值见票报告；HCI-CP-13
+三科学探究族包升版改非保留页型名，历史值见括注）：
 
 | 模块 | declarationVersion | bundleHash（前 16 位） |
 |---|---|---|
-| g8-banana-browning-experiment | 1.2.0 | bf438fc518ca6dab… |
-| g7-honey-viscosity-experiment | 1.4.0 | a792b4fd9f58640f… |
-| g7-experiment | 1.2.0 | 8b2572f1ecbfcba4…（HCI-CP-11 升版：canonical 序列化对齐 backend Jackson 2.12——非 BMP 字符（U+1F4A1）转义为代理对转义；1.1.0/36795a95 的 JS 序列化形态被 backend 校验器拒收 HCI_ARTIFACT_HASH_MISMATCH，隔离联调实证） |
-| g4-experiment | 1.2.0 | 3f6c2bbab8031442… |
+| g8-banana-browning-experiment | 1.3.0 | 95ac2fdffa67e2d9…（HCI-CP-13 升版：pageType 改 BANANA_<拓扑语义> 非保留名+banana 日志器补 registryMetadata；历史 1.2.0/bf438fc518ca6dab） |
+| g7-honey-viscosity-experiment | 1.5.0 | 8c474ed6427624a3…（HCI-CP-13 升版：pageType 改 HONEY_<拓扑语义> 非保留名；历史 1.4.0/a792b4fd9f58640f） |
+| g7-experiment | 1.3.0 | 22b206ac2a1d2cf2…（HCI-CP-11 曾因 canonical 序列化对齐 backend Jackson 2.12 升版；HCI-CP-13 再升版：pageType 改 BUN_<拓扑语义> 非保留名；历史 1.2.0/8b2572f1ecbfcba4） |
+| g4-experiment | 1.2.0 | 3f6c2bbab8031442…（HCI-CP-13 零变化：G4_* 页型本就非保留） |
+
+HCI-CP-13 背景：三科学探究族包此前复用 BE-02 冻结保留集
+（backend HciStage1Algorithm.java:36-41 SCIENCE_INQUIRY_TOPOLOGIES，
+`A1_FLOW`…`E1_CHART_PLAN_DECISION`）的 KB canonical 拓扑名，真实页在
+HCI Stage1 全部 ALGORITHM_PAGE_MISMATCH（BE-08 发现 1）；用户 2026-10-13
+终裁选项 A：CP 升版包改非保留名，BE-02 保留名契约不动。门禁测试
+`src/shared/assembly/__tests__/scienceInquiryReservedPageTypeGate.test.ts`
+锁定三包 declaration/mapping/registry 三面与保留集零交集。
 
 合同：hci_common_l2_contract.v1.1.0（sha256 e70b13bb…，冻结字节）。
 

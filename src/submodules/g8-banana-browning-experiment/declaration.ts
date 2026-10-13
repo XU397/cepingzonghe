@@ -14,6 +14,13 @@ import { PAGE_CONFIGS } from './mapping.ts';
  * - 14 个映射页 = 1 注意事项页 + 13 科学探究流程页（含独立完成页）；
  *   流程页 pageId/pageType 与 TRACE_PAGE_CONFIGS 的 standardPageId/
  *   page_type 同源（KB canonical 13 页族）。
+ * - HCI-CP-13（1.3.0 升版）：pageType 自 KB canonical 拓扑名（A1_NOTICE/
+ *   A1_FLOW/B1…/E1 族）改为非保留页型名 BANANA_<拓扑语义>（1:1 映射，
+ *   零语义损失）。原因：BE-02 冻结保留集 HciStage1Algorithm.java:36-41
+ *   拒绝 science-inquiry v2.2 固定拓扑名（复用 → 真实页全部
+ *   ALGORITHM_PAGE_MISMATCH，BE-08 发现 1）；用户 2026-10-13 终裁选项 A
+ *   （CP 升版包改名，BE-02 保留名契约不动）。命名遵循代表模块包
+ *   HCI_、G4_ 前缀形态；KB canonical 族拓扑词汇保留在语义段。
  * - 题干、素材、页序、必答与实验次数规则原样保留：必答字段以页面
  *   事实记录（fact_required_fields），实验页不设置必做次数。
  * - 模型参数、计算与结果只使用香蕉任务内容（models/ 目录）。
@@ -29,13 +36,16 @@ const BANANA_TASK_DECLARATION_SOURCE = {
 export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
   moduleId: 'g8-banana-browning-experiment',
   moduleName: '8年级香蕉变黑科学探究',
-  declarationVersion: '1.2.0',
+  // HCI-CP-13：1.2.0 → 1.3.0——pageType 全量改为非保留页型名（见文件头
+  // 迁移纪律 HCI-CP-13 条目；页面结构/题干/素材零变化，发布身份随页型
+  // 改名重算）。
+  declarationVersion: '1.3.0',
   taskFamily: 'science_inquiry_13page',
   pages: [
     // 逻辑页 1：注意事项（legacy 计时器/复选框页，无 L2 trace 配置）
     {
       pageId: 'intro_notice',
-      pageType: 'A1_NOTICE',
+      pageType: 'BANANA_NOTICE',
       order: 1,
       title: '注意事项',
       instances: [
@@ -65,7 +75,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
     // 逻辑页 2：任务情景介绍（standardPageId: page_01_intro）
     {
       pageId: 'page_01_intro',
-      pageType: 'A1_FLOW',
+      pageType: 'BANANA_FLOW',
       order: 2,
       title: '香蕉变黑',
       instances: [
@@ -92,7 +102,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
     // 逻辑页 3：对话与提出科学问题（standardPageId: page_02_question_generation）
     {
       pageId: 'page_02_question_generation',
-      pageType: 'B1_TEXT_SINGLE',
+      pageType: 'BANANA_TEXT_SINGLE',
       order: 3,
       title: '香蕉的奥秘',
       instances: [
@@ -134,7 +144,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
     // 逻辑页 4：资料阅读与因素选择（standardPageId: page_03_factor_selection）
     {
       pageId: 'page_03_factor_selection',
-      pageType: 'C1_INFO_SELECTION',
+      pageType: 'BANANA_INFO_SELECTION',
       order: 4,
       title: '香蕉变黑：资料阅读',
       instances: [
@@ -207,7 +217,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
     // 逻辑页 5：假设/任务过渡（standardPageId: page_04_transition）
     {
       pageId: 'page_04_transition',
-      pageType: 'A1_FLOW',
+      pageType: 'BANANA_FLOW',
       order: 5,
       title: '香蕉变黑',
       instances: [
@@ -234,7 +244,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
     // 逻辑页 6：测量方案设计（standardPageId: page_05_plan_generation）
     {
       pageId: 'page_05_plan_generation',
-      pageType: 'B2_TEXT_MULTI_PARALLEL',
+      pageType: 'BANANA_TEXT_MULTI_PARALLEL',
       order: 6,
       title: '香蕉变黑：方案设计',
       instances: [
@@ -286,7 +296,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
     // 逻辑页 7：测量方案评估（standardPageId: page_06_method_evaluation）
     {
       pageId: 'page_06_method_evaluation',
-      pageType: 'B3_TEXT_MATRIX_EVALUATION',
+      pageType: 'BANANA_TEXT_MATRIX_EVALUATION',
       order: 7,
       title: '香蕉变黑：方案评估',
       instances: [
@@ -392,7 +402,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
     // 逻辑页 8：实验介绍/过渡（standardPageId: page_07_experiment_intro）
     {
       pageId: 'page_07_experiment_intro',
-      pageType: 'A1_FLOW',
+      pageType: 'BANANA_FLOW',
       order: 8,
       title: '香蕉变黑：开启探索之旅',
       instances: [
@@ -417,7 +427,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
     // 逻辑页 9：自由实验探索（standardPageId: page_08_simulation_explore）
     {
       pageId: 'page_08_simulation_explore',
-      pageType: 'D1_SIMULATION_ONLY',
+      pageType: 'BANANA_SIMULATION_ONLY',
       order: 9,
       title: '香蕉变黑：模拟实验',
       instances: [
@@ -466,7 +476,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
     // 逻辑页 10：实验问题一（standardPageId: page_09_experiment_question_1）
     {
       pageId: 'page_09_experiment_question_1',
-      pageType: 'D2_SIMULATION_QUESTION',
+      pageType: 'BANANA_SIMULATION_QUESTION',
       order: 10,
       title: '香蕉变黑：模拟实验',
       instances: [
@@ -512,7 +522,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
     // 逻辑页 11：实验问题二（standardPageId: page_10_experiment_question_2）
     {
       pageId: 'page_10_experiment_question_2',
-      pageType: 'D2_SIMULATION_QUESTION',
+      pageType: 'BANANA_SIMULATION_QUESTION',
       order: 11,
       title: '香蕉变黑：模拟实验',
       instances: [
@@ -555,7 +565,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
     // 逻辑页 12：实验问题三（standardPageId: page_11_experiment_question_3）
     {
       pageId: 'page_11_experiment_question_3',
-      pageType: 'D2_SIMULATION_QUESTION',
+      pageType: 'BANANA_SIMULATION_QUESTION',
       order: 12,
       title: '香蕉变黑：模拟实验',
       instances: [
@@ -599,7 +609,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
     // 逻辑页 13：方案选择与理由（standardPageId: page_12_solution_selection）
     {
       pageId: 'page_12_solution_selection',
-      pageType: 'E1_CHART_PLAN_DECISION',
+      pageType: 'BANANA_CHART_PLAN_DECISION',
       order: 13,
       title: '方案选择',
       instances: [
@@ -657,7 +667,7 @@ export const G8_BANANA_TASK_DECLARATION: TaskDeclaration = {
     // 逻辑页 14：独立任务完成页（standardPageId: page_13_task_finish）
     {
       pageId: 'page_13_task_finish',
-      pageType: 'A1_FLOW',
+      pageType: 'BANANA_FLOW',
       order: 14,
       title: '任务完成',
       instances: [

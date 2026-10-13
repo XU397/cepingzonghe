@@ -6,8 +6,24 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import G8BananaBrowningExperiment from '../Component';
-import { validateTraceMark } from '../trace/useBananaTraceLogger';
+import { createTaskTraceValidator } from '@shared/assembly/runtime/createTaskTraceValidator';
+import type {
+  TaskFieldRegistry,
+  TaskContentRegistry,
+} from '@shared/assembly/export/taskRegistry';
+import fieldRegistryJson from '../generated/field-registry.json';
+import contentRegistryJson from '../generated/content-registry.json';
+import runtimeArtifacts from '../generated/task-contract-artifacts.json';
 import type { MarkObject } from '@shared/services/submission/schema.ts';
+
+// HCI-CP-13：fixture 校验切换为香蕉任务自身 registry（对齐 honey/bun/g4
+// 形态；此前借用共享 legacy v2.2 校验器——BE-08 发现 2，且页型改名后
+// legacy 页型白名单不再匹配）。
+const bananaTaskTraceValidator = createTaskTraceValidator({
+  fieldRegistry: fieldRegistryJson as unknown as TaskFieldRegistry,
+  contentRegistry: contentRegistryJson as unknown as TaskContentRegistry,
+  schemaVersionLiteral: runtimeArtifacts.schemaVersionLiteral,
+});
 
 /**
  * HCI-CP-05 S5：真实组件操作 fixture 导出与防漂移（AC07）。
@@ -20,8 +36,8 @@ import type { MarkObject } from '@shared/services/submission/schema.ts';
  * - boundary fixture：未实验未作答直接提交（blocked 留痕）→ 补齐
  *   实验+作答后成功提交的两段尝试。
  *
- * 两个 mark 均通过 banana 运行时校验器 validateTraceMark（v2.2 注册
- * 语义——迁移语义等价的直接证据）。再生成：
+ * 两个 mark 均通过 banana 任务级校验器（HCI-CP-13 起=香蕉自身 registry，
+ * 此前为共享 legacy validateTraceMark——迁移语义等价的直接证据）。再生成：
  * `HCI_UPDATE_FIXTURES=1 npx vitest run <本文件>`（单一成功路径：
  * 全部内存生成并过校验器后才写盘并统一刷新 manifest）。
  */
@@ -120,7 +136,7 @@ const renderCaptureModule = (captured: CapturedSubmission, initialPageId: string
   const submitMarks: Array<Record<string, any>> = [];
   __fixtureSubmit = async (options?: { markOverride?: MarkObject }) => {
     const mark = (options?.markOverride ?? {}) as Record<string, any>;
-    validateTraceMark(mark);
+    bananaTaskTraceValidator(mark);
     submitMarks.push(mark);
     return true;
   };
@@ -199,7 +215,7 @@ const driveBoundaryJourney = async () => {
 const buildOperationFixture = (mark: Record<string, any>) => ({
   fixture_id: 'banana-migration-operation-fixture-1',
   description:
-    'HCI-CP-05 迁移后 Page10（page_09_experiment_question_1）：共享实验流程参数修改（0→3→6）/运行/重置/再运行 + 共享单选作答（option_d）+ 统一提交链捕获的完整 mark；事件族与注册字段与迁移前语义等价（validateTraceMark 通过）',
+    'HCI-CP-05 迁移后 Page10（page_09_experiment_question_1）：共享实验流程参数修改（0→3→6）/运行/重置/再运行 + 共享单选作答（option_d）+ 统一提交链捕获的完整 mark；事件族与注册字段与迁移前语义等价（HCI-CP-13 前经 legacy validateTraceMark、后经任务级校验器通过）',
   capture: {
     batchCode: 'BANANA_MIG_BATCH',
     examNo: 'BANANA_MIG_001',
@@ -210,7 +226,7 @@ const buildOperationFixture = (mark: Record<string, any>) => ({
 const buildBoundaryFixture = (mark: Record<string, any>) => ({
   fixture_id: 'banana-migration-boundary-fixture-1',
   description:
-    'HCI-CP-05 迁移后 Page10 边界路径：未实验未作答直接提交（SUBMIT_ATTEMPT blocked，missing_fields=question_1_answer 留痕不发起请求）→ 补齐实验+作答后成功提交；成功 mark 经 validateTraceMark',
+    'HCI-CP-05 迁移后 Page10 边界路径：未实验未作答直接提交（SUBMIT_ATTEMPT blocked，missing_fields=question_1_answer 留痕不发起请求）→ 补齐实验+作答后成功提交；成功 mark 经任务级校验器',
   capture: {
     batchCode: 'BANANA_MIG_BATCH',
     examNo: 'BANANA_MIG_001',
@@ -279,7 +295,7 @@ describe('banana migration operation fixtures (declarative assembly, HCI-CP-05)'
       fixture_ids: [operationFixture.fixture_id, boundaryFixture.fixture_id],
       declaration: {
         moduleId: 'g8-banana-browning-experiment',
-        declarationVersion: '1.2.0',
+        declarationVersion: runtimeArtifacts.declarationVersion,
       },
       files: {
         [OPERATION_FIXTURE_FILE]: sha256(operationText),

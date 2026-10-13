@@ -1,9 +1,9 @@
 {
   "registry_type": "field_registry",
-  "registry_version": "g7-honey-viscosity-experiment-field-registry-1.4.0",
+  "registry_version": "g7-honey-viscosity-experiment-field-registry-1.5.0",
   "task_family": "science_inquiry_13page",
   "module_id": "g7-honey-viscosity-experiment",
-  "declaration_version": "1.4.0",
+  "declaration_version": "1.5.0",
   "source": {
     "repo": "cp",
     "path": "src/submodules/g7-honey-viscosity-experiment/declaration.ts"
@@ -11,7 +11,7 @@
   "pages": {
     "intro_notice": {
       "page_index": 1,
-      "page_type": "A1_NOTICE",
+      "page_type": "HONEY_NOTICE",
       "title": "注意事项",
       "required_fields": [],
       "fields": {
@@ -47,7 +47,7 @@
     },
     "page_01_intro": {
       "page_index": 2,
-      "page_type": "A1_FLOW",
+      "page_type": "HONEY_FLOW",
       "title": "蜂蜜的奥秘",
       "required_fields": [],
       "fields": {
@@ -62,7 +62,7 @@
     },
     "page_02_question_generation": {
       "page_index": 3,
-      "page_type": "B1_TEXT_SINGLE",
+      "page_type": "HONEY_TEXT_SINGLE",
       "title": "蜂蜜的奥秘",
       "required_fields": [
         "input_question_1"
@@ -87,7 +87,7 @@
     },
     "page_03_factor_selection": {
       "page_index": 4,
-      "page_type": "C1_INFO_SELECTION",
+      "page_type": "HONEY_INFO_SELECTION",
       "title": "蜂蜜变稀：资料阅读",
       "required_fields": [
         "factor_selection"
@@ -173,7 +173,7 @@
     },
     "page_04_transition": {
       "page_index": 5,
-      "page_type": "A1_FLOW",
+      "page_type": "HONEY_FLOW",
       "title": "蜂蜜变稀：提出假设",
       "required_fields": [],
       "fields": {
@@ -188,7 +188,7 @@
     },
     "page_05_plan_generation": {
       "page_index": 6,
-      "page_type": "B2_TEXT_MULTI_PARALLEL",
+      "page_type": "HONEY_TEXT_MULTI_PARALLEL",
       "title": "蜂蜜变稀：方案设计",
       "required_fields": [
         "input_idea_1",
@@ -231,7 +231,7 @@
     },
     "page_06_method_evaluation": {
       "page_index": 7,
-      "page_type": "B3_TEXT_MATRIX_EVALUATION",
+      "page_type": "HONEY_TEXT_MATRIX_EVALUATION",
       "title": "蜂蜜变稀：方案评估",
       "required_fields": [
         "method_1_advantage",
@@ -322,7 +322,7 @@
     },
     "page_07_experiment_intro": {
       "page_index": 8,
-      "page_type": "A1_FLOW",
+      "page_type": "HONEY_FLOW",
       "title": "蜂蜜变稀：开启探索之旅",
       "required_fields": [],
       "fields": {
@@ -337,7 +337,7 @@
     },
     "page_08_simulation_explore": {
       "page_index": 9,
-      "page_type": "D1_SIMULATION_ONLY",
+      "page_type": "HONEY_SIMULATION_ONLY",
       "title": "蜂蜜变稀：模拟实验",
       "required_fields": [],
       "fields": {
@@ -367,7 +367,7 @@
     },
     "page_09_experiment_question_1": {
       "page_index": 10,
-      "page_type": "D2_SIMULATION_QUESTION",
+      "page_type": "HONEY_SIMULATION_QUESTION",
       "title": "实验分析（1/3）",
       "required_fields": [
         "question_1"
@@ -411,7 +411,7 @@
     },
     "page_10_experiment_question_2": {
       "page_index": 11,
-      "page_type": "D2_SIMULATION_QUESTION",
+      "page_type": "HONEY_SIMULATION_QUESTION",
       "title": "实验分析（2/3）",
       "required_fields": [
         "question_2"
@@ -459,7 +459,7 @@
     },
     "page_11_experiment_question_3": {
       "page_index": 12,
-      "page_type": "D2_SIMULATION_QUESTION",
+      "page_type": "HONEY_SIMULATION_QUESTION",
       "title": "实验分析（3/3）",
       "required_fields": [
         "question_3"
@@ -503,7 +503,7 @@
     },
     "page_12_solution_selection": {
       "page_index": 13,
-      "page_type": "E1_CHART_PLAN_DECISION",
+      "page_type": "HONEY_CHART_PLAN_DECISION",
       "title": "蜂蜜变稀：选择最佳方案",
       "required_fields": [
         "reason_text"
@@ -556,7 +556,7 @@
     },
     "page_13_task_finish": {
       "page_index": 14,
-      "page_type": "A1_FLOW",
+      "page_type": "HONEY_FLOW",
       "title": "任务完成",
       "required_fields": [],
       "fields": {
@@ -570,5 +570,5 @@
       }
     }
   },
-  "registry_hash": "9d70d78e0358637932ef55219f5853acaf5f0db83fd5d9fbd05ca1b0c62aed2d"
+  "registry_hash": "34553d5bbd60d543b80215de509ca729dd89665423d260d0df16fa30d0ed25f6"
 }

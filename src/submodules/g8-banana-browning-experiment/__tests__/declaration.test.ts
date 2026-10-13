@@ -46,7 +46,7 @@ describe('banana 任务声明结构（S1）', () => {
     expect(orders).toEqual(Array.from({ length: 14 }, (_, index) => index + 1));
   });
 
-  it('13 个流程页沿用 KB canonical page_type（TRACE_PAGE_CONFIGS 同源）', () => {
+  it('13 个流程页 page_type=BANANA_<拓扑语义>（HCI-CP-13 非保留名；TRACE_PAGE_CONFIGS 同源）', () => {
     for (const config of TRACE_PAGE_CONFIGS) {
       const page = getDeclarationPageByStandardPageId(config.standardPageId);
       expect(page, config.standardPageId).toBeDefined();

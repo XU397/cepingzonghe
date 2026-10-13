@@ -92,7 +92,7 @@ describe('g7 honey trace hooks', () => {
     expect(startPage.value).toMatchObject({
       trace_id: expect.any(String),
       page_id: 'page_09_experiment_question_1',
-      page_type: 'D2_SIMULATION_QUESTION',
+      page_type: 'HONEY_SIMULATION_QUESTION',
       target_id: 'page',
       target_type: 'page',
     });
