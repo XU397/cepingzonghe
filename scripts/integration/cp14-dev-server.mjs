@@ -20,6 +20,7 @@
  *   CP14_ALLOW_REMOTE=1                    explicit opt-out (audit only)
  */
 import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { argv, env, exit } from 'node:process';
 
 function fail(reason) {
@@ -47,9 +48,16 @@ const port = portIdx >= 0 ? argv[portIdx + 1] : '5231';
 console.log(`[cp14-dev-server] guard OK: mock=off api=${env.VITE_API_TARGET} loginConfig=${env.VITE_LOGIN_CONFIG_TARGET}`);
 console.log(`[cp14-dev-server] starting vite on ${port} (log: .cp14-run/vite-${port}.log)`);
 
+// r1/F2: spawn the vite entry js DIRECTLY with the current node binary.
+// The first version spawned 'npx.cmd' without a shell option, which throws
+// EINVAL on Node >= 20 win32 (.cmd requires shell:true) -- the guard passed
+// and then crashed, so the "guard OK" state had never actually served.
+// Direct entry invocation needs no shell and leaves no orphan cmd chain:
+// killing this process kills vite itself.
+const viteEntry = fileURLToPath(new URL('../../node_modules/vite/bin/vite.js', import.meta.url));
 const child = spawn(
-  process.platform === 'win32' ? 'npx.cmd' : 'npx',
-  ['vite', '--port', port, '--strictPort'],
+  process.execPath,
+  [viteEntry, '--port', port, '--strictPort'],
   { stdio: 'inherit', env: { ...env } }
 );
 child.on('exit', code => exit(code ?? 1));

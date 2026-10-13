@@ -140,7 +140,14 @@ const callSaveHcMark = async (page, batchCode, examNo, markJson) => page.evaluat
 // (read back via base64 so the bytes are exactly what is stored)
 const readStoredMark = () => {
   const sql = "select replace(to_base64(mark), char(10), '') from te_CP12BUN3_hc_mark where exam_no='" + EXAM + "' and page_num=201";
-  const b64 = execSync('docker exec hci-xspj-xs01-mysql mysql -uroot -p' + process.env.CP12_MYSQL_PASS + ' appraisal -N -B -e "' + sql + '"').toString().trim();
+  // HCI-CP-14 r1/F1: credential via the MYSQL_PWD environment channel
+  // (docker exec --env), never a `-p<pwd>` argv concatenation -- an
+  // argv-borne password is echoed by Node error traces. Same transport as
+  // dump-db-rows.py / build-db-index.py / cp13-build-db-index.py (r1/F7).
+  const b64 = execSync(
+    'docker exec --env MYSQL_PWD hci-xspj-xs01-mysql mysql -uroot appraisal -N -B -e "' + sql + '"',
+    { env: { ...process.env, MYSQL_PWD: process.env.CP12_MYSQL_PASS } }
+  ).toString().trim();
   return Buffer.from(b64, 'base64').toString('utf-8');
 };
 
