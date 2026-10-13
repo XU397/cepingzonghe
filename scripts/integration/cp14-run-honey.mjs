@@ -91,6 +91,10 @@ try {
     ['1.09', async () => {
       // HCI-CP-14: reset/re-run scenario (RESET_EXP chain) through the
       // fall-lock-aware driver -- CP-13 ran a single execution only (F-S1).
+      // r3/S1 fail-closed contract: the scenario THROWS when a required
+      // control is missing or a lock window never reopens; the throw
+      // propagates to this script's outer catch -> process.exitCode=1
+      // (a swallowed lock timeout must never continue the flow).
       await runHoneyResetRerunScenario(page, log);
       await shot(page, path.join(OUT, '03-simulation-rerun.png'));
     }],
