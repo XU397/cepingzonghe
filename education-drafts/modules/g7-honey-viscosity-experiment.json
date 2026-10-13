@@ -4,7 +4,7 @@
   "source": {
     "generator": "cp11-dev-agent",
     "reference": "HCI-CP-11 教育语境草稿 2026-10-11（依据需求 2026-10-07-hci-submodule-standardization-refactor 确认的四模块定义）",
-    "basisNote": "各页 educationalContent 依据声明 src/submodules/g7-honey-viscosity-experiment/declaration.ts（1.5.0，HCI-CP-13 页型改名升版）的页面事实、材料与题干撰写；版本/hash 由构建器从 generated/task-contract-artifacts.json 同源注入"
+    "basisNote": "各页 educationalContent 依据声明 src/submodules/g7-honey-viscosity-experiment/declaration.ts（1.5.1，HCI-CP-14 补重置/再运行场景事实升版）的页面事实、材料与题干撰写；版本/hash 由构建器从 generated/task-contract-artifacts.json 同源注入"
   },
   "pages": {
     "intro_notice": {

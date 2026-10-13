@@ -57,7 +57,7 @@ describe('蜂蜜任务声明结构（S1）', () => {
   it('moduleId/任务族与合同引用', () => {
     expect(G7_HONEY_TASK_DECLARATION.moduleId).toBe('g7-honey-viscosity-experiment');
     expect(G7_HONEY_TASK_DECLARATION.moduleName).toBe('7年级蜂蜜黏度科学探究');
-    expect(G7_HONEY_TASK_DECLARATION.declarationVersion).toBe('1.5.0'); // HCI-CP-13 页型改名升版
+    expect(G7_HONEY_TASK_DECLARATION.declarationVersion).toBe('1.5.1'); // HCI-CP-14 补重置/再运行场景事实（此前 1.5.0 页型改名）
     expect(G7_HONEY_TASK_DECLARATION.taskFamily).toBe('science_inquiry_13page');
     expect(G7_HONEY_TASK_DECLARATION.contractRefs).toEqual([
       { contractId: 'hci-common-l2-contract', version: '1.1.0', relationship: 'inherits' },
@@ -282,6 +282,28 @@ describe('蜂蜜声明交互实例与选项保真（AC01/AC02）', () => {
     expect(bodies.join('\n')).toContain('{taskDurationMinutes}');
     expect(bodies.join('\n')).toContain('蜂蜜黏度');
     expect(bodies.join('\n')).toContain('不要在准备不足时提前进入下一页');
+  });
+});
+
+describe('HCI-CP-14 page_08 重置/再运行场景事实（CP-13 F-S1 补齐）', () => {
+  // CP-13 终审 F-S1：真实重跑 1.09 链仅单次执行（EXECUTE_EXP=1/
+  // RESET_EXP=0/SET_EXP_PARAM=0），重置+再运行场景未在包内容中——本票
+  // 在 page_08（D1 必做实验页）补场景事件定义（升版 1.5.1），并由
+  // cp14 重跑工具链真实覆盖（DB mark 含 RESET_EXP 链）。
+  it('page_08_simulation_explore 声明 fact_reset_rerun_scenario（actionable_object，含 RESET_EXP 链形态）', () => {
+    const page = getDeclarationPageByStandardPageId('page_08_simulation_explore');
+    const fact = page?.facts.find(f => f.id === 'fact_reset_rerun_scenario');
+    expect(fact).toBeDefined();
+    expect(fact!.kind).toBe('actionable_object');
+    expect(fact!.sourceInstanceId).toBe('honey_viscosity');
+    expect(fact!.description).toContain('RESET_EXP');
+    expect(fact!.description).toContain('run_seq');
+  });
+
+  it('场景事实与既有单次执行语义并存（required_experiment_count=1 门槛不变）', () => {
+    const page = getDeclarationPageByStandardPageId('page_08_simulation_explore');
+    const constraint = page?.facts.find(f => f.id === 'fact_required_experiment_count');
+    expect(constraint?.description).toContain('EXECUTE_EXP 计数 ≥ 1');
   });
 });
 
