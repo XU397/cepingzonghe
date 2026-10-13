@@ -200,11 +200,12 @@ describe('g7-experiment contract package sync (declaration = artifacts)', () => 
     const componentCount = (componentId: string) =>
       catalog.components.find(component => component.componentId === componentId)?.usage.instanceCount;
 
-    // 口径：catalog instanceCount = 声明登记实例数（content 28 = 23 素材/
-    // 正文身份登记 + 4 注意事项条目 + 1 情景正文）；运行时实际消费
-    // （渲染位）由 bunRuntimeConsumption 逐页证明：experiment×4 /
+    // 口径：catalog instanceCount = 声明登记实例数（content 29 = 23 素材/
+    // 正文身份登记 + 4 注意事项条目 + 1 情景正文 + 1 page_12 动态方案表格
+    // 声明 inst_plan_table，HCI-CP-14 registry 补 plan_table）；运行时实际
+    // 消费（渲染位）由 bunRuntimeConsumption 逐页证明：experiment×4 /
     // text×11 / multi×1 / single×3 / content×0（正文经声明正文渲染器）。
-    expect(componentCount('hci.content.block')).toBe(28);
+    expect(componentCount('hci.content.block')).toBe(29);
     expect(componentCount('hci.text.input')).toBe(11);
     expect(componentCount('hci.choice.multi')).toBe(1);
     expect(componentCount('hci.choice.single')).toBe(3);

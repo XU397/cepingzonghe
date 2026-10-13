@@ -43,7 +43,12 @@ export const G7_HONEY_TASK_DECLARATION: TaskDeclaration = {
   // HCI-CP-13：1.4.0 → 1.5.0——pageType 全量改为非保留页型名（见文件头
   // 迁移纪律 HCI-CP-13 条目；页面结构/题干/素材零变化，发布身份随页型
   // 改名重算）。
-  declarationVersion: '1.5.0',
+  // HCI-CP-14：1.5.0 → 1.5.1——page_08_simulation_explore 补
+  // fact_reset_rerun_scenario 重置/再运行场景事件定义（CP-13 终审
+  // F-S1：真实重跑 1.09 仅单次执行链，重置+再运行未覆盖且未在包内容
+  // 中定义）。页面结构/题干/素材零变化；单次执行提交门槛
+  // （required_experiment_count=1）不变。
+  declarationVersion: '1.5.1',
   taskFamily: 'science_inquiry_13page',
   pages: [
     // 逻辑页 1：注意事项（legacy 计时器/复选框页，无 L2 trace 配置）
@@ -499,6 +504,20 @@ export const G7_HONEY_TASK_DECLARATION: TaskDeclaration = {
           kind: 'system_feedback',
           id: 'fact_result_display',
           description: '落球结果画面由系统呈现（动画时长=该次运行最长下落时间，期间温度/计时/重置均锁定=蜂蜜原面板语义）；实验事件仅在学生调整温度/计时/重置时记录（SET_EXP_PARAM/EXECUTE_EXP/RESET_EXP）',
+          sourceInstanceId: 'honey_viscosity',
+        },
+        {
+          // HCI-CP-14（CP-13 终审 F-S1 补齐）：重置/再运行场景事件定义。
+          // 单次执行链（START_PAGE→PAGE_IDLE→EXECUTE_EXP(run_seq=1)→
+          // PAGE_IDLE→SUBMIT_ATTEMPT）的扩展形态：落球动画锁窗（时长=该次
+          // 运行最长下落时间，25℃ 为 16.5s）结束后方可重置/再运行——
+          // RESET_EXP 记 param_snapshot_before_reset 与 reset_count（蜂蜜
+          // 语义保留已选温度），再运行为 EXECUTE_EXP(run_seq=2+，run_seq
+          // 跨重置单调递增；重置清除防抖窗，同参数再运行仍发射)。场景与
+          // 单次执行并存，required_experiment_count=1 提交门槛不变。
+          kind: 'actionable_object',
+          id: 'fact_reset_rerun_scenario',
+          description: '重置/再运行场景（RESET_EXP 链）：单次执行链扩展形态——运行（EXECUTE_EXP，run_seq=1）→待动画锁窗结束→重置（RESET_EXP：param_snapshot_before_reset/reset_count，蜂蜜语义保留已选温度）→再运行（EXECUTE_EXP，run_seq=2+，跨重置单调递增）→提交；锁窗内重置/调温被拦截（fact_result_display 原面板语义）',
           sourceInstanceId: 'honey_viscosity',
         },
       ],

@@ -22,6 +22,11 @@ import { PAGE_CONFIGS } from './mapping.ts';
  *   ALGORITHM_PAGE_MISMATCH，BE-08 发现 1）；用户 2026-10-13 终裁选项 A
  *   （CP 升版包改名，BE-02 保留名契约不动）。命名遵循代表模块包
  *   HCI_、G4_ 前缀形态；KB canonical 族拓扑词汇保留在语义段。
+ * - HCI-CP-14（1.3.1 升版）：page_12_solution_selection 补
+ *   inst_plan_table（fieldId=plan_table）——BE-11 发现 3：运行时方案
+ *   表格事件（ADD_ROW/SET_PLAN_PARAM/SELECT_BEST/DELETE_ROW，field_id=
+ *   plan_table）此前未进 registry 声明，backend Stage1 未知标识符
+ *   fail-closed；banana/honey 同位页均已有该声明。
  * - **蒸馒头拓扑差异：page_12_solution_selection 是末页兼任务出口
  *   （提交成功即 Flow 999），没有独立 task_finish 页**——不得按
  *   banana/honey 的 14 页拓扑补纯完成页。
@@ -50,7 +55,12 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
   // HCI-CP-13：1.2.0 → 1.3.0——pageType 全量改为非保留页型名（见文件头
   // 迁移纪律 HCI-CP-13 条目；页面结构/题干/素材零变化，发布身份随页型
   // 改名重算）。
-  declarationVersion: '1.3.0',
+  // HCI-CP-14：1.3.0 → 1.3.1——page_12_solution_selection 补
+  // inst_plan_table（fieldId=plan_table）声明（BE-11 发现 3：运行时
+  // ADD_ROW/SET_PLAN_PARAM/SELECT_BEST/DELETE_ROW 发射 field_id=
+  // plan_table，registry 漏收致 backend Stage1 HCI_UNKNOWN_REGISTRY_IDENTIFIER
+  // fail-closed；对齐 banana/honey 同位页）。页面结构/题干/素材零变化。
+  declarationVersion: '1.3.1',
   taskFamily: 'science_inquiry_13page',
   pages: [
     // 逻辑页 1：注意事项（legacy 计时器/复选框页，无 L2 trace 配置）
@@ -717,6 +727,22 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           content: {
             title: '方案选择表',
             body: '温度可选 20-40°C（5 档），时间可选 1-8 小时（0.5 小时步进）；每行选择一个温度与时间组合，💡 标记最佳方案（可切换），可新增/删除行。',
+          },
+        },
+        {
+          // HCI-CP-14（BE-11 发现 3）：补动态方案表格交互字段声明。运行时
+          // Page13SolutionSelection 经共享 dynamicTable logger 发射
+          // ADD_ROW/SET_PLAN_PARAM/SELECT_BEST/DELETE_ROW（field_id=
+          // plan_table），1.3.0 及此前 registry 漏收该字段，backend
+          // validateRegistryIdentifiers fail-closed
+          // （HCI_UNKNOWN_REGISTRY_IDENTIFIER）。对齐 banana/honey 同位页
+          // plan_table（inst_plan_table）声明形态。
+          instanceId: 'inst_plan_table',
+          componentId: 'hci.content.block',
+          fieldId: 'plan_table',
+          content: {
+            title: '方案选择',
+            body: '动态方案表格：新增方案行、每行选择温度（20-40°C 5 档）与时间（1-8 小时 0.5 步进）、💡 标记最优方案（可切换）、可删除行（ADD_ROW/SET_PLAN_PARAM/SELECT_BEST/DELETE_ROW 采集，field_id=plan_table）。',
           },
         },
         {

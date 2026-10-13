@@ -79,3 +79,5 @@ __pycache__/
 .cp13-run/
 # 本票结果报告与附件的 worktree 副本（正式归档=需求 KB repo-results/HCI-CP-13）
 repo-results/
+# HCI-CP-14 真实流程重跑 scratch（运行产物：trace/视频/日志/RED-GREEN 留证；证据归档在需求 KB repo-results）
+.cp14-run/

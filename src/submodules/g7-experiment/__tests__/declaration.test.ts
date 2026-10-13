@@ -7,6 +7,7 @@ import {
 import { TRACE_PAGE_CONFIGS } from '../mapping';
 import { VOLUME_DATA, TEMPERATURES } from '../models';
 import runtimeArtifacts from '../generated/task-contract-artifacts.json';
+import fieldRegistryJson from '../generated/field-registry.json';
 import { simulationTableData } from '../../../utils/simulationData';
 
 /**
@@ -47,8 +48,8 @@ describe('g7-experiment declaration topology (AC01/AC04)', () => {
     });
   });
 
-  it('组件实例登记（登记口径）：content×28 / text×11 / multi×1 / single×3 / experiment×4', () => {
-    expect(instanceCountByComponent('hci.content.block')).toBe(28);
+  it('组件实例登记（登记口径）：content×29（HCI-CP-14 增 inst_plan_table）/ text×11 / multi×1 / single×3 / experiment×4', () => {
+    expect(instanceCountByComponent('hci.content.block')).toBe(29);
     expect(instanceCountByComponent('hci.text.input')).toBe(11);
     expect(instanceCountByComponent('hci.choice.multi')).toBe(1);
     expect(instanceCountByComponent('hci.choice.single')).toBe(3);
@@ -160,11 +161,45 @@ describe('g7-experiment declaration content fidelity (AC02)', () => {
 });
 
 describe('g7-experiment generated artifacts identity', () => {
-  it('generated 身份与声明版本一致（HCI-CP-13 起为 1.3.0，页型改名；此前 1.2.0 canonical 对齐 Jackson 非 BMP 转义）', () => {
-    expect(G7_BUN_TASK_DECLARATION.declarationVersion).toBe('1.3.0');
-    expect(runtimeArtifacts.declarationVersion).toBe('1.3.0');
+  it('generated 身份与声明版本一致（HCI-CP-14 起为 1.3.1，registry 补 plan_table；此前 1.3.0 页型改名 / 1.2.0 canonical 对齐 Jackson 非 BMP 转义）', () => {
+    expect(G7_BUN_TASK_DECLARATION.declarationVersion).toBe('1.3.1');
+    expect(runtimeArtifacts.declarationVersion).toBe('1.3.1');
     expect(runtimeArtifacts.moduleId).toBe('g7-experiment');
-    expect(runtimeArtifacts.fieldRegistryVersion).toBe('g7-experiment-field-registry-1.3.0');
-    expect(runtimeArtifacts.contentRegistryVersion).toBe('g7-experiment-content-registry-1.3.0');
+    expect(runtimeArtifacts.fieldRegistryVersion).toBe('g7-experiment-field-registry-1.3.1');
+    expect(runtimeArtifacts.contentRegistryVersion).toBe('g7-experiment-content-registry-1.3.1');
+  });
+});
+
+describe('g7-experiment HCI-CP-14 page_12 plan_table registry 补声明（BE-11 发现 3）', () => {
+  // 运行时事实（CP-13 真实落库 te_CP13BUN_hc_mark page_num=113）：方案页
+  // 事件流发射 ADD_ROW/SET_PLAN_PARAM/SELECT_BEST/DELETE_ROW（field_id=
+  // plan_table，target_id=page_12_solution_row_*）——共享 logger 的
+  // dynamicTable 采集字段。1.3.0 及此前 registry 漏收该字段，backend
+  // validateRegistryIdentifiers 对未声明 field_id fail-closed
+  // （HCI_UNKNOWN_REGISTRY_IDENTIFIER，BE-11 bun 1.13 行 FAILED）。
+  // banana/honey 同位页均声明 plan_table（inst_plan_table）。
+  it('page_12_solution_selection 声明 inst_plan_table 实例（fieldId=plan_table，对齐 banana/honey 同位形态）', () => {
+    const instance = getInstance('page_12_solution_selection', 'inst_plan_table');
+    expect(instance?.fieldId).toBe('plan_table');
+    expect(instance?.componentId).toBe('hci.content.block');
+  });
+
+  it('generated field-registry 的 page_12 fields 含 plan_table（backend 同源口径：声明缺失→fatal）', () => {
+    const field = (fieldRegistryJson.pages as Record<string, any>).page_12_solution_selection.fields.plan_table;
+    expect(field).toBeTruthy();
+    expect(field.instance_id).toBe('inst_plan_table');
+    expect(field.field_role).toBe('content_block');
+  });
+
+  it('运行时发射字段集合 ⊆ registry 声明（page_12：ADD_ROW/SET_PLAN_PARAM/SELECT_BEST/DELETE_ROW 的 field_id=plan_table + solution_reason）', () => {
+    const declared = Object.keys(
+      (fieldRegistryJson.pages as Record<string, any>).page_12_solution_selection.fields
+    );
+    // 运行时实际发射的 field_id 集合（Page13SolutionSelection + 共享
+    // dynamicTable logger；与 BE-11 cross-repo-findings 运行时 mark 一致）
+    const emittedFieldIds = ['plan_table', 'solution_reason'];
+    emittedFieldIds.forEach(fieldId => {
+      expect(declared, `emitted field_id "${fieldId}" must be declared`).toContain(fieldId);
+    });
   });
 });

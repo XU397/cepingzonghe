@@ -9,7 +9,11 @@ the database rows. The round-1 index had three defects called out by review:
 3. markBytes was the length of a python re-serialization, not the stored size
    -- now the SQL OCTET_LENGTH(mark) is used.
 
-Credentials stay out of the repo: password comes from CP12_MYSQL_PASS env.
+Credentials stay out of the repo and out of argv: the password is read from
+the CP12_MYSQL_PASS env var and forwarded to the container-side mysql client
+via MYSQL_PWD (docker exec --env) -- never as a `-p<pwd>` argument
+(HCI-CP-14 hygiene fix, mirroring the CP-13 r1/F7 form of
+cp13-build-db-index.py).
 
 Usage:
   CP12_MYSQL_PASS=... python scripts/integration/build-db-index.py <out.json> [exam_no ...]
@@ -38,10 +42,13 @@ RUNS = [
 
 
 def mysql(sql, pwd):
+    # HCI-CP-14: MYSQL_PWD env channel instead of `-p<pwd>` argv (zero-argv
+    # credential discipline; same transport as cp13-build-db-index.py r1/F7).
     proc = subprocess.run(
-        ['docker', 'exec', 'hci-xspj-xs01-mysql', 'mysql', '-uroot', '-p' + pwd,
-         'appraisal', '-N', '-B', '-e', sql],
-        capture_output=True, text=True, check=True)
+        ['docker', 'exec', '--env', 'MYSQL_PWD', 'hci-xspj-xs01-mysql',
+         'mysql', '-uroot', 'appraisal', '-N', '-B', '-e', sql],
+        capture_output=True, text=True, check=True,
+        env={**os.environ, 'MYSQL_PWD': pwd})
     return proc.stdout
 
 

@@ -991,11 +991,12 @@ describe('AC04：蜂蜜与 banana 定义不串用（逐项对照）', () => {
   });
 
   it('registry 身份不同：蜂蜜事件字面量=蜂蜜 registry，非 banana 字面量', () => {
+    // HCI-CP-14：1.5.1（page_08 补重置/再运行场景事实；此前 1.5.0 页型改名）
     expect(runtimeArtifacts.fieldRegistryVersion).toBe(
-      'g7-honey-viscosity-experiment-field-registry-1.5.0'
+      'g7-honey-viscosity-experiment-field-registry-1.5.1'
     );
     expect(runtimeArtifacts.contentRegistryVersion).toBe(
-      'g7-honey-viscosity-experiment-content-registry-1.5.0'
+      'g7-honey-viscosity-experiment-content-registry-1.5.1'
     );
     expect(runtimeArtifacts.bundleHash).not.toBe(
       'bf438fc518ca6dabfe348fdb014269917a8981a74a81be2043827fd9aefa61ae'

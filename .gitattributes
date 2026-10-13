@@ -1,0 +1,17 @@
+# HCI-CP-14 r2/F5: byte-identity artifacts must check out as LF on every
+# platform and every core.autocrlf setting.
+#
+# Root cause being fixed: this Windows clone has core.autocrlf=true, which
+# converts LF index blobs to CRLF on checkout. The operation/boundary
+# fixtures are compared BYTE-FOR-BYTE against LF-locked expected content
+# (operationFixtures.test.tsx), so a CRLF checkout fails deterministically
+# (master gate on b0d39aa: 1 failed | 1248 passed -- banana byte-lock).
+# Index blobs for these paths are LF (git ls-files --eol: i/lf), so pinning
+# eol=lf changes NO repository content -- it only stops the checkout-time
+# CRLF conversion that made the failure reappear after any re-checkout.
+#
+# generated/*.json are the exported runtime identities (field/content
+# registries, task-contract-artifacts) -- same pinning so export re-runs and
+# checkouts stay byte-stable and never reappear as CRLF stat-dirty noise.
+src/submodules/*/fixtures/*.json eol=lf
+src/submodules/*/generated/*.json eol=lf
