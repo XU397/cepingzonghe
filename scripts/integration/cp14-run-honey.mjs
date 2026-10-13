@@ -142,6 +142,10 @@ try {
   log('upstream records for', EXAM, total);
 } catch (e) {
   log('FAIL', String(e).slice(0, 400));
+  if (String(e).includes('账号不存在')) {
+    log('DIAGNOSTIC', 'backend answered account-not-found: the vite proxy is probably NOT pointing at the isolated local instance.');
+    log('DIAGNOSTIC', 'start vite via: node scripts/integration/cp14-dev-server.mjs (fail-fast guard on VITE_API_TARGET) -- never a bare `npx vite`.');
+  }
   await shot(page, path.join(OUT, 'error.png')).catch(() => {});
   await snap('error-state');
   const total = await dumpUpstream(page, path.join(OUT, 'upstream-partial.json'), EXAM);
