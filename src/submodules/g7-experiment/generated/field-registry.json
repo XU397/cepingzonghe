@@ -1,9 +1,9 @@
 {
   "registry_type": "field_registry",
-  "registry_version": "g7-experiment-field-registry-1.3.0",
+  "registry_version": "g7-experiment-field-registry-1.3.1",
   "task_family": "science_inquiry_13page",
   "module_id": "g7-experiment",
-  "declaration_version": "1.3.0",
+  "declaration_version": "1.3.1",
   "source": {
     "repo": "cp",
     "path": "src/submodules/g7-experiment/declaration.ts"
@@ -578,6 +578,13 @@
           "component_id": "hci.content.block",
           "component_version": "1.0.0"
         },
+        "plan_table": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_plan_table",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
         "solution_reason": {
           "field_role": "text_input",
           "required": true,
@@ -589,5 +596,5 @@
       }
     }
   },
-  "registry_hash": "2ddb04cb9b38b771af7cc00c79dd2f6ab8d64735dfd3a2cd9c3f788dfea0a8cc"
+  "registry_hash": "33158315e036116bf2609ba94088f10abb557480586aeeb7380182a0189e55c5"
 }

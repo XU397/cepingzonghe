@@ -1,9 +1,9 @@
 {
   "registry_type": "content_registry",
-  "registry_version": "g7-experiment-content-registry-1.3.0",
+  "registry_version": "g7-experiment-content-registry-1.3.1",
   "task_family": "science_inquiry_13page",
   "module_id": "g7-experiment",
-  "declaration_version": "1.3.0",
+  "declaration_version": "1.3.1",
   "source": {
     "repo": "cp",
     "path": "src/submodules/g7-experiment/declaration.ts"
@@ -230,9 +230,15 @@
           "title": "方案选择表",
           "body": "温度可选 20-40°C（5 档），时间可选 1-8 小时（0.5 小时步进）；每行选择一个温度与时间组合，💡 标记最佳方案（可切换），可新增/删除行。",
           "materials": []
+        },
+        "plan_table": {
+          "instance_id": "inst_plan_table",
+          "title": "方案选择",
+          "body": "动态方案表格：新增方案行、每行选择温度（20-40°C 5 档）与时间（1-8 小时 0.5 步进）、💡 标记最优方案（可切换）、可删除行（ADD_ROW/SET_PLAN_PARAM/SELECT_BEST/DELETE_ROW 采集，field_id=plan_table）。",
+          "materials": []
         }
       }
     }
   },
-  "registry_hash": "a4621375ee70a04caed65ca5af551f95234882cb3ac1d8ee305bbc46073a763c"
+  "registry_hash": "869d677181892f442735652ff43e8fa0bcdd0e6c7ef5b914b648583395b345f5"
 }
