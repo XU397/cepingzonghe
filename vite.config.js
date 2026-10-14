@@ -1,15 +1,26 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import { DEFAULT_API_TARGET, resolveLoginConfigTarget } from './src/config/viteProxyTargets.js';
+import {
+  DEFAULT_API_TARGET,
+  assertRealBackendProxyTargets,
+  isLocalTarget,
+  resolveLoginConfigTarget,
+} from './src/config/viteProxyTargets.js';
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const useMock =
     String(env.VITE_USE_MOCK ?? '1') === '1' || String(env.VITE_USE_MOCK).toLowerCase() === 'true';
   const apiTarget = env.VITE_API_TARGET || DEFAULT_API_TARGET;
   const loginConfigTarget = resolveLoginConfigTarget(env);
+
+  // 真实后端模式的 dev server 缺省后端地址时拒绝启动，消除静默回落远程默认值
+  // （复盘 2026-10-14 第 1 项）。mode 'test' 豁免：全新克隆跑 npm run test 不应要求后端地址。
+  if (command === 'serve' && mode !== 'test' && !useMock) {
+    assertRealBackendProxyTargets(env);
+  }
   const basePath = (() => {
     const rawBase = env.VITE_BASE;
     if (!rawBase) return '/';
@@ -22,6 +33,9 @@ export default defineConfig(({ mode }) => {
   console.log(`📦 运行模式: ${mode}`);
   console.log(`🎭 Mock 模式: ${useMock ? '✅ 启用（前端独立调试）' : '❌ 禁用（真实后端联调）'}`);
   console.log(`🌐 后端地址: ${useMock ? 'N/A (使用 Mock)' : apiTarget}`);
+  if (!useMock && !isLocalTarget(apiTarget)) {
+    console.log(`⚠️  已连接远程环境: ${apiTarget}（来自显式配置）`);
+  }
   console.log('====================================================\n');
 
   // 简易 Mock：开发时拦截 /stu/login 与 /stu/saveHcMark，避免后端不可达

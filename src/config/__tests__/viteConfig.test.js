@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_LOGIN_CONFIG_TARGET,
+  assertRealBackendProxyTargets,
+  isLocalTarget,
   resolveLoginConfigTarget,
 } from '../viteProxyTargets.js';
 
@@ -24,5 +26,55 @@ describe('Vite login page config proxy target', () => {
     expect(resolveLoginConfigTarget({ VITE_ADMIN_API_TARGET: 'http://admin.example' })).toBe(
       'http://admin.example'
     );
+  });
+});
+
+describe('真实后端模式 dev server 地址守卫', () => {
+  it('缺 VITE_API_TARGET 与登录配置地址时拒绝启动', () => {
+    expect(() => assertRealBackendProxyTargets({})).toThrowError(/VITE_API_TARGET/);
+  });
+
+  it('仅缺登录配置地址时点名 VITE_LOGIN_CONFIG_TARGET', () => {
+    expect(() =>
+      assertRealBackendProxyTargets({ VITE_API_TARGET: 'http://localhost:8851' })
+    ).toThrowError(/VITE_LOGIN_CONFIG_TARGET/);
+  });
+
+  it('本地地址配齐时放行', () => {
+    expect(() =>
+      assertRealBackendProxyTargets({
+        VITE_API_TARGET: 'http://localhost:8851',
+        VITE_LOGIN_CONFIG_TARGET: 'http://localhost:8851',
+      })
+    ).not.toThrow();
+  });
+
+  it('VITE_ADMIN_API_TARGET 可替代 VITE_LOGIN_CONFIG_TARGET', () => {
+    expect(() =>
+      assertRealBackendProxyTargets({
+        VITE_API_TARGET: 'http://localhost:8851',
+        VITE_ADMIN_API_TARGET: 'http://localhost:8851',
+      })
+    ).not.toThrow();
+  });
+
+  it('显式写明远程地址时放行（只拦没写，不拦写明连远程）', () => {
+    expect(() =>
+      assertRealBackendProxyTargets({
+        VITE_API_TARGET: 'http://117.72.14.166:9002',
+        VITE_LOGIN_CONFIG_TARGET: 'http://117.72.14.166:8777',
+      })
+    ).not.toThrow();
+  });
+});
+
+describe('isLocalTarget', () => {
+  it('识别本机地址（含尾斜杠形态）', () => {
+    expect(isLocalTarget('http://localhost:8851')).toBe(true);
+    expect(isLocalTarget('http://127.0.0.1:9002/')).toBe(true);
+  });
+
+  it('远程地址返回 false', () => {
+    expect(isLocalTarget('http://117.72.14.166:9002')).toBe(false);
   });
 });
