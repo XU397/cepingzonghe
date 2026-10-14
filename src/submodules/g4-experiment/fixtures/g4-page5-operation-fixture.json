@@ -1,0 +1,336 @@
+{
+  "pageNumber": "1.05",
+  "pageDesc": "出发站交互",
+  "operationList": [
+    {
+      "code": 1,
+      "targetElement": "P1.05_page",
+      "eventType": "START_PAGE",
+      "value": {
+        "trace_id": "trace_g4_fixture_1",
+        "page_id": "route-analysis",
+        "page_type": "G4_ROUTE",
+        "target_id": "page",
+        "target_type": "page",
+        "metadata": {
+          "actor": "system",
+          "flow_context": null,
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 4,
+          "legacy_page_id": "route-analysis"
+        }
+      },
+      "time": "2026-10-11T08:00:01.000+08:00",
+      "pageId": "route-analysis"
+    },
+    {
+      "code": 2,
+      "targetElement": "P1.05_inst_route_map_analysis_route_route_2",
+      "eventType": "SELECT_ANSWER",
+      "value": {
+        "trace_id": "trace_g4_fixture_2",
+        "page_id": "route-analysis",
+        "page_type": "G4_ROUTE",
+        "target_id": "inst_route_map_analysis_route_route_2",
+        "target_type": "radio",
+        "question_id": "route_map_analysis",
+        "option_id": "route_2",
+        "value_before": "route_1",
+        "value_after": "route_2",
+        "metadata": {
+          "option_text": "路线 2",
+          "actor": "student",
+          "source_instance_id": "inst_route_map_analysis",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 4,
+          "legacy_page_id": "route-analysis"
+        }
+      },
+      "time": "2026-10-11T08:00:02.000+08:00",
+      "pageId": "route-analysis"
+    },
+    {
+      "code": 3,
+      "targetElement": "P1.05_inst_route_map_analysis_route_route_1",
+      "eventType": "SELECT_ANSWER",
+      "value": {
+        "trace_id": "trace_g4_fixture_3",
+        "page_id": "route-analysis",
+        "page_type": "G4_ROUTE",
+        "target_id": "inst_route_map_analysis_route_route_1",
+        "target_type": "radio",
+        "question_id": "route_map_analysis",
+        "option_id": "route_1",
+        "value_before": "route_2",
+        "value_after": "route_1",
+        "metadata": {
+          "option_text": "路线 1",
+          "actor": "student",
+          "source_instance_id": "inst_route_map_analysis",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 4,
+          "legacy_page_id": "route-analysis"
+        }
+      },
+      "time": "2026-10-11T08:00:03.000+08:00",
+      "pageId": "route-analysis"
+    },
+    {
+      "code": 4,
+      "targetElement": "P1.05_route_map_analysis__mileage_route_1",
+      "eventType": "TEXT_FOCUS",
+      "value": {
+        "trace_id": "trace_g4_fixture_4",
+        "page_id": "route-analysis",
+        "page_type": "G4_ROUTE",
+        "target_id": "route_map_analysis__mileage_route_1",
+        "target_type": "text",
+        "field_id": "route_map_analysis__mileage_route_1",
+        "value_before": "",
+        "metadata": {
+          "char_count_before": 0,
+          "actor": "student",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 4,
+          "legacy_page_id": "route-analysis"
+        }
+      },
+      "time": "2026-10-11T08:00:04.000+08:00",
+      "pageId": "route-analysis"
+    },
+    {
+      "code": 5,
+      "targetElement": "P1.05_route_map_analysis__mileage_route_1",
+      "eventType": "TEXT_CHANGE",
+      "value": {
+        "trace_id": "trace_g4_fixture_5",
+        "page_id": "route-analysis",
+        "page_type": "G4_ROUTE",
+        "target_id": "route_map_analysis__mileage_route_1",
+        "target_type": "text",
+        "field_id": "route_map_analysis__mileage_route_1",
+        "value_before": "",
+        "value_after": null,
+        "metadata": {
+          "char_count_before": 0,
+          "char_count_after": 3,
+          "char_delta": 3,
+          "actor": "student",
+          "source_instance_id": "inst_route_map_analysis",
+          "flush_reason": "blur",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 4,
+          "legacy_page_id": "route-analysis"
+        }
+      },
+      "time": "2026-10-11T08:00:05.000+08:00",
+      "pageId": "route-analysis"
+    },
+    {
+      "code": 6,
+      "targetElement": "P1.05_route_map_analysis__mileage_route_1",
+      "eventType": "TEXT_BLUR",
+      "value": {
+        "trace_id": "trace_g4_fixture_6",
+        "page_id": "route-analysis",
+        "page_type": "G4_ROUTE",
+        "target_id": "route_map_analysis__mileage_route_1",
+        "target_type": "text",
+        "field_id": "route_map_analysis__mileage_route_1",
+        "value_before": "",
+        "value_after": "7.9",
+        "metadata": {
+          "char_count_before": 0,
+          "char_count_after": 3,
+          "char_delta": 3,
+          "actor": "student",
+          "source_instance_id": "inst_route_map_analysis",
+          "flush_reason": "blur",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 4,
+          "legacy_page_id": "route-analysis"
+        }
+      },
+      "time": "2026-10-11T08:00:06.000+08:00",
+      "pageId": "route-analysis"
+    },
+    {
+      "code": 7,
+      "targetElement": "P1.05_route_map_analysis__mileage_route_5",
+      "eventType": "TEXT_FOCUS",
+      "value": {
+        "trace_id": "trace_g4_fixture_7",
+        "page_id": "route-analysis",
+        "page_type": "G4_ROUTE",
+        "target_id": "route_map_analysis__mileage_route_5",
+        "target_type": "text",
+        "field_id": "route_map_analysis__mileage_route_5",
+        "value_before": "",
+        "metadata": {
+          "char_count_before": 0,
+          "actor": "student",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 4,
+          "legacy_page_id": "route-analysis"
+        }
+      },
+      "time": "2026-10-11T08:00:07.000+08:00",
+      "pageId": "route-analysis"
+    },
+    {
+      "code": 8,
+      "targetElement": "P1.05_route_map_analysis__mileage_route_5",
+      "eventType": "TEXT_CHANGE",
+      "value": {
+        "trace_id": "trace_g4_fixture_8",
+        "page_id": "route-analysis",
+        "page_type": "G4_ROUTE",
+        "target_id": "route_map_analysis__mileage_route_5",
+        "target_type": "text",
+        "field_id": "route_map_analysis__mileage_route_5",
+        "value_before": "",
+        "value_after": null,
+        "metadata": {
+          "char_count_before": 0,
+          "char_count_after": 4,
+          "char_delta": 4,
+          "actor": "student",
+          "source_instance_id": "inst_route_map_analysis",
+          "flush_reason": "blur",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 4,
+          "legacy_page_id": "route-analysis"
+        }
+      },
+      "time": "2026-10-11T08:00:08.000+08:00",
+      "pageId": "route-analysis"
+    },
+    {
+      "code": 9,
+      "targetElement": "P1.05_route_map_analysis__mileage_route_5",
+      "eventType": "TEXT_BLUR",
+      "value": {
+        "trace_id": "trace_g4_fixture_9",
+        "page_id": "route-analysis",
+        "page_type": "G4_ROUTE",
+        "target_id": "route_map_analysis__mileage_route_5",
+        "target_type": "text",
+        "field_id": "route_map_analysis__mileage_route_5",
+        "value_before": "",
+        "value_after": "7.88",
+        "metadata": {
+          "char_count_before": 0,
+          "char_count_after": 4,
+          "char_delta": 4,
+          "actor": "student",
+          "source_instance_id": "inst_route_map_analysis",
+          "flush_reason": "blur",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 4,
+          "legacy_page_id": "route-analysis"
+        }
+      },
+      "time": "2026-10-11T08:00:09.000+08:00",
+      "pageId": "route-analysis"
+    },
+    {
+      "code": 10,
+      "targetElement": "P1.05_next_button",
+      "eventType": "SUBMIT_ATTEMPT",
+      "value": {
+        "trace_id": "trace_g4_fixture_11",
+        "page_id": "route-analysis",
+        "page_type": "G4_ROUTE",
+        "target_id": "next_button",
+        "target_type": "button",
+        "submit_attempt_id": "submit_g4_fixture_1",
+        "validation_status": "success",
+        "metadata": {
+          "missing_fields": [],
+          "submit_trigger": "next_button",
+          "actor": "student",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 4,
+          "legacy_page_id": "route-analysis"
+        }
+      },
+      "time": "2026-10-11T08:00:11.000+08:00",
+      "pageId": "route-analysis"
+    }
+  ],
+  "answerList": [
+    {
+      "code": 1,
+      "targetElement": "P1.05_问题3a：请填写路线1的总路程（单位：千米）。",
+      "value": "7.9"
+    },
+    {
+      "code": 2,
+      "targetElement": "P1.05_问题3b：请填写路线5的总路程（单位：千米）。",
+      "value": "7.88"
+    }
+  ],
+  "beginTime": "2026-10-11 12:14:15",
+  "endTime": "2026-10-11 12:14:15",
+  "imgList": []
+}

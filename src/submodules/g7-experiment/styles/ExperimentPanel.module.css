@@ -1,0 +1,80 @@
+/* 蒸馒头实验面板呈现（HCI-CP-07，迁移自 legacy MeasuringCylinder/SimulationControls 的视觉） */
+
+.cylindersArea {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 14px;
+  padding: 12px 8px;
+  background: #f1f8e9;
+  border-radius: 10px;
+}
+
+.cylinderContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.temperatureLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: #33691e;
+}
+
+.cylinderVisual {
+  position: relative;
+  width: 34px;
+  height: 140px;
+  border: 2px solid #aed581;
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+  background: linear-gradient(to bottom, #ffffff 0%, #f9fbe7 100%);
+  overflow: hidden;
+}
+
+.cylinderMarkings {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.markingLine {
+  position: absolute;
+  left: 0;
+  width: 8px;
+  height: 1px;
+  background: #c5e1a5;
+}
+
+.doughVisual {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: linear-gradient(to top, #f5e6c8 0%, #efd9ac 100%);
+  border-radius: 6px 6px 0 0;
+}
+
+/* 运行后 1.5s 平滑膨胀（原 doughVisual transition height 1.5s） */
+.doughRising {
+  transition: height 1.5s ease-in-out;
+}
+
+/* 零态直接呈现初始高度（不动画） */
+.doughIdle {
+  transition: none;
+}
+
+.volumeReading {
+  min-width: 56px;
+  padding: 2px 8px;
+  background: #fffacdd6;
+  border: 1px solid #e0d8a0;
+  border-radius: 4px;
+  color: #2e7d32;
+  font-weight: 700;
+  font-size: 12px;
+  text-align: center;
+}

@@ -1,0 +1,218 @@
+{
+  "fixture_id": "hci-experiment-page-timeout-fixture-1",
+  "description": "共享实验流程代表页计时语境：部分实验操作后计时归零，共享超时自动提交路径（appendL2TimeoutOperations 显式 actor=system）捕获的真实 mark",
+  "capture": {
+    "batchCode": "HCI_EXP_BATCH",
+    "examNo": "HCI_EXP_001",
+    "mark": {
+      "pageNumber": "1.01",
+      "pageDesc": "共享实验流程代表页",
+      "operationList": [
+        {
+          "code": 1,
+          "targetElement": "P1.01_experiment_intro_content",
+          "eventType": "CONTENT_EXPOSE",
+          "value": {
+            "trace_id": "trace_fixture_001",
+            "page_id": "hci_exp_simulation_page",
+            "page_type": "HCI_EXPERIMENT_SIMULATION",
+            "target_id": "experiment_intro_content",
+            "target_type": "content",
+            "content_id": "experiment_intro_content",
+            "metadata": {
+              "actor": "system",
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-experiment-representative-field-registry-1.0.0",
+              "field_registry_hash": "24d47c67975d56dc0f72f7a23a2880e8539b7f35fa8c6be055ff3bc188fca1d5",
+              "content_registry_version": "hci-experiment-representative-content-registry-1.0.0",
+              "content_registry_hash": "b9027afe39ba26196e2c60d1da658ee5f77dfd56effbea56dc8ad4e84c81fc18",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_exp_simulation_page"
+            }
+          },
+          "time": "2026-10-10T10:00:01.000+08:00",
+          "pageId": "hci_exp_simulation_page"
+        },
+        {
+          "code": 2,
+          "targetElement": "P1.01_page",
+          "eventType": "START_PAGE",
+          "value": {
+            "trace_id": "trace_fixture_002",
+            "page_id": "hci_exp_simulation_page",
+            "page_type": "HCI_EXPERIMENT_SIMULATION",
+            "target_id": "page",
+            "target_type": "page",
+            "metadata": {
+              "actor": "system",
+              "initial_visible_content_ids": [
+                "experiment_intro_content"
+              ],
+              "flow_context": null,
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-experiment-representative-field-registry-1.0.0",
+              "field_registry_hash": "24d47c67975d56dc0f72f7a23a2880e8539b7f35fa8c6be055ff3bc188fca1d5",
+              "content_registry_version": "hci-experiment-representative-content-registry-1.0.0",
+              "content_registry_hash": "b9027afe39ba26196e2c60d1da658ee5f77dfd56effbea56dc8ad4e84c81fc18",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_exp_simulation_page"
+            }
+          },
+          "time": "2026-10-10T10:00:02.000+08:00",
+          "pageId": "hci_exp_simulation_page"
+        },
+        {
+          "code": 3,
+          "targetElement": "P1.01_exp_param_power",
+          "eventType": "SET_EXP_PARAM",
+          "value": {
+            "trace_id": "trace_fixture_003",
+            "page_id": "hci_exp_simulation_page",
+            "page_type": "HCI_EXPERIMENT_SIMULATION",
+            "target_id": "exp_param_power",
+            "target_type": "experiment",
+            "param_id": "exp_param_power",
+            "param_name": "power",
+            "value_before": "800",
+            "value_after": "1500",
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "inst_exp_kettle",
+              "param_snapshot": {
+                "power": "1500",
+                "volume": 400
+              },
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-experiment-representative-field-registry-1.0.0",
+              "field_registry_hash": "24d47c67975d56dc0f72f7a23a2880e8539b7f35fa8c6be055ff3bc188fca1d5",
+              "content_registry_version": "hci-experiment-representative-content-registry-1.0.0",
+              "content_registry_hash": "b9027afe39ba26196e2c60d1da658ee5f77dfd56effbea56dc8ad4e84c81fc18",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_exp_simulation_page"
+            }
+          },
+          "time": "2026-10-10T10:00:03.000+08:00",
+          "pageId": "hci_exp_simulation_page"
+        },
+        {
+          "code": 4,
+          "targetElement": "P1.01_execute_exp",
+          "eventType": "EXECUTE_EXP",
+          "value": {
+            "trace_id": "trace_fixture_004",
+            "page_id": "hci_exp_simulation_page",
+            "page_type": "HCI_EXPERIMENT_SIMULATION",
+            "target_id": "execute_exp",
+            "target_type": "experiment",
+            "exp_run_id": "inst_exp_kettle_exp_run_1",
+            "metadata": {
+              "actor": "student",
+              "source_instance_id": "inst_exp_kettle",
+              "param_snapshot": {
+                "power": "1500",
+                "volume": 400
+              },
+              "result_snapshot": {
+                "time_to_boil_seconds": 90,
+                "energy_wh": 37.33
+              },
+              "click_debounce_applied": false,
+              "run_seq": 1,
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-experiment-representative-field-registry-1.0.0",
+              "field_registry_hash": "24d47c67975d56dc0f72f7a23a2880e8539b7f35fa8c6be055ff3bc188fca1d5",
+              "content_registry_version": "hci-experiment-representative-content-registry-1.0.0",
+              "content_registry_hash": "b9027afe39ba26196e2c60d1da658ee5f77dfd56effbea56dc8ad4e84c81fc18",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_exp_simulation_page"
+            }
+          },
+          "time": "2026-10-10T10:00:04.000+08:00",
+          "pageId": "hci_exp_simulation_page"
+        },
+        {
+          "code": 5,
+          "targetElement": "P1.01_timer",
+          "eventType": "TIMER_COMPLETE",
+          "value": {
+            "trace_id": "trace_timer_complete_1791621119709_apv710g6",
+            "page_id": "hci_exp_simulation_page",
+            "page_type": "HCI_EXPERIMENT_SIMULATION",
+            "target_id": "timer",
+            "target_type": "timer",
+            "metadata": {
+              "actor": "system",
+              "initial_visible_content_ids": [
+                "experiment_intro_content"
+              ],
+              "flow_context": null,
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-experiment-representative-field-registry-1.0.0",
+              "field_registry_hash": "24d47c67975d56dc0f72f7a23a2880e8539b7f35fa8c6be055ff3bc188fca1d5",
+              "content_registry_version": "hci-experiment-representative-content-registry-1.0.0",
+              "content_registry_hash": "b9027afe39ba26196e2c60d1da658ee5f77dfd56effbea56dc8ad4e84c81fc18",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_exp_simulation_page",
+              "trigger": "timer_timeout",
+              "timeout_seconds": null,
+              "auto_submit_reason": "timeout_auto_submit"
+            }
+          },
+          "time": "2026-10-10T16:31:59.709+08:00",
+          "pageId": "hci_exp_simulation_page"
+        },
+        {
+          "code": 6,
+          "targetElement": "P1.01_timeout_submit",
+          "eventType": "SUBMIT_ATTEMPT",
+          "value": {
+            "trace_id": "trace_submit_attempt_1791621119709_68kkw0tf",
+            "page_id": "hci_exp_simulation_page",
+            "page_type": "HCI_EXPERIMENT_SIMULATION",
+            "target_id": "timeout_submit",
+            "target_type": "button",
+            "submit_attempt_id": "submit_1791621119709_9br62t",
+            "validation_status": "timeout",
+            "metadata": {
+              "actor": "system",
+              "initial_visible_content_ids": [
+                "experiment_intro_content"
+              ],
+              "flow_context": null,
+              "schema_version": "hci-common-l2-contract-1.1.0",
+              "field_registry_version": "hci-experiment-representative-field-registry-1.0.0",
+              "field_registry_hash": "24d47c67975d56dc0f72f7a23a2880e8539b7f35fa8c6be055ff3bc188fca1d5",
+              "content_registry_version": "hci-experiment-representative-content-registry-1.0.0",
+              "content_registry_hash": "b9027afe39ba26196e2c60d1da658ee5f77dfd56effbea56dc8ad4e84c81fc18",
+              "rule_config_version": "rule-config-v2.2",
+              "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+              "page_index": 1,
+              "legacy_page_id": "hci_exp_simulation_page",
+              "trigger": "timer_timeout",
+              "timeout_seconds": null,
+              "auto_submit_reason": "timeout_auto_submit",
+              "missing_fields": [],
+              "submit_trigger": "timeout"
+            }
+          },
+          "time": "2026-10-10T16:31:59.709+08:00",
+          "pageId": "hci_exp_simulation_page"
+        }
+      ],
+      "answerList": [],
+      "beginTime": "2026-10-10 10:00:00",
+      "endTime": "2026-10-10 10:00:05",
+      "imgList": []
+    }
+  }
+}

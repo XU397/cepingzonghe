@@ -1,39 +1,44 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import {
-  CONTENT_REGISTRY_HASH,
-  CONTENT_REGISTRY_VERSION,
-  FIELD_REGISTRY_HASH,
-  FIELD_REGISTRY_VERSION,
-  RULE_CONFIG_HASH,
-  RULE_CONFIG_VERSION,
-  TRACE_SCHEMA_VERSION,
-  validateTraceMark,
-} from '@shared/services/submission/trace';
+import { RULE_CONFIG_HASH, RULE_CONFIG_VERSION } from '@shared/services/submission/trace';
+import { createTaskTraceValidator } from '@shared/assembly/runtime/createTaskTraceValidator';
+import type {
+  TaskFieldRegistry,
+  TaskContentRegistry,
+} from '@shared/assembly/export/taskRegistry';
 import type { MarkObject } from '@shared/services/submission/schema.ts';
 import G7HoneyViscosityExperiment from '../Component';
 import { getTracePageConfigByLegacyPageId } from '../mapping';
 import type { PageId } from '../mapping';
 import type { SubmoduleProps } from '../types';
 import { calculateFallTime } from '../components/physicsModel';
+import fieldRegistryJson from '../generated/field-registry.json';
+import contentRegistryJson from '../generated/content-registry.json';
+import runtimeArtifacts from '../generated/task-contract-artifacts.json';
 
-// honey reuses banana canonical standardPageIds + registry hashes (design.md Decision 2),
-// so the canonical trace metadata literals are the banana globals exported from the shared
-// trace module. This test asserts honey emits exactly those literals.
+// HCI-CP-06：蜂蜜事件字面量来自蜂蜜任务自身 registry（generated/ 同源导出，
+// sync 防漂移）；旧骨架借用 banana v2.2 registry 字面量是多模块 registry
+// 抽象落地前的过渡形态（design.md Decision 2 的 D4 后续），本迁移补齐。
 const CANONICAL_TRACE_METADATA = {
-  schema_version: TRACE_SCHEMA_VERSION,
-  field_registry_version: FIELD_REGISTRY_VERSION,
-  field_registry_hash: FIELD_REGISTRY_HASH,
-  content_registry_version: CONTENT_REGISTRY_VERSION,
-  content_registry_hash: CONTENT_REGISTRY_HASH,
+  schema_version: runtimeArtifacts.schemaVersionLiteral,
+  field_registry_version: runtimeArtifacts.fieldRegistryVersion,
+  field_registry_hash: runtimeArtifacts.fieldRegistryHash,
+  content_registry_version: runtimeArtifacts.contentRegistryVersion,
+  content_registry_hash: runtimeArtifacts.contentRegistryHash,
   rule_config_version: RULE_CONFIG_VERSION,
   rule_config_hash: RULE_CONFIG_HASH,
 };
 
+const honeyTaskTraceValidator = createTaskTraceValidator({
+  fieldRegistry: fieldRegistryJson as unknown as TaskFieldRegistry,
+  contentRegistry: contentRegistryJson as unknown as TaskContentRegistry,
+  schemaVersionLiteral: runtimeArtifacts.schemaVersionLiteral,
+});
+
 const submitSpy = vi.fn(async (options?: { markOverride?: MarkObject }) => {
   try {
-    validateTraceMark(options?.markOverride);
+    honeyTaskTraceValidator(options?.markOverride);
     return true;
   } catch {
     return false;
@@ -183,20 +188,18 @@ describe('g7 honey submission format', () => {
     expect(calculateFallTime(17, 35)).toBe(1.8);
   });
 
-  it('honey shares banana canonical trace metadata shape (hash reuse)', () => {
-    // honey reuses banana registry hashes (design.md Decision 2). Assert shape rather than
-    // literal equality so this is a real assertion (the literals come from the same module as
-    // CANONICAL_TRACE_METADATA, so literal equality would be a tautology). Drift detection of
-    // the banana registry itself is owned by contracts-sync.test.ts.
+  it('honey events carry honey task registry literals (multi-module registry, HCI-CP-06)', () => {
+    // 蜂蜜任务 registry 身份形态断言（内容身份由 honeyContractPackageSync 防漂移）；
+    // schema_version 为共同 L2 合同字面量，rule_config 仍指向全局 v2.2
     expect(CANONICAL_TRACE_METADATA.field_registry_hash).toMatch(/^[0-9a-f]{64}$/);
     expect(CANONICAL_TRACE_METADATA.content_registry_hash).toMatch(/^[0-9a-f]{64}$/);
     expect(CANONICAL_TRACE_METADATA.rule_config_hash).toMatch(/^[0-9a-f]{64}$/);
-    expect(CANONICAL_TRACE_METADATA.schema_version).toMatch(/science-inquiry-trace-v2\.\d+/);
-    expect(CANONICAL_TRACE_METADATA.field_registry_version).toMatch(
-      /science-inquiry-field-registry-v2\.\d+/
+    expect(CANONICAL_TRACE_METADATA.schema_version).toBe('hci-common-l2-contract-1.1.0');
+    expect(CANONICAL_TRACE_METADATA.field_registry_version).toBe(
+      `g7-honey-viscosity-experiment-field-registry-${runtimeArtifacts.declarationVersion}`
     );
-    expect(CANONICAL_TRACE_METADATA.content_registry_version).toMatch(
-      /science-inquiry-content-registry-banana-v2\.\d+/
+    expect(CANONICAL_TRACE_METADATA.content_registry_version).toBe(
+      `g7-honey-viscosity-experiment-content-registry-${runtimeArtifacts.declarationVersion}`
     );
     expect(CANONICAL_TRACE_METADATA.rule_config_version).toMatch(/rule-config-v2\.\d+/);
   });
@@ -233,7 +236,7 @@ describe('g7 honey submission format', () => {
     const page08Config = getTracePageConfigByLegacyPageId('honey_simulation_explore');
     expect(page08Config?.requiredFields).toEqual([]);
     expect(page08Config?.requiredExperimentCount).toBe(1);
-    expect(page08Config?.pageType).toBe('D1_SIMULATION_ONLY');
+    expect(page08Config?.pageType).toBe('HONEY_SIMULATION_ONLY');
   });
 
   it('handleFrameNext blocks page_08 when EXECUTE_EXP is missing (D1 requiredExperimentCount=1)', async () => {
@@ -280,7 +283,7 @@ describe('g7 honey submission format', () => {
     // or any A1_FLOW transition-page contract. Assert the static config side of this invariant
     // (the runtime operationList side is covered by the acceptance case page08_must_execute_exp.json).
     const page08Config = getTracePageConfigByLegacyPageId('honey_simulation_explore');
-    expect(page08Config?.pageType).toBe('D1_SIMULATION_ONLY');
+    expect(page08Config?.pageType).toBe('HONEY_SIMULATION_ONLY');
     // The required_experiment_count parameter must NOT leak into field_registry / answerList /
     // operationList payload (design Decision 1 + spec Scenario: 参数不进入 payload). Assert it lives
     // only in TracePageConfig (a local mapping field), not in experimentParams or requiredFields.
@@ -288,9 +291,9 @@ describe('g7 honey submission format', () => {
     expect(page08Config?.requiredFields).toEqual([]);
     // Transition pages (A1_FLOW) are untouched by this change.
     const introConfig = getTracePageConfigByLegacyPageId('honey_intro');
-    expect(introConfig?.pageType).toBe('A1_FLOW');
+    expect(introConfig?.pageType).toBe('HONEY_FLOW');
     const taskFinishConfig = getTracePageConfigByLegacyPageId('honey_task_finish');
-    expect(taskFinishConfig?.pageType).toBe('A1_FLOW');
+    expect(taskFinishConfig?.pageType).toBe('HONEY_FLOW');
   });
 
   it('handleFrameNext blocks D2 analysis page when the answer is missing (validatePage coverage)', async () => {
@@ -326,9 +329,10 @@ describe('g7 honey submission format', () => {
     expect(submitSpy).not.toHaveBeenCalled();
   });
 
-  it('honey trace mark validates through the L2 trace validator (hash reuse)', () => {
-    // honey reuses banana canonical standardPageId + registry hashes. A minimal valid L2 mark
-    // for page_01_intro (START_PAGE + SUBMIT_ATTEMPT success) must pass validateTraceMark.
+  it('honey trace mark validates through the honey task validator (task registry)', () => {
+    // 蜂蜜事件使用蜂蜜任务 registry 字面量；最小合法 L2 mark（START_PAGE
+    // actor=system + SUBMIT_ATTEMPT success actor=student）必须通过蜂蜜
+    // 任务级校验器（合同 actor 约定）。
     const baseTime = '2026-06-14T10:00:00.000+08:00';
     const mark = {
       pageNumber: '1.02',
@@ -346,10 +350,10 @@ describe('g7 honey submission format', () => {
           value: {
             trace_id: 'honey-test-start',
             page_id: 'page_01_intro',
-            page_type: 'A1_FLOW',
+            page_type: 'HONEY_FLOW',
             target_id: 'page',
             target_type: 'page',
-            metadata: CANONICAL_TRACE_METADATA,
+            metadata: { ...CANONICAL_TRACE_METADATA, actor: 'system' },
           },
         },
         {
@@ -360,7 +364,7 @@ describe('g7 honey submission format', () => {
           value: {
             trace_id: 'honey-test-submit',
             page_id: 'page_01_intro',
-            page_type: 'A1_FLOW',
+            page_type: 'HONEY_FLOW',
             target_id: 'next_button',
             target_type: 'button',
             submit_attempt_id: 'honey-submit-1',
@@ -369,12 +373,13 @@ describe('g7 honey submission format', () => {
               ...CANONICAL_TRACE_METADATA,
               missing_fields: [],
               submit_trigger: 'next_button',
+              actor: 'student',
             },
           },
         },
       ],
     } as unknown as MarkObject;
 
-    expect(() => validateTraceMark(mark)).not.toThrow();
+    expect(() => honeyTaskTraceValidator(mark)).not.toThrow();
   });
 });

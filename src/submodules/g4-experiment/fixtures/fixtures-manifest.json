@@ -1,0 +1,45 @@
+{
+  "fixture_set": "g4-experiment HCI-CP-08/09/10 (declarative skeleton, pages 2-12)",
+  "declaration_version": "1.2.0",
+  "module_id": "g4-experiment",
+  "field_registry_version": "g4-experiment-field-registry-1.2.0",
+  "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+  "content_registry_version": "g4-experiment-content-registry-1.2.0",
+  "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+  "contract_sha256": "17b4abaf839cf4173c222ff2102786f265ffe25403b6dd47fa3eef8b56c55141",
+  "fixtures": [
+    {
+      "file": "g4-page5-operation-fixture.json",
+      "sha256_lf": "9255e9fe955b31b6557b5a1d7ff0831cb56872f7bd74ed0792297c18c771da45",
+      "journey": "Page05 出发站交互完整旅程：START_PAGE → SELECT_ANSWER 改选链（route_1→route_2→route_1 返回查看）→ 里程 route_1（窗内 79→7.9 修正，TEXT 合并）+ route_5（7.88）→ SUBMIT_ATTEMPT(success)"
+    },
+    {
+      "file": "g4-page3-boundary-fixture.json",
+      "sha256_lf": "c951d4ff59be2526aa451ca0fb6989fdec1f4604c4879f0e8bb6603945918555",
+      "journey": "Page03 边界两段：空答案 SUBMIT_ATTEMPT(blocked, missing_fields=[input_question_1]) 留痕不请求 → 补答 TEXT 链 → SUBMIT_ATTEMPT(success)（成功 mark 保留 blocked 操作链）"
+    },
+    {
+      "file": "g4-page7-demo-fixture.json",
+      "sha256_lf": "d8acf3a671bf25bd675a0188cf01923672b073cbd5583f7acbdca9f5798bc42d",
+      "journey": "Page07 拖拽演示完整旅程（HCI-CP-09）：播放演示 CONTENT_ACTIVATE(actor=student) → 演示完成 CONTENT_EXPOSE(actor=system, demo_outcome=timeline_demo_completed, total_minutes=19) → SUBMIT_ATTEMPT(success)；零学生 DRAG 事件（系统演示与学生拖拽区分）"
+    },
+    {
+      "file": "g4-page8-solutions-fixture.json",
+      "sha256_lf": "216be6928738c5801928368d57915e842920c4ff1b2f8b3793b7e55f4debe09f",
+      "journey": "Page08 双方案设计完整旅程（HCI-CP-09）：方案一 洗水壶 complete(主线 m5)+烧热水 complete(并行线 m0，跨轨道并行事实)+吃早饭 cancel(放回调色板)+整理背包 outside_target(zone_board_void)；方案二 吃早饭 complete(主线 m4)；总用时 15/19 TEXT 链 → SUBMIT_ATTEMPT(success)；5 次尝试全部成对，answerList 含各自 placements"
+    },
+    {
+      "file": "g4-page10-filter-fixture.json",
+      "sha256_lf": "434ceddcf59bb7c3dc29521c5b39119dc6c3e053fd3c0d305ff036512f8c999f",
+      "journey": "Page10 车票筛选边界+完整旅程（HCI-CP-10）：空选 SUBMIT_ATTEMPT(blocked, missing_fields=[ticket_filter_selection]) 留痕不请求 → 点亮 D175/C751 → 取消 C751 → 再点亮 C751（CHECKBOX_TOGGLE×4 整组前后快照）→ SUBMIT_ATTEMPT(success)；answerList Q7=B. D175, C. C751（画面同源）"
+    },
+    {
+      "file": "g4-page11-pricing-fixture.json",
+      "sha256_lf": "21051f223ed38a322cbd420d5910275adc3bc6469d28ea1c3b3caa97a2e976a7",
+      "journey": "Page11 车票计价完整旅程（HCI-CP-10）：推荐车次单选 D175→替换 C751→重复点击保持（SELECT_ANSWER×3，value_before 链）+ 推荐理由 TEXT 链 + 键盘 148×2+56 回车另列 112÷2（calc 派生字段 TEXT 合并）+ 总价 352→353 修正 → SUBMIT_ATTEMPT(success)；answerList 四项旧形态（B. C751/理由/计算过程全文/353）"
+    }
+  ],
+  "hash_definition": "真实组件旅程捕获（traceCaptureHarness 固定时钟/ID 工厂）；beginTime/endTime 为真实系统时钟无缝隙——比对经掩码（<MASKED_CLOCK>）；文件字节为 LF（再生成与比对均 LF 归一）；页 7 演示动画为真实时钟动画（事件时间走 harness 步进时钟）",
+  "regenerate_command": "HCI_UPDATE_FIXTURES=1 npx vitest run src/submodules/g4-experiment/__tests__/operationFixtures.test.tsx",
+  "scope_note": "覆盖 g4 声明式骨架页 2-12 的代表性交互（地图/文本/blocked 边界/系统演示/双方案拖拽四结局/车票筛选多选/计价单选+键盘）；页 1 注意事项为 legacy 页（不在本集）；十二页连续矩阵见 g4FrameIntegration"
+}

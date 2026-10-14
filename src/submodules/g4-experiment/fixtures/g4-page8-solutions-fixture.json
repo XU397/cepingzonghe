@@ -1,0 +1,764 @@
+{
+  "pageNumber": "1.08",
+  "pageDesc": "方案设计",
+  "operationList": [
+    {
+      "code": 1,
+      "targetElement": "P1.08_page",
+      "eventType": "START_PAGE",
+      "value": {
+        "trace_id": "trace_g4_fixture_1",
+        "page_id": "user-solution-design",
+        "page_type": "G4_SOLUTION_DESIGN",
+        "target_id": "page",
+        "target_type": "page",
+        "metadata": {
+          "actor": "system",
+          "flow_context": null,
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 7,
+          "legacy_page_id": "user-solution-design"
+        }
+      },
+      "time": "2026-10-11T11:00:01.000+08:00",
+      "pageId": "user-solution-design"
+    },
+    {
+      "code": 2,
+      "targetElement": "P1.08_task-1",
+      "eventType": "DRAG_START",
+      "value": {
+        "trace_id": "trace_g4_fixture_2",
+        "page_id": "user-solution-design",
+        "page_type": "G4_SOLUTION_DESIGN",
+        "target_id": "task-1",
+        "target_type": "drag_item",
+        "drag_id": "inst_solution_plan_one_drag_1",
+        "item_id": "task-1",
+        "value_before": {
+          "placements": [],
+          "relationships": []
+        },
+        "metadata": {
+          "actor": "student",
+          "source_instance_id": "inst_solution_plan_one",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 7,
+          "legacy_page_id": "user-solution-design"
+        }
+      },
+      "time": "2026-10-11T11:00:02.000+08:00",
+      "pageId": "user-solution-design"
+    },
+    {
+      "code": 3,
+      "targetElement": "P1.08_task-1",
+      "eventType": "DRAG_END",
+      "value": {
+        "trace_id": "trace_g4_fixture_3",
+        "page_id": "user-solution-design",
+        "page_type": "G4_SOLUTION_DESIGN",
+        "target_id": "task-1",
+        "target_type": "drag_item",
+        "drag_id": "inst_solution_plan_one_drag_1",
+        "item_id": "task-1",
+        "drag_outcome": "complete",
+        "target_instance_id": "inst_solution_plan_one",
+        "value_before": {
+          "placements": [],
+          "relationships": []
+        },
+        "value_after": {
+          "placements": [
+            {
+              "placementId": "inst_solution_plan_one_p1",
+              "itemId": "task-1",
+              "trackId": "track_main",
+              "startMinute": 5,
+              "durationMinutes": 1
+            }
+          ],
+          "relationships": []
+        },
+        "metadata": {
+          "actor": "student",
+          "source_instance_id": "inst_solution_plan_one",
+          "drop_zone_id": "zone_track_track_main",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 7,
+          "legacy_page_id": "user-solution-design"
+        }
+      },
+      "time": "2026-10-11T11:00:03.000+08:00",
+      "pageId": "user-solution-design"
+    },
+    {
+      "code": 4,
+      "targetElement": "P1.08_task-2",
+      "eventType": "DRAG_START",
+      "value": {
+        "trace_id": "trace_g4_fixture_4",
+        "page_id": "user-solution-design",
+        "page_type": "G4_SOLUTION_DESIGN",
+        "target_id": "task-2",
+        "target_type": "drag_item",
+        "drag_id": "inst_solution_plan_one_drag_2",
+        "item_id": "task-2",
+        "value_before": {
+          "placements": [
+            {
+              "placementId": "inst_solution_plan_one_p1",
+              "itemId": "task-1",
+              "trackId": "track_main",
+              "startMinute": 5,
+              "durationMinutes": 1
+            }
+          ],
+          "relationships": []
+        },
+        "metadata": {
+          "actor": "student",
+          "source_instance_id": "inst_solution_plan_one",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 7,
+          "legacy_page_id": "user-solution-design"
+        }
+      },
+      "time": "2026-10-11T11:00:04.000+08:00",
+      "pageId": "user-solution-design"
+    },
+    {
+      "code": 5,
+      "targetElement": "P1.08_task-2",
+      "eventType": "DRAG_END",
+      "value": {
+        "trace_id": "trace_g4_fixture_5",
+        "page_id": "user-solution-design",
+        "page_type": "G4_SOLUTION_DESIGN",
+        "target_id": "task-2",
+        "target_type": "drag_item",
+        "drag_id": "inst_solution_plan_one_drag_2",
+        "item_id": "task-2",
+        "drag_outcome": "complete",
+        "target_instance_id": "inst_solution_plan_one",
+        "value_before": {
+          "placements": [
+            {
+              "placementId": "inst_solution_plan_one_p1",
+              "itemId": "task-1",
+              "trackId": "track_main",
+              "startMinute": 5,
+              "durationMinutes": 1
+            }
+          ],
+          "relationships": []
+        },
+        "value_after": {
+          "placements": [
+            {
+              "placementId": "inst_solution_plan_one_p1",
+              "itemId": "task-1",
+              "trackId": "track_main",
+              "startMinute": 5,
+              "durationMinutes": 1
+            },
+            {
+              "placementId": "inst_solution_plan_one_p2",
+              "itemId": "task-2",
+              "trackId": "track_sub",
+              "startMinute": 0,
+              "durationMinutes": 10
+            }
+          ],
+          "relationships": [
+            {
+              "aPlacementId": "inst_solution_plan_one_p1",
+              "bPlacementId": "inst_solution_plan_one_p2",
+              "kind": "parallel"
+            }
+          ]
+        },
+        "metadata": {
+          "actor": "student",
+          "source_instance_id": "inst_solution_plan_one",
+          "drop_zone_id": "zone_track_track_sub",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 7,
+          "legacy_page_id": "user-solution-design"
+        }
+      },
+      "time": "2026-10-11T11:00:05.000+08:00",
+      "pageId": "user-solution-design"
+    },
+    {
+      "code": 6,
+      "targetElement": "P1.08_task-5",
+      "eventType": "DRAG_START",
+      "value": {
+        "trace_id": "trace_g4_fixture_6",
+        "page_id": "user-solution-design",
+        "page_type": "G4_SOLUTION_DESIGN",
+        "target_id": "task-5",
+        "target_type": "drag_item",
+        "drag_id": "inst_solution_plan_one_drag_3",
+        "item_id": "task-5",
+        "value_before": {
+          "placements": [
+            {
+              "placementId": "inst_solution_plan_one_p1",
+              "itemId": "task-1",
+              "trackId": "track_main",
+              "startMinute": 5,
+              "durationMinutes": 1
+            },
+            {
+              "placementId": "inst_solution_plan_one_p2",
+              "itemId": "task-2",
+              "trackId": "track_sub",
+              "startMinute": 0,
+              "durationMinutes": 10
+            }
+          ],
+          "relationships": [
+            {
+              "aPlacementId": "inst_solution_plan_one_p1",
+              "bPlacementId": "inst_solution_plan_one_p2",
+              "kind": "parallel"
+            }
+          ]
+        },
+        "metadata": {
+          "actor": "student",
+          "source_instance_id": "inst_solution_plan_one",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 7,
+          "legacy_page_id": "user-solution-design"
+        }
+      },
+      "time": "2026-10-11T11:00:06.000+08:00",
+      "pageId": "user-solution-design"
+    },
+    {
+      "code": 7,
+      "targetElement": "P1.08_task-5",
+      "eventType": "DRAG_END",
+      "value": {
+        "trace_id": "trace_g4_fixture_7",
+        "page_id": "user-solution-design",
+        "page_type": "G4_SOLUTION_DESIGN",
+        "target_id": "task-5",
+        "target_type": "drag_item",
+        "drag_id": "inst_solution_plan_one_drag_3",
+        "item_id": "task-5",
+        "drag_outcome": "cancel",
+        "value_before": {
+          "placements": [
+            {
+              "placementId": "inst_solution_plan_one_p1",
+              "itemId": "task-1",
+              "trackId": "track_main",
+              "startMinute": 5,
+              "durationMinutes": 1
+            },
+            {
+              "placementId": "inst_solution_plan_one_p2",
+              "itemId": "task-2",
+              "trackId": "track_sub",
+              "startMinute": 0,
+              "durationMinutes": 10
+            }
+          ],
+          "relationships": [
+            {
+              "aPlacementId": "inst_solution_plan_one_p1",
+              "bPlacementId": "inst_solution_plan_one_p2",
+              "kind": "parallel"
+            }
+          ]
+        },
+        "metadata": {
+          "actor": "student",
+          "source_instance_id": "inst_solution_plan_one",
+          "drop_zone_id": "zone_palette",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 7,
+          "legacy_page_id": "user-solution-design"
+        }
+      },
+      "time": "2026-10-11T11:00:07.000+08:00",
+      "pageId": "user-solution-design"
+    },
+    {
+      "code": 8,
+      "targetElement": "P1.08_task-4",
+      "eventType": "DRAG_START",
+      "value": {
+        "trace_id": "trace_g4_fixture_8",
+        "page_id": "user-solution-design",
+        "page_type": "G4_SOLUTION_DESIGN",
+        "target_id": "task-4",
+        "target_type": "drag_item",
+        "drag_id": "inst_solution_plan_one_drag_4",
+        "item_id": "task-4",
+        "value_before": {
+          "placements": [
+            {
+              "placementId": "inst_solution_plan_one_p1",
+              "itemId": "task-1",
+              "trackId": "track_main",
+              "startMinute": 5,
+              "durationMinutes": 1
+            },
+            {
+              "placementId": "inst_solution_plan_one_p2",
+              "itemId": "task-2",
+              "trackId": "track_sub",
+              "startMinute": 0,
+              "durationMinutes": 10
+            }
+          ],
+          "relationships": [
+            {
+              "aPlacementId": "inst_solution_plan_one_p1",
+              "bPlacementId": "inst_solution_plan_one_p2",
+              "kind": "parallel"
+            }
+          ]
+        },
+        "metadata": {
+          "actor": "student",
+          "source_instance_id": "inst_solution_plan_one",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 7,
+          "legacy_page_id": "user-solution-design"
+        }
+      },
+      "time": "2026-10-11T11:00:08.000+08:00",
+      "pageId": "user-solution-design"
+    },
+    {
+      "code": 9,
+      "targetElement": "P1.08_task-4",
+      "eventType": "DRAG_END",
+      "value": {
+        "trace_id": "trace_g4_fixture_9",
+        "page_id": "user-solution-design",
+        "page_type": "G4_SOLUTION_DESIGN",
+        "target_id": "task-4",
+        "target_type": "drag_item",
+        "drag_id": "inst_solution_plan_one_drag_4",
+        "item_id": "task-4",
+        "drag_outcome": "outside_target",
+        "drop_zone_id": "zone_board_void",
+        "value_before": {
+          "placements": [
+            {
+              "placementId": "inst_solution_plan_one_p1",
+              "itemId": "task-1",
+              "trackId": "track_main",
+              "startMinute": 5,
+              "durationMinutes": 1
+            },
+            {
+              "placementId": "inst_solution_plan_one_p2",
+              "itemId": "task-2",
+              "trackId": "track_sub",
+              "startMinute": 0,
+              "durationMinutes": 10
+            }
+          ],
+          "relationships": [
+            {
+              "aPlacementId": "inst_solution_plan_one_p1",
+              "bPlacementId": "inst_solution_plan_one_p2",
+              "kind": "parallel"
+            }
+          ]
+        },
+        "metadata": {
+          "actor": "student",
+          "source_instance_id": "inst_solution_plan_one",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 7,
+          "legacy_page_id": "user-solution-design"
+        }
+      },
+      "time": "2026-10-11T11:00:09.000+08:00",
+      "pageId": "user-solution-design"
+    },
+    {
+      "code": 10,
+      "targetElement": "P1.08_task-5",
+      "eventType": "DRAG_START",
+      "value": {
+        "trace_id": "trace_g4_fixture_10",
+        "page_id": "user-solution-design",
+        "page_type": "G4_SOLUTION_DESIGN",
+        "target_id": "task-5",
+        "target_type": "drag_item",
+        "drag_id": "inst_solution_plan_two_drag_1",
+        "item_id": "task-5",
+        "value_before": {
+          "placements": [],
+          "relationships": []
+        },
+        "metadata": {
+          "actor": "student",
+          "source_instance_id": "inst_solution_plan_two",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 7,
+          "legacy_page_id": "user-solution-design"
+        }
+      },
+      "time": "2026-10-11T11:00:10.000+08:00",
+      "pageId": "user-solution-design"
+    },
+    {
+      "code": 11,
+      "targetElement": "P1.08_task-5",
+      "eventType": "DRAG_END",
+      "value": {
+        "trace_id": "trace_g4_fixture_11",
+        "page_id": "user-solution-design",
+        "page_type": "G4_SOLUTION_DESIGN",
+        "target_id": "task-5",
+        "target_type": "drag_item",
+        "drag_id": "inst_solution_plan_two_drag_1",
+        "item_id": "task-5",
+        "drag_outcome": "complete",
+        "target_instance_id": "inst_solution_plan_two",
+        "value_before": {
+          "placements": [],
+          "relationships": []
+        },
+        "value_after": {
+          "placements": [
+            {
+              "placementId": "inst_solution_plan_two_p1",
+              "itemId": "task-5",
+              "trackId": "track_main",
+              "startMinute": 4,
+              "durationMinutes": 6
+            }
+          ],
+          "relationships": []
+        },
+        "metadata": {
+          "actor": "student",
+          "source_instance_id": "inst_solution_plan_two",
+          "drop_zone_id": "zone_track_track_main",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 7,
+          "legacy_page_id": "user-solution-design"
+        }
+      },
+      "time": "2026-10-11T11:00:11.000+08:00",
+      "pageId": "user-solution-design"
+    },
+    {
+      "code": 12,
+      "targetElement": "P1.08_solution_one_time",
+      "eventType": "TEXT_FOCUS",
+      "value": {
+        "trace_id": "trace_g4_fixture_12",
+        "page_id": "user-solution-design",
+        "page_type": "G4_SOLUTION_DESIGN",
+        "target_id": "solution_one_time",
+        "target_type": "text",
+        "field_id": "solution_one_time",
+        "value_before": "",
+        "metadata": {
+          "char_count_before": 0,
+          "actor": "student",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 7,
+          "legacy_page_id": "user-solution-design"
+        }
+      },
+      "time": "2026-10-11T11:00:12.000+08:00",
+      "pageId": "user-solution-design"
+    },
+    {
+      "code": 13,
+      "targetElement": "P1.08_solution_one_time",
+      "eventType": "TEXT_CHANGE",
+      "value": {
+        "trace_id": "trace_g4_fixture_13",
+        "page_id": "user-solution-design",
+        "page_type": "G4_SOLUTION_DESIGN",
+        "target_id": "solution_one_time",
+        "target_type": "text",
+        "field_id": "solution_one_time",
+        "value_before": "",
+        "value_after": null,
+        "metadata": {
+          "char_count_before": 0,
+          "char_count_after": 2,
+          "char_delta": 2,
+          "actor": "student",
+          "source_instance_id": "inst_solution_one_time",
+          "flush_reason": "blur",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 7,
+          "legacy_page_id": "user-solution-design"
+        }
+      },
+      "time": "2026-10-11T11:00:13.000+08:00",
+      "pageId": "user-solution-design"
+    },
+    {
+      "code": 14,
+      "targetElement": "P1.08_solution_one_time",
+      "eventType": "TEXT_BLUR",
+      "value": {
+        "trace_id": "trace_g4_fixture_14",
+        "page_id": "user-solution-design",
+        "page_type": "G4_SOLUTION_DESIGN",
+        "target_id": "solution_one_time",
+        "target_type": "text",
+        "field_id": "solution_one_time",
+        "value_before": "",
+        "value_after": "15",
+        "metadata": {
+          "char_count_before": 0,
+          "char_count_after": 2,
+          "char_delta": 2,
+          "actor": "student",
+          "source_instance_id": "inst_solution_one_time",
+          "flush_reason": "blur",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 7,
+          "legacy_page_id": "user-solution-design"
+        }
+      },
+      "time": "2026-10-11T11:00:14.000+08:00",
+      "pageId": "user-solution-design"
+    },
+    {
+      "code": 15,
+      "targetElement": "P1.08_solution_two_time",
+      "eventType": "TEXT_FOCUS",
+      "value": {
+        "trace_id": "trace_g4_fixture_15",
+        "page_id": "user-solution-design",
+        "page_type": "G4_SOLUTION_DESIGN",
+        "target_id": "solution_two_time",
+        "target_type": "text",
+        "field_id": "solution_two_time",
+        "value_before": "",
+        "metadata": {
+          "char_count_before": 0,
+          "actor": "student",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 7,
+          "legacy_page_id": "user-solution-design"
+        }
+      },
+      "time": "2026-10-11T11:00:15.000+08:00",
+      "pageId": "user-solution-design"
+    },
+    {
+      "code": 16,
+      "targetElement": "P1.08_solution_two_time",
+      "eventType": "TEXT_CHANGE",
+      "value": {
+        "trace_id": "trace_g4_fixture_16",
+        "page_id": "user-solution-design",
+        "page_type": "G4_SOLUTION_DESIGN",
+        "target_id": "solution_two_time",
+        "target_type": "text",
+        "field_id": "solution_two_time",
+        "value_before": "",
+        "value_after": null,
+        "metadata": {
+          "char_count_before": 0,
+          "char_count_after": 2,
+          "char_delta": 2,
+          "actor": "student",
+          "source_instance_id": "inst_solution_two_time",
+          "flush_reason": "blur",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 7,
+          "legacy_page_id": "user-solution-design"
+        }
+      },
+      "time": "2026-10-11T11:00:16.000+08:00",
+      "pageId": "user-solution-design"
+    },
+    {
+      "code": 17,
+      "targetElement": "P1.08_solution_two_time",
+      "eventType": "TEXT_BLUR",
+      "value": {
+        "trace_id": "trace_g4_fixture_17",
+        "page_id": "user-solution-design",
+        "page_type": "G4_SOLUTION_DESIGN",
+        "target_id": "solution_two_time",
+        "target_type": "text",
+        "field_id": "solution_two_time",
+        "value_before": "",
+        "value_after": "19",
+        "metadata": {
+          "char_count_before": 0,
+          "char_count_after": 2,
+          "char_delta": 2,
+          "actor": "student",
+          "source_instance_id": "inst_solution_two_time",
+          "flush_reason": "blur",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 7,
+          "legacy_page_id": "user-solution-design"
+        }
+      },
+      "time": "2026-10-11T11:00:17.000+08:00",
+      "pageId": "user-solution-design"
+    },
+    {
+      "code": 18,
+      "targetElement": "P1.08_next_button",
+      "eventType": "SUBMIT_ATTEMPT",
+      "value": {
+        "trace_id": "trace_g4_fixture_19",
+        "page_id": "user-solution-design",
+        "page_type": "G4_SOLUTION_DESIGN",
+        "target_id": "next_button",
+        "target_type": "button",
+        "submit_attempt_id": "submit_g4_fixture_1",
+        "validation_status": "success",
+        "metadata": {
+          "missing_fields": [],
+          "submit_trigger": "next_button",
+          "actor": "student",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 7,
+          "legacy_page_id": "user-solution-design"
+        }
+      },
+      "time": "2026-10-11T11:00:19.000+08:00",
+      "pageId": "user-solution-design"
+    }
+  ],
+  "answerList": [
+    {
+      "code": 1,
+      "targetElement": "P1.08_问题5a：请给出方案一的任务安排及总用时。",
+      "value": "{\"id\":\"solution-1\",\"tasks\":[{\"placementId\":\"inst_solution_plan_one_p1\",\"itemId\":\"task-1\",\"trackId\":\"track_main\",\"startMinute\":5,\"durationMinutes\":1},{\"placementId\":\"inst_solution_plan_one_p2\",\"itemId\":\"task-2\",\"trackId\":\"track_sub\",\"startMinute\":0,\"durationMinutes\":10}],\"userInputTime\":\"15\",\"relationships\":[{\"aPlacementId\":\"inst_solution_plan_one_p1\",\"bPlacementId\":\"inst_solution_plan_one_p2\",\"kind\":\"parallel\"}]}"
+    },
+    {
+      "code": 2,
+      "targetElement": "P1.08_问题5b：请给出方案二的任务安排及总用时。",
+      "value": "{\"id\":\"solution-2\",\"tasks\":[{\"placementId\":\"inst_solution_plan_two_p1\",\"itemId\":\"task-5\",\"trackId\":\"track_main\",\"startMinute\":4,\"durationMinutes\":6}],\"userInputTime\":\"19\",\"relationships\":[]}"
+    }
+  ],
+  "beginTime": "2026-10-11 12:14:19",
+  "endTime": "2026-10-11 12:14:19",
+  "imgList": []
+}

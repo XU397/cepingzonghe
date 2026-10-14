@@ -1,0 +1,26 @@
+{
+  "registry_type": "content_registry",
+  "registry_version": "hci-experiment-representative-content-registry-1.0.0",
+  "task_family": "hci-experiment-representative",
+  "module_id": "hci-experiment-representative",
+  "declaration_version": "1.0.0",
+  "source": {
+    "repo": "cp",
+    "path": "src/submodules/hci-experiment-representative/declaration.ts"
+  },
+  "pages": {
+    "hci_exp_simulation_page": {
+      "content_blocks": {
+        "experiment_intro_content": {
+          "instance_id": "inst_experiment_intro",
+          "title": "实验情景",
+          "body": "本页验证共享实验流程可装载不同任务模型：调整参数、运行实验、对比结果、重置后重新探索。两个实验相互独立，可自由操作，没有必做次数或正确性要求。",
+          "materials": [
+            "exp_scenario.png"
+          ]
+        }
+      }
+    }
+  },
+  "registry_hash": "b9027afe39ba26196e2c60d1da658ee5f77dfd56effbea56dc8ad4e84c81fc18"
+}

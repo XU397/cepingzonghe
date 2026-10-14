@@ -526,3 +526,92 @@ describe('AssessmentPageFrame l2-trace lifecycle mode', () => {
     expect(traceValidator).toHaveBeenCalledWith(submittedMark);
   });
 });
+
+describe('usePageSubmission l2-trace timeout actor marking (HCI-CP-02)', () => {
+  it('marks TIMER_COMPLETE and timeout SUBMIT_ATTEMPT with explicit actor=system', async () => {
+    const submitImpl = vi.fn().mockResolvedValue({ success: true, code: 200 });
+    const traceValidator = vi.fn(validateTraceMark);
+
+    const { result } = renderHook(() =>
+      usePageSubmission({
+        lifecycleMode: 'l2-trace',
+        traceValidator,
+        submitImpl,
+        getUserContext,
+        getFlowContext,
+        buildMark: () => buildL2Mark(),
+      })
+    );
+
+    await act(async () => {
+      await result.current.submitOnTimeout({
+        autoSubmitReason: 'timeout_auto_submit',
+        timeoutSeconds: 300,
+      });
+    });
+
+    const submittedMark = submitImpl.mock.calls[0][0].mark;
+    const timerComplete = submittedMark.operationList.find(
+      operation => operation.eventType === 'TIMER_COMPLETE'
+    );
+    const timeoutSubmit = submittedMark.operationList.find(
+      operation =>
+        operation.eventType === 'SUBMIT_ATTEMPT' &&
+        operation.value.validation_status === 'timeout'
+    );
+    // 显式补标：不依赖 START_PAGE 元数据继承（基座 metadata 无 actor）
+    expect(operationValue.metadata.actor).toBeUndefined();
+    expect(timerComplete.value.metadata.actor).toBe('system');
+    expect(timeoutSubmit.value.metadata.actor).toBe('system');
+    expect(traceValidator).toHaveBeenCalledWith(submittedMark);
+  });
+
+  it('never inherits a student actor from a student-event base into timeout operations', async () => {
+    const submitImpl = vi.fn().mockResolvedValue({ success: true, code: 200 });
+    // 本用例聚焦 actor 补标而非 banana 页面规则，使用宽松校验器桩
+    const traceValidator = vi.fn();
+
+    // 无 START_PAGE 时基座回退到首个 trace 事件；这里是一个 actor=student 的学生事件
+    const studentBaseValue = {
+      ...operationValue,
+      target_id: 'exp_param_days',
+      target_type: 'experiment',
+      param_id: 'exp_param_days',
+      param_name: 'days',
+      value_before: 0,
+      value_after: 3,
+      metadata: { ...CANONICAL_TRACE_METADATA, actor: 'student' },
+    };
+
+    const { result } = renderHook(() =>
+      usePageSubmission({
+        lifecycleMode: 'l2-trace',
+        traceValidator,
+        submitImpl,
+        getUserContext,
+        getFlowContext,
+        buildMark: () =>
+          buildL2Mark({ eventType: 'SET_EXP_PARAM', value: studentBaseValue }),
+      })
+    );
+
+    await act(async () => {
+      await result.current.submitOnTimeout({
+        autoSubmitReason: 'timeout_auto_submit',
+      });
+    });
+
+    const submittedMark = submitImpl.mock.calls[0][0].mark;
+    const timerComplete = submittedMark.operationList.find(
+      operation => operation.eventType === 'TIMER_COMPLETE'
+    );
+    const timeoutSubmit = submittedMark.operationList.find(
+      operation =>
+        operation.eventType === 'SUBMIT_ATTEMPT' &&
+        operation.value.validation_status === 'timeout'
+    );
+    expect(timerComplete.value.metadata.actor).toBe('system');
+    expect(timeoutSubmit.value.metadata.actor).toBe('system');
+    expect(traceValidator).toHaveBeenCalledWith(submittedMark);
+  });
+});

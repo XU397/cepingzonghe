@@ -1,5 +1,12 @@
 import type { SubmoduleMappingConfig } from '@shared/services/submission/submoduleAdapter';
 import {
+  routeMileageFieldId,
+  pricingCalcFieldId,
+  pricingTotalFieldId,
+} from '@shared/assembly/types';
+import { getDeclarationPage } from './declaration';
+import factorOptions from './constants/factorOptions';
+import {
   DEFAULT_PAGE_ID,
   EXPERIMENT_DURATION_SECONDS,
   MAX_PAGE,
@@ -83,54 +90,10 @@ export const QUESTION_TEXT_MAP: Record<string, string> = {
 };
 
 export const QUESTION_OPTIONS_MAP: Record<string, Record<string, string>> = {
-  Q2: {
-    A: '小明家到出发站的路程',
-    B: '火车车厢数',
-    C: '成都东站到舅舅家的路程',
-    D: '火车到达时间',
-    E: '剩余车票数',
-    F: '火车发展历史',
-    'departure-distance': '小明家到出发站的路程',
-    'carriage-count': '火车车厢数',
-    'arrival-distance': '成都东站到舅舅家的路程',
-    'arrival-time': '火车到达时间',
-    'remaining-tickets': '剩余车票数',
-    'train-history': '火车发展历史',
-  },
-  Q4a: {
-    A: '南充北站',
-    B: '南充站',
-    南充北站: '南充北站',
-    南充站: '南充站',
-  },
-  Q6a: {
-    A: '是',
-    B: '否',
-    是: '是',
-    否: '否',
-    yes: '是',
-    no: '否',
-    true: '是',
-    false: '否',
-  },
-  Q7: {
-    A: 'C769',
-    B: 'D175',
-    C: 'C751',
-    D: 'C757',
-    E: 'D163',
-    C769: 'C769',
-    D175: 'D175',
-    C751: 'C751',
-    C757: 'C757',
-    D163: 'D163',
-  },
-  Q8a: {
-    A: 'D175',
-    B: 'C751',
-    D175: 'D175',
-    C751: 'C751',
-  },
+  // Q2/Q4a/Q6a/Q7/Q8a 的选项标签从任务声明同源派生（HCI-CP-08 C8R2 先例，
+  // HCI-CP-09 扩展 Q6a，HCI-CP-10 扩展 Q7/Q8a——页 10/11 迁移后筛选条目
+  // 材料入声明）：声明条目标签变化时 DOM、事件 metadata 与最终答案格式化
+  // 一致变化，不静默分叉；见 getQuestionOptions——本静态表不再维护标签副本。
 };
 
 export const INTERNAL_TO_STANDARD_KEY: Record<string, string> = {
@@ -243,10 +206,91 @@ const formatSingleOptionValue = (options: Record<string, string>, raw: string): 
   return raw;
 };
 
+/**
+ * 问题选项映射获取（HCI-CP-08 C8R2，HCI-CP-09 扩展 Q6a，HCI-CP-10 扩展
+ * Q7/Q8a）：
+ * - Q2/Q4a/Q6a/Q7/Q8a（迁移页答案格式化）从任务声明同源派生（调用时
+ *   读取——字母键按声明选项/条目顺序生成，业务值键同步登记），声明
+ *   标签变化时最终答案的 'A. xxx' 形态一致变化；
+ * - 其余问题沿用静态表。
+ */
+const getQuestionOptions = (questionId: string): Record<string, string> | undefined => {
+  if (questionId === 'Q2' || questionId === 'Q4a' || questionId === 'Q6a') {
+    const target =
+      questionId === 'Q2'
+        ? { pageId: 'factor-analysis', instanceId: 'inst_factor_selection' }
+        : questionId === 'Q4a'
+          ? { pageId: 'station-recommendation', instanceId: 'inst_station_selection' }
+          : { pageId: 'plan-optimization', instanceId: 'inst_plan_optimal' };
+    const options =
+      getDeclarationPage(target.pageId)?.instances.find(
+        instance => instance.instanceId === target.instanceId
+      )?.options ?? [];
+    const derived: Record<string, string> = {};
+    options.forEach((option, index) => {
+      const letter = String.fromCharCode(65 + index);
+      derived[letter] = option.label;
+      derived[option.label] = option.label;
+      if (questionId === 'Q2') {
+        // Q2 的答案值是 factor 业务 id（state.selectedFactors 旧形态）——
+        // 业务 id 键按 factorOptions 常量序与声明选项序对齐登记
+        const factorId = factorOptions[index]?.id;
+        if (factorId) {
+          derived[factorId] = option.label;
+        }
+      }
+    });
+    if (questionId === 'Q6a') {
+      // HCI-CP-09 修复轮 F3：Q6a 的答案值域固定业务值（是/否）按选项序
+      // （首项=是）映射到声明当前标签——即使提交源仍携带业务值，格式化
+      // 也解析到声明标签（声明变异 → 提交值随变，不再静默分叉）
+      derived['是'] = options[0]?.label ?? '是';
+      derived['否'] = options[1]?.label ?? '否';
+    }
+    return derived;
+  }
+  // HCI-CP-10：Q7（页 10 多选筛选）/Q8a（页 11 推荐车次单选）从声明
+  // 筛选实例条目同源派生——itemId=车次号（与旧答案值同源），字母键按
+  // 条目序生成（A=C769..E=D163 / A=D175,B=C751，与旧静态表一致），
+  // 车次号键登记为业务值键（'D175' → 'B. D175' 格式化）
+  if (questionId === 'Q7' || questionId === 'Q8a') {
+    const instanceId =
+      questionId === 'Q7' ? 'inst_page10_filter' : 'inst_page11_filter';
+    const items =
+      getDeclarationPage(questionId === 'Q7' ? 'ticket-filter' : 'ticket-pricing')
+        ?.instances.find(instance => instance.instanceId === instanceId)?.filter?.items ?? [];
+    const derived: Record<string, string> = {};
+    items.forEach((item, index) => {
+      const letter = String.fromCharCode(65 + index);
+      derived[letter] = item.displayName;
+      derived[item.itemId] = item.displayName;
+    });
+    return derived;
+  }
+  return QUESTION_OPTIONS_MAP[questionId];
+};
+
+/**
+ * Q6a 是否最优的提交源业务值（HCI-CP-09 修复轮 F3）：从声明
+ * inst_plan_optimal 选项同源派生（首项=是/次项=否的选项序语义与适配层
+ * deriveOptimalMaps 一致）——Component 的 derivedAnswerSource 消费，
+ * 声明标签变异时提交值随变，不再固定「是/否」字面量。
+ * 回退值仅在声明异常缺失时兜底（正常运行不可达——声明经
+ * validateTaskDeclaration 校验）。
+ */
+export const getPlanOptimalAnswerValue = (isOptimal: boolean): string => {
+  const options =
+    getDeclarationPage('plan-optimization')?.instances.find(
+      instance => instance.instanceId === 'inst_plan_optimal'
+    )?.options ?? [];
+  const label = isOptimal ? options[0]?.label : options[1]?.label;
+  return typeof label === 'string' && label.length > 0 ? label : isOptimal ? '是' : '否';
+};
+
 const formatAnswerValue = (questionId: string, value: unknown): string => {
   if (value === null || value === undefined || value === '') return '';
 
-  const options = QUESTION_OPTIONS_MAP[questionId];
+  const options = getQuestionOptions(questionId);
   if (Array.isArray(value)) {
     if (value.length === 0) return '';
     if (!options) return value.join(', ');
@@ -438,3 +482,242 @@ export const getPageConfigById = (pageId: string | null | undefined) => {
   if (!pageId) return null;
   return PAGE_ID_MAP_TYPED[pageId] || null;
 };
+
+// ========================================
+// L2 Trace 页配置（HCI-CP-08：逻辑页 2-6 迁移到声明式骨架）
+// ========================================
+
+export type TraceLifecycleMode = 'l2-trace';
+
+export interface TracePageConfig {
+  /** g4 路由 pageId（与声明 pageId 同源，standardPageId 取同一值） */
+  legacyPageId: PageId;
+  standardPageId: string;
+  pageIndex: number;
+  pageType: string;
+  lifecycleMode: TraceLifecycleMode;
+  requiredFields: string[];
+  fieldIds?: string[];
+  contentIds?: string[];
+}
+
+/**
+ * L2 trace 页集合（逻辑页 2-12；HCI-CP-08 迁移 2-6，HCI-CP-09 迁移 7-9，
+ * HCI-CP-10 迁移 10-12 形成完整十二页）。页 1 注意事项为唯一 legacy 提交页
+ * （部分迁移边界收口）。standardPageId=任务声明 pageId（g4 12 页自有族，
+ * 无 13 页族标准 ID）。
+ */
+export const TRACE_PAGE_CONFIGS: TracePageConfig[] = [
+  {
+    legacyPageId: 'scenario-intro',
+    standardPageId: 'scenario-intro',
+    pageIndex: 1,
+    pageType: 'G4_SCENARIO',
+    lifecycleMode: 'l2-trace',
+    requiredFields: [],
+    contentIds: ['scenario_content'],
+  },
+  {
+    legacyPageId: 'problem-identification',
+    standardPageId: 'problem-identification',
+    pageIndex: 2,
+    pageType: 'G4_PROBLEM_ID',
+    lifecycleMode: 'l2-trace',
+    requiredFields: ['input_question_1'],
+    fieldIds: ['input_question_1'],
+    contentIds: [
+      'dialogue_msg_03_01',
+      'dialogue_msg_03_02',
+      'dialogue_msg_03_03',
+      'dialogue_msg_03_04',
+      'dialogue_msg_03_05',
+      'dialogue_msg_03_06',
+      'dialogue_msg_03_07',
+      'dialogue_msg_03_08',
+      'dialogue_msg_03_09',
+    ],
+  },
+  {
+    legacyPageId: 'factor-analysis',
+    standardPageId: 'factor-analysis',
+    pageIndex: 3,
+    pageType: 'G4_FACTOR',
+    lifecycleMode: 'l2-trace',
+    requiredFields: ['factor_selection'],
+    fieldIds: ['factor_selection'],
+    contentIds: ['factor_prompt'],
+  },
+  {
+    legacyPageId: 'route-analysis',
+    standardPageId: 'route-analysis',
+    pageIndex: 4,
+    pageType: 'G4_ROUTE',
+    lifecycleMode: 'l2-trace',
+    requiredFields: [
+      routeMileageFieldId('route_map_analysis', 'route_1'),
+      routeMileageFieldId('route_map_analysis', 'route_5'),
+    ],
+    fieldIds: [
+      routeMileageFieldId('route_map_analysis', 'route_1'),
+      routeMileageFieldId('route_map_analysis', 'route_5'),
+    ],
+    contentIds: ['page5_instruction'],
+  },
+  {
+    legacyPageId: 'station-recommendation',
+    standardPageId: 'station-recommendation',
+    pageIndex: 5,
+    pageType: 'G4_STATION',
+    lifecycleMode: 'l2-trace',
+    requiredFields: ['station_selection', 'station_reason'],
+    fieldIds: [
+      'station_selection',
+      'station_reason',
+      routeMileageFieldId('route_map_review', 'route_1'),
+    ],
+    contentIds: ['page6_instruction'],
+  },
+  {
+    legacyPageId: 'timeline-planning-tutorial',
+    standardPageId: 'timeline-planning-tutorial',
+    pageIndex: 6,
+    pageType: 'G4_TIMELINE_TUTORIAL',
+    lifecycleMode: 'l2-trace',
+    // 演示页无必答（原任务规则）；演示事件族 CONTENT_ACTIVATE（学生激活）
+    // / CONTENT_EXPOSE（系统呈现完成）经 content registry 校验
+    requiredFields: [],
+    contentIds: [
+      'page7_description',
+      'page7_note',
+      'page7_demo_guide',
+      'page7_demo_zone_label',
+      // 修复轮 F4：页面标题/标签/aria 文案实例（正文同源登记）
+      'page7_title',
+      'page7_total_time_label',
+      'page7_minutes_unit',
+      'page7_demo_in_progress',
+      'page7_demo_canvas_aria',
+      'page7_time_input_aria',
+    ],
+  },
+  {
+    legacyPageId: 'user-solution-design',
+    standardPageId: 'user-solution-design',
+    pageIndex: 7,
+    pageType: 'G4_SOLUTION_DESIGN',
+    lifecycleMode: 'l2-trace',
+    // 方案无必答（原任务规则：未放置/取消/区域外结束不阻断提交）
+    requiredFields: [],
+    fieldIds: ['solution_plan_one', 'solution_plan_two', 'solution_one_time', 'solution_two_time'],
+    contentIds: ['page8_prompt', 'page8_task_list', 'page8_title'],
+  },
+  {
+    legacyPageId: 'plan-optimization',
+    standardPageId: 'plan-optimization',
+    pageIndex: 8,
+    pageType: 'G4_PLAN_OPTIMIZATION',
+    lifecycleMode: 'l2-trace',
+    // 无必答（原任务规则：单选未选、改进未放置均可推进；条件分支保留）
+    requiredFields: [],
+    fieldIds: ['plan_optimal', 'improved_plan', 'improved_time'],
+    contentIds: ['page9_description', 'page9_task_list', 'page9_title', 'page9_xiaoming_aria'],
+  },
+  // HCI-CP-10：页 10 车票筛选（共享条件筛选多选；至少一项车次必答）
+  {
+    legacyPageId: 'ticket-filter',
+    standardPageId: 'ticket-filter',
+    pageIndex: 9,
+    pageType: 'G4_TICKET_FILTER',
+    lifecycleMode: 'l2-trace',
+    requiredFields: ['ticket_filter_selection'],
+    fieldIds: ['ticket_filter_selection'],
+    contentIds: [
+      'page10_title',
+      'page10_intro',
+      'page10_mom_hint',
+      'page10_mom_avatar_alt',
+      'page10_instruction',
+    ],
+  },
+  // HCI-CP-10：页 11 车票计价（推荐车次单选+理由文本+计价键盘派生字段；
+  // 四项必答——总票价按 parseInt 正整数规则）
+  {
+    legacyPageId: 'ticket-pricing',
+    standardPageId: 'ticket-pricing',
+    pageIndex: 10,
+    pageType: 'G4_TICKET_PRICING',
+    lifecycleMode: 'l2-trace',
+    requiredFields: [
+      'recommended_train_selection',
+      'recommend_reason',
+      pricingCalcFieldId('ticket_pricing'),
+      pricingTotalFieldId('ticket_pricing'),
+    ],
+    fieldIds: [
+      'recommended_train_selection',
+      'recommend_reason',
+      pricingCalcFieldId('ticket_pricing'),
+      pricingTotalFieldId('ticket_pricing'),
+    ],
+    contentIds: [
+      'page11_title',
+      'page11_subtitle',
+      'page11_recommend_instruction',
+      'page11_calc_instruction',
+    ],
+  },
+  // HCI-CP-10：页 12 完成页（无作答；出口经 Frame 下一步提交后 onComplete）
+  {
+    legacyPageId: 'task-completion',
+    standardPageId: 'task-completion',
+    pageIndex: 11,
+    pageType: 'G4_COMPLETION',
+    lifecycleMode: 'l2-trace',
+    requiredFields: [],
+    contentIds: ['completion_title', 'completion_message', 'completion_image_alt'],
+  },
+];
+
+export function getTracePageConfigByLegacyPageId(
+  pageId: string | null | undefined
+): TracePageConfig | undefined {
+  if (!pageId) return undefined;
+  return TRACE_PAGE_CONFIGS.find(config => config.legacyPageId === pageId);
+}
+
+/**
+ * blocked/timeout missing 键（G4Context getCurrentMissingFields 的中文键）
+ * → L2 fieldId（HCI-CP-10，页感知）：页 6 与页 11 的「推荐理由」同名但
+ * fieldId 不同（station_reason / recommend_reason），按页解析不串页。
+ * 供 Component blocked SUBMIT_ATTEMPT 与 useTimeoutHandler L2 超时
+ * missing_fields 共用（单一映射源）。
+ */
+const L2_MISSING_FIELD_BY_PAGE: Record<string, Record<string, string>> = {
+  'problem-identification': { 问题输入框: 'input_question_1' },
+  'factor-analysis': { 选中因素: 'factor_selection' },
+  'route-analysis': {
+    路线1路程: 'route_map_analysis__mileage_route_1',
+    路线5路程: 'route_map_analysis__mileage_route_5',
+  },
+  'station-recommendation': {
+    推荐出发站: 'station_selection',
+    推荐理由: 'station_reason',
+  },
+  'ticket-filter': { 车次选择: 'ticket_filter_selection' },
+  'ticket-pricing': {
+    推荐车次: 'recommended_train_selection',
+    推荐理由: 'recommend_reason',
+    计算过程: 'ticket_pricing__calc_process',
+    总票价: 'ticket_pricing__total_price',
+  },
+};
+
+export function mapMissingFieldsToL2FieldIds(
+  pageId: string | null | undefined,
+  missing: string[]
+): string[] {
+  const fieldByKey = (pageId && L2_MISSING_FIELD_BY_PAGE[pageId]) || {};
+  return (missing || [])
+    .map(key => fieldByKey[key])
+    .filter(Boolean);
+}

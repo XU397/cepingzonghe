@@ -141,6 +141,6 @@ describe('g7-honey-viscosity-experiment mapping', () => {
     );
     expect(configWithField).toBeDefined();
     expect(configWithField?.requiredExperimentCount).toBe(1);
-    expect(configWithField?.pageType).toBe('D1_SIMULATION_ONLY');
+    expect(configWithField?.pageType).toBe('HONEY_SIMULATION_ONLY');
   });
 });

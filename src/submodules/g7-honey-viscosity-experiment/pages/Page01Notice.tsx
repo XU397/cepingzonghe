@@ -2,7 +2,17 @@ import React, { useEffect, useRef, useState } from 'react';
 import EventTypes from '@shared/services/submission/eventTypes.js';
 import { useG7HoneyViscosityContext } from '../context/G7HoneyViscosityContext';
 import styles from '../styles/Page01Notice.module.css';
+import {
+  DeclarationInstructionText,
+  useHoneyDeclarationInstance,
+} from '../declarative/HoneyAssemblyPage';
 
+/**
+ * HCI-CP-06 迁移：注意事项四条正文唯一源自任务声明（intro_notice 的
+ * 4 个 content 实例），高亮片段经 highlightTerms 呈现；{taskDurationMinutes}
+ * 占位符渲染时从 options.timers.task 派生插值（不写死分钟数）。
+ * 倒计时/复选框/阻断提示为蜂蜜原实现（legacy 页，无 L2 logger）。
+ */
 const NOTICE_COUNTDOWN_SECONDS = 30;
 
 const Page01Notice: React.FC = () => {
@@ -15,6 +25,7 @@ const Page01Notice: React.FC = () => {
     getPagePrefix,
   } = useG7HoneyViscosityContext();
   const targetPrefix = getPagePrefix();
+  const noticeItem1 = useHoneyDeclarationInstance('intro_notice', 'inst_notice_item_1');
 
   const [countdown, setCountdown] = useState(NOTICE_COUNTDOWN_SECONDS);
   const [canCheck, setCanCheck] = useState(false);
@@ -94,12 +105,18 @@ const Page01Notice: React.FC = () => {
     });
   };
 
+  const noticeHighlightTerms = [
+    { term: '蜂蜜黏度', className: styles.highlight },
+    { term: `${taskDurationMinutes} 分钟`, className: styles.highlight },
+    { term: '不要在准备不足时提前进入下一页', className: styles.highlightRed },
+  ];
+
   return (
     <div className={styles.container}>
       <div className={styles.content}>
         <div className={styles.titleSection}>
           <h1 className={styles.title}>
-            7年级蜂蜜黏度科学探究
+            {noticeItem1?.content?.title || '7年级蜂蜜黏度科学探究'}
             <span className={styles.titleUnderline} />
           </h1>
         </div>
@@ -107,16 +124,16 @@ const Page01Notice: React.FC = () => {
         <div className={styles.noticeArea}>
           <span className={styles.noticeBadge}>注意事项</span>
           <ul className={styles.noticeList}>
-            <li>
-              本次任务主题为 <span className={styles.highlight}>蜂蜜黏度</span>，预计用时{' '}
-              <span className={styles.highlight}>{taskDurationMinutes} 分钟</span>，请合理安排时间。
-            </li>
-            <li>请按顺序完成所有页面，先认真阅读说明，再进入后续探究内容。</li>
-            <li>
-              <span className={styles.highlightRed}>不要在准备不足时提前进入下一页</span>
-              ，以免影响后续作答与操作记录。
-            </li>
-            <li>如遇到设备或页面异常，请保持当前页面并及时示意老师。</li>
+            {['notice_item_1', 'notice_item_2', 'notice_item_3', 'notice_item_4'].map(fieldId => (
+              <li key={fieldId}>
+                <DeclarationInstructionText
+                  standardPageId="intro_notice"
+                  fieldId={fieldId}
+                  interpolations={{ taskDurationMinutes }}
+                  highlightTerms={noticeHighlightTerms}
+                />
+              </li>
+            ))}
           </ul>
         </div>
 

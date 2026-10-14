@@ -1,5 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import { createPageTraceLogger, validateTraceMark } from '@shared/services/submission/trace';
+import { createTaskTraceValidator } from '@shared/assembly/runtime/createTaskTraceValidator';
+import type {
+  TaskFieldRegistry,
+  TaskContentRegistry,
+} from '@shared/assembly/export/taskRegistry';
+import fieldRegistryJson from '../generated/field-registry.json';
+import contentRegistryJson from '../generated/content-registry.json';
+import runtimeArtifacts from '../generated/task-contract-artifacts.json';
+
+// HCI-CP-13：运行时探针与真实 mark 校验对齐 banana 任务自身 registry
+// （generated/ 同源；页型改名后 legacy validateTraceMark 白名单不再匹配
+// 运行时页型——legacy 校验仅继续用于冻结 acceptance 夹具的自证）。
+const bananaTaskTraceValidator = createTaskTraceValidator({
+  fieldRegistry: fieldRegistryJson as unknown as TaskFieldRegistry,
+  contentRegistry: contentRegistryJson as unknown as TaskContentRegistry,
+  schemaVersionLiteral: runtimeArtifacts.schemaVersionLiteral,
+});
+
+// 运行时探针携带的 registry 身份（与 useBananaTraceLogger 注入同源）。
+const BANANA_RUNTIME_REGISTRY_METADATA = {
+  schemaVersion: runtimeArtifacts.schemaVersionLiteral,
+  fieldRegistryVersion: runtimeArtifacts.fieldRegistryVersion,
+  fieldRegistryHash: runtimeArtifacts.fieldRegistryHash,
+  contentRegistryVersion: runtimeArtifacts.contentRegistryVersion,
+  contentRegistryHash: runtimeArtifacts.contentRegistryHash,
+};
 import page01IntroFlow from '../../../../docs/子模块数据上报规范/engineering_contracts/acceptance_cases/page01_intro_flow.json';
 import page02QuestionGeneration from '../../../../docs/子模块数据上报规范/engineering_contracts/acceptance_cases/page02_question_generation.json';
 import page02PageIdle from '../../../../docs/子模块数据上报规范/engineering_contracts/acceptance_cases/page02_page_idle.json';
@@ -95,6 +121,7 @@ const createRuntimeOperationProbe = (page: TracePageConfig, pageNumber: string) 
       traceId: () => 'runtime-trace-id',
       submitAttemptId: () => 'runtime-submit-id',
     },
+    registryMetadata: BANANA_RUNTIME_REGISTRY_METADATA,
   });
   return { logger, operations };
 };
@@ -209,10 +236,12 @@ describe('banana L2 acceptance contracts', () => {
       idFactory: {
         traceId: () => `runtime-page02-${operations.length + 1}`,
       },
+      registryMetadata: BANANA_RUNTIME_REGISTRY_METADATA,
     });
     const backendStartPage = getFixtureOperation(page02QuestionGeneration, 'START_PAGE');
 
     logger.startPage({
+      actor: 'system',
       initial_visible_content_ids: ['instruction_text_02_01', 'chat_bubble_02_01'],
       main_instruction_visible: true,
       viewport_state: { width: 1280, height: 720, scroll_y: 0 },
@@ -241,9 +270,18 @@ describe('banana L2 acceptance contracts', () => {
       operationList: operations.map((operation, index) => ({ ...(operation as object), code: index + 1 })),
     };
 
-    expect((operations[0] as { value: { metadata: unknown } }).value.metadata).toMatchObject(
-      backendStartPage.value.metadata
+    // HCI-CP-13：运行时事件声明 banana 包身份（非 legacy v2.2 夹具身份）；
+    // 夹具元数据的结构面（viewport_state/initial_visible_content_ids 等）
+    // 仍与运行时同构——身份字段单独断言。
+    const runtimeMetadata = (operations[0] as { value: { metadata: Record<string, unknown> } })
+      .value.metadata;
+    expect(runtimeMetadata.schema_version).toBe(runtimeArtifacts.schemaVersionLiteral);
+    expect(runtimeMetadata.field_registry_version).toBe(runtimeArtifacts.fieldRegistryVersion);
+    expect(runtimeMetadata.content_registry_version).toBe(runtimeArtifacts.contentRegistryVersion);
+    expect(runtimeMetadata.actor).toBe('system');
+    expect(runtimeMetadata.viewport_state).toMatchObject(
+      (backendStartPage.value.metadata as Record<string, unknown>).viewport_state
     );
-    expect(() => validateTraceMark(mark)).not.toThrow();
+    expect(() => bananaTaskTraceValidator(mark)).not.toThrow();
   });
 });

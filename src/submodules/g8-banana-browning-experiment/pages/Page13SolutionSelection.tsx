@@ -1,9 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   CHART_HOVER_MIN_MS,
-  TEXT_DEBOUNCE_MS,
-  TEXT_THROTTLE_CHAR_DELTA,
-  createTextEventCollector,
 } from '@shared/services/submission/trace';
 import {
   LineChart,
@@ -20,6 +17,14 @@ import type { PageId } from '../mapping';
 import styles from '../styles/Page13SolutionSelection.module.css';
 import { useContentActivationTrace } from '../trace/useContentActivationTrace';
 import { useTracePageStart } from '../trace/useTracePageStart';
+import { BananaAssemblyProvider, DeclarativeSlot, DeclarationInstructionText } from '../declarative/BananaAssemblyPage';
+
+/**
+ * HCI-CP-05 迁移：理由（Q8_理由）由声明组装渲染共享文本组件
+ * （DeclarativeTextInput，fieldId=reason_text）；关系图证据
+ * （CHART_HOVER）与方案动态表格（ADD_ROW/SET_PLAN_PARAM/SELECT_BEST/
+ * DELETE_ROW）为 banana 专有部件，保留原实现与采集语义。
+ */
 
 const CHART_DATA = [
   {
@@ -154,23 +159,22 @@ const CHART_EVIDENCE_ID = 'chart_evidence_1';
 // Component
 // ---------------------------------------------------------------------------
 const Page13SolutionSelection: React.FC = () => {
-  const { collectAnswer, getPagePrefix, registerTraceCollectorFlush } =
+  const { collectAnswer, answers, getPagePrefix, registerTraceCollectorFlush } =
     useG8BananaBrowningContext();
 
   const nextIdRef = useRef(2);
   const rowsRef = useRef<SolutionRow[]>([createSolutionRow(INITIAL_SOLUTION_ROW_ID)]);
   const bestIdRef = useRef<string | null>(null);
-  const reasonValueRef = useRef('');
-  const reasonCollectorRef = useRef<ReturnType<typeof createTextEventCollector> | null>(null);
   const chartHoverStartedAtRef = useRef(0);
   const lastChartHoverLoggedAtRef = useRef(0);
   const chartHoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const chartHoverSnapshotRef = useRef<ChartHoverSnapshot | null>(null);
   const loggedChartHoverPointRef = useRef<string | null>(null);
 
+  const pageNumber = getPagePrefix().replace(/^P/, '').replace(/_$/, '');
   const traceLogger = useTracePageStart({
     pageId: 'solution_selection' as PageId,
-    pageNumber: getPagePrefix().replace(/^P/, '').replace(/_$/, ''),
+    pageNumber,
     flowContext: undefined,
     metadata: {
       initial_state: {
@@ -183,7 +187,6 @@ const Page13SolutionSelection: React.FC = () => {
 
   const [rows, setRowsState] = useState<SolutionRow[]>(() => rowsRef.current);
   const [bestId, setBestIdState] = useState<string | null>(null);
-  const [reason, setReason] = useState('');
 
   const clearChartHoverTimer = useCallback(() => {
     if (chartHoverTimerRef.current) {
@@ -192,38 +195,15 @@ const Page13SolutionSelection: React.FC = () => {
     }
   }, []);
 
-  const getReasonCollector = useCallback(() => {
-    if (!traceLogger) {
-      return null;
-    }
-    if (!reasonCollectorRef.current) {
-      reasonCollectorRef.current = createTextEventCollector({
-        fieldId: 'reason_text',
-        logger: traceLogger,
-        debounceMs: TEXT_DEBOUNCE_MS,
-        throttleCharDelta: TEXT_THROTTLE_CHAR_DELTA,
-      });
-    }
-    return reasonCollectorRef.current;
-  }, [traceLogger]);
-
-  const flushReasonCollector = useCallback(() => {
-    reasonCollectorRef.current?.flush('submit');
-  }, []);
-
-  useEffect(
-    () => registerTraceCollectorFlush(flushReasonCollector),
-    [flushReasonCollector, registerTraceCollectorFlush]
-  );
+  // 理由文本（reason_text）的提交收尾由共享文本组件经 Provider 的
+  // registerFlush 注册（flushCollectors），页面无需自建 collector。
 
   useEffect(
     () => () => {
-      reasonCollectorRef.current?.dispose();
-      reasonCollectorRef.current = null;
       clearChartHoverTimer();
       chartHoverSnapshotRef.current = null;
     },
-    [clearChartHoverTimer, traceLogger]
+    [clearChartHoverTimer]
   );
 
   const updateRows = useCallback((nextRows: SolutionRow[]) => {
@@ -333,34 +313,6 @@ const Page13SolutionSelection: React.FC = () => {
       row_snapshot_after_add: newRow,
     });
   }, [traceLogger, updateRows]);
-
-  const handleReasonChange = useCallback(
-    (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-      const value = e.target.value;
-      reasonValueRef.current = value;
-      setReason(value);
-      collectAnswer({ targetElement: 'Q8_理由', value });
-      getReasonCollector()?.onChange(value, {
-        metadata: {
-          source_answer_key: 'Q8_理由',
-        },
-      });
-    },
-    [collectAnswer, getReasonCollector]
-  );
-
-  const handleReasonFocus = useCallback(() => {
-    getReasonCollector()?.onFocus(reasonValueRef.current);
-  }, [getReasonCollector]);
-
-  const handleReasonBlur = useCallback(
-    () => {
-      getReasonCollector()?.onBlur(reasonValueRef.current, {
-        source_answer_key: 'Q8_理由',
-      });
-    },
-    [getReasonCollector]
-  );
 
   const buildChartHoverSnapshot = useCallback((state: unknown): ChartHoverSnapshot | null => {
     if (!state || typeof state !== 'object') {
@@ -478,206 +430,208 @@ const Page13SolutionSelection: React.FC = () => {
 
   // ---- render ----
   return (
-    <div className={styles.container}>
-      <div className={styles.header}>
-        <div className={styles.badge}>8</div>
-        <div className={styles.headerContent}>
-          <h1 className={styles.pageTitle}>方案选择</h1>
+    <BananaAssemblyProvider
+      standardPageId="page_12_solution_selection"
+      pageNumber={pageNumber}
+      traceLogger={traceLogger}
+      answers={answers}
+      onCollectAnswer={(answerKey, value) => collectAnswer({ targetElement: answerKey, value })}
+    >
+      <div className={styles.container}>
+        <div className={styles.header}>
+          <div className={styles.badge}>8</div>
+          <div className={styles.headerContent}>
+            <h1 className={styles.pageTitle}>方案选择</h1>
+          </div>
         </div>
-      </div>
 
-      <p
-        className={styles.instruction}
-        data-content-id="solution_selection_instruction"
-        {...getContentActivationHandlers('solution_selection_instruction', {
-          sourceUiId: 'page12_instruction_text',
-          metadata: {
-            phase: 'before_plan_selection',
-            content_type: 'instruction_text',
-          },
-        })}
-      >
-        根据实验结果，小明绘制了香蕉储存温度、时长与黑变比例的关系图（见左下角图）。
-        查阅资料得知，为保持口感，香蕉黑变比例不宜超过
-        <span className={styles.instructionHighlight}>30%</span>
-        。小明计划为家庭聚会储备香蕉，需至少储存
-        <span className={styles.instructionHighlight}>12天</span>
-        。请将所有符合条件的香蕉品种及对应温度选入右下方表格，并在你认为最合适的方案前点亮
-        <span className={styles.starInline}>★</span>，然后在下方方框内，简要说明理由。
-      </p>
+        <p
+          className={styles.instruction}
+          data-content-id="solution_selection_instruction"
+          {...getContentActivationHandlers('solution_selection_instruction', {
+            sourceUiId: 'page12_instruction_text',
+            metadata: {
+              phase: 'before_plan_selection',
+              content_type: 'instruction_text',
+            },
+          })}
+        >
+          <DeclarationInstructionText
+            standardPageId="page_12_solution_selection"
+            fieldId="solution_selection_instruction"
+            highlightTerms={[
+              { term: '30%', className: styles.instructionHighlight },
+              { term: '12天', className: styles.instructionHighlight },
+              { term: '★', className: styles.starInline },
+            ]}
+          />
+        </p>
 
-      <div className={styles.mainContent}>
-        {/* ---- Left: Line Chart ---- */}
-        <div className={styles.chartSection}>
-          <h3 className={styles.chartTitle}>香蕉储存温度、时长与黑变比例关系图</h3>
-          <div className={styles.chartWrapper}>
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart
-                data={CHART_DATA}
-                margin={{ top: 10, right: 20, left: 10, bottom: 10 }}
-                onMouseMove={handleChartHover}
-                onTouchMove={handleChartHover}
-                onMouseLeave={handleChartLeave}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
-                <XAxis
-                  dataKey="day"
-                  label={{ value: '储存天数', position: 'insideBottom', offset: -2 }}
-                  tick={{ fontSize: 12 }}
-                />
-                <YAxis
-                  domain={[0, 1]}
-                  tickFormatter={(v: number) => `${Math.round(v * 100)}%`}
-                  label={{
-                    value: '黑变比例',
-                    angle: -90,
-                    position: 'insideLeft',
-                    offset: 10,
-                  }}
-                  tick={{ fontSize: 12 }}
-                />
-                <Tooltip
-                  formatter={(value: number, name: string) => [
-                    `${(value * 100).toFixed(0)}%`,
-                    name.replace('香蕉', ''),
-                  ]}
-                  labelFormatter={(label: string) => `第 ${label} 天`}
-                />
-                <Legend verticalAlign="top" />
-                {SERIES_CONFIG.map(series => (
-                  <Line
-                    key={series.key}
-                    type="linear"
-                    dataKey={series.key}
-                    stroke={series.color}
-                    strokeWidth={2}
-                    strokeDasharray={series.dashArray}
-                    dot={
-                      series.isDiamond ? DiamondDot : { r: 4, fill: series.color, strokeWidth: 1 }
-                    }
-                    activeDot={{ r: 6 }}
+        <div className={styles.mainContent}>
+          {/* ---- Left: Line Chart ---- */}
+          <div className={styles.chartSection}>
+            <h3 className={styles.chartTitle}>香蕉储存温度、时长与黑变比例关系图</h3>
+            <div className={styles.chartWrapper}>
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart
+                  data={CHART_DATA}
+                  margin={{ top: 10, right: 20, left: 10, bottom: 10 }}
+                  onMouseMove={handleChartHover}
+                  onTouchMove={handleChartHover}
+                  onMouseLeave={handleChartLeave}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
+                  <XAxis
+                    dataKey="day"
+                    label={{ value: '储存天数', position: 'insideBottom', offset: -2 }}
+                    tick={{ fontSize: 12 }}
                   />
-                ))}
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        {/* ---- Right: Table + Reason ---- */}
-        <div className={styles.rightPanel}>
-          <div className={styles.tableSection}>
-            <h3 className={styles.tableTitle}>方案选择</h3>
-
-            {rows.length === 0 ? (
-              <table className={styles.tableWrapper}>
-                <thead>
-                  <tr>
-                    <th>序号</th>
-                    <th>品种</th>
-                    <th>温度</th>
-                    <th>★</th>
-                    <th>删除</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr className={styles.emptyRow}>
-                    <td colSpan={5}>暂无方案，请点击下方按钮添加</td>
-                  </tr>
-                </tbody>
-              </table>
-            ) : (
-              <table className={styles.tableWrapper}>
-                <thead>
-                  <tr>
-                    <th>序号</th>
-                    <th>品种</th>
-                    <th>温度</th>
-                    <th>★</th>
-                    <th>删除</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((row, index) => (
-                    <tr key={row.id}>
-                      <td>{index + 1}</td>
-                      <td>
-                        <select
-                          className={styles.selectCell}
-                          value={row.variety}
-                          onChange={e => handleVarietyChange(row.id, e.target.value)}
-                          aria-label="品种选择"
-                        >
-                          <option value="">请选择</option>
-                          {VARIETIES.map(v => (
-                            <option key={v} value={v}>
-                              {v}
-                            </option>
-                          ))}
-                        </select>
-                      </td>
-                      <td>
-                        <select
-                          className={styles.selectCell}
-                          value={row.temperature}
-                          onChange={e => handleTemperatureChange(row.id, e.target.value)}
-                          aria-label="温度选择"
-                        >
-                          <option value="">请选择</option>
-                          {TEMPERATURES.map(t => (
-                            <option key={t} value={t}>
-                              {t}
-                            </option>
-                          ))}
-                        </select>
-                      </td>
-                      <td>
-                        <button
-                          type="button"
-                          className={`${styles.starButton} ${bestId === row.id ? styles.starButtonActive : ''}`}
-                          onClick={() => handleStarClick(row.id)}
-                          aria-label={bestId === row.id ? '已标记为最优方案' : '标记为最优方案'}
-                        >
-                          ★
-                        </button>
-                      </td>
-                      <td>
-                        <button
-                          type="button"
-                          className={styles.deleteButton}
-                          onClick={() => handleDeleteRow(row.id)}
-                          aria-label="删除此方案"
-                        >
-                          ✕
-                        </button>
-                      </td>
-                    </tr>
+                  <YAxis
+                    domain={[0, 1]}
+                    tickFormatter={(v: number) => `${Math.round(v * 100)}%`}
+                    label={{
+                      value: '黑变比例',
+                      angle: -90,
+                      position: 'insideLeft',
+                      offset: 10,
+                    }}
+                    tick={{ fontSize: 12 }}
+                  />
+                  <Tooltip
+                    formatter={(value: number, name: string) => [
+                      `${(value * 100).toFixed(0)}%`,
+                      name.replace('香蕉', ''),
+                    ]}
+                    labelFormatter={(label: string) => `第 ${label} 天`}
+                  />
+                  <Legend verticalAlign="top" />
+                  {SERIES_CONFIG.map(series => (
+                    <Line
+                      key={series.key}
+                      type="linear"
+                      dataKey={series.key}
+                      stroke={series.color}
+                      strokeWidth={2}
+                      strokeDasharray={series.dashArray}
+                      dot={
+                        series.isDiamond ? DiamondDot : { r: 4, fill: series.color, strokeWidth: 1 }
+                      }
+                      activeDot={{ r: 6 }}
+                    />
                   ))}
-                </tbody>
-              </table>
-            )}
-
-            <button type="button" className={styles.addRowButton} onClick={handleAddRow}>
-              + 新增方案
-            </button>
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
           </div>
 
-          <div className={styles.reasonSection}>
-            <label className={styles.reasonLabel} htmlFor="reason-textarea">
-              请说明理由：
-            </label>
-            <textarea
-              id="reason-textarea"
-              className={styles.reasonTextarea}
-              value={reason}
-              onChange={handleReasonChange}
-              onFocus={handleReasonFocus}
-              onBlur={handleReasonBlur}
-              placeholder="请在此处输入你的回答。"
-            />
+          {/* ---- Right: Table + Reason ---- */}
+          <div className={styles.rightPanel}>
+            <div className={styles.tableSection}>
+              <h3 className={styles.tableTitle}>方案选择</h3>
+
+              {rows.length === 0 ? (
+                <table className={styles.tableWrapper}>
+                  <thead>
+                    <tr>
+                      <th>序号</th>
+                      <th>品种</th>
+                      <th>温度</th>
+                      <th>★</th>
+                      <th>删除</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr className={styles.emptyRow}>
+                      <td colSpan={5}>暂无方案，请点击下方按钮添加</td>
+                    </tr>
+                  </tbody>
+                </table>
+              ) : (
+                <table className={styles.tableWrapper}>
+                  <thead>
+                    <tr>
+                      <th>序号</th>
+                      <th>品种</th>
+                      <th>温度</th>
+                      <th>★</th>
+                      <th>删除</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((row, index) => (
+                      <tr key={row.id}>
+                        <td>{index + 1}</td>
+                        <td>
+                          <select
+                            className={styles.selectCell}
+                            value={row.variety}
+                            onChange={e => handleVarietyChange(row.id, e.target.value)}
+                            aria-label="品种选择"
+                          >
+                            <option value="">请选择</option>
+                            {VARIETIES.map(v => (
+                              <option key={v} value={v}>
+                                {v}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                        <td>
+                          <select
+                            className={styles.selectCell}
+                            value={row.temperature}
+                            onChange={e => handleTemperatureChange(row.id, e.target.value)}
+                            aria-label="温度选择"
+                          >
+                            <option value="">请选择</option>
+                            {TEMPERATURES.map(t => (
+                              <option key={t} value={t}>
+                                {t}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className={`${styles.starButton} ${bestId === row.id ? styles.starButtonActive : ''}`}
+                            onClick={() => handleStarClick(row.id)}
+                            aria-label={bestId === row.id ? '已标记为最优方案' : '标记为最优方案'}
+                          >
+                            ★
+                          </button>
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className={styles.deleteButton}
+                            onClick={() => handleDeleteRow(row.id)}
+                            aria-label="删除此方案"
+                          >
+                            ✕
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+
+              <button type="button" className={styles.addRowButton} onClick={handleAddRow}>
+                + 新增方案
+              </button>
+            </div>
+
+            <div className={styles.reasonSection}>
+              <DeclarativeSlot
+                standardPageId="page_12_solution_selection"
+                instanceId="inst_reason_text"
+              />
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </BananaAssemblyProvider>
   );
 };
 

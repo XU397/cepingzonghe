@@ -69,3 +69,15 @@ graphify-out/
 *GUIDE.md
 scratch.txt
 *.bak
+
+# HCI-CP-11 教育语境草稿导入请求体（构建器可再生；教研文字唯一源在 education-drafts/modules/）
+education-drafts/import-requests/
+.cp12-run/
+__pycache__/
+
+# HCI-CP-13 真实流程重跑 scratch（运行产物：trace/视频/日志/xspj 启动脚本；证据归档在需求 KB repo-results）
+.cp13-run/
+# 本票结果报告与附件的 worktree 副本（正式归档=需求 KB repo-results/HCI-CP-13）
+repo-results/
+# HCI-CP-14 真实流程重跑 scratch（运行产物：trace/视频/日志/RED-GREEN 留证；证据归档在需求 KB repo-results）
+.cp14-run/

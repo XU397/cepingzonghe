@@ -28,7 +28,9 @@ export type L2TraceEventType =
   | 'DELETE_ROW'
   | 'SET_PLAN_PARAM'
   | 'SELECT_BEST'
-  | 'TIMER_COMPLETE';
+  | 'TIMER_COMPLETE'
+  | 'DRAG_START'
+  | 'DRAG_END';
 
 export type L2PageType =
   | 'A1_FLOW'
@@ -109,6 +111,12 @@ export interface TraceEventValue {
   point_id?: string;
   exp_run_id?: string;
   submit_attempt_id?: string;
+  /** HCI 共同 L2 合同（v1.1+）拖拽事件族字段 */
+  drag_id?: string;
+  item_id?: string;
+  drag_outcome?: 'complete' | 'cancel' | 'outside_target';
+  target_instance_id?: string;
+  drop_zone_id?: string;
   value_before?: unknown;
   value_after?: unknown;
   validation_status?: 'success' | 'blocked' | 'auto' | 'timeout' | 'none';

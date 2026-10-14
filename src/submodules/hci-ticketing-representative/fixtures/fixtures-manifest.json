@@ -1,0 +1,32 @@
+{
+  "module_id": "hci-ticketing-representative",
+  "declaration_version": "1.1.0",
+  "bundle_hash": "35e59be6c82ba302aa9478bfa0c6026d8a68f03f82d528d7a2ee1f1f6815a756",
+  "contract": {
+    "file": "hci_common_l2_contract.v1.1.0.json",
+    "sha256": "e70b13bb7bb49ca7ebba6ad537b141f76118eb2619c85a6b3aa7b78d15b5ff75"
+  },
+  "regenerate_command": "HCI_UPDATE_FIXTURES=1 npx vitest run src/submodules/hci-ticketing-representative/__tests__/operationFixtures.test.tsx",
+  "hash_definition": "fixture sha256 = 生成器写出的 LF 形态字节（CRLF 检出下以 EOL 归一化比对）",
+  "update_mode_note": "严格全成功门控：UPDATE 模式先在内存完成全部生成与任务校验器校验，任一步失败零写入；全部成功后才写出 fixture 并刷新本 manifest 的 sha256（白名单=本轮真实写出的文件）。",
+  "scope_note": "fixture 覆盖三个共享机制（地图路线/条件筛选/计价键盘）与购票代表页的真实交互旅程（含 blocked 边界路径）；不冒充 g4 火车购票完整模块流程（迁移归 CP-08+）。",
+  "fixtures": [
+    {
+      "file": "ticketing-page-operation-fixture.json",
+      "sha256": "d07ac13ca588e08bcc88eaca4b59813ec9c8688ce05b3ea3e768e43fce960345",
+      "component_test_source": [
+        "src/submodules/hci-ticketing-representative/__tests__/operationFixtures.test.tsx",
+        "src/shared/components/interactive/__tests__/declarativeTicketingMechanisms.test.tsx",
+        "src/submodules/hci-ticketing-representative/__tests__/ticketingRepresentativePage.test.tsx"
+      ]
+    },
+    {
+      "file": "ticketing-page-boundary-fixture.json",
+      "sha256": "4b0273b23b1b36348c451503c74bbde83276a770f52a12f0cd75a80231b65a24",
+      "component_test_source": [
+        "src/submodules/hci-ticketing-representative/__tests__/operationFixtures.test.tsx",
+        "src/submodules/hci-ticketing-representative/__tests__/ticketingRepresentativePage.test.tsx"
+      ]
+    }
+  ]
+}

@@ -962,6 +962,13 @@ function FlowModuleInner({ userContext, initialPageId, flowId: flowIdProp }) {
     const examNo = effectiveUserContext?.examNo || flowContextSnapshot?.examNo || null;
     const batchCode = effectiveUserContext?.batchCode || flowContextSnapshot?.batchCode || null;
 
+    if (state.showCompletion) {
+      // 完成态后不再发送页面级进度：999 完成哨兵由 pushCompletionProgress
+      // 专属通道发送。upsert 最新胜出语义下，迟到的页面级进度（如登出清理
+      // 触发的 currentPageId 变化）会覆盖 999，使跨会话恢复落回模块内页
+      // （HCI-CP-12 真实浏览器流程 g4 收口实证的缺陷形态）。
+      return;
+    }
     if (
       !effectiveFlowId ||
       stepIndex === null ||
@@ -1009,6 +1016,7 @@ function FlowModuleInner({ userContext, initialPageId, flowId: flowIdProp }) {
     sendProgressUpdate,
     state.currentStep?.stepIndex,
     state.progress?.modulePageNum,
+    state.showCompletion,
   ]);
 
   const pushCompletionProgress = useCallback(() => {
@@ -1390,6 +1398,12 @@ function FlowModuleInner({ userContext, initialPageId, flowId: flowIdProp }) {
 
   // After landing on a new page (via AppContext router), persist module progress once.
   useEffect(() => {
+    if (state.showCompletion || completionSignaledRef.current) {
+      // 完成态/完成信号后的 currentPageId 变化（如登出清理把页身份重置回
+      // 模块首页）不是学生导航：不得把进度回写为模块内页码，否则 999 完成
+      // 哨兵被覆盖（与上方发送守卫同源；两处分别拦"写入"与"发送"）。
+      return;
+    }
     if (typeof currentResolver !== 'function' || !currentPageId) {
       return;
     }
@@ -1398,7 +1412,7 @@ function FlowModuleInner({ userContext, initialPageId, flowId: flowIdProp }) {
       return;
     }
     persistModuleProgress(resolvedPageNum);
-  }, [currentPageId, currentResolver, persistModuleProgress]);
+  }, [currentPageId, currentResolver, persistModuleProgress, state.showCompletion]);
 
   // Compute values used by rendering below; hooks must run unconditionally
   // to keep hook order stable across renders.

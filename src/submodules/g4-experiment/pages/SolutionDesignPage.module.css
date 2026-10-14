@@ -1,0 +1,23 @@
+/* HCI-CP-09 方案设计页（声明式）：两套共享时间线编排板 + 总用时输入布局 */
+
+.planSections {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 0 16px 24px;
+}
+
+.planSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.planTimeInput {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

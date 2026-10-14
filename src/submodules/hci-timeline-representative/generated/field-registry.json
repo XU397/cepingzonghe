@@ -1,0 +1,45 @@
+{
+  "registry_type": "field_registry",
+  "registry_version": "hci-timeline-representative-field-registry-1.1.0",
+  "task_family": "hci-timeline-representative",
+  "module_id": "hci-timeline-representative",
+  "declaration_version": "1.1.0",
+  "source": {
+    "repo": "cp",
+    "path": "src/submodules/hci-timeline-representative/declaration.ts"
+  },
+  "pages": {
+    "hci_timeline_plan_page": {
+      "page_index": 1,
+      "page_type": "HCI_TIMELINE_PLAN_DESIGN",
+      "title": "时间线方案代表页",
+      "required_fields": [],
+      "fields": {
+        "timeline_intro_content": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_timeline_intro",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "field_plan_one": {
+          "field_role": "timeline_plan_board",
+          "required": false,
+          "instance_id": "inst_plan_one",
+          "component_id": "hci.timeline.plan_board",
+          "component_version": "1.0.0",
+          "question_text": "方案一：请拖动活动条安排出发前的准备"
+        },
+        "field_plan_two": {
+          "field_role": "timeline_plan_board",
+          "required": false,
+          "instance_id": "inst_plan_two",
+          "component_id": "hci.timeline.plan_board",
+          "component_version": "1.0.0",
+          "question_text": "方案二：请拖动活动条安排另一套出发准备"
+        }
+      }
+    }
+  },
+  "registry_hash": "8517e6dec9b3aad9c25bd08af32dcd5eed6c00dd84b8b0b46b6470a3989e238b"
+}

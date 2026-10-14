@@ -1,0 +1,27 @@
+{
+  "generatedBy": {
+    "repo": "cp",
+    "generator": "export-hci-contract-package",
+    "generatorVersion": "1.0.0",
+    "regeneratedByCommand": "npm run export:hci-contract-package"
+  },
+  "moduleId": "hci-timeline-representative",
+  "declarationVersion": "1.1.0",
+  "schemaVersionLiteral": "hci-common-l2-contract-1.1.0",
+  "fieldRegistryVersion": "hci-timeline-representative-field-registry-1.1.0",
+  "fieldRegistryHash": "8517e6dec9b3aad9c25bd08af32dcd5eed6c00dd84b8b0b46b6470a3989e238b",
+  "contentRegistryVersion": "hci-timeline-representative-content-registry-1.1.0",
+  "contentRegistryHash": "965bd52e3b38b3ea9c71ea9893e3ee9eaa8ed229382e9bf5589acf23da00bb19",
+  "bundleHash": "e592e32a9600a122a7d7d542547a02d37cbf1fb8455b2b2f0afa8770d1069fbd",
+  "contractCopies": {
+    "hci_common_l2_contract.v1.1.0.json": "e70b13bb7bb49ca7ebba6ad537b141f76118eb2619c85a6b3aa7b78d15b5ff75"
+  },
+  "pageNumberBindings": [
+    {
+      "pageId": "hci_timeline_plan_page",
+      "subPageNum": 1,
+      "stepIndex": 0,
+      "pageNumber": "1.01"
+    }
+  ]
+}

@@ -1,9 +1,41 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { EventTypes } from '@shared/services/submission/eventTypes';
 import { isReservedElement } from '@shared/services/submission/submoduleAdapter';
-import { NOTICE_ITEMS, NOTICE_CHECKBOX_LABEL } from '../constants/noticesContent';
+import { getDeclarationPage } from '../declaration';
 import { useG4Context } from '../context/G4Context';
 import styles from './Page01_Notices.module.css';
+
+/**
+ * 注意事项（HCI-CP-08：legacy 提交页保持——40 秒倒计时 + 勾选 + TIMER/
+ * CHECKBOX legacy 事件链不变；正文渲染源切换为任务声明同源：
+ * notice_item_1..5（{taskDurationMinutes} 占位符按任务时长插值）与
+ * notice_checkbox。四模块先例：注意事项页不换共享组件（banana/蜂蜜/
+ * 蒸馒头同口径）。
+ */
+function noticeItemsFromDeclaration(taskDurationMinutes) {
+  const page = getDeclarationPage('notices');
+  if (!page) {
+    return [];
+  }
+  return page.instances
+    .filter(instance => instance.fieldId.startsWith('notice_item_'))
+    .sort((a, b) => a.fieldId.localeCompare(b.fieldId))
+    .map((instance, index) => ({
+      id: instance.fieldId,
+      text: String(instance.content?.body || '').split('{taskDurationMinutes}').join(
+        String(taskDurationMinutes)
+      ),
+      order: index,
+    }));
+}
+
+function noticeCheckboxLabelFromDeclaration() {
+  const page = getDeclarationPage('notices');
+  return (
+    page?.instances.find(instance => instance.fieldId === 'notice_checkbox')?.content?.body ||
+    '我已阅读并理解火车购票注意事项'
+  );
+}
 
 function Page01_Notices() {
   const {
@@ -18,6 +50,8 @@ function Page01_Notices() {
   const { noticeCountdown, noticeConfirmed } = state;
   const [showError, setShowError] = useState(false);
   const initialCountdownRef = useRef(noticeCountdown);
+  const noticeItems = useMemo(() => noticeItemsFromDeclaration(40), []);
+  const checkboxLabel = useMemo(() => noticeCheckboxLabelFromDeclaration(), []);
 
   const pageTargetPrefix = targetPrefix || '';
   const checkboxTarget = `${pageTargetPrefix}注意事项确认`;
@@ -130,7 +164,7 @@ function Page01_Notices() {
         <div className={styles.noticeArea}>
           <span className={styles.noticeBadge}>注意事项</span>
           <ul className={styles.noticeList}>
-            {NOTICE_ITEMS.map((item) => (
+            {noticeItems.map((item) => (
               <li key={item.id}>
                 {item.text}
               </li>
@@ -153,7 +187,7 @@ function Page01_Notices() {
                 disabled={isCheckboxDisabled}
                 data-testid="confirm-checkbox"
               />
-              <span className={styles.checkboxText}>{NOTICE_CHECKBOX_LABEL}</span>
+              <span className={styles.checkboxText}>{checkboxLabel}</span>
             </label>
           </div>
 

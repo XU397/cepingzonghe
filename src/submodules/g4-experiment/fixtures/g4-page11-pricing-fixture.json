@@ -1,0 +1,609 @@
+{
+  "pageNumber": "1.11",
+  "pageDesc": "车票计价",
+  "operationList": [
+    {
+      "code": 1,
+      "targetElement": "P1.11_page",
+      "eventType": "START_PAGE",
+      "value": {
+        "trace_id": "trace_g4_fixture_1",
+        "page_id": "ticket-pricing",
+        "page_type": "G4_TICKET_PRICING",
+        "target_id": "page",
+        "target_type": "page",
+        "metadata": {
+          "actor": "system",
+          "flow_context": null,
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 10,
+          "legacy_page_id": "ticket-pricing"
+        }
+      },
+      "time": "2026-10-11T13:00:01.000+08:00",
+      "pageId": "ticket-pricing"
+    },
+    {
+      "code": 2,
+      "targetElement": "P1.11_inst_page11_filter_D175",
+      "eventType": "SELECT_ANSWER",
+      "value": {
+        "trace_id": "trace_g4_fixture_2",
+        "page_id": "ticket-pricing",
+        "page_type": "G4_TICKET_PRICING",
+        "target_id": "inst_page11_filter_D175",
+        "target_type": "radio",
+        "question_id": "recommended_train_selection",
+        "option_id": "D175",
+        "value_before": null,
+        "value_after": "D175",
+        "metadata": {
+          "option_text": "D175",
+          "actor": "student",
+          "source_instance_id": "inst_page11_filter",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 10,
+          "legacy_page_id": "ticket-pricing"
+        }
+      },
+      "time": "2026-10-11T13:00:02.000+08:00",
+      "pageId": "ticket-pricing"
+    },
+    {
+      "code": 3,
+      "targetElement": "P1.11_inst_page11_filter_C751",
+      "eventType": "SELECT_ANSWER",
+      "value": {
+        "trace_id": "trace_g4_fixture_3",
+        "page_id": "ticket-pricing",
+        "page_type": "G4_TICKET_PRICING",
+        "target_id": "inst_page11_filter_C751",
+        "target_type": "radio",
+        "question_id": "recommended_train_selection",
+        "option_id": "C751",
+        "value_before": "D175",
+        "value_after": "C751",
+        "metadata": {
+          "option_text": "C751",
+          "actor": "student",
+          "source_instance_id": "inst_page11_filter",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 10,
+          "legacy_page_id": "ticket-pricing"
+        }
+      },
+      "time": "2026-10-11T13:00:03.000+08:00",
+      "pageId": "ticket-pricing"
+    },
+    {
+      "code": 4,
+      "targetElement": "P1.11_inst_page11_filter_C751",
+      "eventType": "SELECT_ANSWER",
+      "value": {
+        "trace_id": "trace_g4_fixture_4",
+        "page_id": "ticket-pricing",
+        "page_type": "G4_TICKET_PRICING",
+        "target_id": "inst_page11_filter_C751",
+        "target_type": "radio",
+        "question_id": "recommended_train_selection",
+        "option_id": "C751",
+        "value_before": "C751",
+        "value_after": "C751",
+        "metadata": {
+          "option_text": "C751",
+          "actor": "student",
+          "source_instance_id": "inst_page11_filter",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 10,
+          "legacy_page_id": "ticket-pricing"
+        }
+      },
+      "time": "2026-10-11T13:00:04.000+08:00",
+      "pageId": "ticket-pricing"
+    },
+    {
+      "code": 5,
+      "targetElement": "P1.11_recommend_reason",
+      "eventType": "TEXT_FOCUS",
+      "value": {
+        "trace_id": "trace_g4_fixture_5",
+        "page_id": "ticket-pricing",
+        "page_type": "G4_TICKET_PRICING",
+        "target_id": "recommend_reason",
+        "target_type": "text",
+        "field_id": "recommend_reason",
+        "value_before": "",
+        "metadata": {
+          "char_count_before": 0,
+          "actor": "student",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 10,
+          "legacy_page_id": "ticket-pricing"
+        }
+      },
+      "time": "2026-10-11T13:00:05.000+08:00",
+      "pageId": "ticket-pricing"
+    },
+    {
+      "code": 6,
+      "targetElement": "P1.11_recommend_reason",
+      "eventType": "TEXT_CHANGE",
+      "value": {
+        "trace_id": "trace_g4_fixture_6",
+        "page_id": "ticket-pricing",
+        "page_type": "G4_TICKET_PRICING",
+        "target_id": "recommend_reason",
+        "target_type": "text",
+        "field_id": "recommend_reason",
+        "value_before": "",
+        "value_after": null,
+        "metadata": {
+          "char_count_before": 0,
+          "char_count_after": 27,
+          "char_delta": 27,
+          "actor": "student",
+          "source_instance_id": "inst_page11_recommend_reason",
+          "flush_reason": "char_delta",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 10,
+          "legacy_page_id": "ticket-pricing"
+        }
+      },
+      "time": "2026-10-11T13:00:06.000+08:00",
+      "pageId": "ticket-pricing"
+    },
+    {
+      "code": 7,
+      "targetElement": "P1.11_recommend_reason",
+      "eventType": "TEXT_BLUR",
+      "value": {
+        "trace_id": "trace_g4_fixture_7",
+        "page_id": "ticket-pricing",
+        "page_type": "G4_TICKET_PRICING",
+        "target_id": "recommend_reason",
+        "target_type": "text",
+        "field_id": "recommend_reason",
+        "value_before": "",
+        "value_after": "C751 到达时间在 18 时 30 分前且学生票充足",
+        "metadata": {
+          "char_count_before": 0,
+          "char_count_after": 27,
+          "char_delta": 27,
+          "actor": "student",
+          "source_instance_id": "inst_page11_recommend_reason",
+          "flush_reason": "blur",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 10,
+          "legacy_page_id": "ticket-pricing"
+        }
+      },
+      "time": "2026-10-11T13:00:07.000+08:00",
+      "pageId": "ticket-pricing"
+    },
+    {
+      "code": 8,
+      "targetElement": "P1.11_ticket_pricing__calc_process",
+      "eventType": "TEXT_FOCUS",
+      "value": {
+        "trace_id": "trace_g4_fixture_8",
+        "page_id": "ticket-pricing",
+        "page_type": "G4_TICKET_PRICING",
+        "target_id": "ticket_pricing__calc_process",
+        "target_type": "text",
+        "field_id": "ticket_pricing__calc_process",
+        "value_before": "",
+        "metadata": {
+          "char_count_before": 0,
+          "actor": "student",
+          "source_instance_id": "inst_page11_pricing",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 10,
+          "legacy_page_id": "ticket-pricing"
+        }
+      },
+      "time": "2026-10-11T13:00:08.000+08:00",
+      "pageId": "ticket-pricing"
+    },
+    {
+      "code": 9,
+      "targetElement": "P1.11_ticket_pricing__calc_process",
+      "eventType": "TEXT_CHANGE",
+      "value": {
+        "trace_id": "trace_g4_fixture_9",
+        "page_id": "ticket-pricing",
+        "page_type": "G4_TICKET_PRICING",
+        "target_id": "ticket_pricing__calc_process",
+        "target_type": "text",
+        "field_id": "ticket_pricing__calc_process",
+        "value_before": "",
+        "value_after": null,
+        "metadata": {
+          "char_count_before": 0,
+          "char_count_after": 10,
+          "char_delta": 10,
+          "actor": "student",
+          "source_instance_id": "inst_page11_pricing",
+          "flush_reason": "char_delta",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 10,
+          "legacy_page_id": "ticket-pricing"
+        }
+      },
+      "time": "2026-10-11T13:00:09.000+08:00",
+      "pageId": "ticket-pricing"
+    },
+    {
+      "code": 10,
+      "targetElement": "P1.11_ticket_pricing__total_price",
+      "eventType": "TEXT_FOCUS",
+      "value": {
+        "trace_id": "trace_g4_fixture_10",
+        "page_id": "ticket-pricing",
+        "page_type": "G4_TICKET_PRICING",
+        "target_id": "ticket_pricing__total_price",
+        "target_type": "text",
+        "field_id": "ticket_pricing__total_price",
+        "value_before": "",
+        "metadata": {
+          "char_count_before": 0,
+          "actor": "student",
+          "source_instance_id": "inst_page11_pricing",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 10,
+          "legacy_page_id": "ticket-pricing"
+        }
+      },
+      "time": "2026-10-11T13:00:10.000+08:00",
+      "pageId": "ticket-pricing"
+    },
+    {
+      "code": 11,
+      "targetElement": "P1.11_ticket_pricing__total_price",
+      "eventType": "TEXT_CHANGE",
+      "value": {
+        "trace_id": "trace_g4_fixture_11",
+        "page_id": "ticket-pricing",
+        "page_type": "G4_TICKET_PRICING",
+        "target_id": "ticket_pricing__total_price",
+        "target_type": "text",
+        "field_id": "ticket_pricing__total_price",
+        "value_before": "",
+        "value_after": null,
+        "metadata": {
+          "char_count_before": 0,
+          "char_count_after": 3,
+          "char_delta": 3,
+          "actor": "student",
+          "source_instance_id": "inst_page11_pricing",
+          "flush_reason": "blur",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 10,
+          "legacy_page_id": "ticket-pricing"
+        }
+      },
+      "time": "2026-10-11T13:00:11.000+08:00",
+      "pageId": "ticket-pricing"
+    },
+    {
+      "code": 12,
+      "targetElement": "P1.11_ticket_pricing__total_price",
+      "eventType": "TEXT_BLUR",
+      "value": {
+        "trace_id": "trace_g4_fixture_12",
+        "page_id": "ticket-pricing",
+        "page_type": "G4_TICKET_PRICING",
+        "target_id": "ticket_pricing__total_price",
+        "target_type": "text",
+        "field_id": "ticket_pricing__total_price",
+        "value_before": "",
+        "value_after": "352",
+        "metadata": {
+          "char_count_before": 0,
+          "char_count_after": 3,
+          "char_delta": 3,
+          "actor": "student",
+          "source_instance_id": "inst_page11_pricing",
+          "flush_reason": "blur",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 10,
+          "legacy_page_id": "ticket-pricing"
+        }
+      },
+      "time": "2026-10-11T13:00:12.000+08:00",
+      "pageId": "ticket-pricing"
+    },
+    {
+      "code": 13,
+      "targetElement": "P1.11_ticket_pricing__total_price",
+      "eventType": "TEXT_FOCUS",
+      "value": {
+        "trace_id": "trace_g4_fixture_13",
+        "page_id": "ticket-pricing",
+        "page_type": "G4_TICKET_PRICING",
+        "target_id": "ticket_pricing__total_price",
+        "target_type": "text",
+        "field_id": "ticket_pricing__total_price",
+        "value_before": "352",
+        "metadata": {
+          "char_count_before": 3,
+          "actor": "student",
+          "source_instance_id": "inst_page11_pricing",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 10,
+          "legacy_page_id": "ticket-pricing"
+        }
+      },
+      "time": "2026-10-11T13:00:13.000+08:00",
+      "pageId": "ticket-pricing"
+    },
+    {
+      "code": 14,
+      "targetElement": "P1.11_ticket_pricing__total_price",
+      "eventType": "TEXT_CHANGE",
+      "value": {
+        "trace_id": "trace_g4_fixture_14",
+        "page_id": "ticket-pricing",
+        "page_type": "G4_TICKET_PRICING",
+        "target_id": "ticket_pricing__total_price",
+        "target_type": "text",
+        "field_id": "ticket_pricing__total_price",
+        "value_before": "352",
+        "value_after": null,
+        "metadata": {
+          "char_count_before": 3,
+          "char_count_after": 3,
+          "char_delta": 0,
+          "actor": "student",
+          "source_instance_id": "inst_page11_pricing",
+          "flush_reason": "blur",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 10,
+          "legacy_page_id": "ticket-pricing"
+        }
+      },
+      "time": "2026-10-11T13:00:14.000+08:00",
+      "pageId": "ticket-pricing"
+    },
+    {
+      "code": 15,
+      "targetElement": "P1.11_ticket_pricing__total_price",
+      "eventType": "TEXT_BLUR",
+      "value": {
+        "trace_id": "trace_g4_fixture_15",
+        "page_id": "ticket-pricing",
+        "page_type": "G4_TICKET_PRICING",
+        "target_id": "ticket_pricing__total_price",
+        "target_type": "text",
+        "field_id": "ticket_pricing__total_price",
+        "value_before": "352",
+        "value_after": "353",
+        "metadata": {
+          "char_count_before": 3,
+          "char_count_after": 3,
+          "char_delta": 0,
+          "actor": "student",
+          "source_instance_id": "inst_page11_pricing",
+          "flush_reason": "blur",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 10,
+          "legacy_page_id": "ticket-pricing"
+        }
+      },
+      "time": "2026-10-11T13:00:15.000+08:00",
+      "pageId": "ticket-pricing"
+    },
+    {
+      "code": 16,
+      "targetElement": "P1.11_ticket_pricing__calc_process",
+      "eventType": "TEXT_CHANGE",
+      "value": {
+        "trace_id": "trace_g4_fixture_16",
+        "page_id": "ticket-pricing",
+        "page_type": "G4_TICKET_PRICING",
+        "target_id": "ticket_pricing__calc_process",
+        "target_type": "text",
+        "field_id": "ticket_pricing__calc_process",
+        "value_before": "148×2+56\n1",
+        "value_after": null,
+        "metadata": {
+          "char_count_before": 10,
+          "char_count_after": 14,
+          "char_delta": 4,
+          "actor": "student",
+          "source_instance_id": "inst_page11_pricing",
+          "flush_reason": "submit",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 10,
+          "legacy_page_id": "ticket-pricing"
+        }
+      },
+      "time": "2026-10-11T13:00:16.000+08:00",
+      "pageId": "ticket-pricing"
+    },
+    {
+      "code": 17,
+      "targetElement": "P1.11_ticket_pricing__calc_process",
+      "eventType": "TEXT_BLUR",
+      "value": {
+        "trace_id": "trace_g4_fixture_17",
+        "page_id": "ticket-pricing",
+        "page_type": "G4_TICKET_PRICING",
+        "target_id": "ticket_pricing__calc_process",
+        "target_type": "text",
+        "field_id": "ticket_pricing__calc_process",
+        "value_before": "",
+        "value_after": "148×2+56\n112÷2",
+        "metadata": {
+          "char_count_before": 0,
+          "char_count_after": 14,
+          "char_delta": 14,
+          "actor": "student",
+          "source_instance_id": "inst_page11_pricing",
+          "flush_reason": "submit",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 10,
+          "legacy_page_id": "ticket-pricing"
+        }
+      },
+      "time": "2026-10-11T13:00:17.000+08:00",
+      "pageId": "ticket-pricing"
+    },
+    {
+      "code": 18,
+      "targetElement": "P1.11_next_button",
+      "eventType": "SUBMIT_ATTEMPT",
+      "value": {
+        "trace_id": "trace_g4_fixture_19",
+        "page_id": "ticket-pricing",
+        "page_type": "G4_TICKET_PRICING",
+        "target_id": "next_button",
+        "target_type": "button",
+        "submit_attempt_id": "submit_g4_fixture_1",
+        "validation_status": "success",
+        "metadata": {
+          "missing_fields": [],
+          "submit_trigger": "next_button",
+          "actor": "student",
+          "schema_version": "hci-common-l2-contract-1.1.0",
+          "field_registry_version": "g4-experiment-field-registry-1.2.0",
+          "field_registry_hash": "32028ead03ddb77f287731cc1450d05b896783e89385d26319899e7078a229e4",
+          "content_registry_version": "g4-experiment-content-registry-1.2.0",
+          "content_registry_hash": "c7b8b5607ed2be4787d9d28959e21165a33a1ae6b5ffb4e994ac6119a3dedec5",
+          "rule_config_version": "rule-config-v2.2",
+          "rule_config_hash": "c29da8988f93be25b69d4b7f82df417fb2f70741c4d0eb923de9e69531fd5d83",
+          "page_index": 10,
+          "legacy_page_id": "ticket-pricing"
+        }
+      },
+      "time": "2026-10-11T13:00:19.000+08:00",
+      "pageId": "ticket-pricing"
+    }
+  ],
+  "answerList": [
+    {
+      "code": 1,
+      "targetElement": "P1.11_问题8a：请推荐一个最合适的车次。",
+      "value": "B. C751"
+    },
+    {
+      "code": 2,
+      "targetElement": "P1.11_问题8b：请说明你推荐该车次的理由。",
+      "value": "C751 到达时间在 18 时 30 分前且学生票充足"
+    },
+    {
+      "code": 3,
+      "targetElement": "P1.11_问题8c：请填写三人总票价的计算过程。",
+      "value": "148×2+56\n112÷2"
+    },
+    {
+      "code": 4,
+      "targetElement": "P1.11_问题8d：请填写三人总票价（单位：元）。",
+      "value": "353"
+    }
+  ],
+  "beginTime": "2026-10-11 12:14:19",
+  "endTime": "2026-10-11 12:14:19",
+  "imgList": []
+}

@@ -4,6 +4,7 @@ import type { PageId } from '../mapping';
 import { useG8BananaBrowningContext } from '../context/G8BananaBrowningContext';
 import { useBananaTraceLogger } from './useBananaTraceLogger';
 import { useBananaPageIdle } from './useBananaPageIdle';
+import { useTraceCaptureHarness } from './traceCaptureContext';
 
 const EMPTY_TRACE_METADATA: Record<string, unknown> = {};
 
@@ -36,6 +37,7 @@ export function useTracePageStart({
   metadata = EMPTY_TRACE_METADATA,
 }: UseTracePageStartOptions) {
   const { setPageStartTime, flowContext: contextFlowContext } = useG8BananaBrowningContext();
+  const captureHarness = useTraceCaptureHarness();
   const effectiveFlowContext = useMemo(() => {
     const sourceFlowContext = flowContext === undefined ? contextFlowContext : flowContext;
     if (!sourceFlowContext) {
@@ -57,6 +59,8 @@ export function useTracePageStart({
     pageId,
     pageNumber,
     flowContext: effectiveFlowContext,
+    ...(captureHarness?.now ? { now: captureHarness.now } : {}),
+    ...(captureHarness?.idFactory ? { idFactory: captureHarness.idFactory } : {}),
   });
   const { startInitial } = useBananaPageIdle(traceLogger);
   const startKey = `${pageId}:${pageNumber}`;
@@ -77,7 +81,10 @@ export function useTracePageStart({
     emittedStartKeyRef.current = startKey;
     const startedAt = new Date();
     setPageStartTime(startedAt);
-    traceLogger.startPage(metadataRef.current);
+    // HCI-CP-13：START_PAGE 为系统呈现事件（合同 actor_convention
+    // system_required_events）；任务级校验器强制 actor=system——对齐
+    // honey（CP-06）/bun（CP-07）形态。
+    traceLogger.startPage({ actor: 'system', ...metadataRef.current });
     startInitial(startedAt);
   }, [setPageStartTime, startInitial, startKey, traceLogger]);
 

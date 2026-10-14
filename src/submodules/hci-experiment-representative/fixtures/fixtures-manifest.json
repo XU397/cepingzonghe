@@ -1,0 +1,50 @@
+{
+  "manifest_type": "hci-operation-fixture-manifest",
+  "module_id": "hci-experiment-representative",
+  "declaration_version": "1.0.0",
+  "bundle_hash": "e851c82a779d815bd3c9f44558815c969d5d8574ffb919166747b1ae89461c0c",
+  "schema_version_literal": "hci-common-l2-contract-1.1.0",
+  "contract": {
+    "file": "hci_common_l2_contract.v1.1.0.json",
+    "sha256": "e70b13bb7bb49ca7ebba6ad537b141f76118eb2619c85a6b3aa7b78d15b5ff75"
+  },
+  "generated_by": {
+    "repo": "cp",
+    "test_source": "src/submodules/hci-experiment-representative/__tests__/operationFixtures.test.tsx",
+    "regenerate_command": "HCI_UPDATE_FIXTURES=1 npx vitest run src/submodules/hci-experiment-representative/__tests__/operationFixtures.test.tsx",
+    "determinism_note": "交互为真实组件事件（fireEvent 驱动真实页面与共享实验组件）；trace 时钟（步进 1s）与 trace_id/submit_attempt_id 由页面捕获缝隙注入固定工厂。timeout fixture 的 TIMER_COMPLETE/SUBMIT_ATTEMPT(timeout) 的 trace_id/time/submit_attempt_id 由共享提交层生成（不可注入），漂移守卫比对时掩码这三个字段。"
+  },
+  "fixtures": [
+    {
+      "file": "experiment-page-operation-fixture.json",
+      "sha256": "f05cbba7d93f84d5b972792666ad0c37f3e6a13918423f9fe1cb9cee34bd0300",
+      "description": "同页两个不同任务模型的完整学生操作：参数修改（前后值）、重复运行（比较）、重置（保留重置前状态）、提交收尾（SUBMIT_ATTEMPT success, actor=student）",
+      "interaction_summary": "START_PAGE + CONTENT_EXPOSE → SET power 800→1500 → EXECUTE kettle run1 → SET volume 400→600 → EXECUTE kettle run2 → RESET kettle → SET power 800→1500 → SET angle 20→30 → EXECUTE ramp run1 → SET mass 100→150 → EXECUTE ramp run2 → SUBMIT_ATTEMPT success",
+      "component_test_source": [
+        "src/submodules/hci-experiment-representative/__tests__/operationFixtures.test.tsx（生成本 fixture 的真实交互脚本）",
+        "src/shared/components/interactive/__tests__/declarativeExperimentPanel.test.tsx（共享实验流程组件行为测试）",
+        "src/submodules/hci-experiment-representative/__tests__/experimentRepresentativePage.test.tsx（页面集成测试）"
+      ],
+      "underlying_components": [
+        "hci.experiment.simulation@1.0.0（DeclarativeExperimentPanel）",
+        "model.kettle-heating@1.0.0",
+        "model.ramp-slide@1.0.0"
+      ]
+    },
+    {
+      "file": "experiment-page-timeout-fixture.json",
+      "sha256": "cddc9754633b56c23f1e42d7fac5424178e1b2a731ccc68f897fddc6c3d2fce8",
+      "description": "计时语境共享超时自动提交：部分实验操作后计时归零，TIMER_COMPLETE 与 SUBMIT_ATTEMPT(timeout) 显式 actor=system（CP-01 遗留承接）",
+      "interaction_summary": "START_PAGE + CONTENT_EXPOSE → SET power 800→1500 → EXECUTE kettle run1 → TIMER_COMPLETE（actor=system）→ SUBMIT_ATTEMPT timeout（actor=system）",
+      "component_test_source": [
+        "src/submodules/hci-experiment-representative/__tests__/operationFixtures.test.tsx（生成本 fixture 的真实交互脚本；TimerContainer 按既有 lifecycle-mode 测试模式替换为超时触发按钮，真实计时页 tick-to-zero 归 CP-03+）",
+        "src/shared/services/submission/trace/__tests__/lifecycle-mode.test.jsx（共享超时路径 actor 补标单测/集成）"
+      ],
+      "underlying_components": [
+        "hci.experiment.simulation@1.0.0（DeclarativeExperimentPanel）",
+        "usePageSubmission l2-trace timeout path（appendL2TimeoutOperations）"
+      ]
+    }
+  ],
+  "scope_note": "fixture 覆盖共享实验流程与实验代表页，不冒充四模块完整流程（banana/honey/steamed-bun/train-ticket 迁移归 CP-03/04/11）。"
+}
