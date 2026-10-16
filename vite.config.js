@@ -6,6 +6,7 @@ import {
   assertRealBackendProxyTargets,
   isLocalTarget,
   resolveLoginConfigTarget,
+  stripProxySetCookieDomain,
 } from './src/config/viteProxyTargets.js';
 
 // https://vitejs.dev/config/
@@ -302,7 +303,7 @@ export default defineConfig(({ command, mode }) => {
                 });
                 proxy.on('proxyRes', (proxyRes, req, res) => {
                   if (proxyRes.headers['set-cookie'])
-                    res.setHeader('Set-Cookie', proxyRes.headers['set-cookie']);
+                    res.setHeader('Set-Cookie', stripProxySetCookieDomain(proxyRes.headers['set-cookie']));
                 });
               },
             },
@@ -325,7 +326,7 @@ export default defineConfig(({ command, mode }) => {
                 });
                 proxy.on('proxyRes', (proxyRes, req, res) => {
                   if (proxyRes.headers['set-cookie'])
-                    res.setHeader('Set-Cookie', proxyRes.headers['set-cookie']);
+                    res.setHeader('Set-Cookie', stripProxySetCookieDomain(proxyRes.headers['set-cookie']));
                   res.setHeader('Access-Control-Allow-Credentials', 'true');
                 });
               },

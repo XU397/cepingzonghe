@@ -39,3 +39,9 @@ export function assertRealBackendProxyTargets(env = {}) {
     ].join('\n')
   );
 }
+
+// 代理转发 Set-Cookie 时剥离 Domain 属性：后端若显式设置 Domain（如 Domain=117.72.14.166），
+// 浏览器会因响应域名（dev server 的 localhost）与 Domain 不匹配而拒绝该 cookie，会话随之断供。
+export function stripProxySetCookieDomain(setCookieValues) {
+  return setCookieValues.map(value => value.replace(/;\s*Domain=[^;]*/gi, ''));
+}

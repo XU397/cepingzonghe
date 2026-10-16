@@ -4,6 +4,7 @@ import {
   assertRealBackendProxyTargets,
   isLocalTarget,
   resolveLoginConfigTarget,
+  stripProxySetCookieDomain,
 } from '../viteProxyTargets.js';
 
 describe('Vite login page config proxy target', () => {
@@ -76,5 +77,22 @@ describe('isLocalTarget', () => {
 
   it('远程地址返回 false', () => {
     expect(isLocalTarget('http://117.72.14.166:9002')).toBe(false);
+  });
+});
+
+describe('stripProxySetCookieDomain', () => {
+  it('剥离 Domain 属性并保留其余指令（大小写不敏感）', () => {
+    expect(
+      stripProxySetCookieDomain(['sid=abc; Domain=117.72.14.166; Path=/; HttpOnly'])
+    ).toEqual(['sid=abc; Path=/; HttpOnly']);
+    expect(
+      stripProxySetCookieDomain(['sid=abc; domain=localhost; Path=/'])
+    ).toEqual(['sid=abc; Path=/']);
+  });
+
+  it('无 Domain 属性的 cookie 原样保留', () => {
+    expect(stripProxySetCookieDomain(['sid=abc; Path=/; HttpOnly'])).toEqual([
+      'sid=abc; Path=/; HttpOnly',
+    ]);
   });
 });

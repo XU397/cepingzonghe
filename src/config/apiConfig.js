@@ -14,11 +14,6 @@
  */
 const isDevelopment = import.meta.env.DEV;
 
-/**
- * 判断当前是否为生产环境
- */
-const isProduction = import.meta.env.PROD;
-
 const envMockDefault = (() => {
   const rawValue = import.meta.env?.VITE_USE_MOCK;
   if (rawValue === undefined || rawValue === null) {
@@ -35,17 +30,11 @@ const resolveMockPreference = () => {
 
 const useMock = resolveMockPreference();
 
-const buildDevApiBaseUrl = () => {
-  if (useMock) {
-    return '/stu';
-  }
-  const target = import.meta.env?.VITE_API_TARGET;
-  if (!target) {
-    return '/stu';
-  }
-  const trimmed = target.endsWith('/') ? target.slice(0, -1) : target;
-  return trimmed.endsWith('/stu') ? trimmed : `${trimmed}/stu`;
-};
+// dev（含真实后端联调）一律使用同源相对路径，由 Vite dev server 代理转发到 VITE_API_TARGET。
+// 直连绝对地址属于跨站请求：登录种下的 session cookie 不会随跨站 fetch 发送（SameSite/第三方
+// cookie 限制），首个需要会话的 saveHcMark 即 401 并触发统一登出。真实后端模式的代理目标由
+// vite.config.js 的 assertRealBackendProxyTargets 启动守卫保证显式配置。
+const buildDevApiBaseUrl = () => '/stu';
 
 /**
  * 获取当前域名和端口
