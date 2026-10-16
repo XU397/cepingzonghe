@@ -5,6 +5,7 @@ import { useTracePageStart } from '../trace/useTracePageStart';
 import { DeclarationInstructionText } from '../declarative/BunAssemblyPage';
 import introImage from '@/assets/images/P1.jpg';
 import styles from '../styles/SharedPage.module.css';
+import layout from '../styles/PageLayouts.module.css';
 
 /**
  * HCI-CP-07 迁移：情景介绍页（page_01_intro，A1_FLOW）。正文唯一源自
@@ -22,29 +23,14 @@ const Page02Intro: React.FC = () => {
 
   return (
     <div
-      className={styles.pageContainer}
-      style={{
-        position: 'relative',
-        overflow: 'hidden',
-        minHeight: '100%',
-        backgroundImage: `url(${introImage})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      }}
+      className={`${styles.pageContainer} ${layout.introPage}`}
+      style={{ backgroundImage: `url(${introImage})` }}
     >
-      <div
-        style={{
-          backgroundColor: 'rgba(255, 255, 255, 0.85)',
-          padding: '60px 48px',
-          borderRadius: 14,
-          marginTop: 60,
-          boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
-        }}
-      >
+      <div className={layout.introCard}>
         <h1 className={styles.pageTitle} style={{ fontSize: '34px', color: '#2d5b8e' }}>
           蒸馒头
         </h1>
-        <p style={{ fontSize: '1.25em', lineHeight: 1.8, color: '#333', textAlign: 'justify', textIndent: '2em', margin: 0 }}>
+        <p className={layout.introText}>
           <DeclarationInstructionText standardPageId="page_01_intro" fieldId="intro_content_bun" />
         </p>
       </div>

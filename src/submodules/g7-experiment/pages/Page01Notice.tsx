@@ -4,6 +4,7 @@ import { usePageSubmissionContext } from '@shared/ui/PageFrame/AssessmentPageFra
 import { useG7BunContext } from '../context/G7BunContext';
 import { useBunDeclarationInstance, DeclarationInstructionText } from '../declarative/BunAssemblyPage';
 import styles from '../styles/SharedPage.module.css';
+import layout from '../styles/PageLayouts.module.css';
 
 /**
  * HCI-CP-07 迁移：注意事项四条正文唯一源自任务声明（intro_notice 的
@@ -180,7 +181,7 @@ const Page01Notice: React.FC = () => {
   };
 
   return (
-    <div className={styles.pageContainer} style={{ textAlign: 'center' }}>
+    <div className={`${styles.pageContainer} ${layout.noticePage}`}>
       <h1 className={styles.pageTitle} style={{ fontSize: '28px' }}>注意事项</h1>
 
       <div className={styles.noticeBox}>

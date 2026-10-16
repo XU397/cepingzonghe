@@ -104,9 +104,15 @@
 }
 
 .scaleLabel {
-  font-size: 9px;
-  color: #607d8b;
-  margin-right: 2px;
+  font-size: 16px;
+  color: #344154;
+  font-weight: 600;
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0 2px;
+  background: rgb(255 255 255 / 60%);
   font-family: monospace;
 }
 
@@ -209,7 +215,7 @@
 }
 
 .concentrationLabel {
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 700;
   color: #424242;
   padding: 5px 12px;
@@ -229,7 +235,7 @@
 }
 
 .timeLabel {
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 600;
   color: white;
   text-align: center;
@@ -246,7 +252,7 @@
 .timeValue {
   flex: 1;
   text-align: center;
-  font-size: 16px;
+  font-size: 22px;
   font-weight: 700;
   color: #1b5e20;
   background: rgba(255, 255, 255, 0.9);
@@ -269,7 +275,7 @@
 /* 重置按钮 (蓝色) */
 .resetButton {
   padding: 14px 28px;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
   background: linear-gradient(135deg, #42a5f5 0%, #1e88e5 100%);
   color: white;
@@ -298,7 +304,7 @@
 /* 计时开始按钮 (蓝色) */
 .startButton {
   padding: 14px 28px;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
   background: linear-gradient(135deg, #29b6f6 0%, #0288d1 100%);
   color: white;
@@ -370,7 +376,7 @@
   background: white;
   border: 2px solid #607d8b;
   border-radius: 8px;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
   color: #212121;
   font-variant-numeric: tabular-nums;
@@ -454,7 +460,7 @@
   }
 
   .concentrationLabel {
-    font-size: 13px;
+    font-size: 18px;
     padding: 4px 10px;
   }
 
@@ -463,7 +469,7 @@
   }
 
   .timeLabel {
-    font-size: 13px;
+    font-size: 18px;
     margin-bottom: 4px;
   }
 
@@ -472,7 +478,7 @@
   }
 
   .timeValue {
-    font-size: 14px;
+    font-size: 22px;
     padding: 6px;
   }
 
@@ -484,7 +490,7 @@
   .resetButton,
   .startButton {
     padding: 10px 18px;
-    font-size: 14px;
+    font-size: 18px;
     min-width: 95px;
   }
 
@@ -493,19 +499,19 @@
   }
 
   .scaleLabel {
-    font-size: 8px;
+  font-size: 16px;
   }
 
   .temperatureAdjustButton {
     padding: 6px 10px;
-    font-size: 16px;
+    font-size: 18px;
     min-width: 32px;
     height: 32px;
   }
 
   .temperatureDisplay {
     padding: 6px 12px;
-    font-size: 14px;
+    font-size: 18px;
     min-width: 90px;
   }
 
@@ -560,12 +566,12 @@
   }
 
   .concentrationLabel {
-    font-size: 16px;
+    font-size: 18px;
     padding: 6px 12px;
   }
 
   .timeValue {
-    font-size: 16px;
+    font-size: 22px;
     padding: 8px;
   }
 }
@@ -626,7 +632,7 @@
   }
 
   .concentrationLabel {
-    font-size: 14px;
+    font-size: 18px;
     padding: 4px 10px;
   }
 
@@ -642,20 +648,20 @@
   }
 
   .timeValue {
-    font-size: 14px;
+    font-size: 22px;
     padding: 6px;
   }
 
   .temperatureAdjustButton {
     padding: 6px 10px;
-    font-size: 16px;
+    font-size: 18px;
     min-width: 32px;
     height: 32px;
   }
 
   .temperatureDisplay {
     padding: 6px 12px;
-    font-size: 15px;
+    font-size: 18px;
     min-width: 90px;
   }
 

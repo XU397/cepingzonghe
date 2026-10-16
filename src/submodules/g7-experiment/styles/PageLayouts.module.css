@@ -1,0 +1,62 @@
+.designPage, .evaluationPage, .solutionPage {
+  display: flex; flex-direction: column; height: 100%; min-height: 0;
+}
+.solutionPage { padding-bottom: 56px; }
+.solutionTitle { line-height: 1.4; margin-bottom: 12px; }
+.solutionInstruction { padding: 12px 20px; line-height: 1.55; }
+.designContext { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center; }
+.designMaterials { display: flex; gap: 14px; align-items: center; justify-content: center; margin-bottom: 12px; }
+.designMaterials figure { margin: 0; text-align: center; }
+.designMaterials img { display: block; height: 86px; max-width: 140px; object-fit: contain; border-radius: 8px; border: 1px solid #e0e0e0; }
+.designMaterials figcaption { color: #526273; font-size: 16px; }
+.designArrow { color: #bf590d; font-size: 28px; }
+.ideas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; flex: 1; min-height: 200px; }
+.ideaCard { min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 14px; border: 1px solid #c9e1d8; border-radius: 12px; background: #fff; }
+.methods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; flex: 1; min-height: 0; }
+.methodCard {
+  min-width: 0; min-height: 0; padding: 14px; border: 1px solid #d4e5da;
+  border-radius: 12px; background: #fff;
+  display: grid; grid-template-rows: auto 90px minmax(80px, 1fr) auto auto; gap: 8px;
+}
+.methodTitle { color: #33691e; font-size: 20px; font-weight: 700; }
+.methodDescription { font-size: 18px; line-height: 1.55; color: #344154; margin: 0; }
+.methodImage { width: 100%; height: 100%; max-height: 160px; min-height: 0; object-fit: contain; border-radius: 8px; }
+.methodField { min-width: 0; }
+.advantage, .disadvantage { display: block; font-size: 18px; font-weight: 600; line-height: 1.4; margin-bottom: 4px; padding-left: 8px; border-left: 3px solid #34845a; color: #344154; }
+.disadvantage { border-color: #c05349; }
+.exploreColumns { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.55fr); align-items: start; gap: 20px; }
+.experimentGuide { padding: 16px 18px; border: 2px dashed #64b5f6; border-radius: 12px; background: #e3f2fd; font-size: 18px; line-height: 1.65; }
+.experimentGuide h2, .experimentGuide h3 { margin: 0 0 8px; font-size: 20px; color: #15567c; }
+.experimentGuide hr { border: 0; border-top: 1px solid #90caf9; margin: 14px 0; }
+.analysisColumns { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.analysisQuestion { padding: 18px; border: 2px dashed #64b5f6; border-radius: 12px; background: #e3f2fd; }
+.dialoguePage { display: flex; align-items: center; gap: 28px; height: 100%; }
+.noticePage { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100%; text-align: center; }
+.introPage { display: flex; align-items: center; justify-content: center; min-height: 100%; height: 100%; overflow: hidden; background-size: cover; background-position: center; }
+.introCard { width: 100%; max-width: 900px; padding: 36px 40px; background: rgb(255 255 255 / 90%); border-radius: 14px; box-shadow: 0 4px 15px rgb(0 0 0 / 10%); }
+.introText { font-size: 20px; line-height: 1.8; color: #333; text-align: justify; text-indent: 2em; margin: 0; }
+.transitionPage { min-height: 100%; display: flex; flex-direction: column; justify-content: center; }
+.comparisonLine { display: block; white-space: nowrap; }
+.solutionColumns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 20px; flex: 1; min-height: 0; }
+.chartPanel { min-width: 0; min-height: 0; border: 1px solid #d4e5da; border-radius: 12px; padding: 12px; background: #fff; }
+.solutionFields { min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; }
+.planTableCard { min-height: 0; display: flex; flex-direction: column; border: 1px solid #ccc; border-radius: 8px; padding: 8px 14px; background: #fafafa; }
+.planHeader { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; flex-shrink: 0; }
+.planTitle { margin: 0; color: #33691e; font-size: 20px; line-height: 1.4; }
+.tableScroll { min-height: 0; flex: 1 1 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.tableScroll:focus-visible { outline: 2px solid #287bb0; outline-offset: 2px; }
+.tableInstruction { margin: 0 0 6px; font-size: 18px; line-height: 1.4; color: #344154; }
+.reasonCard { min-width: 0; }
+.reasonLabel { line-height: 1.4; }
+.reasonCount { min-height: 20px; line-height: 1.4; }
+@media (max-width: 1024px) {
+  .designPage, .evaluationPage, .solutionPage { height: auto; min-height: 100%; }
+  .designContext, .methods, .ideas, .exploreColumns, .analysisColumns, .solutionColumns { grid-template-columns: minmax(0, 1fr); }
+  .ideas { min-height: 0; }
+  .ideaCard { min-height: 260px; }
+  .methodCard { grid-template-rows: auto auto 160px auto auto; }
+  .dialoguePage { flex-direction: column; height: auto; align-items: stretch; }
+  .chartPanel { min-height: 420px; }
+  .solutionColumns { grid-template-rows: auto auto; }
+  .solutionFields { min-height: 520px; }
+}

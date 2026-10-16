@@ -45,7 +45,7 @@
 }
 
 .title {
-  font-size: 2.5rem;
+  font-size: 40px;
   font-weight: 700;
   color: #92400e;
   margin: 0 0 24px 0;
@@ -61,11 +61,11 @@
   right: -40px;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 1.8rem;
+  font-size: 28.8px;
 }
 
 .contentText {
-  font-size: 1.125rem;
+  font-size: 20px;
   line-height: 1.8;
   color: #78350f;
   margin-bottom: 20px;
@@ -115,17 +115,17 @@
   }
 
   .title {
-    font-size: 1.875rem;
+    font-size: 40px;
     margin-bottom: 16px;
   }
 
   .titleIcon {
     right: -32px;
-    font-size: 1.4rem;
+    font-size: 28.8px;
   }
 
   .contentText {
-    font-size: 1rem;
+    font-size: 20px;
   }
 
   .cellOxidationSvg {
@@ -147,16 +147,16 @@
   }
 
   .title {
-    font-size: 1.875rem;
+    font-size: 40px;
   }
 
   .titleIcon {
     right: -32px;
-    font-size: 1.4rem;
+    font-size: 28.8px;
   }
 
   .contentText {
-    font-size: 1rem;
+    font-size: 20px;
   }
 
   .cellOxidationSvg {

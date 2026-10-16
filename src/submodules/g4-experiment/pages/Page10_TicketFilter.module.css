@@ -1,6 +1,4 @@
 .container {
-  padding: 12px 24px;
-  max-width: 1100px;
   margin: 0 auto;
 }
 
@@ -31,7 +29,6 @@
 
 .title {
   margin: 0;
-  font-size: 42px;
   line-height: 1.1;
   font-weight: 700;
   color: #5b9f34;
@@ -43,13 +40,7 @@
 
 .xiaomingConstraint p {
   color: var(--text-primary, #333);
-  font-size: 16px;
-  line-height: 1.6;
   margin: 0;
-}
-
-.tableWrapper {
-  margin-bottom: 12px;
 }
 
 .momHint {
@@ -58,7 +49,6 @@
 
 .hintHeader {
   color: var(--text-primary, #333);
-  font-size: 15px;
   margin-bottom: 8px;
 }
 
@@ -77,8 +67,6 @@
 }
 
 .avatar {
-  width: 88px;
-  height: 88px;
   border-radius: 50%;
   overflow: hidden;
   border: 3px solid white;
@@ -91,19 +79,16 @@
   height: 100%;
   object-fit: cover;
   display: block;
-  image-rendering: -webkit-optimize-contrast;
   image-rendering: crisp-edges;
 }
 
 .avatarName {
-  font-size: 15px;
   color: var(--text-secondary, #666);
   font-weight: 500;
 }
 
 .bubble {
   background: #ffce6b;
-  padding: 10px 14px;
   border-radius: 14px;
   border-top-left-radius: 4px;
   position: relative;
@@ -126,8 +111,6 @@
 .bubble p {
   margin: 0;
   color: var(--text-primary, #333);
-  font-size: 15px;
-  line-height: 1.5;
 }
 
 .bubble p + p {
@@ -136,8 +119,6 @@
 
 .instruction {
   color: #d32f2f;
-  font-size: 15px;
-  line-height: 1.5;
   padding: 10px 14px;
   background: rgba(211, 47, 47, 0.05);
   border-radius: 8px;
@@ -151,8 +132,6 @@
 }
 
 .starIcon {
-  width: 16px;
-  height: 16px;
   vertical-align: middle;
   margin: 0 2px;
 }
@@ -166,4 +145,80 @@
   text-align: center;
   font-weight: 500;
   font-size: 14px;
+}
+
+.container {
+  padding: 14px 22px;
+  max-width: 1280px;
+}
+.title {
+  font-size: 32px;
+}
+.titleBadge {
+  width: 42px;
+  height: 42px;
+}
+.xiaomingConstraint p {
+  font-size: 20px;
+  line-height: 1.6;
+}
+.tableWrapper {
+  margin-bottom: 12px;
+}
+.hintHeader {
+  font-size: 18px;
+  line-height: 1.5;
+}
+.momAvatar {
+  width: 76px;
+  height: 76px;
+}
+.momBubble {
+  padding: 10px 16px;
+}
+.momBubble p {
+  font-size: 19px;
+  line-height: 1.5;
+}
+.instruction,
+.instructionText {
+  font-size: 20px;
+  line-height: 1.55;
+}
+.avatarName {
+  font-size: 17px;
+}
+.bubble p {
+  font-size: 19px;
+  line-height: 1.55;
+}
+.avatar {
+  width: 72px;
+  height: 72px;
+}
+.bubble {
+  padding: 10px 16px;
+}
+.starIcon {
+  width: 26px;
+  height: 26px;
+}
+.instruction {
+  font-size: 19px;
+  line-height: 1.6;
+}
+.instruction .starIcon {
+  background: #fff;
+  border: 1px solid #b9c8ad;
+  border-radius: 7px;
+  padding: 2px;
+  width: 34px;
+  height: 34px;
+}
+.badge,
+.titleBadge {
+  color: #164b3c;
+}
+.taskOrange {
+  color: #ae4809;
 }

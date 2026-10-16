@@ -2,10 +2,18 @@ import React from 'react';
 import { useG7BunContext } from '../context/G7BunContext';
 import type { PageId } from '../mapping';
 import { useTracePageStart } from '../trace/useTracePageStart';
-import { DeclarationInstructionText } from '../declarative/BunAssemblyPage';
+import { DeclarationInstructionText, useBunDeclarationInstance } from '../declarative/BunAssemblyPage';
 import mamaImage from '@/assets/images/04-1.png';
 import xiaomingImage from '@/assets/images/04-2.png';
 import styles from '../styles/SharedPage.module.css';
+import layout from '../styles/PageLayouts.module.css';
+
+const ComparisonData: React.FC<{ instanceId: string }> = ({ instanceId }) => {
+  const instance = useBunDeclarationInstance('page_04_transition', instanceId);
+  return <>{instance?.content?.body.split('|').map((line, index) => (
+    <span className={layout.comparisonLine} key={index}>{line}</span>
+  ))}</>;
+};
 
 /**
  * HCI-CP-07 迁移：假设聚焦（page_04_transition，A1_FLOW）。叙述正文与
@@ -21,14 +29,6 @@ const Page05HypothesisFocus: React.FC = () => {
     flowContext: undefined,
     metadata: { initial_state: {} },
   });
-
-  const renderCardData = (fieldId: string) => (
-    <DeclarationInstructionText
-      standardPageId="page_04_transition"
-      fieldId={fieldId}
-      highlightTerms={['发酵温度', '发酵时间']}
-    />
-  );
 
   return (
     <div className={styles.pageContainer}>
@@ -47,7 +47,7 @@ const Page05HypothesisFocus: React.FC = () => {
           <div className={styles.personCard}>
             <div className={styles.personCardData}>
               <strong>妈妈：</strong>
-              {renderCardData('hypothesis_card_mama')}
+              <ComparisonData instanceId="inst_card_mama" />
             </div>
             <img src={mamaImage} alt="妈妈" className={styles.personImage} />
             <div className={styles.personName}>妈妈</div>
@@ -55,7 +55,7 @@ const Page05HypothesisFocus: React.FC = () => {
           <div className={styles.personCard}>
             <div className={styles.personCardData} style={{ borderColor: '#f8bbd9' }}>
               <strong>小明：</strong>
-              {renderCardData('hypothesis_card_xiaoming')}
+              <ComparisonData instanceId="inst_card_xiaoming" />
             </div>
             <img src={xiaomingImage} alt="小明" className={styles.personImage} />
             <div className={styles.personName}>小明</div>

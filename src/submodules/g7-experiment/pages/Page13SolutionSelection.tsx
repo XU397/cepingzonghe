@@ -11,6 +11,7 @@ import {
 import BunLineChart from '../components/BunLineChart';
 import { TEMPERATURES } from '../models';
 import styles from '../styles/SharedPage.module.css';
+import layout from '../styles/PageLayouts.module.css';
 
 /**
  * HCI-CP-07 迁移：方案选择（page_12_solution_selection，E1）。
@@ -144,20 +145,20 @@ const Page13SolutionSelection: React.FC = () => {
       answers={answers}
       onCollectAnswer={(answerKey, value) => collectAnswer({ targetElement: answerKey, value })}
     >
-      <div className={styles.pageContainer}>
-        <h1 className={styles.pageTitle}>蒸馒头: 方案选择</h1>
+      <div className={`${styles.pageContainer} ${layout.solutionPage}`}>
+        <h1 className={`${styles.pageTitle} ${layout.solutionTitle}`}>蒸馒头: 方案选择</h1>
 
-        <p className={styles.instructionCard}>
+        <p className={`${styles.instructionCard} ${layout.solutionInstruction}`}>
           <DeclarationInstructionText
             standardPageId="page_12_solution_selection"
             fieldId="solution_instruction_bun"
-            highlightTerms={['💡']}
+            highlightTerms={['1.5倍', '70ml', '所有可能的温度和时间组合', '点亮 💡', '简要说明']}
             highlightClassName={styles.highlight}
           />
         </p>
 
-        <div className={styles.twoColumnLayout}>
-          <div className={styles.chartPanel}>
+        <div className={layout.solutionColumns}>
+          <div className={layout.chartPanel}>
             <BunLineChart
               onFocusPoint={(pointId, data) =>
                 traceLogger?.chartHover('solution_chart_bun', pointId, {
@@ -168,17 +169,26 @@ const Page13SolutionSelection: React.FC = () => {
             />
           </div>
 
-          <div className={styles.rightPanel}>
-            <div className={styles.planTableCard}>
-              <h3 style={{ margin: '0 0 8px', color: '#388E3C', borderBottom: '2px solid #4CAF50', paddingBottom: 6 }}>
-                方案选择表
-              </h3>
-              <p style={{ fontSize: '0.85em', color: '#555', margin: '0 0 8px' }}>
+          <div className={layout.solutionFields}>
+            <div className={layout.planTableCard}>
+              <div className={layout.planHeader}>
+                <h3 className={layout.planTitle}>方案选择表</h3>
+                <button
+                  type="button"
+                  className={styles.addRowButton}
+                  onClick={addRow}
+                  data-testid="plan-add-row"
+                >
+                  + 新增方案
+                </button>
+              </div>
+              <p className={layout.tableInstruction}>
                 <DeclarationInstructionText
                   standardPageId="page_12_solution_selection"
                   fieldId="plan_table_instruction_bun"
                 />
               </p>
+              <div className={layout.tableScroll} role="region" aria-label="方案列表" tabIndex={0}>
               <table className={styles.planTable}>
                 <thead>
                   <tr>
@@ -243,34 +253,25 @@ const Page13SolutionSelection: React.FC = () => {
                   ))}
                   {rows.length === 0 && (
                     <tr>
-                      <td colSpan={5} style={{ textAlign: 'center', color: '#777', padding: 14 }}>
+                      <td colSpan={5} style={{ textAlign: 'center', color: '#637287', padding: 10 }}>
                         暂无方案，请点击新增按钮添加。
                       </td>
                     </tr>
                   )}
                 </tbody>
               </table>
-              <div style={{ textAlign: 'right' }}>
-                <button
-                  type="button"
-                  className={styles.addRowButton}
-                  onClick={addRow}
-                  data-testid="plan-add-row"
-                >
-                  + 新增方案
-                </button>
               </div>
             </div>
 
-            <div>
-              <label className={styles.reasonLabel} htmlFor="inst_reason_text" data-testid="reason-label-from-declaration">
+            <div className={layout.reasonCard}>
+              <label className={`${styles.reasonLabel} ${layout.reasonLabel}`} htmlFor="inst_reason_text" data-testid="reason-label-from-declaration">
                 <ReasonLabelFromDeclaration />
               </label>
               <DeclarativeSlot
                 standardPageId="page_12_solution_selection"
                 instanceId="inst_reason_text"
               />
-              <p className={styles.charCount}>{reasonLength > 0 ? `${reasonLength} 字` : ''}</p>
+              <p className={`${styles.charCount} ${layout.reasonCount}`}>{reasonLength > 0 ? `${reasonLength} 字` : ''}</p>
             </div>
           </div>
         </div>

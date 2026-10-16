@@ -5,6 +5,7 @@ import { useTracePageStart } from '../trace/useTracePageStart';
 import { DeclarationInstructionText } from '../declarative/BunAssemblyPage';
 import xiaomingImage from '@/assets/images/04-2.png';
 import styles from '../styles/SharedPage.module.css';
+import layout from '../styles/PageLayouts.module.css';
 
 /**
  * HCI-CP-07 迁移：过渡到模拟实验（page_07_experiment_intro，A1_FLOW）。
@@ -21,7 +22,7 @@ const Page08TransitionSimulation: React.FC = () => {
   });
 
   return (
-    <div className={styles.pageContainer}>
+    <div className={`${styles.pageContainer} ${layout.transitionPage}`}>
       <h1 className={styles.pageTitle}>蒸馒头</h1>
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 20, marginBottom: 14 }}>
@@ -51,7 +52,7 @@ const Page08TransitionSimulation: React.FC = () => {
             border: '2px solid #2196f3',
             borderRadius: 18,
             padding: '14px 18px',
-            maxWidth: 380,
+            maxWidth: 520,
           }}
         >
           <p style={{ margin: 0, color: '#1565c0', fontWeight: 500 }}>

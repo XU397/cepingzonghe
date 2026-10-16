@@ -947,7 +947,7 @@ describe('C6R3/C6R4 修复：连续运行重启动画与零态球位置', () => 
 });
 
 describe('AC04：蜂蜜与 banana 定义不串用（逐项对照）', () => {
-  it('因素选项集不同：蜂蜜 6 因素，banana 4 因素，无共享文案', () => {
+  it('两任务各自保留六个因素，选项文案不串用', () => {
     const bananaFactor = G8_BANANA_TASK_DECLARATION.pages
       .find(page => page.pageId === 'page_03_factor_selection')
       ?.instances.find(inst => inst.instanceId === 'inst_factor_selection');
@@ -956,6 +956,8 @@ describe('AC04：蜂蜜与 banana 定义不串用（逐项对照）', () => {
       '环境湿度',
       '香蕉形状',
       '香蕉品种',
+      '磕碰损伤',
+      '香蕉甜度',
     ]);
 
     const honeyFactor = G7_HONEY_TASK_DECLARATION.pages

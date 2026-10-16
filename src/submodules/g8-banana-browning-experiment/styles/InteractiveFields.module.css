@@ -1,0 +1,315 @@
+/* Banana owns these visual slots; field identity, state and collection remain shared. */
+.field,
+.ideaField,
+.choice,
+.multiChoice {
+  --field-border: #f3df9e;
+  --field-accent: #e59614;
+  --field-text: #374151;
+  --field-surface: #fffdf3;
+  --field-radius: 10px;
+  --field-focus: 0 0 0 3px rgb(245 158 11 / 16%);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--field-text);
+  font: inherit;
+}
+
+.field,
+.ideaField {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field + .field {
+  margin-top: 12px;
+}
+
+.label,
+.question {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: #344154;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.required {
+  color: #b45309;
+  font-size: 18px;
+  margin-left: 2px;
+}
+
+.input,
+.ideaInput {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 104px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--field-border);
+  border-radius: var(--field-radius);
+  background: var(--field-surface);
+  color: var(--field-text);
+  font: inherit;
+  font-size: 20px;
+  line-height: 1.7;
+  resize: vertical;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background 150ms ease;
+}
+
+.input::placeholder,
+.ideaInput::placeholder {
+  color: #65707f;
+  font-size: 18px;
+}
+
+.input:hover,
+.ideaInput:hover {
+  border-color: #edc36d;
+}
+
+.input:focus,
+.ideaInput:focus {
+  outline: none;
+  border-color: var(--field-accent);
+  background: #fff;
+  box-shadow: var(--field-focus);
+}
+
+.counter {
+  align-self: flex-end;
+  color: #717985;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+.ideaField {
+  flex: 1;
+  min-height: 0;
+  gap: 12px;
+}
+
+.ideaField .label {
+  min-height: 32px;
+}
+
+.ideaNumber {
+  display: inline-flex;
+  flex: 0 0 30px;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #f5ac22, #e78a04);
+  color: #fff;
+  font-size: 18px;
+  box-shadow: 0 2px 6px rgb(217 119 6 / 14%);
+  transition: background 180ms ease;
+}
+
+.filledMark {
+  width: 20px;
+  height: 20px;
+  margin-left: auto;
+  color: #39b97a;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.ideaField[data-has-value='true'] .ideaNumber {
+  background: #42bb88;
+}
+
+.ideaField[data-has-value='true'] .filledMark {
+  opacity: 1;
+}
+
+.ideaInput {
+  flex: 1;
+  min-height: 180px;
+  resize: none;
+  background: #fafbfc;
+  font-size: 20px;
+}
+
+.pros .label::before,
+.cons .label::before {
+  content: '';
+  width: 4px;
+  height: 16px;
+  flex-shrink: 0;
+  border-radius: 3px;
+  background: #35b678;
+}
+
+.cons .label::before {
+  background: #ed7979;
+}
+
+.pros .input,
+.cons .input {
+  min-height: 88px;
+  height: 88px;
+  padding: 8px 12px;
+  font-size: 20px;
+  line-height: 1.55;
+  background: #fafbfc;
+  resize: none;
+}
+
+.pros,
+.cons {
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+.pros + .cons {
+  margin-top: 8px;
+}
+
+@media (max-height: 850px) {
+  .pros .input,
+  .cons .input {
+    min-height: 72px;
+    height: 72px;
+  }
+}
+
+.choice {
+  display: block;
+  width: 100%;
+}
+
+.question {
+  width: 100%;
+  margin: 0 0 14px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid #ebedf0;
+}
+
+.options {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1.5px solid #e5e9ed;
+  border-radius: 9px;
+  background: #f7fafc;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.option input {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #d99012;
+  cursor: pointer;
+}
+
+.optionLabel {
+  flex: 1;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding: 9px 0;
+  font-size: 20px;
+  line-height: 1.5;
+  color: var(--field-text);
+  cursor: pointer;
+}
+
+/* Extend the real input label across the row, including padding, without a second click handler. */
+.optionLabel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.option input {
+  position: relative;
+  z-index: 1;
+}
+
+.option:hover {
+  border-color: #edc36d;
+  background: #fffaf0;
+}
+
+.selected {
+  border-color: var(--field-accent);
+  background: #fff6df;
+}
+
+.option:focus-within {
+  border-color: var(--field-accent);
+  box-shadow: var(--field-focus);
+}
+
+.option input:focus-visible {
+  outline: 2px solid #b76d08;
+  outline-offset: 3px;
+}
+
+.multiChoice .option {
+  background: #fffcee;
+  border-color: var(--field-border);
+}
+
+.multiChoice .selected {
+  background: #fff0c5;
+  border-color: var(--field-accent);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .input,
+  .ideaInput,
+  .ideaNumber,
+  .filledMark,
+  .option {
+    transition: none;
+  }
+}

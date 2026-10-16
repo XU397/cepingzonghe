@@ -12,6 +12,7 @@ import {
 } from '../declarative/BunAssemblyPage';
 import { getDeclarationPageByStandardPageId } from '../declaration';
 import styles from '../styles/SharedPage.module.css';
+import layout from '../styles/PageLayouts.module.css';
 
 /**
  * HCI-CP-07 迁移：对话与提出科学问题（page_02_question_generation，
@@ -65,7 +66,7 @@ const Page03DialogueQuestion: React.FC = () => {
       answers={answers}
       onCollectAnswer={(answerKey, value) => collectAnswer({ targetElement: answerKey, value })}
     >
-      <div className={styles.pageContainer} style={{ display: 'flex', gap: 20, alignItems: 'flex-start' }}>
+      <div className={`${styles.pageContainer} ${layout.dialoguePage}`}>
         <div className={styles.dialogueLeft}>
           <DialogueChat
             messages={dialogueMessages}
@@ -86,7 +87,7 @@ const Page03DialogueQuestion: React.FC = () => {
               boxShadow: '0 6px 18px rgba(251, 146, 60, 0.2)',
             }}
           >
-            <h2 style={{ textAlign: 'center', color: '#fb923c', letterSpacing: 2, margin: '0 0 16px' }}>
+            <h2 style={{ textAlign: 'center', color: '#9a4b13', letterSpacing: 2, margin: '0 0 16px' }}>
               蒸馒头
             </h2>
             <p className={styles.questionText} data-testid="question-text-from-declaration">

@@ -1,17 +1,13 @@
 .page {
-  padding: 18px;
   background: var(--cartoon-bg);
   height: 100%;
   min-height: 0;
   max-width: 100%;
-  overflow: hidden;
   box-sizing: border-box;
 }
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(360px, 1fr) minmax(420px, 1.1fr);
-  gap: 14px;
   align-items: start;
   height: 100%;
 }
@@ -44,16 +40,12 @@
 
 .title {
   margin: 0;
-  font-size: 42px;
   line-height: 1.1;
   font-weight: 700;
   color: #5b9f34;
 }
 
 .summary {
-  margin: 6px 0 18px;
-  font-size: 18px;
-  line-height: 1.55;
   color: #111827;
   text-indent: 2em;
 }
@@ -61,8 +53,6 @@
 .radioGroup {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-bottom: 16px;
 }
 
 .label {
@@ -97,12 +87,9 @@
   width: 100%;
   border: 3px solid #2f5fb3;
   border-radius: 16px;
-  padding: 16px;
   resize: vertical;
-  min-height: 180px;
   background: #fff;
   color: #111827;
-  font-size: 18px;
   line-height: 1.45;
 }
 
@@ -122,8 +109,6 @@
 
 .tipLine {
   margin-bottom: 8px;
-  font-size: 14px;
-  line-height: 1.5;
   color: #1f2937;
 }
 
@@ -168,4 +153,44 @@
   .page {
     overflow: hidden;
   }
+}
+
+.page {
+  padding: 16px 22px;
+  overflow: visible;
+}
+.layout {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
+  gap: 20px;
+}
+.title {
+  font-size: 30px;
+}
+.summary {
+  font-size: 20px;
+  line-height: 1.65;
+  margin: 12px 0;
+}
+.tipLine {
+  font-size: 18px;
+  line-height: 1.6;
+}
+.radioGroup {
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.formField textarea {
+  font-size: 20px;
+  min-height: 142px;
+  padding: 12px;
+}
+.mapPanel {
+  min-width: 0;
+}
+.badge,
+.titleBadge {
+  color: #164b3c;
+}
+.taskOrange {
+  color: #ae4809;
 }

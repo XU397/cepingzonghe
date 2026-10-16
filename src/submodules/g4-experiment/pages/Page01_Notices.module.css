@@ -5,10 +5,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: 500px;
   justify-content: center;
   height: 100% !important;
-  padding: 20px 10px;
   background: url('../../../assets/images/g4-1bg.jpg') no-repeat center center;
   background-size: cover;
   position: relative;
@@ -31,18 +29,15 @@
 .coverContent {
   position: relative;
   z-index: 1;
-  max-width: 900px;
   width: 100%;
 }
 
 /* Title section */
 .titleSection {
   text-align: center;
-  margin-bottom: 32px;
 }
 
 .title {
-  font-size: 32px;
   font-weight: 700;
   color: #333;
   margin: 0 0 12px 0;
@@ -63,9 +58,7 @@
 .noticeArea {
   position: relative;
   background: #fff;
-  padding: 32px 28px 24px;
   border-radius: 12px;
-  margin-bottom: 24px;
   margin-top: 20px;
   text-align: left;
   border: 2px solid #ffcc80;
@@ -80,8 +73,6 @@
   left: 20px;
   display: inline-block;
   background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
-  color: white;
-  font-size: 16px;
   font-weight: 600;
   padding: 8px 20px;
   border-radius: 4px;
@@ -97,9 +88,6 @@
 .noticeList li {
   position: relative;
   padding-left: 24px;
-  margin-bottom: 16px;
-  font-size: 15px;
-  line-height: 1.8;
   color: #333;
 }
 
@@ -132,12 +120,9 @@
   background: #e3f2fd;
   border: 2px solid #90caf9;
   border-radius: 12px;
-  padding: 24px;
-  margin-bottom: 32px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
 }
 
 /* Checkbox wrapper */
@@ -151,14 +136,12 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 16px;
   color: #1565c0;
   cursor: pointer;
   user-select: none;
 }
 
 .checkboxLabel.disabled {
-  color: #90caf9;
   cursor: not-allowed;
 }
 
@@ -181,9 +164,6 @@
 .countdownButton {
   display: inline-block;
   background: linear-gradient(135deg, #ffb74d 0%, #ff9800 100%);
-  color: white;
-  font-size: 15px;
-  font-weight: 500;
   padding: 12px 28px;
   border-radius: 25px;
   border: none;
@@ -244,4 +224,62 @@
     font-size: 13px;
     padding: 10px 20px;
   }
+}
+.coverContainer {
+  min-height: 0;
+  padding: 24px 34px;
+}
+.coverContent {
+  max-width: 980px;
+}
+.titleSection {
+  margin-bottom: 16px;
+}
+.title {
+  font-size: 32px;
+}
+.noticeArea {
+  padding: 28px 30px 20px;
+  margin-bottom: 18px;
+}
+.noticeList li {
+  font-size: 20px;
+  line-height: 1.75;
+  margin-bottom: 10px;
+}
+.confirmationBox {
+  padding: 16px;
+  margin-bottom: 12px;
+  gap: 12px;
+}
+.checkboxLabel {
+  font-size: 20px;
+}
+.noticeBadge {
+  font-size: 18px;
+}
+.countdownButton {
+  font-size: 18px;
+}
+.highlight,
+.highlightBold {
+  color: #b34024;
+}
+.badge,
+.titleBadge {
+  color: #164b3c;
+}
+.taskOrange {
+  color: #ae4809;
+}
+
+.checkboxLabel.disabled {
+  color: #486b8c;
+}
+.countdownButton {
+  color: #57380d;
+  font-weight: 700;
+}
+.noticeBadge {
+  color: #542309;
 }

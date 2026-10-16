@@ -1,11 +1,5 @@
 .container {
-  padding: 10px 24px;
-  max-width: 1100px;
   margin: 0 auto;
-}
-
-.header {
-  margin-bottom: 8px;
 }
 
 .titleRow {
@@ -16,8 +10,6 @@
 }
 
 .badge {
-  width: 48px;
-  height: 48px;
   border-radius: 50%;
   background: linear-gradient(135deg, #67d5b5 0%, #4bc4a0 100%);
   color: #fff;
@@ -31,7 +23,6 @@
 
 .title {
   margin: 0;
-  font-size: 42px;
   line-height: 1.1;
   font-weight: 700;
   color: #5b9f34;
@@ -39,9 +30,6 @@
 
 .subtitle {
   color: #333333;
-  font-size: 18px;
-  line-height: 1.55;
-  margin: 0;
   text-indent: 2em;
 }
 
@@ -61,9 +49,6 @@
 }
 
 .starIcon {
-  width: 18px;
-  height: 18px;
-  vertical-align: middle;
   margin: 0 2px;
 }
 
@@ -86,39 +71,6 @@
 
 .calculationSection {
   margin-bottom: 6px;
-}
-
-.calculationRow {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-}
-
-.calculationInputWrapper {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.calculationInstruction {
-  color: var(--text-primary, #333);
-  font-size: 16px;
-  line-height: 1.5;
-  margin: 0;
-}
-
-.enterIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 18px;
-  background: #ffce6b;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 600;
-  margin: 0 2px;
 }
 
 .calculationDisplay {
@@ -149,7 +101,6 @@
 }
 
 .calculationRow {
-  display: flex;
   gap: 12px;
   align-items: flex-start;
 }
@@ -170,14 +121,6 @@
 }
 
 .enterIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 18px;
-  background: #ffce6b;
-  border-radius: 4px;
-  font-size: 12px;
   font-weight: 600;
   margin: 0 2px;
 }
@@ -272,4 +215,93 @@
   text-align: center;
   font-weight: 500;
   font-size: 15px;
+}
+
+.container {
+  padding: 14px 22px;
+  max-width: 1280px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+}
+.header,
+.tableWrapper {
+  grid-column: 1/-1;
+}
+.title {
+  font-size: 32px;
+}
+.titleBadge {
+  width: 42px;
+  height: 42px;
+}
+.subtitle {
+  font-size: 20px;
+  line-height: 1.5;
+}
+.tableWrapper {
+  margin: 0;
+}
+.recommendSection,
+.calculationSection {
+  min-width: 0;
+  margin: 0;
+}
+.instructionText,
+.calculationInstruction {
+  font-size: 19px;
+  line-height: 1.55;
+  margin: 0 0 8px;
+}
+.calculationRow {
+  display: block;
+}
+.enterIcon {
+  background: #fff1bc;
+  border: 1px solid #dbad48;
+  border-radius: 8px;
+  color: #694714;
+  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+}
+.starIcon {
+  vertical-align: middle;
+}
+.enterIcon {
+  height: 36px;
+  width: 42px;
+}
+.starIcon {
+  background: #fff;
+  border: 1px solid #b9c8ad;
+  border-radius: 7px;
+  padding: 2px;
+  width: 34px;
+  height: 34px;
+}
+.badge,
+.titleBadge {
+  color: #164b3c;
+}
+.taskOrange {
+  color: #ae4809;
+}
+
+/* Keep the original six keyboard rows above the shared next button. The
+   recommendation instruction below already contains the table's question. */
+.container {
+  padding-top: 8px;
+  gap: 4px 18px;
+}
+.header {
+  margin-bottom: 0;
+}
+.badge {
+  width: 42px;
+  height: 42px;
+}
+.subtitle {
+  margin: 4px 0;
 }

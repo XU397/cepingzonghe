@@ -77,14 +77,15 @@
 
 .description {
   color: #333;
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.6;
   margin: 6px 0 0 0;
 }
 
 .cardsContainer {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
   gap: 20px;
   position: relative;
   z-index: 1;
@@ -93,6 +94,8 @@
 }
 
 .card {
+  min-width: 0;
+  min-height: 0;
   background: #ffffff;
   border: 2px solid #e3eaf3;
   border-radius: 14px;
@@ -138,27 +141,30 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 700;
   box-shadow: 0 3px 10px rgba(89, 193, 255, 0.35);
 }
 
 .cardNumber .methodName {
   color: #2d5b8e;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
 }
 
 .cardDescription {
   color: #333;
-  font-size: 14px;
+  font-size: 18px;
   line-height: 1.65;
-  min-height: 2.8em;
+  min-height: 90px;
   margin-bottom: 14px;
   flex-shrink: 0;
 }
 
 .imagePlaceholder {
+  flex: 1;
+  min-height: 80px;
+  max-height: 160px;
   background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
   border-radius: 10px;
   height: 140px;
@@ -177,6 +183,7 @@
 }
 
 .inputGroup {
+  flex-shrink: 0;
   margin-bottom: 10px;
 }
 
@@ -186,18 +193,18 @@
 
 .inputLabel {
   display: block;
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 600;
   color: #333;
   margin-bottom: 5px;
 }
 
 .inputLabel.pros {
-  color: #2d9f8f;
+  color: #1b776b;
 }
 
 .inputLabel.cons {
-  color: #d87878;
+  color: #b34949;
 }
 
 .textarea {
@@ -207,7 +214,7 @@
   border: 2px solid #e3eaf3;
   border-radius: 10px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 18px;
   line-height: 1.5;
   resize: none;
   background: #fafbfc;
@@ -246,7 +253,7 @@
   padding: 0 36px;
   background: linear-gradient(135deg, #59c1ff 0%, #3aadf0 100%);
   color: white;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
   border: none;
   border-radius: 12px;
@@ -460,15 +467,15 @@
   .badge {
     width: 40px;
     height: 40px;
-    font-size: 20px;
+    font-size: 23px;
   }
 
   .title {
-    font-size: 22px;
+    font-size: 26px;
   }
 
   .description {
-    font-size: 13px;
+    font-size: 18px;
   }
 
   .cardsContainer {
@@ -480,11 +487,11 @@
   }
 
   .cardNumber .methodName {
-    font-size: 14px;
+    font-size: 18px;
   }
 
   .cardDescription {
-    font-size: 13px;
+    font-size: 18px;
     margin-bottom: 10px;
   }
 
@@ -495,12 +502,12 @@
 
   .textarea {
     height: 45px;
-    font-size: 12px;
+    font-size: 18px;
     padding: 6px 10px;
   }
 
   .inputLabel {
-    font-size: 13px;
+    font-size: 18px;
     margin-bottom: 4px;
   }
 
@@ -511,7 +518,7 @@
   .btnNext {
     height: 40px;
     padding: 0 30px;
-    font-size: 14px;
+    font-size: 18px;
   }
 }
 
@@ -552,3 +559,9 @@
     height: 120px;
   }
 }
+
+/* Student readability and viewport fit. */
+
+.readingEmphasis { color: #2d5b8e; font-weight: 700; background: #eaf5ff; }
+@media (min-width: 1025px) { .pageFrame { padding-bottom: 60px; } }
+@media (max-width: 768px) { .cardsContainer { grid-template-rows: none; grid-auto-rows: max-content; overflow-y: auto; } .card { min-height: 540px; } }

@@ -1,9 +1,9 @@
 {
   "registry_type": "field_registry",
-  "registry_version": "g8-banana-browning-experiment-field-registry-1.3.0",
+  "registry_version": "g8-banana-browning-experiment-field-registry-1.3.1",
   "task_family": "science_inquiry_13page",
   "module_id": "g8-banana-browning-experiment",
-  "declaration_version": "1.3.0",
+  "declaration_version": "1.3.1",
   "source": {
     "repo": "cp",
     "path": "src/submodules/g8-banana-browning-experiment/declaration.ts"
@@ -137,6 +137,14 @@
             "option_d": {
               "option_index": 4,
               "label": "香蕉品种"
+            },
+            "option_e": {
+              "option_index": 5,
+              "label": "磕碰损伤"
+            },
+            "option_f": {
+              "option_index": 6,
+              "label": "香蕉甜度"
             }
           }
         }
@@ -536,5 +544,5 @@
       }
     }
   },
-  "registry_hash": "64a47b0f16a161b3425914d422034cfd05634d261e62e134b271fd3f3b026a5b"
+  "registry_hash": "43d36d3c0851a37ff038d34c8e9a77dafe840f4099b4f230d9a4b4c8ff08699f"
 }

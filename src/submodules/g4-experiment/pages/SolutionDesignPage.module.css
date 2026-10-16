@@ -3,21 +3,84 @@
 .planSections {
   display: flex;
   flex-direction: column;
-  gap: 24px;
   width: 100%;
   max-width: 1060px;
   margin: 0 auto;
-  padding: 0 16px 24px;
 }
 
 .planSection {
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
 
 .planTimeInput {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.planSections {
+  padding: 0 16px 8px;
+  gap: 12px;
+}
+.planSection {
+  gap: 8px;
+}
+.planTimeInput {
+  max-width: 380px;
+}
+.planTimeInput > section {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 100px;
+  align-items: center;
+  padding: 10px 14px;
+  gap: 8px;
+}
+.planTimeInput > section > input {
+  min-width: 0;
+}
+.planTimeInput > section > span {
+  grid-column: 2;
+}
+.badge,
+.titleBadge {
+  color: #164b3c;
+}
+.taskOrange {
+  color: #ae4809;
+}
+
+.planTabs {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 auto 6px;
+  width: 100%;
+  max-width: 1060px;
+  padding: 0 16px;
+}
+.planTabs button {
+  border: 1.5px solid #8cba73;
+  border-radius: 9px;
+  padding: 9px 28px;
+  background: #fff;
+  font-size: 19px;
+  color: #426f2d;
+  cursor: pointer;
+  font-weight: 700;
+}
+.planTabs button[aria-selected='true'] {
+  background: #578f37;
+  color: white;
+  border-color: #578f37;
+  box-shadow: 0 3px 8px #578f3726;
+}
+.planTabs span {
+  font-size: 16px;
+  color: #52634f;
+  margin-left: 10px;
+}
+.planSection[hidden] {
+  display: none !important;
 }

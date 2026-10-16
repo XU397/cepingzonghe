@@ -1,5 +1,6 @@
 import React from 'react';
 import { TEMPERATURES, VOLUME_DATA } from '../models';
+import styles from '../styles/LineChart.module.css';
 
 /**
  * 蒸馒头温度-时间-体积折线图（HCI-CP-07，SVG 自研呈现）。
@@ -11,8 +12,8 @@ import { TEMPERATURES, VOLUME_DATA } from '../models';
  */
 
 const WIDTH = 520;
-const HEIGHT = 320;
-const PADDING = { top: 24, right: 16, bottom: 36, left: 44 };
+const HEIGHT = 350;
+const PADDING = { top: 20, right: 22, bottom: 56, left: 62 };
 const X_MIN = 1;
 const X_MAX = 8;
 const Y_MIN = 65;
@@ -27,7 +28,7 @@ const SERIES_COLORS: Record<number, string> = {
 };
 
 interface BunLineChartProps {
-  onFocusPoint?: (pointId: string, data: { temperature: number; time: number; volume: number }) => void;
+  onFocusPoint?: (_pointId: string, _data: { temperature: number; time: number; volume: number }) => void;
 }
 
 const xOf = (time: number) =>
@@ -39,16 +40,20 @@ const BunLineChart: React.FC<BunLineChartProps> = ({ onFocusPoint }) => {
   const times = [1, 2, 3, 4, 5, 6, 7, 8];
 
   return (
+    <div className={styles.chart}>
+      <h2 className={styles.title}>温度、时间与面团体积关系图</h2>
+      <div className={styles.legend} aria-label="温度图例">
+        {TEMPERATURES.map(temp => <span key={temp} className={styles.legendItem}>
+          <span className={styles.swatch} style={{ background: SERIES_COLORS[temp] }} aria-hidden="true" />{temp}°C
+        </span>)}
+      </div>
     <svg
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-      style={{ width: '100%', height: 'auto' }}
+      className={styles.plot}
       role="img"
       aria-label="温度、时间与面团体积关系图"
       data-testid="bun-solution-chart"
     >
-      <text x={WIDTH / 2} y={14} textAnchor="middle" fontSize="13" fontWeight="bold" fill="#333">
-        温度、时间与面团体积关系图
-      </text>
       {/* 网格与坐标 */}
       {[65, 80, 95, 105, 120, 130].map(volume => (
         <g key={volume}>
@@ -64,7 +69,7 @@ const BunLineChart: React.FC<BunLineChartProps> = ({ onFocusPoint }) => {
             x={PADDING.left - 6}
             y={yOf(volume) + 3}
             textAnchor="end"
-            fontSize="10"
+            fontSize="18"
             fill={volume === 105 ? '#2e7d32' : '#666'}
             fontWeight={volume === 105 ? 'bold' : 'normal'}
           >
@@ -73,14 +78,14 @@ const BunLineChart: React.FC<BunLineChartProps> = ({ onFocusPoint }) => {
         </g>
       ))}
       {times.map(time => (
-        <text key={time} x={xOf(time)} y={HEIGHT - PADDING.bottom + 14} textAnchor="middle" fontSize="10" fill="#666">
+        <text key={time} x={xOf(time)} y={HEIGHT - PADDING.bottom + 24} textAnchor="middle" fontSize="18" fill="#526273">
           {time}
         </text>
       ))}
-      <text x={WIDTH / 2} y={HEIGHT - 4} textAnchor="middle" fontSize="11" fill="#333">
+      <text x={WIDTH / 2} y={HEIGHT - 5} textAnchor="middle" fontSize="18" fill="#333">
         时间 (h)
       </text>
-      <text x={12} y={HEIGHT / 2} textAnchor="middle" fontSize="11" fill="#333" transform={`rotate(-90 12 ${HEIGHT / 2})`}>
+      <text x={18} y={HEIGHT / 2} textAnchor="middle" fontSize="18" fill="#333" transform={`rotate(-90 18 ${HEIGHT / 2})`}>
         面团体积 (ml)
       </text>
       {/* 五温度系列 */}
@@ -115,16 +120,8 @@ const BunLineChart: React.FC<BunLineChartProps> = ({ onFocusPoint }) => {
           </g>
         );
       })}
-      {/* 图例 */}
-      {TEMPERATURES.map((temp, index) => (
-        <g key={`legend-${temp}`}>
-          <rect x={PADDING.left + index * 92} y={HEIGHT - PADDING.bottom - 12} width="10" height="4" fill={SERIES_COLORS[temp]} />
-          <text x={PADDING.left + index * 92 + 14} y={HEIGHT - PADDING.bottom - 7} fontSize="10" fill="#333">
-            {temp}°C
-          </text>
-        </g>
-      ))}
     </svg>
+    </div>
   );
 };
 

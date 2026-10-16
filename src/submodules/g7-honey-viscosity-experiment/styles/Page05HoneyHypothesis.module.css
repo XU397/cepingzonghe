@@ -85,7 +85,7 @@
 }
 
 .instructionText {
-  font-size: 14px;
+  font-size: 20px;
   color: #333;
   line-height: 1.6;
   margin: 0;
@@ -130,7 +130,7 @@
 }
 
 .hypothesisText p {
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.8;
   color: #333;
   margin: 0;
@@ -151,7 +151,7 @@
 }
 
 .guideText p {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
   color: #ffffff;
   margin: 0;
@@ -185,7 +185,7 @@
   padding: 0 36px;
   background: linear-gradient(135deg, #59c1ff 0%, #3aadf0 100%);
   color: white;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
   border: none;
   border-radius: 12px;
@@ -280,11 +280,11 @@
   .badge {
     width: 40px;
     height: 40px;
-    font-size: 20px;
+    font-size: 23px;
   }
 
   .title {
-    font-size: 22px;
+    font-size: 26px;
   }
 
   .instructionCard {
@@ -293,7 +293,7 @@
   }
 
   .instructionText {
-    font-size: 13px;
+    font-size: 20px;
   }
 
   .content {
@@ -305,7 +305,7 @@
   }
 
   .hypothesisText p {
-    font-size: 14px;
+    font-size: 18px;
     line-height: 1.7;
   }
 
@@ -314,7 +314,7 @@
   }
 
   .guideText p {
-    font-size: 14px;
+    font-size: 18px;
   }
 
   .weatherCalendarContainer {
@@ -328,7 +328,7 @@
   .btnPrimary {
     height: 40px;
     padding: 0 30px;
-    font-size: 14px;
+    font-size: 18px;
   }
 }
 
@@ -359,7 +359,7 @@
   }
 
   .title {
-    font-size: 20px;
+    font-size: 26px;
   }
 
   .content {
@@ -375,7 +375,7 @@
   }
 
   .hypothesisText p {
-    font-size: 13px;
+    font-size: 18px;
   }
 
   .guideText {
@@ -383,6 +383,6 @@
   }
 
   .guideText p {
-    font-size: 13px;
+    font-size: 18px;
   }
 }

@@ -1,0 +1,21 @@
+.frame {
+  width: calc(100vw - 40px);
+  position: relative;
+  top: calc(var(--userinfo-bar-height, 50px) / 2);
+  --frame-max-width: 1440px;
+  --frame-height: calc(100vh - var(--userinfo-bar-height, 50px) - 40px);
+  --page-frame-content-padding: 0;
+  --page-frame-body-gap: 0;
+  --page-frame-nav-width: 82px;
+  --nav-container-width: 82px;
+  --nav-container-padding: 16px 6px;
+  --nav-dot-active-text: #123f5b;
+  --nav-dot-completed-text: #24473d;
+  --page-frame-button-text: #123f5b;
+  --frame-border-radius: 16px;
+}
+@media (max-width: 768px) {
+  .frame {
+    width: calc(100vw - 20px);
+  }
+}

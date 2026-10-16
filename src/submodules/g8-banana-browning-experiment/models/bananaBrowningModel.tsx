@@ -195,7 +195,7 @@ const BananaSvg: React.FC<{ browning: number; label: string }> = ({ browning, la
             opacity="0.7"
           />
 
-          {BROWNING_SPOTS.filter(s => spotRadius(s, browning) > 0).map(s => (
+          {BROWNING_SPOTS.map(s => (
             <circle
               key={`s-${label}-${s.cx}-${s.cy}-${s.maxR}`}
               cx={s.cx}
@@ -206,16 +206,14 @@ const BananaSvg: React.FC<{ browning: number; label: string }> = ({ browning, la
             />
           ))}
 
-          {browning >= OVERLAY_START && (
-            <rect
-              x="0"
-              y="0"
-              width="800"
-              height="600"
-              fill="#151312"
-              opacity={overlayOpacity(browning)}
-            />
-          )}
+          <rect
+            x="0"
+            y="0"
+            width="800"
+            height="600"
+            fill="#151312"
+            opacity={overlayOpacity(browning)}
+          />
         </g>
       </g>
     </svg>
@@ -254,9 +252,7 @@ const BananaConditionCards: React.FC<{ results: BrowningResultRow[]; day: number
                   />
                 </div>
                 <div className={bananaStyles.percentageFrame}>
-                  <span className={bananaStyles.percentageDisplay}>
-                    {formatPercent(browning)}
-                  </span>
+                  <span className={bananaStyles.percentageDisplay}>{formatPercent(browning)}</span>
                   <span className={bananaStyles.percentageCaption}>黑变比例</span>
                 </div>
               </article>

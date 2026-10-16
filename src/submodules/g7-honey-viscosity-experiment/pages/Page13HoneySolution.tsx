@@ -137,7 +137,7 @@ const Page13HoneySolution: React.FC = () => {
             <LineChart
               temperatureRange={TEMPERATURE_CHOICES}
               waterContentOptions={WATER_CONTENT_CHOICES}
-              height={500}
+              height="100%"
               showLegend
               showGrid
               onChartFocus={() =>

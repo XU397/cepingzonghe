@@ -16,6 +16,8 @@ import { BUILTIN_COMPONENT_DECLARATIONS } from '@shared/assembly/builtinComponen
 import { getDeclarationPageByStandardPageId } from '../declaration';
 import { resolveExperimentModel } from '../models';
 import { useG8BananaBrowningContext } from '../context/G8BananaBrowningContext';
+import fieldStyles from '../styles/InteractiveFields.module.css';
+import experimentStyles from '../components/SimulationPanel.module.css';
 import {
   ANSWER_KEY_BY_INSTANCE_ID,
   adaptAssemblyTraceLogger,
@@ -53,6 +55,46 @@ const componentById = new Map(BUILTIN_COMPONENT_DECLARATIONS.map(c => [c.compone
 
 /** C2R1-F5：迁移前动画时长（运行后交互锁定窗口） */
 const EXPERIMENT_RUN_LOCK_MS = 1200;
+
+// Local presentation belongs to banana; the shared components retain all value/trace handling.
+const choiceClasses = {
+  root: fieldStyles.choice,
+  label: fieldStyles.question,
+  requiredMark: fieldStyles.required,
+  optionList: fieldStyles.options,
+  option: fieldStyles.option,
+  optionSelected: fieldStyles.selected,
+  optionLabel: fieldStyles.optionLabel,
+};
+
+const experimentClasses = {
+  root: experimentStyles.container,
+  heading: fieldStyles.visuallyHidden,
+  controls: experimentStyles.controlsRow,
+  parameter: experimentStyles.daySelector,
+  parameterLabel: fieldStyles.visuallyHidden,
+  parameterGroup: experimentStyles.daySelector,
+  parameterValue: experimentStyles.dayDisplay,
+  parameterButton: experimentStyles.dayAdjustButton,
+  runButton: experimentStyles.btnStart,
+  resetButton: experimentStyles.btnReset,
+};
+
+const renderExperimentControls = ({
+  parameters,
+  runButton,
+  resetButton,
+}: {
+  parameters: React.ReactNode;
+  runButton: React.ReactNode;
+  resetButton: React.ReactNode;
+}) => (
+  <>
+    {resetButton}
+    {parameters}
+    {runButton}
+  </>
+);
 
 export function useBananaDeclarationInstance(
   standardPageId: string,
@@ -94,9 +136,37 @@ export function DeclarativeSlot({
         ? { ...instance, initialText: restored }
         : instance;
     const presentation = instance.presentation;
+    const ideaNumber = instance.fieldId.match(/^input_idea_(\d)$/)?.[1];
+    const isEvaluation = /^method_\d_(advantage|disadvantage)$/.test(instance.fieldId);
+    const isQuestion = instance.fieldId === 'input_question_1';
+    const labelContent = ideaNumber ? (
+      <>
+        <span className={fieldStyles.ideaNumber}>{ideaNumber}</span>
+        <span>{instance.questionText?.match(/想法\d$/)?.[0] || instance.questionText}</span>
+        <svg className={fieldStyles.filledMark} viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m5 12 4 4L19 6" fill="none" stroke="currentColor" strokeWidth="2.5" />
+        </svg>
+      </>
+    ) : isEvaluation ? (
+      instance.questionText?.split('的').pop()
+    ) : undefined;
+    const rootClass = ideaNumber
+      ? fieldStyles.ideaField
+      : isEvaluation
+        ? `${fieldStyles.field} ${instance.fieldId.endsWith('_disadvantage') ? fieldStyles.cons : fieldStyles.pros}`
+        : fieldStyles.field;
     return (
       <DeclarativeTextInput
         instance={runtimeInstance}
+        classNames={{
+          root: rootClass,
+          label: isQuestion ? fieldStyles.visuallyHidden : fieldStyles.label,
+          requiredMark: fieldStyles.required,
+          control: ideaNumber ? fieldStyles.ideaInput : fieldStyles.input,
+          counter: fieldStyles.counter,
+        }}
+        showCharacterCount
+        labelContent={labelContent}
         {...(presentation?.multiline !== undefined ? { multiline: presentation.multiline } : {})}
         {...(presentation?.rows !== undefined ? { rows: presentation.rows } : {})}
         {...(presentation?.maxLength !== undefined ? { maxLength: presentation.maxLength } : {})}
@@ -104,20 +174,33 @@ export function DeclarativeSlot({
     );
   }
   if (kind === 'single_choice') {
-    return <DeclarativeSingleChoice instance={instance} />;
+    return (
+      <DeclarativeSingleChoice
+        instance={instance}
+        classNames={choiceClasses}
+        showOptionPrefix={false}
+      />
+    );
   }
   if (kind === 'multi_choice') {
-    return <DeclarativeMultiChoice instance={instance} />;
+    return (
+      <DeclarativeMultiChoice
+        instance={instance}
+        classNames={{
+          ...choiceClasses,
+          root: fieldStyles.multiChoice,
+          label: fieldStyles.visuallyHidden,
+        }}
+        showOptionPrefix={false}
+      />
+    );
   }
   if (kind === 'experiment') {
     if (!instance.experimentModel) {
       return null;
     }
     return (
-      <ExperimentSlotWithRunLock
-        instance={instance}
-        modelId={instance.experimentModel.modelId}
-      />
+      <ExperimentSlotWithRunLock instance={instance} modelId={instance.experimentModel.modelId} />
     );
   }
   if (kind === 'content') {
@@ -140,9 +223,7 @@ function ExperimentSlotWithRunLock({
   modelId: string;
 }) {
   const { getInstanceValue } = useAssemblyPage();
-  const snapshot = getInstanceValue(instance.instanceId) as
-    | { runs?: unknown[] }
-    | undefined;
+  const snapshot = getInstanceValue(instance.instanceId) as { runs?: unknown[] } | undefined;
   const runsTotal = Array.isArray(snapshot?.runs) ? snapshot!.runs!.length : 0;
 
   const [locked, setLocked] = useState(false);
@@ -211,7 +292,14 @@ function ExperimentSlotWithRunLock({
           }
         : {})}
     >
-      <DeclarativeExperimentPanel instance={instance} experiment={resolveExperimentModel(modelId)} />
+      <DeclarativeExperimentPanel
+        instance={instance}
+        experiment={resolveExperimentModel(modelId)}
+        classNames={experimentClasses}
+        controlsPosition="after-result"
+        renderControls={renderExperimentControls}
+        busy={locked}
+      />
     </div>
   );
 }
@@ -295,7 +383,7 @@ export interface BananaAssemblyProviderProps {
   /** banana 既有答案（恢复源） */
   answers: Record<string, unknown>;
   /** 答案回写（context 的 collectAnswer；值已完成 banana 语义转换） */
-  onCollectAnswer: (answerKey: string, value: unknown) => void;
+  onCollectAnswer: (_answerKey: string, _value: unknown) => void;
   children: React.ReactNode;
 }
 
@@ -401,7 +489,11 @@ function BananaRestoreSeeder({
     try {
       const page = getDeclarationPageByStandardPageId(standardPageId);
       page?.instances.forEach(instance => {
-        const restored = restoreInstanceValueFromAnswers(standardPageId, instance.instanceId, answers);
+        const restored = restoreInstanceValueFromAnswers(
+          standardPageId,
+          instance.instanceId,
+          answers
+        );
         if (restored === undefined) {
           return;
         }

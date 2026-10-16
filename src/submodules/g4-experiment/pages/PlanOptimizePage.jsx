@@ -51,15 +51,15 @@ const TASK_COLOR_CLASSES = [
   styles.taskPink,
 ];
 
-const declarationBodySections = fieldId => {
+const declarationBodySections = (fieldId) => {
   const page = getDeclarationPage('plan-optimization');
   const body =
-    page?.instances.find(instance => instance.fieldId === fieldId)?.content?.body || '';
+    page?.instances.find((instance) => instance.fieldId === fieldId)?.content?.body || '';
   return body.split('|');
 };
 
 /** 修复轮 F4：页面标题与只读展示区 aria 标签从声明同源渲染 */
-const declarationBodyText = fieldId => declarationBodySections(fieldId).join('');
+const declarationBodyText = (fieldId) => declarationBodySections(fieldId).join('');
 
 function PlanOptimizePage() {
   const { state, pageNumber, flowContext } = useG4Context();
@@ -76,10 +76,7 @@ function PlanOptimizePage() {
     flowContext,
   });
 
-  const descriptionText = useMemo(
-    () => declarationBodySections('page9_description').join(''),
-    []
-  );
+  const descriptionText = useMemo(() => declarationBodySections('page9_description').join(''), []);
   const taskListSections = useMemo(() => declarationBodySections('page9_task_list'), []);
   const titleText = useMemo(() => declarationBodyText('page9_title'), []);
   const xiaomingAria = useMemo(() => declarationBodyText('page9_xiaoming_aria'), []);
@@ -177,7 +174,7 @@ function PlanOptimizePage() {
           <G4AssemblyProvider pageId="plan-optimization" traceLogger={traceLogger}>
             <div className={styles.improveSection}>
               <div className={planStyles.planSections}>
-                <section className={planStyles.planSection}>
+                <section className={`${planStyles.planSection} ${styles.improvedPlan}`}>
                   <DeclarativeSlot pageId="plan-optimization" instanceId="inst_improved_plan" />
                   <div className={planStyles.planTimeInput}>
                     <DeclarativeSlot pageId="plan-optimization" instanceId="inst_improved_time" />

@@ -1,3 +1,4 @@
+import EmphasizedText from '../components/EmphasizedText';
 import { useEffect, useMemo } from 'react';
 import { getDeclarationPage } from '../declaration';
 import { useG4Context } from '../context/G4Context';
@@ -21,10 +22,10 @@ import styles from './Page11_TicketPricing.module.css';
  * - 旧 Page11_TicketPricing.jsx 已随 HCI-CP-11 旧页退役删除。
  */
 
-const declarationBodySections = fieldId => {
+const declarationBodySections = (fieldId) => {
   const page = getDeclarationPage('ticket-pricing');
   const body =
-    page?.instances.find(instance => instance.fieldId === fieldId)?.content?.body || '';
+    page?.instances.find((instance) => instance.fieldId === fieldId)?.content?.body || '';
   return body.split('|');
 };
 
@@ -44,10 +45,7 @@ function TicketPricingPage() {
   });
 
   const titleText = useMemo(() => declarationBodySections('page11_title').join(''), []);
-  const subtitleText = useMemo(
-    () => declarationBodySections('page11_subtitle').join(''),
-    []
-  );
+  const subtitleText = useMemo(() => declarationBodySections('page11_subtitle').join(''), []);
   const recommendInstructionSections = useMemo(
     () => declarationBodySections('page11_recommend_instruction'),
     []
@@ -93,7 +91,7 @@ function TicketPricingPage() {
           <div className={styles.calculationRow}>
             <div className={styles.calcInstructionWrapper}>
               <p className={styles.calculationInstruction}>
-                {calcInstructionSections[0]}
+                <EmphasizedText text={calcInstructionSections[0]} />
                 <span className={styles.enterIcon}>{calcInstructionSections[1]}</span>
                 {calcInstructionSections[2]}
               </p>

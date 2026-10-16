@@ -7,6 +7,7 @@ import {
   BunAssemblyProvider,
 } from '../declarative/BunAssemblyPage';
 import styles from '../styles/SharedPage.module.css';
+import layout from '../styles/PageLayouts.module.css';
 
 /**
  * HCI-CP-07 迁移：模拟实验问题页（D2 三连页，page_09/10/11）。
@@ -47,8 +48,8 @@ const SimulationQuestionPage: React.FC<SimulationQuestionPageProps> = ({
       <div className={styles.pageContainer}>
         <h1 className={styles.pageTitle}>蒸馒头: 模拟实验</h1>
 
-        <div className={styles.twoColumnLayout}>
-          <div className={styles.leftPanel} style={{ flex: 2 }}>
+        <div className={layout.analysisColumns}>
+          <div className={styles.leftPanel}>
             <div className={styles.simulationPanel}>
               <DeclarativeSlot
                 standardPageId={standardPageId}
@@ -58,7 +59,7 @@ const SimulationQuestionPage: React.FC<SimulationQuestionPageProps> = ({
           </div>
 
           <div className={styles.rightPanel}>
-            <div className={styles.questionPanel}>
+            <div className={layout.analysisQuestion}>
               <DeclarativeSlot
                 standardPageId={standardPageId}
                 instanceId={questionInstanceId}

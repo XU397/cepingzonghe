@@ -4,6 +4,8 @@
  */
 
 .container {
+  height: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -15,13 +17,14 @@
 }
 
 .chartHeader {
+  flex-shrink: 0;
   text-align: center;
   padding-bottom: 6px;
   border-bottom: 2px solid #f0f0f0;
 }
 
 .chartTitle {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
   color: #262626;
   margin: 0 0 4px 0;
@@ -29,11 +32,13 @@
 }
 
 .chartSubtitle {
-  font-size: 12px;
-  color: #8c8c8c;
+  font-size: 18px;
+  color: #586779;
   margin: 0;
   line-height: 1.4;
 }
+
+.plotArea { flex: 1; min-height: 220px; }
 
 /* 自定义Tooltip样式 */
 .customTooltip {
@@ -45,7 +50,7 @@
 }
 
 .tooltipLabel {
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 700;
   color: #262626;
   margin: 0 0 8px 0;
@@ -54,7 +59,7 @@
 }
 
 .tooltipItem {
-  font-size: 13px;
+  font-size: 18px;
   font-weight: 600;
   margin: 4px 0;
   display: flex;
@@ -95,7 +100,7 @@
 }
 
 .insightText {
-  font-size: 13px;
+  font-size: 18px;
   font-weight: 600;
   color: #0050b3;
 }
@@ -107,11 +112,11 @@
   }
 
   .chartTitle {
-    font-size: 16px;
+    font-size: 18px;
   }
 
   .chartSubtitle {
-    font-size: 12px;
+    font-size: 18px;
   }
 
   .customTooltip {
@@ -119,11 +124,11 @@
   }
 
   .tooltipLabel {
-    font-size: 13px;
+    font-size: 18px;
   }
 
   .tooltipItem {
-    font-size: 12px;
+    font-size: 18px;
   }
 }
 

@@ -55,6 +55,8 @@ const Page06HoneyDesign: React.FC = () => {
             <DeclarationInstructionText
               standardPageId="page_05_plan_generation"
               fieldId="plan_generation_instruction"
+              highlightTerms={['三个可能的想法', '比较两瓶蜂蜜黏度的方法']}
+              highlightClassName={styles.readingEmphasis}
             />
           </p>
         </div>

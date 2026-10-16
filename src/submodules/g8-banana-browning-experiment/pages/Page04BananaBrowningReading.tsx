@@ -220,7 +220,12 @@ const Page04BananaBrowningReading: React.FC = () => {
 
         <div className={styles.instructionCard}>
           <p className={styles.instructionText}>
-            <DeclarationInstructionText standardPageId="page_03_factor_selection" fieldId="reading_instruction" />
+            <DeclarationInstructionText
+              standardPageId="page_03_factor_selection"
+              fieldId="reading_instruction"
+              highlightTerms={['请点击并查看资料']}
+              highlightClassName={styles.readingEmphasis}
+            />
           </p>
         </div>
 

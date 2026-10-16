@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo } from 'react';
 import { AssessmentPageFrame } from '@shared/ui/PageFrame';
+import frameStyles from './styles/Frame.module.css';
 import { formatTimestamp } from '@shared/services/submission/createMarkObject.js';
 import EventTypes from '@shared/services/submission/eventTypes.js';
 import {
@@ -597,7 +598,7 @@ function G7BunFrame(
       submit,
     }: {
       defaultSubmit?: () => Promise<boolean>;
-      submit?: (options?: {
+      submit?: (_options?: {
         markOverride?: ReturnType<typeof buildSubmissionMark>;
       }) => Promise<boolean>;
     }) => {
@@ -734,8 +735,16 @@ function G7BunFrame(
     subPageNum,
   };
 
+  // Keep the blocked attempt in the trace, and display its prompt only
+  // while the original page requirements are still unmet.
+  const showValidationError = validationError && currentPageId !== 'Page_03_Dialogue_Question' &&
+    !validatePage(currentPageId as PageId, answers, {
+      operations: getOperationsForSubmission(),
+    }).ok;
+
   return (
     <AssessmentPageFrame
+      className={frameStyles.frame}
       pageId={pageMeta.pageId}
       navigationMode={navigationMode}
       currentStep={currentStep}
@@ -753,7 +762,7 @@ function G7BunFrame(
       pageMeta={pageMeta}
       nextButtonProps={{ 'data-testid': 'frame-next-button' }}
       footerSlot={
-        validationError && currentPageId !== 'Page_03_Dialogue_Question' ? (
+        showValidationError ? (
           <div style={{ color: '#d32f2f' }}>{validationError}</div>
         ) : null
       }

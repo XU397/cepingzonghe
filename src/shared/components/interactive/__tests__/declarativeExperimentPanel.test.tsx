@@ -67,12 +67,21 @@ const buildTraceLoggerStub = () => {
       ) =>
         emit(
           'SET_EXP_PARAM',
-          { param_id: paramId, param_name: paramName, value_before: valueBefore, value_after: valueAfter },
+          {
+            param_id: paramId,
+            param_name: paramName,
+            value_before: valueBefore,
+            value_after: valueAfter,
+          },
           { targetId: paramId, targetType: 'experiment', metadata }
         )
     ),
     executeExp: vi.fn((expRunId: string, metadata: Record<string, unknown> = {}) =>
-      emit('EXECUTE_EXP', { exp_run_id: expRunId }, { targetId: 'execute_exp', targetType: 'experiment', metadata })
+      emit(
+        'EXECUTE_EXP',
+        { exp_run_id: expRunId },
+        { targetId: 'execute_exp', targetType: 'experiment', metadata }
+      )
     ),
     resetExp: vi.fn((metadata: Record<string, unknown> = {}) =>
       emit('RESET_EXP', {}, { targetId: 'reset_exp', targetType: 'experiment', metadata })
@@ -116,7 +125,9 @@ const buildKettleModel = (): ExperimentModel => ({
   renderResult: context => (
     <div data-testid="kettle-result">
       <span data-testid="kettle-current">
-        {context.current ? `第${context.current.runIndex}次 ${context.current.result.time_to_boil_seconds}s` : '尚未运行'}
+        {context.current
+          ? `第${context.current.runIndex}次 ${context.current.result.time_to_boil_seconds}s`
+          : '尚未运行'}
       </span>
       <span data-testid="kettle-previous">
         {context.previous ? `上次 ${context.previous.result.time_to_boil_seconds}s` : '无对比'}
@@ -142,7 +153,9 @@ const buildRampModel = (): ExperimentModel => ({
   renderResult: context => (
     <div data-testid="ramp-result">
       <span data-testid="ramp-current">
-        {context.current ? `第${context.current.runIndex}次 ${context.current.result.distance_cm}cm` : '尚未运行'}
+        {context.current
+          ? `第${context.current.runIndex}次 ${context.current.result.distance_cm}cm`
+          : '尚未运行'}
       </span>
     </div>
   ),
@@ -188,8 +201,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const experimentEvents = (eventType: string) =>
-  operations.filter(op => op.eventType === eventType);
+const experimentEvents = (eventType: string) => operations.filter(op => op.eventType === eventType);
 
 describe('DeclarativeExperimentPanel (HCI-CP-02 shared experiment flow)', () => {
   it('emits no experiment events on mount (system initial display is not student evidence)', () => {
@@ -348,7 +360,9 @@ describe('DeclarativeExperimentPanel (HCI-CP-02 shared experiment flow)', () => 
     // 重置后恢复初始呈现；不产生任何新的 EXECUTE_EXP
     expect(screen.getByTestId('kettle-current').textContent).toBe('尚未运行');
     expect(experimentEvents('EXECUTE_EXP')).toHaveLength(1);
-    expect(screen.getByRole('button', { name: /800W 低档/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: /800W 低档/ }).getAttribute('aria-pressed')).toBe(
+      'true'
+    );
   });
 
   it('keeps dual instances with two different models isolated on the same page (AC01+AC03)', () => {
@@ -538,9 +552,10 @@ describe('DeclarativeExperimentPanel (HCI-CP-02 shared experiment flow)', () => 
     };
     let resolveGate: ((mod: { default: React.ComponentType }) => void) | null = null;
     const LazyGate = React.lazy(
-      () => new Promise<{ default: React.ComponentType }>(resolve => {
-        resolveGate = resolve;
-      })
+      () =>
+        new Promise<{ default: React.ComponentType }>(resolve => {
+          resolveGate = resolve;
+        })
     );
     /** 同位置的挂起闸门：suspend=true 时抛出未决 Promise（保持 B 子树挂起），否则渲染 null */
     const Gate = ({ suspend }: { suspend: boolean }) => (suspend ? <LazyGate /> : null);
@@ -633,7 +648,10 @@ describe('DeclarativeExperimentPanel (HCI-CP-02 shared experiment flow)', () => 
 
     fireEvent.click(screen.getByRole('button', { name: /1500W 高档/ }));
     fireEvent.click(screen.getByRole('button', { name: /开始实验/ }));
-    fireEvent.click(screen.getByRole('button', { name: /开始实验/ }) ?? screen.getAllByRole('button', { name: /开始实验/ })[0]);
+    fireEvent.click(
+      screen.getByRole('button', { name: /开始实验/ }) ??
+        screen.getAllByRole('button', { name: /开始实验/ })[0]
+    );
     expect((snapshot.inst_exp_kettle as { runs: unknown[] }).runs.length).toBeGreaterThanOrEqual(1);
 
     // 换页：B 快照 = 初始值、零运行史（不携带 A 的 1500W/运行记录）
@@ -668,7 +686,9 @@ describe('DeclarativeExperimentPanel (HCI-CP-02 shared experiment flow)', () => 
     });
 
     const sets = experimentEvents('SET_EXP_PARAM');
-    expect(sets.map(op => [op.value.param_name, op.value.value_before, op.value.value_after])).toEqual([
+    expect(
+      sets.map(op => [op.value.param_name, op.value.value_before, op.value.value_after])
+    ).toEqual([
       ['power', '800', '1500'],
       ['volume', 400, 600],
       ['power', '800', '1500'],
@@ -696,5 +716,45 @@ describe('DeclarativeExperimentPanel (HCI-CP-02 shared experiment flow)', () => 
     fireEvent.click(screen.getByRole('button', { name: /开始实验/ }));
     expect(operations).toHaveLength(0);
     expect(screen.getByTestId('kettle-current').textContent).toBe('第1次 90s');
+  });
+
+  it('preserves run/reset snapshots when controls are reskinned, reordered and temporarily locked', () => {
+    const logger = buildTraceLoggerStub();
+    const model = buildKettleModel();
+    const panel = (busy: boolean) => (
+      <Harness traceLogger={logger}>
+        <DeclarativeExperimentPanel
+          instance={kettleInstance}
+          experiment={model}
+          classNames={{ root: 'task-experiment', runButton: 'task-start' }}
+          controlsPosition="after-result"
+          renderControls={({ parameters, runButton, resetButton }) => (
+            <>
+              {resetButton}
+              {parameters}
+              {runButton}
+            </>
+          )}
+          busy={busy}
+        />
+      </Harness>
+    );
+    const { rerender } = render(panel(false));
+    fireEvent.click(screen.getByRole('button', { name: /1500W 高档/ }));
+    fireEvent.click(screen.getByRole('button', { name: '开始实验' }));
+    expect(experimentEvents('EXECUTE_EXP')).toHaveLength(1);
+    rerender(panel(true));
+    expect(screen.getByRole('button', { name: '开始实验' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /1500W 高档/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: '重置' })).not.toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: '开始实验' }));
+    expect(experimentEvents('EXECUTE_EXP')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: '重置' }));
+    expect(experimentEvents('RESET_EXP')).toHaveLength(1);
+    expect(experimentEvents('RESET_EXP')[0].value.metadata.param_snapshot_before_reset).toEqual({
+      power: '1500',
+      volume: 400,
+    });
+    expect(screen.getByTestId('kettle-current').textContent).toBe('尚未运行');
   });
 });

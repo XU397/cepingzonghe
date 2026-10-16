@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode, type ChangeEvent } from 'react';
 import { createTextEventCollector } from '@shared/services/submission/trace/collectors/text';
 import {
   TEXT_DEBOUNCE_MS,
@@ -7,6 +7,7 @@ import {
 import { useAssemblyPage } from '@shared/assembly/runtime/AssemblyPageProvider';
 import type { InstanceDeclaration } from '@shared/assembly/types';
 import styles from './declarative.module.css';
+import type { FieldClassNames } from './presentation';
 
 /**
  * 声明式文本输入（hci.text.input）。
@@ -29,6 +30,11 @@ export interface DeclarativeTextInputProps {
   rows?: number;
   /** 浏览器级最大长度（任务原有字数上限规则） */
   maxLength?: number;
+  /** Named visual slots; defaults keep the shared appearance. */
+  classNames?: FieldClassNames;
+  showCharacterCount?: boolean;
+  /** Visible label slot; the declared question remains the input's accessible name. */
+  labelContent?: ReactNode;
 }
 
 export default function DeclarativeTextInput({
@@ -36,18 +42,16 @@ export default function DeclarativeTextInput({
   multiline = false,
   rows,
   maxLength,
+  classNames = {},
+  showCharacterCount = false,
+  labelContent,
 }: DeclarativeTextInputProps) {
-  const { traceLogger, getInstanceValue, updateInstanceValue, registerFlush } =
-    useAssemblyPage();
+  const { traceLogger, getInstanceValue, updateInstanceValue, registerFlush } = useAssemblyPage();
 
-  const initialValue = String(
-    getInstanceValue(instance.instanceId) ?? instance.initialText ?? ''
-  );
+  const initialValue = String(getInstanceValue(instance.instanceId) ?? instance.initialText ?? '');
   const [text, setText] = useState(initialValue);
 
-  const collectorRef = useRef<ReturnType<typeof createTextEventCollector> | null>(
-    null
-  );
+  const collectorRef = useRef<ReturnType<typeof createTextEventCollector> | null>(null);
 
   const getCollector = useCallback(() => {
     if (!traceLogger) {
@@ -110,7 +114,7 @@ export default function DeclarativeTextInput({
     getCollector()?.onFocus(text);
   };
 
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const nextValue = event.target.value;
     getCollector()?.onChange(nextValue, {
       isComposing: Boolean((event.nativeEvent as InputEvent).isComposing),
@@ -126,28 +130,46 @@ export default function DeclarativeTextInput({
 
   const sharedControlProps = {
     id: instance.instanceId,
-    className: styles.textInput,
+    ...(labelContent !== undefined
+      ? { 'aria-label': instance.questionText || instance.fieldId }
+      : {}),
+    className: classNames.control ?? styles.textInput,
     value: text,
     placeholder: instance.placeholder || '',
     onFocus: handleFocus,
     onChange: handleChange,
     onBlur: handleBlur,
     ...(maxLength !== undefined ? { maxLength } : {}),
+    ...(showCharacterCount && maxLength !== undefined
+      ? { 'aria-describedby': `${instance.instanceId}_count` }
+      : {}),
   };
 
   return (
     <div
-      className={styles.declarativeBlock}
+      className={classNames.root ?? styles.declarativeBlock}
       data-declarative-instance={instance.instanceId}
+      data-has-value={text.trim().length > 0}
     >
-      <label className={styles.fieldLabel} htmlFor={instance.instanceId}>
-        {instance.questionText || instance.fieldId}
-        {instance.required && <span className={styles.requiredMark}>*</span>}
+      <label className={classNames.label ?? styles.fieldLabel} htmlFor={instance.instanceId}>
+        {labelContent ?? (instance.questionText || instance.fieldId)}
+        {instance.required && (
+          <span className={classNames.requiredMark ?? styles.requiredMark}>*</span>
+        )}
       </label>
       {multiline ? (
-        <textarea {...sharedControlProps} rows={rows} className={styles.textArea} />
+        <textarea
+          {...sharedControlProps}
+          rows={rows}
+          className={classNames.control ?? `${styles.textInput} ${styles.textArea}`}
+        />
       ) : (
         <input {...sharedControlProps} type="text" />
+      )}
+      {showCharacterCount && maxLength !== undefined && (
+        <span id={`${instance.instanceId}_count`} className={classNames.counter ?? styles.characterCount}>
+          {text.length}/{maxLength}
+        </span>
       )}
     </div>
   );

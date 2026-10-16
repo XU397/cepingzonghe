@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAssemblyPage } from '@shared/assembly/runtime/AssemblyPageProvider';
 import type { InstanceDeclaration } from '@shared/assembly/types';
 import styles from './declarative.module.css';
+import type { MechanismClassNames } from './presentation';
 
 /**
  * 声明式条件筛选（hci.filter.condition，HCI-CP-04）。
@@ -46,9 +47,11 @@ export default function DeclarativeConditionFilter({
   instance,
   disabled = false,
   initialSelectedItemIds,
+  classNames,
 }: {
   instance: InstanceDeclaration;
   disabled?: boolean;
+  classNames?: MechanismClassNames;
   initialSelectedItemIds?: string[];
 }) {
   const { pageDeclaration } = useAssemblyPage();
@@ -59,6 +62,7 @@ export default function DeclarativeConditionFilter({
       instance={instance}
       disabled={disabled}
       initialSelectedItemIds={initialSelectedItemIds}
+      classNames={classNames}
     />
   );
 }
@@ -67,9 +71,11 @@ function ConditionFilterScope({
   instance,
   disabled,
   initialSelectedItemIds,
+  classNames = {},
 }: {
   instance: InstanceDeclaration;
   disabled: boolean;
+  classNames?: MechanismClassNames;
   initialSelectedItemIds?: string[];
 }) {
   const { traceLogger, updateInstanceValue } = useAssemblyPage();
@@ -94,15 +100,13 @@ function ConditionFilterScope({
 
   const itemById = useMemo(() => {
     const map = new Map<string, (typeof filter.items)[number]>();
-    filter.items.forEach(item => map.set(item.itemId, item));
+    filter.items.forEach((item) => map.set(item.itemId, item));
     return map;
   }, [filter.items]);
 
   // 恢复值首渲染种子化（initialSelectedItemIds 默认 undefined → 空选择，
   // 行为与引入前一致；ref 为源、state 仅镜像——CP-02 F1 纪律）
-  const restoredSelected = Array.isArray(initialSelectedItemIds)
-    ? [...initialSelectedItemIds]
-    : [];
+  const restoredSelected = Array.isArray(initialSelectedItemIds) ? [...initialSelectedItemIds] : [];
   const selectedRef = useRef<string[]>(restoredSelected);
   const [selectedItemIds, setSelectedItemIds] = useState<string[]>(restoredSelected);
 
@@ -147,7 +151,7 @@ function ConditionFilterScope({
       }
 
       const willBeChecked = !prev.includes(itemId);
-      const next = willBeChecked ? [...prev, itemId] : prev.filter(id => id !== itemId);
+      const next = willBeChecked ? [...prev, itemId] : prev.filter((id) => id !== itemId);
 
       traceLogger?.emit(
         'CHECKBOX_TOGGLE',
@@ -186,46 +190,57 @@ function ConditionFilterScope({
 
   return (
     <section
-      className={styles.declarativeBlock}
+      className={classNames.declarativeBlock ?? styles.declarativeBlock}
       data-declarative-instance={instanceId}
       aria-label={instance.questionText || '条件筛选'}
     >
-      <legend className={styles.fieldLabel}>
+      <legend className={classNames.fieldLabel ?? styles.fieldLabel}>
         {instance.questionText || '条件筛选'}
-        {instance.required && <span className={styles.requiredMark}>*</span>}
+        {instance.required && (
+          <span className={classNames.requiredMark ?? styles.requiredMark}>*</span>
+        )}
       </legend>
 
       {filter.conditions && filter.conditions.length > 0 && (
-        <div className={styles.filterConditions} data-filter-conditions={instanceId}>
+        <div
+          className={classNames.filterConditions ?? styles.filterConditions}
+          data-filter-conditions={instanceId}
+        >
           {filter.conditions.map((condition, index) => (
             <p key={`${instanceId}-condition-${index}`}>{condition}</p>
           ))}
         </div>
       )}
 
-      <div className={styles.filterTableWrap} data-filter-table={instanceId}>
-        <table className={styles.filterTable}>
+      <div
+        className={classNames.filterTableWrap ?? styles.filterTableWrap}
+        data-filter-table={instanceId}
+      >
+        <table className={classNames.filterTable ?? styles.filterTable}>
           <thead>
             <tr>
-              <th className={styles.filterStarCol} aria-label={selectionColumnAriaLabel} />
-              {filter.columns.map(column => (
+              <th
+                className={classNames.filterStarCol ?? styles.filterStarCol}
+                aria-label={selectionColumnAriaLabel}
+              />
+              {filter.columns.map((column) => (
                 <th key={column.columnId}>{column.label}</th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {filter.items.map(item => {
+            {filter.items.map((item) => {
               const isSelected = selectedItemIds.includes(item.itemId);
               return (
                 <tr
                   key={item.itemId}
-                  className={`${styles.filterRow}${isSelected ? ` ${styles.filterRowSelected}` : ''}`}
+                  className={`${classNames.filterRow ?? styles.filterRow}${isSelected ? ` ${classNames.filterRowSelected ?? styles.filterRowSelected}` : ''}`}
                   data-filter-row={item.itemId}
                 >
-                  <td className={styles.filterStarCol}>
+                  <td className={classNames.filterStarCol ?? styles.filterStarCol}>
                     <button
                       type="button"
-                      className={`${styles.filterStarButton}${isSelected ? ` ${styles.filterStarActive}` : ''}`}
+                      className={`${classNames.filterStarButton ?? styles.filterStarButton}${isSelected ? ` ${classNames.filterStarActive ?? styles.filterStarActive}` : ''}`}
                       onClick={() => handleToggle(item.itemId)}
                       aria-pressed={isSelected}
                       aria-label={itemAriaLabel(item.itemId, isSelected)}
@@ -235,7 +250,7 @@ function ConditionFilterScope({
                       {isSelected ? '★' : '☆'}
                     </button>
                   </td>
-                  {filter.columns.map(column => (
+                  {filter.columns.map((column) => (
                     <td key={column.columnId}>{item.columnValues[column.columnId]}</td>
                   ))}
                 </tr>

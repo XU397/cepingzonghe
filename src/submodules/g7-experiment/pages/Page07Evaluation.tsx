@@ -12,6 +12,7 @@ import method1Image from '@/assets/images/06-1.jpg';
 import method2Image from '@/assets/images/06-2.jpeg';
 import method3Image from '@/assets/images/06-3.png';
 import styles from '../styles/SharedPage.module.css';
+import layout from '../styles/PageLayouts.module.css';
 
 /**
  * HCI-CP-07 迁移：方案评估（page_06_method_evaluation，B3）。三种测量
@@ -34,21 +35,21 @@ const MethodCard: React.FC<{
 }> = ({ cardInstanceId, fieldId, image, advId, disId }) => {
   const instance = useBunDeclarationInstance('page_06_method_evaluation', cardInstanceId);
   return (
-    <article className={styles.methodCard}>
-      <div className={styles.methodCardTitle}>{instance?.content?.title}</div>
-      <p style={{ fontSize: '0.92em', color: '#555' }}>
+    <article className={layout.methodCard}>
+      <div className={layout.methodTitle}>{instance?.content?.title}</div>
+      <p className={layout.methodDescription}>
         <DeclarationInstructionText
           standardPageId="page_06_method_evaluation"
           fieldId={fieldId}
         />
       </p>
-      <img src={image} alt={instance?.content?.title || ''} style={{ width: '100%', borderRadius: 8, marginBottom: 10 }} />
-      <div className={styles.fieldCard} style={{ marginBottom: 10 }}>
-        <span className={styles.fieldLabel}>优点：</span>
+      <img src={image} alt={instance?.content?.title || ''} className={layout.methodImage} />
+      <div className={layout.methodField}>
+        <span className={layout.advantage}>优点：</span>
         <DeclarativeSlot standardPageId="page_06_method_evaluation" instanceId={advId} />
       </div>
-      <div className={styles.fieldCard}>
-        <span className={styles.fieldLabel}>缺点：</span>
+      <div className={layout.methodField}>
+        <span className={layout.disadvantage}>缺点：</span>
         <DeclarativeSlot standardPageId="page_06_method_evaluation" instanceId={disId} />
       </div>
     </article>
@@ -73,7 +74,7 @@ const Page07Evaluation: React.FC = () => {
       answers={answers}
       onCollectAnswer={(answerKey, value) => collectAnswer({ targetElement: answerKey, value })}
     >
-      <div className={styles.pageContainer}>
+      <div className={`${styles.pageContainer} ${layout.evaluationPage}`}>
         <h1 className={styles.pageTitle}>蒸馒头：方案评估</h1>
 
         <p className={styles.instructionCard}>
@@ -83,7 +84,7 @@ const Page07Evaluation: React.FC = () => {
           />
         </p>
 
-        <div className={styles.cardList}>
+        <div className={layout.methods}>
           {METHOD_CARDS.map(card => (
             <MethodCard key={card.cardInstanceId} {...card} />
           ))}

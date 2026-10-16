@@ -4,6 +4,7 @@
  */
 
 .pageContainer {
+  overflow: clip;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -83,7 +84,7 @@
 }
 
 .subtitle {
-  font-size: 14px;
+  font-size: 18px;
   color: #333;
   line-height: 1.6;
   margin: 6px 0 0 0;
@@ -111,7 +112,7 @@
 }
 
 .instructionText {
-  font-size: 14px;
+  font-size: 20px;
   color: #333;
   line-height: 1.6;
   margin: 0;
@@ -129,7 +130,8 @@
 .content {
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
   gap: 20px;
   position: relative;
   z-index: 1;
@@ -138,6 +140,8 @@
 
 /* 输入卡片样式 */
 .inputCard {
+  min-width: 0;
+  min-height: 0;
   background: white;
   border: 2px solid #e3eaf3;
   border-radius: 14px;
@@ -196,7 +200,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 700;
   color: white;
   box-shadow: 0 3px 10px rgba(89, 193, 255, 0.35);
@@ -204,7 +208,7 @@
 }
 
 .inputLabel {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
   color: #333;
 }
@@ -223,7 +227,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  min-height: 140px;
+  min-height: 0;
 }
 
 .ideaTextarea {
@@ -233,7 +237,7 @@
   border: 2px solid #e3eaf3;
   border-radius: 10px;
   padding: 12px 14px;
-  font-size: 13px;
+  font-size: 18px;
   color: #333;
   background: #fafbfc;
   resize: none;
@@ -263,7 +267,7 @@
   position: absolute;
   bottom: 6px;
   right: 10px;
-  font-size: 10px;
+  font-size: 14px;
   color: #a0aec0;
   transition: color 0.2s ease;
   background: linear-gradient(to left, #fafbfc 70%, transparent);
@@ -307,7 +311,7 @@
   padding: 0 36px;
   background: linear-gradient(135deg, #59c1ff 0%, #3aadf0 100%);
   color: white;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
   border: none;
   border-radius: 12px;
@@ -415,15 +419,15 @@
   .badge {
     width: 40px;
     height: 40px;
-    font-size: 20px;
+    font-size: 23px;
   }
 
   .title {
-    font-size: 22px;
+    font-size: 26px;
   }
 
   .subtitle {
-    font-size: 13px;
+    font-size: 18px;
   }
 
   .instructionCard {
@@ -432,7 +436,7 @@
   }
 
   .instructionText {
-    font-size: 13px;
+    font-size: 20px;
   }
 
   .content {
@@ -446,12 +450,12 @@
   .inputNumber {
     width: 28px;
     height: 28px;
-    font-size: 12px;
+    font-size: 18px;
     border-radius: 6px;
   }
 
   .inputLabel {
-    font-size: 14px;
+    font-size: 18px;
   }
 
   .textareaWrapper {
@@ -460,7 +464,7 @@
 
   .ideaTextarea {
     min-height: 90px;
-    font-size: 12px;
+    font-size: 18px;
     padding: 10px 12px;
   }
 
@@ -471,7 +475,7 @@
   .btnPrimary {
     height: 40px;
     padding: 0 30px;
-    font-size: 14px;
+    font-size: 18px;
   }
 }
 
@@ -516,3 +520,10 @@
     min-height: 100px;
   }
 }
+
+/* Student readability and viewport fit. */
+
+.readingEmphasis { color: #2d5b8e; font-weight: 700; background: #eaf5ff; }
+.inputCard:has([data-has-value='true']) .checkIcon { opacity: 1; }
+.inputCard:has([data-has-value='true']) .inputNumber { background: #329679; }
+@media (min-width: 1025px) { .pageContainer { padding-bottom: 60px; } }

@@ -20,20 +20,14 @@
 
 .topImage {
   width: 100%;
-  height: auto;
-  max-height: 450px;
   /* Limit height to leave room for content */
-  object-fit: cover;
   display: block;
 }
 
 .contentContainer {
   flex: 1;
-  padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  max-width: 1000px;
   width: 100%;
   margin: 0 auto;
 }
@@ -46,17 +40,14 @@
 }
 
 .tip {
-  font-size: 14px;
   color: var(--text-color);
   background: rgba(255, 255, 255, 0.6);
-  padding: 8px 12px;
   border-radius: 8px;
   border-left: 4px solid var(--cartoon-primary);
   align-self: flex-start;
 }
 
 .options {
-  display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 16px;
   margin-top: 8px;
@@ -129,4 +120,43 @@
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
+}
+.title {
+  font-size: 32px;
+}
+.description,
+.instruction,
+.prompt {
+  font-size: 20px;
+  line-height: 1.65;
+}
+.imageContainer {
+  max-height: 310px;
+}
+.topImage {
+  height: 310px;
+  max-height: 310px;
+  object-fit: contain;
+  background: #a3dcec;
+}
+.contentContainer {
+  padding: 14px 22px;
+  gap: 8px;
+  max-width: 1120px;
+}
+.tip {
+  font-size: 18px;
+  line-height: 1.55;
+  padding: 6px 12px;
+}
+.options {
+  display: block;
+  margin: 0;
+}
+.badge,
+.titleBadge {
+  color: #164b3c;
+}
+.taskOrange {
+  color: #ae4809;
 }

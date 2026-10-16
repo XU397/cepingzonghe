@@ -2,6 +2,7 @@ import React from 'react';
 import { useG8BananaBrowningContext } from '../context/G8BananaBrowningContext';
 import type { PageId } from '../mapping';
 import styles from '../styles/Page09BananaBrowningSimulationMain.module.css';
+import experimentStyles from '../components/SimulationPanel.module.css';
 import { useTracePageStart } from '../trace/useTracePageStart';
 import {
   BananaAssemblyProvider,
@@ -19,7 +20,10 @@ import {
 /** C2R1-F3：步骤文本唯一源自声明（experiment_steps_instruction，
  分段为有序列表） */
 function DeclarationSteps() {
-  const instance = useBananaDeclarationInstance('page_08_simulation_explore', 'inst_experiment_steps');
+  const instance = useBananaDeclarationInstance(
+    'page_08_simulation_explore',
+    'inst_experiment_steps'
+  );
   const body = instance?.content?.body || '';
   const steps = body
     .split('\n')
@@ -28,15 +32,53 @@ function DeclarationSteps() {
   return (
     <>
       {steps.map(step => (
-        <li key={step}>{step}</li>
+        <li key={step}>{step.split(/(每隔三天|成熟度相近、表皮完好|黑变比例)/g).map((part, index) =>
+          ['每隔三天', '成熟度相近、表皮完好', '黑变比例'].includes(part)
+            ? <strong key={index} className={styles.readingEmphasis}>{part}</strong>
+            : part
+        )}</li>
       ))}
     </>
   );
 }
 
 /** R3-1：操作说明正文唯一源自任务声明（experiment_operation_guide） */
+function OperationGuideText({ text }: { text: string }) {
+  // Keep the declaration's text intact; these spans are non-interactive illustrations.
+  const controlByText: Record<string, { kind: string; className: string }> = {
+    '+': { kind: 'increment', className: experimentStyles.guideAdjust },
+    '-': { kind: 'decrement', className: experimentStyles.guideAdjust },
+    开始实验: { kind: 'run', className: experimentStyles.guideStart },
+    重置: { kind: 'reset', className: experimentStyles.guideReset },
+  };
+  return (
+    <>
+      {text.split(/(\+|-|开始实验|重置|储存天数|黑变百分比)/g).map((part, index) => {
+        const control = controlByText[part];
+        if (control) {
+          return (
+            <span key={index} className={control.className} data-guide-control={control.kind}>
+              {part}
+            </span>
+          );
+        }
+        return part === '储存天数' || part === '黑变百分比' ? (
+          <strong key={index} className={styles.readingEmphasis}>
+            {part}
+          </strong>
+        ) : (
+          part
+        );
+      })}
+    </>
+  );
+}
+
 function OperationGuide() {
-  const guideInstance = useBananaDeclarationInstance('page_08_simulation_explore', 'inst_experiment_operation_guide');
+  const guideInstance = useBananaDeclarationInstance(
+    'page_08_simulation_explore',
+    'inst_experiment_operation_guide'
+  );
   const title = guideInstance?.content?.title || '';
   const items = (guideInstance?.content?.body || '')
     .split('\n')
@@ -44,10 +86,12 @@ function OperationGuide() {
     .filter(Boolean);
   return (
     <>
-      <h3 className={styles.instructionsSectionTitle}>{title}</h3>
-      <ul className={styles.instructionsList}>
+      <h3 id="banana-operation-guide-title" className={styles.instructionsSectionTitle}>{title}</h3>
+      <ul className={styles.instructionsList} aria-labelledby="banana-operation-guide-title">
         {items.map(item => (
-          <li key={item}>{item}</li>
+          <li key={item}>
+            <OperationGuideText text={item} />
+          </li>
         ))}
       </ul>
     </>

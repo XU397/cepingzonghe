@@ -159,7 +159,7 @@ const CHART_EVIDENCE_ID = 'chart_evidence_1';
 // Component
 // ---------------------------------------------------------------------------
 const Page13SolutionSelection: React.FC = () => {
-  const { collectAnswer, answers, getPagePrefix, registerTraceCollectorFlush } =
+  const { collectAnswer, answers, getPagePrefix } =
     useG8BananaBrowningContext();
 
   const nextIdRef = useRef(2);
@@ -484,7 +484,7 @@ const Page13SolutionSelection: React.FC = () => {
                   <XAxis
                     dataKey="day"
                     label={{ value: '储存天数', position: 'insideBottom', offset: -2 }}
-                    tick={{ fontSize: 12 }}
+                    tick={{ fontSize: 16 }}
                   />
                   <YAxis
                     domain={[0, 1]}
@@ -495,7 +495,7 @@ const Page13SolutionSelection: React.FC = () => {
                       position: 'insideLeft',
                       offset: 10,
                     }}
-                    tick={{ fontSize: 12 }}
+                    tick={{ fontSize: 16 }}
                   />
                   <Tooltip
                     formatter={(value: number, name: string) => [
@@ -504,7 +504,7 @@ const Page13SolutionSelection: React.FC = () => {
                     ]}
                     labelFormatter={(label: string) => `第 ${label} 天`}
                   />
-                  <Legend verticalAlign="top" />
+                  <Legend verticalAlign="top" wrapperStyle={{ fontSize: 18, lineHeight: 1.6 }} />
                   {SERIES_CONFIG.map(series => (
                     <Line
                       key={series.key}

@@ -1,3 +1,17 @@
+.noticeBody {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.8;
+  color: #303b49;
+  white-space: pre-wrap;
+}
+
+.noticeTitle {
+  margin: 0 0 12px;
+  font-size: 22px;
+  color: #92400e;
+}
+
 .container {
   display: flex;
   flex-direction: column;
@@ -138,7 +152,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 16px;
+  font-size: 18px;
   color: #92400e;
   cursor: pointer;
   user-select: none;
@@ -165,7 +179,7 @@
   display: inline-block;
   background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
   color: white;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 500;
   padding: 12px 28px;
   border-radius: 25px;
@@ -186,11 +200,11 @@
   }
 
   .title {
-    font-size: 26px;
+    font-size: 32px;
   }
 
   .noticeBadge {
-    font-size: 14px;
+    font-size: 20px;
     padding: 8px 20px;
   }
 
@@ -199,7 +213,7 @@
   }
 
   .noticeList li {
-    font-size: 14px;
+    font-size: 18px;
     padding-left: 20px;
   }
 
@@ -208,11 +222,11 @@
   }
 
   .checkboxLabel {
-    font-size: 14px;
+    font-size: 18px;
   }
 
   .countdownButton {
-    font-size: 13px;
+    font-size: 18px;
     padding: 10px 20px;
   }
 }

@@ -5,7 +5,10 @@
  */
 
 /* 页面容器 - 暖橙色背景 */
+.leftPanel { --dialogue-bubble-font-size: 18px; }
+
 .pageContainer {
+  min-width: 0;
   position: relative;
   height: 100%;
   width: 100%;
@@ -95,7 +98,7 @@
 }
 
 .pageTitle h2 {
-  font-size: 1.8em;
+  font-size: 28.8px;
   font-weight: bold;
   color: #fb923c;
   margin: 0;
@@ -110,7 +113,7 @@
 
 /* 问题描述 - 左侧橙色边框 */
 .taskDescription {
-  font-size: 1.1em;
+  font-size: 20px;
   font-weight: 600;
   color: #374151;
   margin: 0;
@@ -130,7 +133,7 @@
   width: 100%;
   min-height: 100px;
   padding: 14px;
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.6;
   border: 2px solid rgba(251, 146, 60, 0.4);
   border-radius: 12px;
@@ -167,7 +170,7 @@
 /* 下一页按钮 */
 .nextButton {
   padding: 12px 48px;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
   border: none;
   border-radius: 8px;
@@ -224,7 +227,7 @@
   }
 
   .pageTitle h2 {
-    font-size: 1.5em;
+    font-size: 28.8px;
   }
 
   .contentCard {
@@ -232,19 +235,19 @@
   }
 
   .taskDescription {
-    font-size: 1em;
+    font-size: 20px;
     padding: 10px;
   }
 
   .textArea {
     padding: 10px;
-    font-size: 14px;
+    font-size: 18px;
     min-height: 80px;
   }
 
   .nextButton {
     padding: 10px 40px;
-    font-size: 14px;
+    font-size: 18px;
   }
 }
 
@@ -257,7 +260,7 @@
   }
 
   .pageTitle h2 {
-    font-size: 1.7em;
+    font-size: 28.8px;
   }
 
   .contentCard {
@@ -265,13 +268,13 @@
   }
 
   .textArea {
-    font-size: 15px;
+    font-size: 18px;
     padding: 12px;
   }
 
   .nextButton {
     padding: 11px 46px;
-    font-size: 16px;
+    font-size: 18px;
   }
 }
 
@@ -283,7 +286,7 @@
   }
 
   .pageTitle h2 {
-    font-size: 1.6em;
+    font-size: 28.8px;
   }
 
   .contentCard {
@@ -291,13 +294,13 @@
   }
 
   .textArea {
-    font-size: 14px;
+    font-size: 18px;
     padding: 11px;
   }
 
   .nextButton {
     padding: 10px 44px;
-    font-size: 15px;
+    font-size: 18px;
   }
 }
 
@@ -317,7 +320,7 @@
   }
 
   .pageTitle h2 {
-    font-size: 1.5em;
+    font-size: 28.8px;
   }
 
   .contentCard {
@@ -325,18 +328,18 @@
   }
 
   .textArea {
-    font-size: 14px;
+    font-size: 18px;
     padding: 10px;
   }
 
   .nextButton {
     padding: 10px 40px;
-    font-size: 15px;
+    font-size: 18px;
   }
 }
 
 /* 窄屏幕 (1024x768或更小) - 切换为上下布局 */
-@media (max-width: 1280px) {
+@media (max-width: 1024px) {
   .contentWrapper {
     flex-direction: column;
     gap: 16px;
@@ -375,21 +378,21 @@
   }
 
   .pageTitle h2 {
-    font-size: 1.4em;
+    font-size: 28.8px;
   }
 
   .taskDescription {
-    font-size: 1em;
+    font-size: 20px;
   }
 
   .textArea {
-    font-size: 14px;
+    font-size: 18px;
     min-height: 100px;
   }
 
   .nextButton {
     padding: 10px 36px;
-    font-size: 15px;
+    font-size: 18px;
   }
 }
 
@@ -409,23 +412,23 @@
   }
 
   .pageTitle h2 {
-    font-size: 1.3em;
+    font-size: 28.8px;
   }
 
   .taskDescription {
-    font-size: 0.95em;
+    font-size: 20px;
     padding: 10px;
   }
 
   .textArea {
-    font-size: 14px;
+    font-size: 18px;
     padding: 10px;
     min-height: 90px;
   }
 
   .nextButton {
     padding: 10px 32px;
-    font-size: 14px;
+    font-size: 18px;
   }
 }
 
@@ -444,21 +447,27 @@
   }
 
   .pageTitle h2 {
-    font-size: 1.2em;
+    font-size: 28.8px;
   }
 
   .taskDescription {
-    font-size: 0.9em;
+    font-size: 20px;
   }
 
   .textArea {
-    font-size: 13px;
+    font-size: 18px;
     padding: 8px;
     min-height: 80px;
   }
 
   .nextButton {
     padding: 9px 28px;
-    font-size: 13px;
+    font-size: 18px;
   }
+}
+
+@media (min-width: 1025px) {
+  .contentWrapper { padding-bottom: 60px; }
+  .leftPanel { min-width: 0; width: 43%; height: 100%; max-height: 640px; }
+  .rightPanel { min-width: 0; }
 }

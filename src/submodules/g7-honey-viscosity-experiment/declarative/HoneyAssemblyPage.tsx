@@ -16,6 +16,8 @@ import { BUILTIN_COMPONENT_DECLARATIONS } from '@shared/assembly/builtinComponen
 import { getDeclarationPageByStandardPageId } from '../declaration';
 import { resolveExperimentModel } from '../models';
 import { useG7HoneyViscosityContext } from '../context/G7HoneyViscosityContext';
+import fieldStyles from '../styles/InteractiveFields.module.css';
+import experimentStyles from '../styles/ExperimentPresentation.module.css';
 import {
   ANSWER_KEY_BY_INSTANCE_ID,
   collectAnswerValueFromInstanceValue,
@@ -44,6 +46,12 @@ import {
  */
 
 const componentById = new Map(BUILTIN_COMPONENT_DECLARATIONS.map(c => [c.componentId, c]));
+const choiceClasses = {
+  root: fieldStyles.choice, label: fieldStyles.question,
+  requiredMark: fieldStyles.required, optionList: fieldStyles.options,
+  option: fieldStyles.option, optionSelected: fieldStyles.selected,
+  optionLabel: fieldStyles.optionLabel,
+};
 
 export function useHoneyDeclarationInstance(
   standardPageId: string,
@@ -85,9 +93,19 @@ export function DeclarativeSlot({
         ? { ...instance, initialText: restored }
         : instance;
     const presentation = instance.presentation;
+    const isIdea = /^input_idea_\d$/.test(instance.fieldId);
+    const isEvaluation = /^method_\d_(advantage|disadvantage)$/.test(instance.fieldId);
     return (
       <DeclarativeTextInput
         instance={runtimeInstance}
+        classNames={{
+          root: isIdea ? fieldStyles.ideaField : isEvaluation ? fieldStyles.evaluationField : instance.fieldId === 'input_question_1' ? fieldStyles.questionField : fieldStyles.field,
+          label: isIdea || isEvaluation || instance.fieldId === 'input_question_1' || instance.fieldId === 'reason_text' ? fieldStyles.visuallyHidden : fieldStyles.label,
+          requiredMark: fieldStyles.required,
+          control: isIdea ? fieldStyles.ideaInput : fieldStyles.input,
+          counter: fieldStyles.counter,
+        }}
+        showCharacterCount={isIdea || instance.fieldId === 'input_question_1'}
         {...(presentation?.multiline !== undefined ? { multiline: presentation.multiline } : {})}
         {...(presentation?.rows !== undefined ? { rows: presentation.rows } : {})}
         {...(presentation?.maxLength !== undefined ? { maxLength: presentation.maxLength } : {})}
@@ -95,10 +113,10 @@ export function DeclarativeSlot({
     );
   }
   if (kind === 'single_choice') {
-    return <DeclarativeSingleChoice instance={instance} />;
+    return <DeclarativeSingleChoice instance={instance} classNames={choiceClasses} />;
   }
   if (kind === 'multi_choice') {
-    return <DeclarativeMultiChoice instance={instance} />;
+    return <DeclarativeMultiChoice instance={instance} classNames={{ ...choiceClasses, root: fieldStyles.multiChoice }} showOptionPrefix={false} />;
   }
   if (kind === 'experiment') {
     if (!instance.experimentModel) {
@@ -212,6 +230,7 @@ function ExperimentSlotWithFallLock({
           }
         : {})}
     >
+      <fieldset disabled={locked} className={experimentStyles.lock} aria-label="蜂蜜实验操作区">
       <DeclarativeExperimentPanel
         instance={instance}
         experiment={resolveExperimentModel(modelId)}
@@ -219,7 +238,19 @@ function ExperimentSlotWithFallLock({
         // C6R2：蜂蜜原面板重置语义=只清实验结果不改已选温度
         //（Base 行为；共享默认 reset 回初始参数，故显式 opt-out）
         preserveParamsOnReset
+        busy={locked}
+        classNames={{
+          root: experimentStyles.panel, heading: experimentStyles.heading,
+          controls: experimentStyles.controls, parameter: experimentStyles.parameter,
+          parameterLabel: experimentStyles.parameterLabel,
+          parameterGroup: experimentStyles.parameterGroup, parameterValue: experimentStyles.parameterValue,
+          parameterButton: experimentStyles.adjust, runButton: experimentStyles.start,
+          resetButton: experimentStyles.reset,
+        }}
+        controlsPosition="after-result"
+        renderControls={({ parameters, runButton, resetButton }) => <>{resetButton}{parameters}{runButton}</>}
       />
+      </fieldset>
     </div>
   );
 }
@@ -242,12 +273,15 @@ export function DeclarationInstructionText({
   interpolations = {},
   highlightTerms = [],
   highlightClassName,
+  beforeText,
 }: {
   standardPageId: string;
   fieldId: string;
   interpolations?: Record<string, string | number>;
   highlightTerms?: Array<string | DeclarationHighlightTerm>;
   highlightClassName?: string;
+  /** Present the introductory portion when the remaining guidance is shown by the choice group. */
+  beforeText?: string;
 }) {
   const instance = useMemo(
     () =>
@@ -261,7 +295,8 @@ export function DeclarationInstructionText({
     return null;
   }
 
-  let rendered: string = body;
+  const boundary = beforeText ? body.indexOf(beforeText) : -1;
+  let rendered: string = boundary >= 0 ? body.slice(0, boundary) : body;
   Object.entries(interpolations).forEach(([key, value]) => {
     rendered = rendered.split(`{${key}}`).join(String(value));
   });
@@ -303,7 +338,7 @@ export interface HoneyAssemblyProviderProps {
   /** 蜂蜜既有答案（恢复源） */
   answers: Record<string, unknown>;
   /** 答案回写（context 的 collectAnswer；值已完成蜂蜜语义转换） */
-  onCollectAnswer: (answerKey: string, value: unknown) => void;
+  onCollectAnswer: (_answerKey: string, _value: unknown) => void;
   children: React.ReactNode;
 }
 

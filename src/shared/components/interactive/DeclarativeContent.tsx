@@ -10,7 +10,13 @@ import styles from './declarative.module.css';
  * 学生点击素材记 CONTENT_ACTIVATE（actor=student，主动关注）。
  * 系统呈现与学生操作通过 actor 元数据区分，默认可见不冒充主动关注证据。
  */
-export default function DeclarativeContent({ instance }: { instance: InstanceDeclaration }) {
+export default function DeclarativeContent({
+  instance,
+  classNames = {},
+}: {
+  instance: InstanceDeclaration;
+  classNames?: { root?: string; title?: string; body?: string };
+}) {
   const { traceLogger } = useAssemblyPage();
   const content = instance.content;
 
@@ -39,12 +45,14 @@ export default function DeclarativeContent({ instance }: { instance: InstanceDec
 
   return (
     <section
-      className={styles.declarativeBlock}
+      className={classNames.root ?? styles.declarativeBlock}
       data-declarative-instance={instance.instanceId}
       aria-label={content.title || '内容呈现'}
     >
-      {content.title && <h3 className={styles.contentTitle}>{content.title}</h3>}
-      <p className={styles.contentBody}>{content.body}</p>
+      {content.title && (
+        <h3 className={classNames.title ?? styles.contentTitle}>{content.title}</h3>
+      )}
+      <p className={classNames.body ?? styles.contentBody}>{content.body}</p>
       {content.materials && content.materials.length > 0 && (
         <div className={styles.materialRow}>
           {content.materials.map(material => (

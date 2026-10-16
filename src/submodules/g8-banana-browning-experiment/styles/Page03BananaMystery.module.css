@@ -63,7 +63,7 @@
 }
 
 .title h2 {
-  font-size: 1.8em;
+  font-size: 28.8px;
   font-weight: 700;
   color: #b45309;
   margin: 0;
@@ -82,7 +82,7 @@
 }
 
 .questionPrompt p {
-  font-size: 1.1em;
+  font-size: 20px;
   font-weight: 600;
   color: #374151;
   margin: 0;
@@ -96,7 +96,7 @@
 .textArea {
   width: 100%;
   border-radius: 12px;
-  font-size: 16px;
+  font-size: 18px;
   background: rgba(255, 251, 235, 1);
   box-shadow:
     inset 0 2px 6px rgba(245, 158, 11, 0.12),
@@ -130,7 +130,7 @@
 
 .charCount {
   text-align: right;
-  font-size: 12px;
+  font-size: 14px;
   color: #9ca3af;
   margin-bottom: 16px;
 }
@@ -309,7 +309,7 @@
 }
 
 .avatarLabel {
-  font-size: 12px;
+  font-size: 14px;
   color: #6b7280;
   font-weight: 500;
 }
@@ -326,7 +326,7 @@
 .bubble {
   padding: 12px 20px;
   border-radius: 16px;
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.6;
   min-height: 72px;
   display: flex;
@@ -437,7 +437,7 @@
   display: flex;
   align-items: center;
   color: #9ca3af;
-  font-size: 14px;
+  font-size: 18px;
 }
 
 .footerBtn {
@@ -494,7 +494,7 @@
 .completedTip {
   text-align: center;
   color: #9ca3af;
-  font-size: 14px;
+  font-size: 18px;
   padding: 16px 0;
   animation: fadeIn 0.5s ease forwards;
 }
@@ -510,7 +510,7 @@
 
 .validationError {
   color: #d32f2f;
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 500;
   margin-top: 6px;
   margin-bottom: 8px;

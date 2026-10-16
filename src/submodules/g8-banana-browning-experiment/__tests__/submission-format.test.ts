@@ -1292,6 +1292,10 @@ describe('banana submission-format fixtures', () => {
     fireEvent.click(screen.getByRole('button', { name: /香蕉变色之谜/ }));
     fireEvent.click(screen.getByRole('button', { name: '关闭' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'B. 环境湿度' }));
+    expect(screen.getAllByRole('checkbox')).toHaveLength(6);
+    fireEvent.click(screen.getByRole('checkbox', { name: 'E. 磕碰损伤' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'F. 香蕉甜度' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'E. 磕碰损伤' }));
     fireEvent.click(screen.getByTestId('frame-next-button'));
 
     await waitFor(() => {
@@ -1321,6 +1325,11 @@ describe('banana submission-format fixtures', () => {
     });
     expect((factorToggle?.value as Record<string, any>).option_id).not.toBe('环境湿度');
     expect((factorToggle?.value as Record<string, any>).metadata.option_label).toBe('环境湿度');
+    expect(operations.filter(operation => operation.eventType === 'CHECKBOX_TOGGLE').map(
+      operation => (operation.value as Record<string, any>).option_id
+    )).toEqual(['option_b', 'option_e', 'option_f', 'option_e']);
+    expect(JSON.stringify(submittedMark?.answerList)).toContain('香蕉甜度');
+    expect(JSON.stringify(submittedMark?.answerList)).not.toContain('磕碰损伤');
 
     unmount();
   });

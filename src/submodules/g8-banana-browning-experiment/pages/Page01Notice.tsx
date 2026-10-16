@@ -2,7 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import EventTypes from '@shared/services/submission/eventTypes.js';
 import { useG8BananaBrowningContext } from '../context/G8BananaBrowningContext';
 import styles from '../styles/Page01Notice.module.css';
-import { BananaAssemblyProvider, DeclarativeSlot, useBananaDeclarationInstance } from '../declarative/BananaAssemblyPage';
+import {
+  BananaAssemblyProvider,
+  useBananaDeclarationInstance,
+} from '../declarative/BananaAssemblyPage';
 import { DeclarativeContent } from '@shared/components/interactive';
 
 /**
@@ -32,7 +35,9 @@ const Page01Notice: React.FC = () => {
         content: noticeInstance.content
           ? {
               ...noticeInstance.content,
-              body: noticeInstance.content.body.split('{taskDurationMinutes}').join(String(taskDurationMinutes)),
+              body: noticeInstance.content.body
+                .split('{taskDurationMinutes}')
+                .join(String(taskDurationMinutes)),
             }
           : undefined,
       }
@@ -136,7 +141,12 @@ const Page01Notice: React.FC = () => {
 
           <div className={styles.noticeArea}>
             <span className={styles.noticeBadge}>注意事项</span>
-            {interpolatedNoticeInstance && <DeclarativeContent instance={interpolatedNoticeInstance} />}
+            {interpolatedNoticeInstance && (
+              <DeclarativeContent
+                instance={interpolatedNoticeInstance}
+                classNames={{ body: styles.noticeBody, title: styles.noticeTitle }}
+              />
+            )}
           </div>
 
           <div className={styles.confirmationBox}>

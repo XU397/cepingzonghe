@@ -51,8 +51,7 @@ const MANIFEST_PATH = resolve(FIXTURES_DIR, 'fixtures-manifest.json');
 const UPDATE_MODE = process.env.HCI_UPDATE_FIXTURES === '1';
 
 /** LF 归一读取（CP-02 F4 规范：fixture 比对不受检出 EOL 影响） */
-const readFixtureText = (path: string) =>
-  readFileSync(path, 'utf-8').replace(/\r\n/g, '\n');
+const readFixtureText = (path: string) => readFileSync(path, 'utf-8').replace(/\r\n/g, '\n');
 
 const sha256 = (value: string) => {
   // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -143,12 +142,27 @@ const dragTo = (
   from: { x: number; y: number },
   to: { x: number; y: number }
 ) => {
+  const tab = root.querySelector(
+    `[aria-controls="g4-plan-${instanceId === 'inst_solution_plan_two' ? 'two' : 'one'}"]`
+  );
+  if (tab) act(() => fireEvent.click(tab));
+  // Original journey targets remain the same tracks; only display geometry changed.
+  const trackIndex = Math.floor((to.y - 120) / 80);
+  const track =
+    to.y >= 120 && to.y < 280
+      ? boardIn(root, instanceId)?.querySelectorAll<HTMLElement>('[data-timeline-track]')[
+          trackIndex
+        ]
+      : null;
+  const targetY = track
+    ? Number.parseFloat(track.style.top) + (Number.parseFloat(track.style.height) || 80) / 2
+    : to.y;
   const el = paletteItemIn(root, instanceId, itemId);
   expect(el).toBeTruthy();
   act(() => {
     fireEvent.pointerDown(el, { pointerId: 7, clientX: from.x, clientY: from.y });
-    fireEvent.pointerMove(el, { pointerId: 7, clientX: to.x - 10, clientY: to.y });
-    fireEvent.pointerUp(el, { pointerId: 7, clientX: to.x, clientY: to.y });
+    fireEvent.pointerMove(el, { pointerId: 7, clientX: to.x - 10, clientY: targetY });
+    fireEvent.pointerUp(el, { pointerId: 7, clientX: to.x, clientY: targetY });
   });
 };
 
@@ -228,9 +242,7 @@ describe('g4 页 3 边界 fixture（blocked → 补答 → success）', () => {
     // 1) 空答案 blocked（不发起请求）
     await clickFrameNext(utils);
     expect(submitPageMarkData.mock.calls.length).toBe(0);
-    await waitFor(() =>
-      expect(utils.getByTestId('g4-l2-validation-error')).toBeTruthy()
-    );
+    await waitFor(() => expect(utils.getByTestId('g4-l2-validation-error')).toBeTruthy());
     // 2) 补答后提交（成功 mark 保留 blocked SUBMIT_ATTEMPT 操作链）
     await act(async () => {
       fireEvent.focus(textarea);
@@ -245,12 +257,12 @@ describe('g4 页 3 边界 fixture（blocked → 补答 → success）', () => {
       (op: { eventType: string }) => op.eventType === 'SUBMIT_ATTEMPT'
     );
     expect(submitAttempts).toHaveLength(2);
-    expect((submitAttempts[0] as { value: { validation_status: string } }).value.validation_status).toBe(
-      'blocked'
-    );
-    expect((submitAttempts[1] as { value: { validation_status: string } }).value.validation_status).toBe(
-      'success'
-    );
+    expect(
+      (submitAttempts[0] as { value: { validation_status: string } }).value.validation_status
+    ).toBe('blocked');
+    expect(
+      (submitAttempts[1] as { value: { validation_status: string } }).value.validation_status
+    ).toBe('success');
     captured.boundaryFixtureMark = mark;
   }, 15000);
 });
@@ -260,17 +272,15 @@ describe('g4 页 7 演示 fixture（HCI-CP-09：系统演示与学生操作区�
     submitPageMarkData.mockClear();
     const harnessNow = createSteppingClock('2026-10-11T10:00:00+08:00');
     const utils = renderModule('timeline-planning-tutorial', harnessNow);
-    const playBtn = await waitFor(() =>
-      utils.getByRole('button', { name: /播放演示|演示中/ })
-    );
+    const playBtn = await waitFor(() => utils.getByRole('button', { name: /播放演示|演示中/ }));
     await act(async () => {
       fireEvent.click(playBtn);
     });
     // 演示动画为真实时钟（约 3-4s）；事件时间走 harness 步进时钟
     await waitFor(() => expect(playBtn.disabled).toBe(false), { timeout: 15000 });
-    expect(
-      (utils.container.querySelector('#timeline-total-time') as HTMLInputElement).value
-    ).toBe('19');
+    expect((utils.container.querySelector('#timeline-total-time') as HTMLInputElement).value).toBe(
+      '19'
+    );
     await clickFrameNext(utils);
     await waitFor(() => expect(submitPageMarkData.mock.calls.length).toBe(1));
     const mark = lastMark();
@@ -392,9 +402,7 @@ describe('g4 页 11 计价 fixture（HCI-CP-10：单选替换/重复保持 + 键
       });
     }
     // 总价 352 → 353 修正
-    const total = utils.container.querySelector(
-      '[data-total-price-input="inst_page11_pricing"]'
-    )!;
+    const total = utils.container.querySelector('[data-total-price-input="inst_page11_pricing"]')!;
     await act(async () => {
       fireEvent.focus(total);
       fireEvent.change(total, { target: { value: '352' } });
@@ -428,13 +436,13 @@ describe('fixtures 锁定与 manifest', () => {
       operationList: Array<{ eventType: string; value: Record<string, unknown> }>;
       answerList: Array<{ targetElement: string; value: string }>;
     };
-    const selects = operationMark.operationList.filter(op => op.eventType === 'SELECT_ANSWER');
-    expect(selects.map(op => [op.value.value_before, op.value.value_after])).toEqual([
+    const selects = operationMark.operationList.filter((op) => op.eventType === 'SELECT_ANSWER');
+    expect(selects.map((op) => [op.value.value_before, op.value.value_after])).toEqual([
       ['route_1', 'route_2'],
       ['route_2', 'route_1'],
     ]);
     const answerMap = Object.fromEntries(
-      operationMark.answerList.map(a => [a.targetElement, a.value])
+      operationMark.answerList.map((a) => [a.targetElement, a.value])
     );
     expect(answerMap['P1.05_问题3a：请填写路线1的总路程（单位：千米）。']).toBe('7.9');
     expect(answerMap['P1.05_问题3b：请填写路线5的总路程（单位：千米）。']).toBe('7.88');
@@ -445,11 +453,11 @@ describe('fixtures 锁定与 manifest', () => {
       operationList: Array<{ eventType: string; value: Record<string, unknown> }>;
       answerList: Array<{ targetElement: string; value: string }>;
     };
-    const dragStarts = solutionsMark.operationList.filter(op => op.eventType === 'DRAG_START');
-    const dragEnds = solutionsMark.operationList.filter(op => op.eventType === 'DRAG_END');
+    const dragStarts = solutionsMark.operationList.filter((op) => op.eventType === 'DRAG_START');
+    const dragEnds = solutionsMark.operationList.filter((op) => op.eventType === 'DRAG_END');
     expect(dragStarts).toHaveLength(5);
     expect(dragEnds).toHaveLength(5);
-    expect(dragEnds.map(op => op.value.drag_outcome)).toEqual([
+    expect(dragEnds.map((op) => op.value.drag_outcome)).toEqual([
       'complete',
       'complete',
       'cancel',
@@ -457,7 +465,7 @@ describe('fixtures 锁定与 manifest', () => {
       'complete',
     ]);
     const solutionsAnswers = Object.fromEntries(
-      solutionsMark.answerList.map(a => [a.targetElement, a.value])
+      solutionsMark.answerList.map((a) => [a.targetElement, a.value])
     );
     const planOne = JSON.parse(solutionsAnswers['P1.08_问题5a：请给出方案一的任务安排及总用时。']);
     const planTwo = JSON.parse(solutionsAnswers['P1.08_问题5b：请给出方案二的任务安排及总用时。']);
@@ -475,24 +483,26 @@ describe('fixtures 锁定与 manifest', () => {
       answerList: Array<{ targetElement: string; value: string }>;
     };
     const filterSubmitAttempts = filterMark.operationList.filter(
-      op => op.eventType === 'SUBMIT_ATTEMPT'
+      (op) => op.eventType === 'SUBMIT_ATTEMPT'
     );
-    expect(filterSubmitAttempts.map(op => op.value.validation_status)).toEqual([
+    expect(filterSubmitAttempts.map((op) => op.value.validation_status)).toEqual([
       'blocked',
       'success',
     ]);
     expect(filterSubmitAttempts[0].value.metadata.missing_fields).toEqual([
       'ticket_filter_selection',
     ]);
-    const filterToggles = filterMark.operationList.filter(op => op.eventType === 'CHECKBOX_TOGGLE');
-    expect(filterToggles.map(op => [op.value.value_before, op.value.value_after])).toEqual([
+    const filterToggles = filterMark.operationList.filter(
+      (op) => op.eventType === 'CHECKBOX_TOGGLE'
+    );
+    expect(filterToggles.map((op) => [op.value.value_before, op.value.value_after])).toEqual([
       [[], ['D175']],
       [['D175'], ['D175', 'C751']],
       [['D175', 'C751'], ['D175']],
       [['D175'], ['D175', 'C751']],
     ]);
     const filterAnswers = Object.fromEntries(
-      filterMark.answerList.map(a => [a.targetElement, a.value])
+      filterMark.answerList.map((a) => [a.targetElement, a.value])
     );
     expect(filterAnswers['P1.10_问题7：请筛选并填写符合妈妈要求的车次。']).toBe('B. D175, C. C751');
 
@@ -501,20 +511,22 @@ describe('fixtures 锁定与 manifest', () => {
       operationList: Array<{ eventType: string; value: Record<string, unknown> }>;
       answerList: Array<{ targetElement: string; value: string }>;
     };
-    const pricingSelects = pricingMark.operationList.filter(op => op.eventType === 'SELECT_ANSWER');
-    expect(pricingSelects.map(op => [op.value.value_before, op.value.value_after])).toEqual([
+    const pricingSelects = pricingMark.operationList.filter(
+      (op) => op.eventType === 'SELECT_ANSWER'
+    );
+    expect(pricingSelects.map((op) => [op.value.value_before, op.value.value_after])).toEqual([
       [null, 'D175'],
       ['D175', 'C751'],
       ['C751', 'C751'],
     ]);
     const calcBlurFinal = pricingMark.operationList
       .filter(
-        op => op.eventType === 'TEXT_BLUR' && op.value.field_id === 'ticket_pricing__calc_process'
+        (op) => op.eventType === 'TEXT_BLUR' && op.value.field_id === 'ticket_pricing__calc_process'
       )
       .pop();
     expect(calcBlurFinal.value.value_after).toBe('148×2+56\n112÷2');
     const pricingAnswers = Object.fromEntries(
-      pricingMark.answerList.map(a => [a.targetElement, a.value])
+      pricingMark.answerList.map((a) => [a.targetElement, a.value])
     );
     expect(pricingAnswers['P1.11_问题8a：请推荐一个最合适的车次。']).toBe('B. C751');
     expect(pricingAnswers['P1.11_问题8c：请填写三人总票价的计算过程。']).toBe('148×2+56\n112÷2');

@@ -1,5 +1,4 @@
 .page {
-  padding: 20px;
   background: var(--cartoon-bg);
   min-height: 100%;
   display: flex;
@@ -35,16 +34,12 @@
 
 .title {
   margin: 0;
-  font-size: 42px;
   line-height: 1.1;
   font-weight: 700;
   color: #5b9f34;
 }
 
 .description {
-  margin: 6px 0 8px;
-  font-size: 18px;
-  line-height: 1.55;
   color: #111827;
   text-indent: 2em;
 }
@@ -64,4 +59,26 @@
   font-size: 15px;
   font-weight: 600;
   line-height: 1.4;
+}
+
+.page {
+  padding: 14px 22px;
+}
+.title {
+  font-size: 32px;
+}
+.description {
+  font-size: 20px;
+  line-height: 1.6;
+  margin: 8px 0;
+}
+.content {
+  min-width: 0;
+}
+.badge,
+.titleBadge {
+  color: #164b3c;
+}
+.taskOrange {
+  color: #ae4809;
 }

@@ -1,0 +1,1054 @@
+/* Module-private visual slots; shared defaults and other modules remain unchanged. */
+.declarativeBlock {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+}
+
+.requiredMark {
+  margin-left: 4px;
+  color: #dc2626;
+}
+
+.optionList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.optionItem {
+  display: flex;
+  align-items: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.optionText {
+  color: #0f172a;
+}
+
+.textInput {
+  width: 100%;
+  border-radius: 8px;
+  color: #0f172a;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.textInput:focus {
+  outline: 2px solid #0f766e;
+  outline-offset: 1px;
+}
+
+/* ---- 共享时间线方案编排板（HCI-CP-03）---- */
+
+.timelineBoard {
+  position: relative;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+}
+
+/* 提交等待窗口锁定（HCI-CP-03 F3）：只读呈现，不产生交互 */
+.timelineBoardLocked {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.timelinePalette {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 80px;
+  border-bottom: 1px dashed #cbd5e1;
+  background: #ffffff;
+}
+
+.timelinePaletteLabel {
+  position: absolute;
+  left: 8px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.timelineItem {
+  position: absolute;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  color: #0f172a;
+  font-size: 12px;
+  cursor: grab;
+}
+
+.timelineItem:active {
+  cursor: grabbing;
+}
+
+.timelineTrack {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-bottom: 1px solid #e2e8f0;
+  background: transparent;
+}
+
+.timelineTrackLabel {
+  position: absolute;
+  left: 8px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.timelinePlacedItem {
+  position: absolute;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #0f766e;
+  border-radius: 6px;
+  color: #0f172a;
+  font-size: 12px;
+  cursor: grab;
+}
+
+.timelinePlacedItem:active {
+  cursor: grabbing;
+}
+
+.timelineGhost {
+  position: absolute;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed #0f766e;
+  border-radius: 6px;
+  background: rgba(204, 251, 241, 0.7);
+  color: #0f172a;
+  font-size: 12px;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.timelineToolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ---- HCI-CP-04 地图路线选择（hci.map.route） ---- */
+.routeMapLayout {
+  display: grid;
+  width: 100%;
+}
+.routeMapArea {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.routeButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.routeButton {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid #e2e8f0;
+  background: #f1f5f9;
+  color: #64748b;
+  cursor: pointer;
+}
+.routeButtonActive {
+  color: #fff;
+}
+.routeButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+.routeNumber {
+  font-weight: 700;
+  line-height: 1.2;
+}
+.routeName {
+  line-height: 1.2;
+}
+.routeMapCanvas {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+  overflow: hidden;
+}
+.routeMapSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.stationDot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #cbd5e1;
+  border-radius: 50%;
+  background: #fff;
+  transform: translate(-50%, -50%);
+}
+.stationDotActive {
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+.stationLabel {
+  position: absolute;
+  transform: translate(-50%, 14px);
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #fff;
+  white-space: nowrap;
+}
+.distanceLabel {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  background: #fff;
+  white-space: nowrap;
+}
+.trainMarker {
+  position: absolute;
+  transform: translate(-50%, -160%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: #3b82f6;
+  color: #fff;
+}
+.routeTableWrap {
+  min-width: 0;
+}
+.routeTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+.routeTable th,
+.routeTable td {
+  border: 1px solid #e2e8f0;
+  padding: 6px 8px;
+  text-align: left;
+}
+.routeTableRowActive {
+  background: #eff6ff;
+}
+.routeDistance {
+  color: #475569;
+}
+.mileageInput {
+  width: 100%;
+  border-radius: 6px;
+}
+
+/* ---- HCI-CP-04 条件筛选（hci.filter.condition） ---- */
+.filterConditions {
+  margin: 0 0 8px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+.filterConditions p {
+  margin: 2px 0;
+}
+.filterTableWrap {
+  width: 100%;
+  overflow-x: auto;
+}
+.filterTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+.filterTable th,
+.filterTable td {
+  border: 1px solid #e2e8f0;
+  padding: 6px 10px;
+  text-align: left;
+  white-space: nowrap;
+}
+.filterRow {
+  background: #fff;
+}
+.filterStarCol {
+  width: 44px;
+  text-align: center;
+}
+.filterStarButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+.filterStarButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* ---- HCI-CP-04 计价键盘（hci.pricing.keyboard） ---- */
+.pricingLayout {
+  display: grid;
+  width: 100%;
+}
+.pricingCalcArea {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.calcDisplay {
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+.calcLine {
+  padding: 2px 0;
+  min-height: 22px;
+  color: #1e293b;
+}
+.totalPriceRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.totalPriceLabel {
+  white-space: nowrap;
+}
+.totalPriceInput {
+  border-radius: 6px;
+}
+.pricingKeyboard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pricingKeyRow {
+  display: flex;
+  gap: 6px;
+}
+.pricingKey {
+  padding: 0 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: #1e293b;
+  cursor: pointer;
+}
+.pricingKey:hover {
+  background: #f1f5f9;
+}
+.pricingKey:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* 多行文本形态（HCI-CP-05 呈现层 props；语义与 .textInput 一致） */
+.textArea {
+  font-family: inherit;
+}
+
+.characterCount {
+  align-self: flex-end;
+  color: #64748b;
+  font-variant-numeric: tabular-nums;
+}
+
+.declarativeBlock {
+  min-width: 0;
+  padding: 14px;
+  gap: 9px;
+  border-color: #d7e3d1;
+  border-radius: 12px;
+}
+.fieldLabel {
+  font-size: 19px;
+  line-height: 1.45;
+  color: #29422d;
+  margin: 0;
+  font-weight: 700;
+}
+.optionText {
+  font-size: 19px;
+  line-height: 1.5;
+}
+.optionItem {
+  padding: 10px 14px;
+  gap: 10px;
+  background: #f8fbf5;
+  border-color: #d9e5d1;
+}
+.optionItemChecked {
+  background: #eef8e5;
+  border-color: #6c9e4e;
+}
+.optionItem input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  accent-color: #578f37;
+}
+.textInput {
+  font-size: 20px;
+  line-height: 1.6;
+  padding: 12px 14px;
+  border: 2px solid #b8cda8;
+  min-height: 48px;
+  background: #fffef9;
+}
+.textArea {
+  min-height: 112px;
+}
+.characterCount {
+  font-size: 14px;
+}
+.routeMapLayout {
+  grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr);
+  gap: 14px;
+}
+.routeButton {
+  min-width: 68px;
+  padding: 6px 12px;
+  border-radius: 9px;
+}
+.routeNumber {
+  font-size: 20px;
+}
+.routeName {
+  font-size: 16px;
+}
+.stationLabel {
+  font-size: 16px;
+  padding: 1px 5px;
+  color: #263b30;
+}
+.stationLabel[data-station-label='xiaoming'] {
+  transform: translate(calc(-100% - 18px), -50%);
+}
+.stationLabel[data-station-label='nanchong_north'] {
+  transform: translate(-50%, calc(-100% - 16px));
+}
+.distanceLabel {
+  font-size: 16px;
+  font-weight: 600;
+  z-index: 5;
+}
+.trainMarker {
+  width: 24px;
+  height: 24px;
+  font-size: 14px;
+}
+.routeTable {
+  font-size: 17px;
+  line-height: 1.4;
+}
+.routeTable th,
+.routeTable td {
+  padding: 8px;
+}
+.routeTable th {
+  background: #edf5e7;
+  color: #36562e;
+}
+.mileageInput {
+  font-size: 20px;
+  padding: 6px;
+  border: 2px solid #8ead79;
+  min-width: 0;
+}
+.routeTableTip {
+  font-size: 16px;
+  color: #52664a;
+  line-height: 1.5;
+  margin-top: 9px;
+}
+.filterTable {
+  line-height: 1.4;
+}
+.filterTable th,
+.filterTable td {
+  padding: 7px 12px;
+}
+.filterTable th {
+  background: #edf5e7;
+  color: #36562e;
+}
+.filterConditions {
+  padding: 9px 14px;
+  background: #fff8e5;
+  border-color: #edcf81;
+}
+.filterConditions p {
+  font-size: 18px;
+  line-height: 1.5;
+  color: #4f4328;
+}
+.filterStarButton {
+  width: 38px;
+  height: 38px;
+  font-size: 26px;
+  color: #8b9783;
+  border-color: #b9c8ad;
+}
+.filterStarActive {
+  color: #b57400;
+  background: #fff2ca;
+  border-color: #d59b20;
+}
+.filterRowSelected {
+  background: #fff6d9;
+}
+.pricingLayout {
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.calcDisplay {
+  min-height: 124px;
+  max-height: 144px;
+  overflow: auto;
+  font-size: 20px;
+  line-height: 1.45;
+  border: 2px solid #b8cda8;
+  background: #fffef9;
+}
+.calcPlaceholder {
+  color: #69756e;
+}
+.totalPriceLabel {
+  font-size: 19px;
+  color: #2a4030;
+  font-weight: 700;
+}
+.totalPriceInput {
+  width: 110px;
+  padding: 8px;
+  font-size: 20px;
+  border: 2px solid #b8cda8;
+}
+.pricingKey {
+  min-width: 42px;
+  height: 40px;
+  font-size: 20px;
+  background: #f6faf2;
+  border-color: #b8cda8;
+}
+.pricingKeyEnter {
+  background: #fff1bc;
+  border-color: #dbad48;
+  color: #694714;
+}
+.pricingKeyOperator {
+  background: #eaf3e4;
+  color: #426b2f;
+}
+.timelinePaletteLabel,
+.timelineTrackLabel {
+  font-size: 16px;
+  color: #42563b;
+  top: 0;
+}
+.timelineItem,
+.timelinePlacedItem,
+.timelineGhost {
+  font-size: 17px;
+  font-weight: 600;
+  border-radius: 7px;
+  line-height: 1.25;
+  text-align: center;
+}
+.timelineItem {
+  white-space: normal;
+  background: #edf5ff;
+  border-color: #7b9bc2;
+}
+.timelinePlacedItem {
+  background: #e9f5df;
+  border-color: #6d9a4d;
+}
+.timelineToolbar button {
+  font-size: 17px;
+  background: #f4f7f0;
+  border: 1px solid #b8cda8;
+  border-radius: 8px;
+  color: #3f5b33;
+  cursor: pointer;
+}
+.timelineTrack {
+  height: 60px;
+}
+.timelineItem {
+  top: 20px;
+}
+.timelinePaletteLabel {
+  top: 0;
+  line-height: 18px;
+}
+.timelineTrackLabel {
+  top: 0;
+  line-height: 18px;
+}
+.timelineBoard {
+  background: #fafcf8;
+}
+.timelineToolbar button {
+  padding: 5px 14px;
+}
+.timelinePlacedItem,
+.timelineGhost {
+  font-size: 17px;
+}
+.filterTable {
+  font-size: 18px;
+}
+
+.page [hidden] {
+  display: none !important;
+}
+
+.page [data-declarative-instance='inst_route_map_analysis'] .routeMapCanvas {
+  aspect-ratio: auto;
+}
+
+.page [data-declarative-instance='inst_route_map_review'] .routeMapLayout {
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.page [data-declarative-instance='inst_route_map_review'] .routeMapCanvas {
+  aspect-ratio: auto;
+}
+
+.page [data-declarative-instance='inst_route_map_review'] .routeTable td,
+.page [data-declarative-instance='inst_route_map_review'] .routeTable th {
+  padding: 5px 10px;
+}
+
+.page [data-declarative-instance='inst_factor_selection'] .optionList {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.page [data-declarative-instance='inst_factor_selection'] .fieldLabel {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.page [data-declarative-instance='inst_plan_optimal'] .optionList {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+}
+
+.page [data-declarative-instance='inst_plan_optimal'] .optionItem {
+  min-width: 160px;
+  padding: 6px 16px;
+}
+
+.page [data-declarative-instance='inst_plan_optimal'] {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+}
+
+.page [data-declarative-instance='inst_plan_optimal'] .fieldLabel {
+  margin: 0;
+}
+
+.page [data-declarative-instance='inst_solution_one_time'],
+.page [data-declarative-instance='inst_solution_two_time'],
+.page [data-declarative-instance='inst_improved_time'] {
+  display: grid;
+  grid-template-columns: 1fr 110px;
+  align-items: center;
+  width: 300px;
+  padding: 8px 12px;
+}
+
+.page [data-declarative-instance='inst_solution_one_time'] input,
+.page [data-declarative-instance='inst_solution_two_time'] input,
+.page [data-declarative-instance='inst_improved_time'] input {
+  min-height: 44px;
+  padding: 5px 10px;
+}
+
+.page [data-declarative-instance='inst_page11_pricing'] .pricingKeyboard {
+  gap: 4px;
+}
+
+.page [data-declarative-instance='inst_page11_pricing'] .pricingKeyRow {
+  gap: 4px;
+}
+
+.page [data-declarative-instance='inst_page11_pricing'] [data-pricing-key] {
+  min-width: 42px;
+  height: 36px;
+  padding: 0;
+}
+
+.page [data-declarative-instance='inst_page11_filter'] {
+  gap: 6px;
+}
+
+.page [data-declarative-instance='inst_page11_filter'] th,
+.page [data-declarative-instance='inst_page11_filter'] td {
+  padding: 5px 10px;
+}
+
+.page [data-declarative-instance='inst_page11_pricing'] {
+  padding: 10px;
+  gap: 6px;
+}
+
+.page [data-declarative-instance='inst_page11_recommend_reason'] {
+  padding: 10px;
+}
+
+.page [data-declarative-instance='inst_page11_pricing'] .pricingLayout {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.page [data-declarative-instance='inst_page11_pricing'] .totalPriceRow {
+  flex-wrap: wrap;
+}
+
+.page [data-declarative-instance='inst_solution_one_time'] label::after,
+.page [data-declarative-instance='inst_solution_two_time'] label::after,
+.page [data-declarative-instance='inst_improved_time'] label::after {
+  content: '（分钟）';
+  font-size: 17px;
+  font-weight: 400;
+}
+
+.page [data-declarative-instance='inst_improved_time'] {
+  height: 52px;
+  padding: 3px 8px;
+}
+
+.page .distanceLabel {
+  color: #9c4a00 !important;
+}
+
+.page .timelineItem,
+.page .timelinePlacedItem {
+  border-color: #ffffff55;
+  box-shadow: 0 2px 4px #23304724;
+}
+
+.page .timelineGhost {
+  opacity: 1;
+}
+.page [data-declarative-instance='inst_route_map_analysis'] .routeMapCanvas {
+  height: 420px;
+}
+.page [data-declarative-instance='inst_route_map_review'] .routeMapCanvas {
+  height: 320px;
+}
+
+.page .integratedMap[data-declarative-instance='inst_route_map_review'] {
+  --mileage-width: 206px;
+}
+
+.page .integratedMap[data-declarative-instance='inst_route_map_analysis'] > .fieldLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.page .integratedMap .routeMapLayout {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: var(--map-height);
+  border: 1px solid #dce6d5;
+  border-radius: 13px;
+  background: #f6f9f3;
+  overflow: hidden;
+}
+
+.page .integratedMap .routeMapArea {
+  display: contents;
+}
+
+.page .integratedMap .routeButtons {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 96px;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 12px;
+  background: #edf3e7;
+  border-right: 1px solid #dce6d5;
+  z-index: 2;
+}
+
+.page .integratedMap button.routeButton {
+  flex: 0 0 62px;
+  min-height: 62px;
+  min-width: 0;
+  width: 72px;
+  padding: 6px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #334e40;
+  justify-content: center;
+  gap: 1px;
+  box-shadow: none;
+}
+
+.page .integratedMap button.routeButton:hover {
+  background: #fff;
+}
+
+.page .integratedMap button.routeButton[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--route-color) 16%, white);
+  border-color: var(--route-color);
+  color: #263c32;
+  box-shadow: 0 2px 5px #284b2620;
+}
+
+.page .integratedMap .routeNumber {
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.page .integratedMap .routeName {
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.page .integratedMap .routeMapCanvas {
+  position: absolute;
+  left: 104px;
+  right: 12px;
+  top: 12px;
+  bottom: 12px;
+  width: auto;
+  height: auto !important;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.page .integratedMap .routeTableWrap {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: var(--mileage-width);
+  padding: 8px;
+  border: 1px solid #d4e1c9;
+  border-radius: 10px;
+  background: #ffffffed;
+  box-shadow: 0 3px 10px #37532b0d;
+  z-index: 3;
+}
+
+.page .integratedMap .routeTable {
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.page .integratedMap .routeTable th,
+.page .integratedMap .routeTable td {
+  padding: 5px 7px;
+  border-color: #e0e8db;
+}
+
+.page .integratedMap .routeTable th {
+  background: #edf4e6;
+  white-space: nowrap;
+}
+
+.page .integratedMap .mileageInput {
+  height: 39px;
+  padding: 4px 6px;
+  font-size: 20px;
+}
+
+.page .integratedMap .routeTableTip {
+  font-size: 16px;
+  line-height: 1.45;
+  margin-top: 7px;
+}
+.page .integratedMap[data-declarative-instance='inst_route_map_review'] {
+  --map-height: 600px;
+}
+
+.page .integratedMap {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.page .integratedMap table {
+  table-layout: fixed;
+}
+
+.page .integratedMap table th:first-child,
+.page .integratedMap table td:first-child {
+  width: 74px;
+  white-space: nowrap;
+}
+
+.page [data-declarative-instance='inst_page11_filter'] {
+  padding: 8px;
+}
+.page textarea {
+  resize: none !important;
+}
+
+.page {
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  padding-bottom: 70px;
+  font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+}
+.page p {
+  color: #28352f;
+}
+.page input,
+.page textarea,
+.page button {
+  font-family: inherit;
+}
+.page textarea {
+  resize: none;
+}
+.page textarea::placeholder,
+.page input::placeholder {
+  color: #69756e;
+  opacity: 1;
+}
+.page input:focus-visible,
+.page textarea:focus-visible,
+.page button:focus-visible {
+  outline: 3px solid #2479b5;
+  outline-offset: 3px;
+}
+.important {
+  font-weight: 700;
+  color: #a74617;
+  background: #fff0cb;
+  padding: 0 2px;
+  border-radius: 3px;
+}
+.activityLabel {
+  display: block;
+  font-size: 17px;
+  line-height: 1.15;
+  white-space: nowrap;
+  text-align: center;
+}
+.minuteAxis {
+  position: absolute;
+  top: 81px;
+  left: 0;
+  right: 0;
+  height: 19px;
+  pointer-events: none;
+  color: #53634b;
+  font-size: 14px;
+  line-height: 18px;
+  overflow: hidden;
+}
+.minuteAxis span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.minuteAxis b {
+  position: absolute;
+  right: 4px;
+  top: 0;
+  font-size: 14px;
+  background: #fafcf8;
+  padding-left: 5px;
+}
+.visuallyHidden {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.inlineChoice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+}
+.inlineChoice > legend {
+  float: left;
+  max-width: 65%;
+  margin: 0;
+}
+.inlineChoice > ul {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+}
+.inlineChoice li {
+  min-width: 150px;
+  padding: 6px 14px;
+}
+.page .integratedMap {
+  --mileage-width: 250px;
+  --map-height: min(440px, calc(100vh - var(--userinfo-bar-height, 50px) - 360px));
+}
+.page .integratedMap[data-declarative-instance='inst_route_map_review'] {
+  --map-height: min(520px, calc(100vh - var(--userinfo-bar-height, 50px) - 220px));
+}
+.page [data-declarative-instance='inst_route_map_review']
+  .distanceLabel[data-segment-distance='dist-route_5-1'] {
+  transform: translate(-50%, calc(-50% + 34px));
+}
+@media (min-height: 850px) {
+  .page .integratedMap {
+    --map-height: min(490px, calc(100vh - var(--userinfo-bar-height, 50px) - 360px));
+  }
+  .page .integratedMap[data-declarative-instance='inst_route_map_review'] {
+    --map-height: min(600px, calc(100vh - var(--userinfo-bar-height, 50px) - 220px));
+  }
+}

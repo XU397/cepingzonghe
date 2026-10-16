@@ -141,7 +141,7 @@ const HoneyViscosityModelResult: React.FC<{
         {beakers.map(beaker => (
           <div
             key={beaker.waterContent}
-            className={animating ? panelStyles.timeValueReveal : panelStyles.timeValue}
+            className={`${panelStyles.timeValue} ${animating ? panelStyles.timeValueReveal : ''}`}
             data-testid={`honey-beaker-time-${beaker.waterContent}`}
             style={
               animating

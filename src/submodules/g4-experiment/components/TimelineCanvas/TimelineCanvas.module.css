@@ -14,33 +14,26 @@
 }
 
 .blockRect {
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
   transition: filter 0.15s ease;
 }
 
 .blockText {
-  fill: white;
-  font-size: 18px;
   font-weight: 600;
   pointer-events: none;
   user-select: none;
 }
 
 .dropZoneRect {
-  fill: rgba(240, 248, 255, 0.6);
-  stroke: #b8d4e8;
   stroke-width: 1.5;
 }
 
 .axisLine {
-  stroke: #c8d8e8;
   stroke-width: 1;
   stroke-dasharray: 4 2;
 }
 
 .zoneLabel {
   fill: #6b7c8a;
-  font-size: 13px;
   font-weight: 500;
 }
 
@@ -61,8 +54,12 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 14px;
   color: #4a5568;
+  white-space: nowrap;
+}
+
+.timeInputWrap > * {
+  flex-shrink: 0;
 }
 
 .timeInput {
@@ -70,7 +67,6 @@
   padding: 4px 8px;
   border: 1px solid #d1d5db;
   border-radius: 4px;
-  font-size: 14px;
   text-align: center;
   outline: none;
 }
@@ -83,4 +79,29 @@
 .svgCanvas {
   width: 100%;
   height: auto;
+}
+
+.timeInputWrap {
+  font-size: 18px;
+}
+.timeInput {
+  font-size: 18px;
+}
+.zoneLabel {
+  font-size: 16px;
+}
+.dropZoneRect {
+  fill: #fafcf8;
+  stroke: #d7e3d1;
+}
+.axisLine {
+  stroke: #d7e3d1;
+}
+.blockRect {
+  filter: none;
+}
+.blockText {
+  font-size: 17px;
+  fill: #fff;
+  line-height: 1.2;
 }

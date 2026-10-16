@@ -1,10 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAssemblyPage } from '@shared/assembly/runtime/AssemblyPageProvider';
-import type {
-  InstanceDeclaration,
-  TimelineItemDeclaration,
-} from '@shared/assembly/types';
+import type { InstanceDeclaration, TimelineItemDeclaration } from '@shared/assembly/types';
 import styles from './declarative.module.css';
+import type { MechanismClassNames } from './presentation';
 
 /**
  * 声明式共享时间线方案编排板（hci.timeline.plan_board，HCI-CP-03）。
@@ -121,11 +119,9 @@ export function deriveTimelineRelationships(
   return relationships;
 }
 
-export function buildTimelinePlanSnapshot(
-  placements: TimelinePlacement[]
-): TimelinePlanSnapshot {
+export function buildTimelinePlanSnapshot(placements: TimelinePlacement[]): TimelinePlanSnapshot {
   return {
-    placements: placements.map(placement => ({ ...placement })),
+    placements: placements.map((placement) => ({ ...placement })),
     relationships: deriveTimelineRelationships(placements),
   };
 }
@@ -157,22 +153,33 @@ interface BoardGeometry {
   boardHeight: number;
 }
 
-const buildGeometry = (instance: InstanceDeclaration): BoardGeometry => {
+const buildGeometry = (
+  instance: InstanceDeclaration,
+  trackStartY = TIMELINE_TRACK_Y_START,
+  trackBandHeight = TIMELINE_TRACK_BAND_HEIGHT
+): BoardGeometry => {
   const timeline = instance.timeline!;
   const paletteItemX: Record<string, number> = {};
   let x = TIMELINE_X_ORIGIN;
   const sortedItems = [...timeline.items].sort((a, b) => a.orderIndex - b.orderIndex);
-  sortedItems.forEach(item => {
+  sortedItems.forEach((item) => {
     paletteItemX[item.itemId] = x;
     x += item.durationMinutes * TIMELINE_PX_PER_MINUTE + TIMELINE_PALETTE_GAP;
   });
   const boardWidth = Math.max(x + TIMELINE_PALETTE_GAP, 1000);
-  const boardHeight =
-    TIMELINE_TRACK_Y_START + timeline.tracks.length * TIMELINE_TRACK_BAND_HEIGHT;
+  const boardHeight = trackStartY + timeline.tracks.length * trackBandHeight;
   return { paletteItemX, boardWidth, boardHeight };
 };
 
+export interface TimelinePlanPresentation {
+  classNames?: MechanismClassNames;
+  compact?: boolean;
+  axis?: React.ReactNode;
+  renderItem?: (_item: TimelineItemDeclaration) => React.ReactNode;
+  itemStyle?: (_item: TimelineItemDeclaration) => React.CSSProperties;
+}
 export interface DeclarativeTimelinePlanBoardProps {
+  presentation?: TimelinePlanPresentation;
   instance: InstanceDeclaration;
   /**
    * 提交等待窗口等场景的显式锁定（HCI-CP-03 F3）。
@@ -211,6 +218,7 @@ export default function DeclarativeTimelinePlanBoard({
   disabled = false,
   initialPlacements,
   initialDragSeq,
+  presentation,
 }: DeclarativeTimelinePlanBoardProps) {
   const { pageDeclaration } = useAssemblyPage();
   const scopeKey = `${pageDeclaration.pageId}::${instance.instanceId}::hci.timeline.plan_board@1.0.0`;
@@ -221,6 +229,7 @@ export default function DeclarativeTimelinePlanBoard({
       disabled={disabled}
       initialPlacements={initialPlacements}
       initialDragSeq={initialDragSeq}
+      presentation={presentation}
     />
   );
 }
@@ -230,28 +239,37 @@ function TimelinePlanBoardScope({
   disabled,
   initialPlacements,
   initialDragSeq,
+  presentation,
 }: {
   instance: InstanceDeclaration;
   disabled: boolean;
   initialPlacements?: TimelinePlacement[];
   initialDragSeq?: number;
+  presentation?: TimelinePlanPresentation;
 }) {
-  const { pageDeclaration, traceLogger, updateInstanceValue, registerFlush } = useAssemblyPage();
+  const classNames = presentation?.classNames ?? {};
+  const trackStartY = presentation?.compact ? 100 : TIMELINE_TRACK_Y_START;
+  const trackBandHeight = presentation?.compact ? 60 : TIMELINE_TRACK_BAND_HEIGHT;
+  const blockInset = presentation?.compact ? 8 : TIMELINE_TRACK_BLOCK_INSET;
+  const { traceLogger, updateInstanceValue, registerFlush } = useAssemblyPage();
   const instanceId = instance.instanceId;
   const timeline = instance.timeline!;
-  const geometry = useMemo(() => buildGeometry(instance), [instance]);
+  const geometry = useMemo(
+    () => buildGeometry(instance, trackStartY, trackBandHeight),
+    [instance, trackStartY, trackBandHeight]
+  );
   const itemById = useMemo(() => {
     const map = new Map<string, TimelineItemDeclaration>();
-    timeline.items.forEach(item => map.set(item.itemId, item));
+    timeline.items.forEach((item) => map.set(item.itemId, item));
     return map;
   }, [timeline]);
 
   const trackBandY = useCallback(
     (trackId: string) => {
-      const index = timeline.tracks.findIndex(track => track.trackId === trackId);
-      return TIMELINE_TRACK_Y_START + index * TIMELINE_TRACK_BAND_HEIGHT;
+      const index = timeline.tracks.findIndex((track) => track.trackId === trackId);
+      return trackStartY + index * trackBandHeight;
     },
-    [timeline]
+    [timeline, trackStartY, trackBandHeight]
   );
 
   const boardRef = useRef<HTMLDivElement | null>(null);
@@ -267,7 +285,7 @@ function TimelinePlanBoardScope({
   const seededPlacementsRef = useRef<TimelinePlacement[] | null>(null);
   if (seededPlacementsRef.current === null) {
     seededPlacementsRef.current = initialPlacements
-      ? initialPlacements.map(placement => ({ ...placement }))
+      ? initialPlacements.map((placement) => ({ ...placement }))
       : [];
   }
   const placementsRef = useRef<TimelinePlacement[]>(seededPlacementsRef.current);
@@ -292,12 +310,13 @@ function TimelinePlanBoardScope({
   );
   const activeDragRef = useRef<ActiveDrag | null>(null);
 
-  const [placements, setPlacements] = useState<TimelinePlacement[]>(
-    seededPlacementsRef.current
-  );
-  const [ghost, setGhost] = useState<{ itemId: string; x: number; y: number; width: number } | null>(
-    null
-  );
+  const [placements, setPlacements] = useState<TimelinePlacement[]>(seededPlacementsRef.current);
+  const [ghost, setGhost] = useState<{
+    itemId: string;
+    x: number;
+    y: number;
+    width: number;
+  } | null>(null);
 
   const publishSnapshot = useCallback(
     (next: TimelinePlacement[]) => {
@@ -438,11 +457,11 @@ function TimelinePlanBoardScope({
         item,
         'placed',
         TIMELINE_X_ORIGIN + placement.startMinute * TIMELINE_PX_PER_MINUTE,
-        trackBandY(placement.trackId) + TIMELINE_TRACK_BLOCK_INSET,
+        trackBandY(placement.trackId) + blockInset,
         placement.placementId
       );
     },
-    [beginDrag, itemById, trackBandY]
+    [beginDrag, itemById, trackBandY, blockInset]
   );
 
   const handlePointerMove = useCallback(
@@ -455,7 +474,7 @@ function TimelinePlanBoardScope({
       const point = toBoardPoint(event.clientX, event.clientY);
       active.pointerX = point.x;
       active.pointerY = point.y;
-      setGhost(prev =>
+      setGhost((prev) =>
         prev
           ? {
               ...prev,
@@ -472,19 +491,18 @@ function TimelinePlanBoardScope({
   const hitTrack = useCallback(
     (y: number): string | null => {
       for (let i = 0; i < timeline.tracks.length; i += 1) {
-        const bandTop = TIMELINE_TRACK_Y_START + i * TIMELINE_TRACK_BAND_HEIGHT;
-        if (y >= bandTop && y < bandTop + TIMELINE_TRACK_BAND_HEIGHT) {
+        const bandTop = trackStartY + i * trackBandHeight;
+        if (y >= bandTop && y < bandTop + trackBandHeight) {
           return timeline.tracks[i].trackId;
         }
       }
       return null;
     },
-    [timeline]
+    [timeline, trackStartY, trackBandHeight]
   );
 
   const hitPalette = useCallback(
-    (point: { x: number; y: number }) =>
-      point.y >= 0 && point.y < TIMELINE_PALETTE_HEIGHT,
+    (point: { x: number; y: number }) => point.y >= 0 && point.y < TIMELINE_PALETTE_HEIGHT,
     []
   );
 
@@ -503,8 +521,7 @@ function TimelinePlanBoardScope({
       board && board.clientWidth > 0
         ? { width: board.clientWidth, height: board.clientHeight || geometry.boardHeight }
         : null;
-    const fromRect =
-      rect && rect.width > 0 ? { width: rect.width, height: rect.height } : null;
+    const fromRect = rect && rect.width > 0 ? { width: rect.width, height: rect.height } : null;
     return fromClient ?? fromRect ?? { width: geometry.boardWidth, height: geometry.boardHeight };
   }, [geometry.boardHeight, geometry.boardWidth]);
 
@@ -557,8 +574,7 @@ function TimelinePlanBoardScope({
         // 指针在板内但抓取偏移极小时，吸附取整可能把整块推到右缘之外
         // （overflow:hidden 裁掉、画面不可见却进答案）；部分出界的合法
         // 放置（左缘可见）不拒绝。
-        const blockLeftAfterSnap =
-          TIMELINE_X_ORIGIN + startMinute * TIMELINE_PX_PER_MINUTE;
+        const blockLeftAfterSnap = TIMELINE_X_ORIGIN + startMinute * TIMELINE_PX_PER_MINUTE;
         if (blockLeftAfterSnap >= bounds.width) {
           traceLogger?.dragEnd({
             dragId: active.dragId,
@@ -572,7 +588,7 @@ function TimelinePlanBoardScope({
         }
         let nextPlacements: TimelinePlacement[];
         if (active.source === 'placed' && active.placementId) {
-          nextPlacements = placementsRef.current.map(placement =>
+          nextPlacements = placementsRef.current.map((placement) =>
             placement.placementId === active.placementId
               ? { ...placement, trackId, startMinute }
               : placement
@@ -607,7 +623,7 @@ function TimelinePlanBoardScope({
         if (active.source === 'placed' && active.placementId) {
           // complete：明确移回调色板（方案状态改变：移除该放置）
           const nextPlacements = placementsRef.current.filter(
-            placement => placement.placementId !== active.placementId
+            (placement) => placement.placementId !== active.placementId
           );
           placementsRef.current = nextPlacements;
           setPlacements(nextPlacements);
@@ -717,14 +733,16 @@ function TimelinePlanBoardScope({
 
   return (
     <section
-      className={styles.declarativeBlock}
+      className={classNames.declarativeBlock ?? styles.declarativeBlock}
       data-declarative-instance={instanceId}
       aria-label={instance.questionText || '时间线方案'}
     >
-      <legend className={styles.fieldLabel}>{instance.questionText || '时间线方案'}</legend>
+      <legend className={classNames.fieldLabel ?? styles.fieldLabel}>
+        {instance.questionText || '时间线方案'}
+      </legend>
       <div
         ref={boardRef}
-        className={`${styles.timelineBoard}${disabled ? ` ${styles.timelineBoardLocked}` : ''}`}
+        className={`${classNames.timelineBoard ?? styles.timelineBoard}${disabled ? ` ${classNames.timelineBoardLocked ?? styles.timelineBoardLocked}` : ''}`}
         data-timeline-board={instanceId}
         data-timeline-locked={disabled ? 'true' : undefined}
         aria-disabled={disabled || undefined}
@@ -734,69 +752,103 @@ function TimelinePlanBoardScope({
         onPointerCancel={handlePointerCancel}
         onLostPointerCapture={handleLostPointerCapture}
       >
-        <div className={styles.timelinePalette} data-timeline-palette={instanceId}>
-          <span className={styles.timelinePaletteLabel}>活动条（拖入下方方案时间线）</span>
-          {sortedPaletteItems.map(item => (
+        <div
+          className={classNames.timelinePalette ?? styles.timelinePalette}
+          data-timeline-palette={instanceId}
+        >
+          <span className={classNames.timelinePaletteLabel ?? styles.timelinePaletteLabel}>
+            活动条（拖入下方方案时间线）
+          </span>
+          {sortedPaletteItems.map((item) => (
             <div
               key={item.itemId}
               role="button"
               tabIndex={0}
-              className={styles.timelineItem}
+              className={classNames.timelineItem ?? styles.timelineItem}
               data-timeline-item={item.itemId}
               aria-label={`活动 ${item.itemId} ${item.label} ${item.durationMinutes}分钟`}
               style={{
+                ...presentation?.itemStyle?.(item),
                 left: geometry.paletteItemX[item.itemId],
                 width: item.durationMinutes * TIMELINE_PX_PER_MINUTE,
               }}
-              onPointerDown={event => handlePalettePointerDown(event, item)}
+              onPointerDown={(event) => handlePalettePointerDown(event, item)}
             >
-              {item.label}（{item.durationMinutes}分钟）
+              {presentation?.renderItem ? (
+                presentation.renderItem(item)
+              ) : (
+                <>
+                  {item.label}（{item.durationMinutes}分钟）
+                </>
+              )}
             </div>
           ))}
         </div>
-        {timeline.tracks.map(track => (
+        {presentation?.axis}
+        {timeline.tracks.map((track) => (
           <div
             key={track.trackId}
-            className={styles.timelineTrack}
+            className={classNames.timelineTrack ?? styles.timelineTrack}
             data-timeline-track={track.trackId}
-            style={{ top: trackBandY(track.trackId) }}
+            style={{
+              top: trackBandY(track.trackId),
+              ...(presentation?.compact ? { height: trackBandHeight } : {}),
+            }}
           >
-            <span className={styles.timelineTrackLabel}>{track.label}</span>
+            <span className={classNames.timelineTrackLabel ?? styles.timelineTrackLabel}>
+              {track.label}
+            </span>
           </div>
         ))}
-        {placements.map(placement => {
+        {placements.map((placement) => {
           const item = itemById.get(placement.itemId);
           return (
             <div
               key={placement.placementId}
               role="button"
               tabIndex={0}
-              className={styles.timelinePlacedItem}
+              className={classNames.timelinePlacedItem ?? styles.timelinePlacedItem}
               data-timeline-placement={placement.placementId}
               data-item-id={placement.itemId}
               aria-label={`已放置 ${placement.itemId} ${item?.label ?? ''} 第${placement.startMinute}分钟起 ${placement.durationMinutes}分钟`}
               style={{
+                ...(item ? presentation?.itemStyle?.(item) : {}),
                 left: TIMELINE_X_ORIGIN + placement.startMinute * TIMELINE_PX_PER_MINUTE,
-                top: trackBandY(placement.trackId) + TIMELINE_TRACK_BLOCK_INSET,
+                top: trackBandY(placement.trackId) + blockInset,
                 width: placement.durationMinutes * TIMELINE_PX_PER_MINUTE,
               }}
-              onPointerDown={event => handlePlacedPointerDown(event, placement)}
+              onPointerDown={(event) => handlePlacedPointerDown(event, placement)}
             >
-              {item?.label ?? placement.itemId}（{placement.durationMinutes}分钟）
+              {item && presentation?.renderItem ? (
+                presentation.renderItem(item)
+              ) : (
+                <>
+                  {item?.label ?? placement.itemId}（{placement.durationMinutes}分钟）
+                </>
+              )}
             </div>
           );
         })}
         {ghost && (
           <div
-            className={styles.timelineGhost}
+            className={classNames.timelineGhost ?? styles.timelineGhost}
             aria-hidden="true"
-            style={{ left: ghost.x, top: ghost.y, width: ghost.width }}
+            style={{
+              ...(activeDragRef.current
+                ? presentation?.itemStyle?.(activeDragRef.current.item)
+                : {}),
+              left: ghost.x,
+              top: ghost.y,
+              width: ghost.width,
+            }}
           >
-            {activeDragRef.current?.item.label ?? ''}
+            {activeDragRef.current && presentation?.renderItem
+              ? presentation.renderItem(activeDragRef.current.item)
+              : (activeDragRef.current?.item.label ?? '')}
           </div>
         )}
       </div>
-      <div className={styles.timelineToolbar}>
+      <div className={classNames.timelineToolbar ?? styles.timelineToolbar}>
         <button type="button" onClick={handleReset} aria-label={`重置方案 ${instanceId}`}>
           重置本方案
         </button>

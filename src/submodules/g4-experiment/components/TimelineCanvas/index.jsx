@@ -45,7 +45,7 @@ export const TimelineCanvas = forwardRef(function TimelineCanvas(
         />
       ))}
 
-      {initialBlocks.map(block => (
+      {initialBlocks.map((block) => (
         <TimelineTaskBlock
           key={`source-${block.id}`}
           block={block}
@@ -54,12 +54,12 @@ export const TimelineCanvas = forwardRef(function TimelineCanvas(
         />
       ))}
 
-      {placedBlocks.map(block => (
+      {placedBlocks.map((block) => (
         <TimelineTaskBlock
           key={block.cloneId}
           block={block}
           onPointerDown={
-            disabled ? undefined : e => onBlockPointerDown?.(e, block, true, block.cloneId)
+            disabled ? undefined : (e) => onBlockPointerDown?.(e, block, true, block.cloneId)
           }
           isDragging={false}
         />
@@ -112,8 +112,24 @@ function SolutionZone({ zone, canvasWidth, blockHeight }) {
         y2={subY + blockHeight / 2}
         className={styles.axisLine}
       />
+      <g aria-hidden="true" style={{ pointerEvents: 'none', fill: '#53634b', fontSize: 14 }}>
+        {Array.from({ length: 21 }, (_, i) => (
+          <text key={i} x={40 + i * 40} y={mainY - 8} textAnchor="middle">
+            {i}
+          </text>
+        ))}
+        <text x={canvasWidth - 140} y={mainY - 8}>
+          分钟
+        </text>
+        <text x={canvasWidth - 72} y={mainY - 8} style={{ fontSize: 16 }}>
+          主线
+        </text>
+        <text x={canvasWidth - 72} y={subY - 8} style={{ fontSize: 16 }}>
+          并行线
+        </text>
+      </g>
       {showTimeInput && timeInputProps && (
-        <foreignObject x={canvasWidth - 200} y={subY + 8} width="180" height="40">
+        <foreignObject x={canvasWidth - 260} y={subY + 8} width="240" height="44">
           <div xmlns="http://www.w3.org/1999/xhtml" className={styles.timeInputWrap}>
             <label htmlFor={`time-input-${key}`}>总用时：</label>
             <input

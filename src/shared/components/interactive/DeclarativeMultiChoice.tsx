@@ -1,6 +1,7 @@
 import { useAssemblyPage } from '@shared/assembly/runtime/AssemblyPageProvider';
 import type { InstanceDeclaration } from '@shared/assembly/types';
 import styles from './declarative.module.css';
+import type { ChoicePresentationProps } from './presentation';
 
 /**
  * 声明式多选组（hci.choice.multi）。
@@ -10,14 +11,14 @@ import styles from './declarative.module.css';
  */
 export default function DeclarativeMultiChoice({
   instance,
+  classNames = {},
+  showOptionPrefix = true,
 }: {
   instance: InstanceDeclaration;
-}) {
+} & ChoicePresentationProps) {
   const { traceLogger, getInstanceValue, updateInstanceValue } = useAssemblyPage();
   const currentValue = getInstanceValue(instance.instanceId);
-  const selectedOptionIds = Array.isArray(currentValue)
-    ? (currentValue as string[])
-    : [];
+  const selectedOptionIds = Array.isArray(currentValue) ? (currentValue as string[]) : [];
   const options = instance.options || [];
 
   const handleToggle = (optionId: string, optionLabel: string) => {
@@ -50,34 +51,42 @@ export default function DeclarativeMultiChoice({
 
   return (
     <fieldset
-      className={styles.declarativeBlock}
+      className={classNames.root ?? styles.declarativeBlock}
       data-declarative-instance={instance.instanceId}
     >
-      <legend className={styles.fieldLabel}>
+      <legend className={classNames.label ?? styles.fieldLabel}>
         {instance.questionText || instance.fieldId}
-        {instance.required && <span className={styles.requiredMark}>*</span>}
+        {instance.required && (
+          <span className={classNames.requiredMark ?? styles.requiredMark}>*</span>
+        )}
       </legend>
-      <ul className={styles.optionList}>
+      <ul className={classNames.optionList ?? styles.optionList}>
         {options.map(option => {
           const checked = selectedOptionIds.includes(option.optionId);
           return (
             <li
               key={option.optionId}
-              className={`${styles.optionItem} ${checked ? styles.optionItemChecked : ''}`}
+              className={`${classNames.option ?? styles.optionItem} ${checked ? (classNames.optionSelected ?? styles.optionItemChecked) : ''}`}
             >
               <input
                 id={`${instance.instanceId}_${option.optionId}`}
                 type="checkbox"
                 name={instance.instanceId}
                 value={option.optionId}
+                aria-label={
+                  !showOptionPrefix
+                    ? `${option.optionId.replace(/^option_/, '').toUpperCase()}. ${option.label}`
+                    : undefined
+                }
                 checked={checked}
                 onChange={() => handleToggle(option.optionId, option.label)}
               />
               <label
-                className={styles.optionText}
+                className={classNames.optionLabel ?? styles.optionText}
                 htmlFor={`${instance.instanceId}_${option.optionId}`}
               >
-                {option.optionId.replace(/^option_/, '').toUpperCase()}. {option.label}
+                {showOptionPrefix && `${option.optionId.replace(/^option_/, '').toUpperCase()}. `}
+                {option.label}
               </label>
             </li>
           );

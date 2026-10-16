@@ -5,7 +5,7 @@
   padding: 16px 30px;
   background: #f5f7fb;
   position: relative;
-  overflow: hidden;
+  overflow: clip;
 }
 
 .container::before {
@@ -66,7 +66,7 @@
 }
 
 .pageTitle {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
   color: #92400e;
   margin: 0;
@@ -76,11 +76,11 @@
 .contentLayout {
   flex: 1;
   display: grid;
-  grid-template-columns: 1fr 2fr;
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr);
   gap: 10px;
   align-items: start;
   min-height: 0;
-  overflow: hidden;
+  overflow: auto;
   position: relative;
   z-index: 1;
 }
@@ -93,6 +93,7 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   transition: box-shadow 0.3s ease;
   overflow-y: auto;
+  max-height: 100%;
 }
 
 .instructionsPanel:hover {
@@ -111,9 +112,9 @@
 
 .stepsList {
   padding-left: 20px;
-  font-size: 17px;
+  font-size: 18px;
   line-height: 1.7;
-  color: #555555;
+  color: #303b49;
   margin-bottom: 0;
 }
 
@@ -131,20 +132,26 @@
   color: #2c3e50;
   margin-top: 8px;
   margin-bottom: 6px;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 600;
 }
 
 .instructionsList {
   padding-left: 20px;
-  font-size: 17px;
+  font-size: 18px;
   line-height: 1.7;
-  color: #555555;
+  color: #303b49;
   list-style-type: disc;
 }
 
 .instructionsList li {
   margin-bottom: 6px;
+}
+
+.readingEmphasis {
+  color: #92400e;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .inlineBtnDayAdjust {
@@ -154,7 +161,7 @@
   min-width: 24px;
   height: 24px;
   padding: 0 6px;
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 700;
   font-family: inherit;
   color: white;
@@ -171,7 +178,7 @@
   align-items: center;
   justify-content: center;
   padding: 2px 10px;
-  font-size: 13px;
+  font-size: 18px;
   font-weight: 600;
   font-family: inherit;
   color: white;
@@ -188,7 +195,7 @@
   align-items: center;
   justify-content: center;
   padding: 2px 10px;
-  font-size: 13px;
+  font-size: 18px;
   font-weight: 600;
   font-family: inherit;
   color: white;
@@ -223,7 +230,7 @@
 
 .hintContent {
   flex: 1;
-  font-size: 14px;
+  font-size: 18px;
   line-height: 1.8;
   color: #92400e;
 }
@@ -265,11 +272,11 @@
   .badge {
     width: 32px;
     height: 32px;
-    font-size: 16px;
+    font-size: 19px;
   }
 
   .pageTitle {
-    font-size: 20px;
+    font-size: 24px;
   }
 
   .header {
@@ -286,14 +293,14 @@
   }
 
   .instructionsTitle {
-    font-size: 17px;
+    font-size: 19px;
     padding-bottom: 4px;
     margin-bottom: 6px;
   }
 
   .stepsList,
   .instructionsList {
-    font-size: 16px;
+    font-size: 18px;
     line-height: 1.6;
   }
 
@@ -309,7 +316,7 @@
   .instructionsSectionTitle {
     margin-top: 6px;
     margin-bottom: 4px;
-    font-size: 16px;
+    font-size: 18px;
   }
 
   .hintBox {
@@ -318,7 +325,7 @@
   }
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1024px) {
   .contentLayout {
     grid-template-columns: 1fr;
   }
@@ -334,7 +341,7 @@
   }
 
   .pageTitle {
-    font-size: 20px;
+    font-size: 24px;
   }
 
   .contentLayout {
@@ -342,11 +349,24 @@
   }
 
   .instructionsTitle {
-    font-size: 16px;
+    font-size: 19px;
   }
 
   .stepsList,
   .instructionsList {
-    font-size: 0.85em;
+    font-size: 18px;
+  }
+}
+
+/* Keep the fixed timer clear of the top row at the assessment's smaller desktop viewport. */
+@media (min-width: 1025px) and (max-height: 850px) {
+  .header {
+    margin-bottom: 36px;
+  }
+}
+
+@media (min-width: 1025px) {
+  .contentLayout {
+    grid-template-rows: minmax(0, 1fr);
   }
 }

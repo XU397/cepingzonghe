@@ -1,11 +1,11 @@
 /* 蒸馒头实验面板呈现（HCI-CP-07，迁移自 legacy MeasuringCylinder/SimulationControls 的视觉） */
 
 .cylindersArea {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 14px;
-  padding: 12px 8px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end;
+  gap: 10px;
+  padding: 18px 8px;
   background: #f1f8e9;
   border-radius: 10px;
 }
@@ -14,19 +14,20 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 12px;
+  min-width: 0;
 }
 
 .temperatureLabel {
-  font-size: 13px;
+  font-size: 20px;
   font-weight: 600;
   color: #33691e;
 }
 
 .cylinderVisual {
   position: relative;
-  width: 34px;
-  height: 140px;
+  width: 56px;
+  height: 240px;
   border: 2px solid #aed581;
   border-top: none;
   border-radius: 0 0 12px 12px;
@@ -69,12 +70,15 @@
 
 .volumeReading {
   min-width: 56px;
-  padding: 2px 8px;
-  background: #fffacdd6;
+  padding: 4px 6px;
+  background: #fffacd;
   border: 1px solid #e0d8a0;
   border-radius: 4px;
   color: #2e7d32;
   font-weight: 700;
-  font-size: 12px;
+  font-size: 20px;
   text-align: center;
 }
+
+.volumeReading[data-guide-control] { display: inline-block; min-width: 0; margin: 0 3px; padding: 2px 8px; font-size: 18px; vertical-align: middle; }
+@media (max-height: 800px) { .cylinderVisual { height: 220px; } }

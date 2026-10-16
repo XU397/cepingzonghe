@@ -1,0 +1,11 @@
+/* Keep the entry pages on the same canvas as the assessment pages, even
+ * when their centered cards have less intrinsic width than the viewport. */
+.frame {
+  width: calc(100vw - 40px);
+}
+
+@media (max-width: 768px) {
+  .frame {
+    width: calc(100vw - 20px);
+  }
+}

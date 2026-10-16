@@ -111,10 +111,12 @@ const Page07BananaBrowningEvaluation: React.FC = () => {
           <DeclarationInstructionText
             standardPageId="page_06_method_evaluation"
             fieldId="method_evaluation_instruction"
+            highlightTerms={['优缺点', '相应的方框']}
+            highlightClassName={styles.readingEmphasis}
           />
         </p>
 
-        <section className={styles.cardsContainer}>
+        <section className={styles.cardsContainer} aria-label="三种方法的材料与优缺点作答区">
           {METHODS.map((method, index) => (
             <article key={method.id} className={styles.card}>
               <div

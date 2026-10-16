@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { useG7BunContext } from '../context/G7BunContext';
 import type { PageId } from '../mapping';
 import { useTracePageStart } from '../trace/useTracePageStart';

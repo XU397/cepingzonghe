@@ -11,6 +11,7 @@ import type {
 } from '@shared/experiment/types';
 import type { InstanceDeclaration } from '@shared/assembly/types';
 import styles from './declarative.module.css';
+import type { ExperimentClassNames } from './presentation';
 
 /**
  * 声明式共享实验流程（hci.experiment.simulation，HCI-CP-02）。
@@ -55,6 +56,16 @@ export interface DeclarativeExperimentPanelProps {
    * RESET_EXP 事件语义不变（param_snapshot_before_reset 记重置前参数）。
    */
   preserveParamsOnReset?: boolean;
+  classNames?: ExperimentClassNames;
+  controlsPosition?: 'before-result' | 'after-result';
+  /** Reorder the existing controls without reimplementing their state or event handlers. */
+  renderControls?: (_parts: {
+    parameters: React.ReactNode;
+    runButton: React.ReactNode;
+    resetButton: React.ReactNode;
+  }) => React.ReactNode;
+  /** Presentation lock supplied by a task; resetting remains available. */
+  busy?: boolean;
 }
 
 export default function DeclarativeExperimentPanel({
@@ -63,6 +74,10 @@ export default function DeclarativeExperimentPanel({
   runLabel = '开始实验',
   resetLabel = '重置',
   preserveParamsOnReset = false,
+  classNames,
+  controlsPosition,
+  renderControls,
+  busy,
 }: DeclarativeExperimentPanelProps) {
   const { pageDeclaration } = useAssemblyPage();
   const scopeKey = `${pageDeclaration.pageId}::${instance.instanceId}::${experiment.modelId}@${experiment.modelVersion}`;
@@ -74,6 +89,10 @@ export default function DeclarativeExperimentPanel({
       runLabel={runLabel}
       resetLabel={resetLabel}
       preserveParamsOnReset={preserveParamsOnReset}
+      classNames={classNames}
+      controlsPosition={controlsPosition}
+      renderControls={renderControls}
+      busy={busy}
     />
   );
 }
@@ -84,6 +103,10 @@ function ExperimentPanelScope({
   runLabel,
   resetLabel,
   preserveParamsOnReset,
+  classNames = {},
+  controlsPosition = 'before-result',
+  renderControls,
+  busy = false,
 }: DeclarativeExperimentPanelProps) {
   const { pageDeclaration, traceLogger, updateInstanceValue } = useAssemblyPage();
   const instanceId = instance.instanceId;
@@ -100,7 +123,7 @@ function ExperimentPanelScope({
   const [paramValues, setParamValues] =
     useState<Record<string, string | number>>(initialParamValues);
   const [runs, setRuns] = useState<ExperimentRunRecord[]>([]);
-  const [resetCount, setResetCount] = useState(0);
+  const [, setResetCount] = useState(0);
 
   /**
    * 批处理安全的当前值源（HCI-CP-02）：React 18 会合并同一 act 批内的
@@ -140,13 +163,27 @@ function ExperimentPanelScope({
       },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [traceLogger, pageDeclaration.pageId, instanceId, experiment.modelId, experiment.modelVersion]);
+  }, [
+    traceLogger,
+    pageDeclaration.pageId,
+    instanceId,
+    experiment.modelId,
+    experiment.modelVersion,
+  ]);
 
   const publishSnapshot = useCallback(
-    (nextParams: Record<string, string | number>, nextRuns: ExperimentRunRecord[], nextResetCount: number) => {
+    (
+      nextParams: Record<string, string | number>,
+      nextRuns: ExperimentRunRecord[],
+      nextResetCount: number
+    ) => {
       updateInstanceValue(instanceId, {
         paramValues: { ...nextParams },
-        runs: nextRuns.map(run => ({ ...run, params: { ...run.params }, result: { ...run.result } })),
+        runs: nextRuns.map(run => ({
+          ...run,
+          params: { ...run.params },
+          result: { ...run.result },
+        })),
         resetCount: nextResetCount,
       });
     },
@@ -188,10 +225,10 @@ function ExperimentPanelScope({
     const identity =
       collector === null
         ? { expRunId: `${instanceId}_exp_run_${nextRunIndex}`, runSeq: nextRunIndex }
-        : runIdentityRef.current ?? {
+        : (runIdentityRef.current ?? {
             expRunId: `${instanceId}_exp_run_${nextRunIndex}`,
             runSeq: nextRunIndex,
-          };
+          });
     const record: ExperimentRunRecord = {
       runIndex: identity.runSeq,
       expRunId: identity.expRunId,
@@ -209,9 +246,7 @@ function ExperimentPanelScope({
     // 源两层一致保留（C6R7 修复：此前仅 UI/ref 保留，collector.reset
     // 仍把事件源回滚 initial，SET.value_before/再 RESET 快照与 UI 分叉）；
     // 默认路径保持共享现行行为（回初始参数），collector 收 undefined
-    const nextParams = preserveParamsOnReset
-      ? { ...paramValuesRef.current }
-      : initialParamValues;
+    const nextParams = preserveParamsOnReset ? { ...paramValuesRef.current } : initialParamValues;
     collector?.reset(preserveParamsOnReset ? nextParams : undefined);
     paramValuesRef.current = nextParams;
     runsRef.current = [];
@@ -245,69 +280,93 @@ function ExperimentPanelScope({
   const current = runs.length > 0 ? runs[runs.length - 1] : null;
   const previous = runs.length > 1 ? runs[runs.length - 2] : null;
 
+  const parameters = experiment.params.map(param => (
+    <div
+      key={param.paramId}
+      data-experiment-param={param.paramId}
+      className={classNames.parameter ?? styles.experimentParam}
+    >
+      <span className={classNames.parameterLabel ?? styles.paramLabel}>{param.label}</span>
+      {param.domain.kind === 'discrete' ? (
+        <div role="group" aria-label={param.label} className={classNames.parameterGroup}>
+          {param.domain.options.map(option => {
+            const pressed = paramValues[param.paramName] === option.value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={pressed}
+                className={classNames.parameterButton}
+                disabled={busy}
+                onClick={() => handleSetParam(param, option.value)}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <div role="group" aria-label={param.label} className={classNames.parameterGroup}>
+          <button
+            type="button"
+            aria-label={`减少${param.label}`}
+            className={classNames.parameterButton}
+            disabled={busy || Number(paramValues[param.paramName]) <= param.domain.min}
+            onClick={() => adjustRangeParam(param, -1)}
+          >
+            −
+          </button>
+          <span className={classNames.parameterValue}>
+            {String(paramValues[param.paramName])}
+            {param.domain.unit ? ` ${param.domain.unit}` : ''}
+          </span>
+          <button
+            type="button"
+            aria-label={`增加${param.label}`}
+            className={classNames.parameterButton}
+            disabled={busy || Number(paramValues[param.paramName]) >= param.domain.max}
+            onClick={() => adjustRangeParam(param, 1)}
+          >
+            +
+          </button>
+        </div>
+      )}
+    </div>
+  ));
+  const runButton = (
+    <button type="button" className={classNames.runButton} disabled={busy} onClick={handleRun}>
+      {runLabel}
+    </button>
+  );
+  const resetButton = (
+    <button type="button" className={classNames.resetButton} onClick={handleReset}>
+      {resetLabel}
+    </button>
+  );
+  const controls = (
+    <div className={classNames.controls ?? styles.experimentControls}>
+      {renderControls ? (
+        renderControls({ parameters, runButton, resetButton })
+      ) : (
+        <>
+          {parameters}
+          {runButton}
+          {resetButton}
+        </>
+      )}
+    </div>
+  );
   return (
     <section
-      className={styles.declarativeBlock}
+      className={classNames.root ?? styles.declarativeBlock}
       data-declarative-instance={instanceId}
       aria-label={instance.questionText || experiment.displayName}
     >
-      <legend className={styles.fieldLabel}>
+      <h3 className={classNames.heading ?? styles.fieldLabel}>
         {instance.questionText || experiment.displayName}
-      </legend>
-      <div className={styles.experimentControls}>
-        {experiment.params.map(param => (
-          <div key={param.paramId} data-experiment-param={param.paramId} className={styles.experimentParam}>
-            <span className={styles.paramLabel}>{param.label}</span>
-            {param.domain.kind === 'discrete' ? (
-              <div role="group" aria-label={param.label}>
-                {param.domain.options.map(option => {
-                  const pressed = paramValues[param.paramName] === option.value;
-                  return (
-                    <button
-                      key={option.value}
-                      type="button"
-                      aria-pressed={pressed}
-                      onClick={() => handleSetParam(param, option.value)}
-                    >
-                      {option.label}
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <div role="group" aria-label={param.label}>
-                <button
-                  type="button"
-                  aria-label={`减少${param.label}`}
-                  disabled={Number(paramValues[param.paramName]) <= param.domain.min}
-                  onClick={() => adjustRangeParam(param, -1)}
-                >
-                  −
-                </button>
-                <span>
-                  {String(paramValues[param.paramName])}
-                  {param.domain.unit ? ` ${param.domain.unit}` : ''}
-                </span>
-                <button
-                  type="button"
-                  aria-label={`增加${param.label}`}
-                  disabled={Number(paramValues[param.paramName]) >= param.domain.max}
-                  onClick={() => adjustRangeParam(param, 1)}
-                >
-                  +
-                </button>
-              </div>
-            )}
-          </div>
-        ))}
-        <button type="button" onClick={handleRun}>
-          {runLabel}
-        </button>
-        <button type="button" onClick={handleReset}>
-          {resetLabel}
-        </button>
-      </div>
-      <div data-experiment-result>
+      </h3>
+      {controlsPosition === 'before-result' && controls}
+      <div data-experiment-result className={classNames.result}>
         {experiment.renderResult({
           params: { ...paramValues },
           current,
@@ -315,6 +374,7 @@ function ExperimentPanelScope({
           runCount: runs.length,
         })}
       </div>
+      {controlsPosition === 'after-result' && controls}
     </section>
   );
 }

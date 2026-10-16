@@ -85,7 +85,7 @@
 }
 
 .subtitle {
-  font-size: 16px;
+  font-size: 18px;
   color: #333;
   line-height: 1.5;
   margin: 0;
@@ -113,7 +113,7 @@
 }
 
 .instructionText {
-  font-size: 14px;
+  font-size: 20px;
   color: #333;
   line-height: 1.5;
   margin: 0;
@@ -172,14 +172,14 @@
 }
 
 .tableTitle {
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 700;
   color: #262626;
   margin: 0;
 }
 
 .tableHint {
-  font-size: 13px;
+  font-size: 18px;
   color: #8c8c8c;
   margin: 0;
 }
@@ -203,7 +203,7 @@
 
 .dynamicTable th {
   padding: 4px 8px;
-  font-size: 12px;
+  font-size: 18px;
   font-weight: 600;
   color: #595959;
   text-align: left;
@@ -239,7 +239,7 @@
 
 .dynamicTable td {
   padding: 4px 8px;
-  font-size: 12px;
+  font-size: 18px;
   color: #262626;
   border-bottom: 1px solid #f0f0f0;
 }
@@ -249,7 +249,7 @@
 }
 
 .sequenceNumber {
-  font-size: 11px;
+  font-size: 18px;
   font-weight: 600;
   color: #1890ff;
   display: inline-flex;
@@ -311,7 +311,7 @@
 .selectInput {
   width: 100%;
   padding: 3px 6px;
-  font-size: 12px;
+  font-size: 18px;
   color: #262626;
   background: white;
   border: 2px solid #d9d9d9;
@@ -338,7 +338,7 @@
 
 .deleteButton {
   padding: 2px 8px;
-  font-size: 11px;
+  font-size: 18px;
   font-weight: 600;
   color: #ff4d4f;
   background: white;
@@ -369,7 +369,7 @@
 
 .addButton {
   padding: 4px 12px;
-  font-size: 12px;
+  font-size: 18px;
   font-weight: 600;
   color: white;
   background: linear-gradient(135deg, #52c41a 0%, #389e0d 100%);
@@ -401,14 +401,14 @@
 }
 
 .reasonTitle {
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 700;
   color: #262626;
   margin: 0;
 }
 
 .reasonHint {
-  font-size: 13px;
+  font-size: 18px;
   color: #8c8c8c;
   margin: 0;
 }
@@ -416,7 +416,7 @@
 .reasonTextarea {
   width: 100%;
   padding: 6px;
-  font-size: 12px;
+  font-size: 18px;
   line-height: 1.4;
   color: #262626;
   background: white;
@@ -449,7 +449,7 @@
   justify-content: flex-end;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 18px;
 }
 
 .characterCount .valid {
@@ -485,7 +485,7 @@
   padding: 0 28px;
   background: linear-gradient(135deg, #59c1ff 0%, #3aadf0 100%);
   color: white;
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 600;
   border: none;
   border-radius: 10px;
@@ -587,16 +587,16 @@
   .badge {
     width: 36px;
     height: 36px;
-    font-size: 18px;
+    font-size: 20px;
   }
 
   .title {
-    font-size: 18px;
+    font-size: 24px;
     margin-bottom: 2px;
   }
 
   .subtitle {
-    font-size: 14px;
+    font-size: 18px;
     line-height: 1.4;
   }
 
@@ -606,7 +606,7 @@
   }
 
   .instructionText {
-    font-size: 13px;
+    font-size: 20px;
     line-height: 1.4;
   }
 
@@ -624,11 +624,11 @@
   }
 
   .tableTitle {
-    font-size: 13px;
+    font-size: 18px;
   }
 
   .tableHint {
-    font-size: 12px;
+    font-size: 18px;
   }
 
   .reasonCard {
@@ -637,47 +637,47 @@
   }
 
   .reasonTitle {
-    font-size: 13px;
+    font-size: 18px;
   }
 
   .reasonHint {
-    font-size: 12px;
+    font-size: 18px;
   }
 
   .dynamicTable th,
   .dynamicTable td {
     padding: 3px 6px;
-    font-size: 11px;
+    font-size: 18px;
   }
 
   .sequenceNumber {
-    font-size: 10px;
+    font-size: 18px;
     padding: 1px 5px;
   }
 
   .starButton {
-    font-size: 18px;
+    font-size: 20px;
     padding: 1px 3px;
   }
 
   .selectInput {
     padding: 2px 4px;
-    font-size: 11px;
+    font-size: 18px;
   }
 
   .deleteButton {
     padding: 1px 6px;
-    font-size: 10px;
+    font-size: 18px;
   }
 
   .addButton {
     padding: 3px 10px;
-    font-size: 11px;
+    font-size: 18px;
   }
 
   .reasonTextarea {
     padding: 4px;
-    font-size: 11px;
+    font-size: 18px;
     min-height: 28px;
     max-height: 38px;
   }
@@ -689,7 +689,7 @@
   .btnPrimary {
     height: 36px;
     padding: 0 24px;
-    font-size: 13px;
+    font-size: 18px;
   }
 }
 
@@ -717,15 +717,34 @@
   .dynamicTable th,
   .dynamicTable td {
     padding: 8px 12px;
-    font-size: 13px;
+    font-size: 18px;
   }
 
   .selectInput {
-    font-size: 13px;
+    font-size: 18px;
     padding: 6px 10px;
   }
 
   .reasonTextarea {
-    font-size: 13px;
+    font-size: 18px;
   }
 }
+
+/* Student readability and viewport fit. */
+
+.pageContainer { overflow: clip; padding-bottom: 60px; }
+.subtitle { padding-right: 190px; font-size: 18px; line-height: 1.6; }
+.contentLayout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.leftPanel, .rightPanel { min-width: 0; }
+.tableCard, .reasonCard { min-width: 0; }
+.dynamicTable { table-layout: fixed; width: 100%; }
+.selectInput { width: 100%; min-width: 0; }
+.tableHint, .reasonHint { color: #586779; }
+.characterCount, .countHint { font-size: 14px; color: #637287; }
+.characterCount .valid { color: #1b776b; }
+.characterCount .invalid { color: #b34949; }
+.selectColumn { width: 26%; }
+.iconColumn { width: 10%; }
+.bestColumn { width: 20%; }
+.actionColumn { width: 18%; }
+@media (max-width: 1024px) { .subtitle { padding-right: 0; } .contentLayout { grid-template-columns: 1fr; overflow: auto; } }

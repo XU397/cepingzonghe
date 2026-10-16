@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo } from 'react';
 import { AssessmentPageFrame } from '@shared/ui/PageFrame';
+import entryFrameStyles from './styles/EntryPageFrame.module.css';
 import { formatTimestamp } from '@shared/services/dataLogger.js';
 import EventTypes from '@shared/services/submission/eventTypes.js';
 import {
@@ -8,7 +9,7 @@ import {
 } from '@shared/services/submission/submoduleAdapter';
 import { encodeCompositePageNum } from '@shared/utils/pageMapping';
 import type { OperationLog, SubmoduleProps } from './types';
-import { validateTraceMark, useHoneyTraceLogger } from './trace/useHoneyTraceLogger';
+import { useHoneyTraceLogger } from './trace/useHoneyTraceLogger';
 import { createTaskTraceValidator } from '@shared/assembly/runtime/createTaskTraceValidator';
 import type {
   TaskFieldRegistry,
@@ -270,7 +271,7 @@ const validatePage = (
     missing.length > 0 ? buildValidationFailure(reason, message, missing) : buildValidationSuccess();
   const collectMissingKeys = (
     requiredKeys: string[],
-    predicate: (key: string) => boolean
+    predicate: (_key: string) => boolean
   ): string[] => requiredKeys.filter(key => !predicate(key));
 
   if (pageId === 'intro_notice') {
@@ -590,7 +591,7 @@ function G7HoneyViscosityFrame(
       submit,
     }: {
       defaultSubmit?: () => Promise<boolean>;
-      submit?: (options?: {
+      submit?: (_options?: {
         markOverride?: ReturnType<typeof buildSubmissionMark>;
       }) => Promise<boolean>;
     }) => {
@@ -736,8 +737,20 @@ function G7HoneyViscosityFrame(
     subPageNum,
   };
 
+  // A blocked attempt remains in the trace; its prompt is shown only while
+  // the same original page validation still fails after the student edits.
+  const showValidationError = validationError && currentPageId !== 'honey_question' &&
+    !validatePage(currentPageId as PageId, answers, {
+      operations: getOperationsForSubmission(),
+    }).ok;
+
   return (
     <AssessmentPageFrame
+      className={
+        currentPageId === 'intro_notice' || currentPageId === 'honey_intro'
+          ? entryFrameStyles.frame
+          : undefined
+      }
       pageId={pageMeta.pageId}
       navigationMode={navigationMode}
       currentStep={currentStep}
@@ -755,7 +768,7 @@ function G7HoneyViscosityFrame(
       pageMeta={pageMeta}
       nextButtonProps={{ 'data-testid': 'frame-next-button' }}
       footerSlot={
-        validationError && currentPageId !== 'honey_question' ? (
+        showValidationError ? (
           <div style={{ color: '#d32f2f' }}>{validationError}</div>
         ) : null
       }

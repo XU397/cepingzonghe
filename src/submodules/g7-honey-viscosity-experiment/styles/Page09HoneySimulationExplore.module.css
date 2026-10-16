@@ -76,7 +76,7 @@
 
 /* 页面标题 */
 .pageTitle {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
   color: #2d5b8e;
   margin: 0;
@@ -123,7 +123,7 @@
 
 .stepsList {
   padding-left: 22px;
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.85;
   color: #44403c;
   margin-bottom: 0;
@@ -147,13 +147,13 @@
   color: #92400e;
   margin-top: 0;
   margin-bottom: 10px;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 700;
 }
 
 .instructionsList {
   padding-left: 22px;
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.85;
   color: #44403c;
   list-style-type: disc;
@@ -209,14 +209,14 @@
 
 .hintContent {
   flex: 1;
-  font-size: 14px;
+  font-size: 18px;
   line-height: 1.8;
   color: #2c3e50;
 }
 
 .hintContent strong {
   display: block;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
   color: #2c3e50;
   margin-bottom: 8px;
@@ -284,7 +284,7 @@
 .controlButton {
   flex: 1;
   padding: 14px 24px;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
   border: none;
   border-radius: 6px;
@@ -339,7 +339,7 @@
 }
 
 .historySectionTitle {
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 600;
   color: #595959;
   margin: 0 0 12px 0;
@@ -362,7 +362,7 @@
 }
 
 .historyIndex {
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 700;
   color: #1890ff;
   min-width: 30px;
@@ -370,12 +370,12 @@
 
 .historyDetails {
   flex: 1;
-  font-size: 13px;
+  font-size: 18px;
   color: #595959;
 }
 
 .historyTime {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
   color: #52c41a;
   font-variant-numeric: tabular-nums;
@@ -422,11 +422,11 @@
   .badge {
     width: 32px;
     height: 32px;
-    font-size: 16px;
+    font-size: 19px;
   }
 
   .pageTitle {
-    font-size: 20px;
+    font-size: 24px;
   }
 
   .header {
@@ -443,14 +443,14 @@
   }
 
   .instructionsTitle {
-    font-size: 15px;
+    font-size: 18px;
     padding-bottom: 4px;
     margin-bottom: 6px;
   }
 
   .stepsList,
   .instructionsList {
-    font-size: 14px;
+    font-size: 18px;
     line-height: 1.6;
   }
 
@@ -466,7 +466,7 @@
   .instructionsSectionTitle {
     margin-top: 6px;
     margin-bottom: 4px;
-    font-size: 14px;
+    font-size: 18px;
   }
 }
 
@@ -486,7 +486,7 @@
   }
 
   .pageTitle {
-    font-size: 22px;
+    font-size: 24px;
   }
 
   .contentLayout {
@@ -498,11 +498,21 @@
   }
 
   .instructionsTitle {
-    font-size: 16px;
+    font-size: 18px;
   }
 
   .stepsList,
   .instructionsList {
-    font-size: 0.85em;
+    font-size: 18px;
   }
 }
+
+/* Student readability and viewport fit. */
+
+.container { overflow: clip; }
+.contentLayout { grid-template-columns: minmax(340px, 1fr) minmax(0, 2fr); grid-template-rows: minmax(0, 1fr); overflow: auto; }
+.instructionsPanel { max-height: 100%; padding: 16px; }
+.stepsList, .instructionsList { font-size: 18px; line-height: 1.7; }
+.simulationEnvironmentPanel { min-width: 0; }
+.header { margin-bottom: 40px; }
+@media (max-width: 1024px) { .contentLayout { grid-template-columns: 1fr; grid-template-rows: auto; } }

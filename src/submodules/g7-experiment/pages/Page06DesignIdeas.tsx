@@ -10,6 +10,7 @@ import { getDeclarationPageByStandardPageId } from '../declaration';
 import doughBeforeImage from '@/assets/images/05-1.png';
 import doughAfterImage from '@/assets/images/05-2.png';
 import styles from '../styles/SharedPage.module.css';
+import layout from '../styles/PageLayouts.module.css';
 
 /**
  * HCI-CP-07 迁移：方案设计（page_05_plan_generation，B2）。三个测量
@@ -61,40 +62,40 @@ const Page06DesignIdeas: React.FC = () => {
       answers={answers}
       onCollectAnswer={(answerKey, value) => collectAnswer({ targetElement: answerKey, value })}
     >
-      <div className={styles.pageContainer}>
+      <div className={`${styles.pageContainer} ${layout.designPage}`}>
         <h1 className={styles.pageTitle}>蒸馒头：方案设计</h1>
 
+        <div className={layout.designContext}>
         <div className={styles.instructionCard}>
           <p style={{ margin: 0 }}>{DESIGN_INSTRUCTION_SECTIONS[0]}</p>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 18, margin: '12px 0' }}>
-          <figure style={{ margin: 0, textAlign: 'center' }}>
+        <div className={layout.designMaterials}>
+          <figure>
             <img
               src={doughBeforeImage}
               alt="发酵前面团"
-              style={{ height: 120, borderRadius: 8, border: '1px solid #e0e0e0' }}
               data-testid="design-material-before"
             />
-            <figcaption style={{ fontSize: '0.85em', color: '#666' }}>发酵前</figcaption>
+            <figcaption>发酵前</figcaption>
           </figure>
-          <span style={{ fontSize: '1.6em', color: '#fb923c' }}>→</span>
-          <figure style={{ margin: 0, textAlign: 'center' }}>
+          <span className={layout.designArrow}>→</span>
+          <figure>
             <img
               src={doughAfterImage}
               alt="发酵后面团"
-              style={{ height: 120, borderRadius: 8, border: '1px solid #e0e0e0' }}
               data-testid="design-material-after"
             />
-            <figcaption style={{ fontSize: '0.85em', color: '#666' }}>发酵后</figcaption>
+            <figcaption>发酵后</figcaption>
           </figure>
+        </div>
         </div>
         <div className={styles.instructionCard}>
           <p style={{ margin: 0 }}>{renderDesignSectionHighlighted(DESIGN_INSTRUCTION_SECTIONS[1] || '')}</p>
         </div>
 
-        <div className={styles.textFieldsColumn}>
+        <div className={layout.ideas}>
           {IDEA_INSTANCE_IDS.map((instanceId, index) => (
-            <div key={instanceId} className={styles.fieldCard}>
+            <div key={instanceId} className={layout.ideaCard}>
               <span className={styles.fieldLabel}>{IDEA_LABELS[index]}</span>
               <DeclarativeSlot standardPageId="page_05_plan_generation" instanceId={instanceId} />
               <p className={styles.charCount}>

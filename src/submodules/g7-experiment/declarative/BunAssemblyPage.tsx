@@ -16,6 +16,8 @@ import { BUILTIN_COMPONENT_DECLARATIONS } from '@shared/assembly/builtinComponen
 import { getDeclarationPageByStandardPageId } from '../declaration';
 import { resolveExperimentModel, RUN_ANIMATION_MS } from '../models';
 import { useG7BunContext } from '../context/G7BunContext';
+import fieldStyles from '../styles/InteractiveFields.module.css';
+import experimentStyles from '../styles/ExperimentPresentation.module.css';
 import {
   ANSWER_KEY_BY_INSTANCE_ID,
   FACTOR_ANSWER_KEY_BY_OPTION_ID,
@@ -47,6 +49,12 @@ import {
  */
 
 const componentById = new Map(BUILTIN_COMPONENT_DECLARATIONS.map(c => [c.componentId, c]));
+const choiceClasses = {
+  root: fieldStyles.choice, label: fieldStyles.question,
+  requiredMark: fieldStyles.required, optionList: fieldStyles.options,
+  option: fieldStyles.option, optionSelected: fieldStyles.selected,
+  optionLabel: fieldStyles.optionLabel,
+};
 
 export function useBunDeclarationInstance(
   standardPageId: string,
@@ -88,9 +96,18 @@ export function DeclarativeSlot({
         ? { ...instance, initialText: restored }
         : instance;
     const presentation = instance.presentation;
+    const isIdea = /^input_idea_\d$/.test(instance.fieldId);
+    const isEvaluation = /^method_\d_(advantage|disadvantage)$/.test(instance.fieldId);
     return (
       <DeclarativeTextInput
         instance={runtimeInstance}
+        classNames={{
+          root: isIdea ? fieldStyles.ideaField : isEvaluation ? fieldStyles.evaluationField : instance.fieldId === 'input_question_1' ? fieldStyles.questionField : instance.fieldId === 'solution_reason' ? fieldStyles.reasonField : fieldStyles.field,
+          label: isIdea || isEvaluation || instance.fieldId === 'input_question_1' || instance.fieldId === 'solution_reason' ? fieldStyles.visuallyHidden : fieldStyles.label,
+          requiredMark: fieldStyles.required,
+          control: isIdea ? fieldStyles.ideaInput : fieldStyles.input,
+          counter: fieldStyles.counter,
+        }}
         {...(presentation?.multiline !== undefined ? { multiline: presentation.multiline } : {})}
         {...(presentation?.rows !== undefined ? { rows: presentation.rows } : {})}
         {...(presentation?.maxLength !== undefined ? { maxLength: presentation.maxLength } : {})}
@@ -98,10 +115,10 @@ export function DeclarativeSlot({
     );
   }
   if (kind === 'single_choice') {
-    return <DeclarativeSingleChoice instance={instance} />;
+    return <DeclarativeSingleChoice instance={instance} classNames={choiceClasses} />;
   }
   if (kind === 'multi_choice') {
-    return <DeclarativeMultiChoice instance={instance} />;
+    return <DeclarativeMultiChoice instance={instance} classNames={{ ...choiceClasses, root: fieldStyles.multiChoice }} showOptionPrefix={false} />;
   }
   if (kind === 'experiment') {
     if (!instance.experimentModel) {
@@ -204,13 +221,22 @@ function ExperimentSlotWithRunLock({
           }
         : {})}
     >
+      <fieldset disabled={locked} className={experimentStyles.lock}>
       <DeclarativeExperimentPanel
         instance={instance}
         experiment={resolveExperimentModel(modelId)}
+        busy={locked}
+        classNames={experimentStyles}
+        controlsPosition="after-result"
+        renderControls={({ parameters, runButton, resetButton }) => <>{resetButton}{parameters}{runButton}</>}
         {...(presentation?.runLabel !== undefined ? { runLabel: presentation.runLabel } : {})}
         // 蒸馒头原面板重置语义=时间回 1 小时+体积回初始（回初始参数=
         // 共享默认行为，无需 preserveParamsOnReset）
       />
+      </fieldset>
+      <p className={experimentStyles.status} role="status" aria-live="polite">
+        {locked ? '发酵演示中，体积框显示本次实验结果。' : '\u00a0'}
+      </p>
     </div>
   );
 }
@@ -295,7 +321,7 @@ export interface BunAssemblyProviderProps {
   /** 蒸馒头既有答案（恢复源） */
   answers: Record<string, unknown>;
   /** 答案回写（context 的 collectAnswer；值已完成蒸馒头语义转换） */
-  onCollectAnswer: (answerKey: string, value: unknown) => void;
+  onCollectAnswer: (_answerKey: string, _value: unknown) => void;
   children: React.ReactNode;
 }
 

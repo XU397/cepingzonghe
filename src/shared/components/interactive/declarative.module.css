@@ -525,3 +525,10 @@
 .textArea {
   font-family: inherit;
 }
+
+.characterCount {
+  align-self: flex-end;
+  color: #64748b;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}

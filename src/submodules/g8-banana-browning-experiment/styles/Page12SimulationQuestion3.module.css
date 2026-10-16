@@ -5,7 +5,7 @@
   padding: 16px 30px;
   background: #f5f7fb;
   position: relative;
-  overflow: hidden;
+  overflow: clip;
 }
 
 .container::before {
@@ -66,7 +66,7 @@
 }
 
 .pageTitle {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
   color: #92400e;
   margin: 0;
@@ -76,11 +76,11 @@
 .contentLayout {
   flex: 1;
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
   gap: 10px;
   align-items: start;
   min-height: 0;
-  overflow: hidden;
+  overflow: auto;
   position: relative;
   z-index: 1;
 }
@@ -100,7 +100,7 @@
 }
 
 .instruction {
-  font-size: 15px;
+  font-size: 20px;
   color: #4a5568;
   margin: 0 0 12px 0;
   padding: 10px 14px;
@@ -116,7 +116,7 @@
 }
 
 .questionTitle {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
   color: #2c3e50;
   line-height: 1.6;
@@ -188,7 +188,7 @@
 }
 
 .optionText {
-  font-size: 15px;
+  font-size: 18px;
   color: #2d3748;
   font-weight: 500;
 }
@@ -230,11 +230,11 @@
   .badge {
     width: 32px;
     height: 32px;
-    font-size: 16px;
+    font-size: 19px;
   }
 
   .pageTitle {
-    font-size: 20px;
+    font-size: 24px;
   }
 
   .header {
@@ -251,7 +251,7 @@
   }
 
   .questionTitle {
-    font-size: 15px;
+    font-size: 18px;
   }
 
   .options {
@@ -263,7 +263,7 @@
   }
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1024px) {
   .contentLayout {
     grid-template-columns: 1fr;
   }
@@ -279,7 +279,7 @@
   }
 
   .pageTitle {
-    font-size: 20px;
+    font-size: 24px;
   }
 
   .contentLayout {
@@ -287,10 +287,17 @@
   }
 
   .questionTitle {
-    font-size: 14px;
+    font-size: 18px;
   }
 
   .instruction {
-    font-size: 0.85em;
+    font-size: 20px;
+  }
+}
+
+/* Keep the fixed timer clear of the top row at the assessment's smaller desktop viewport. */
+@media (min-width: 1025px) and (max-height: 850px) {
+  .header {
+    margin-bottom: 36px;
   }
 }

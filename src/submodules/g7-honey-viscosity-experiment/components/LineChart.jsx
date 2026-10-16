@@ -70,7 +70,7 @@ const CustomTooltip = ({ active, payload, label, onDataPointFocus, onDataPointBl
           <p
             key={`tooltip-${entry.name}-${index}`}
             className={styles.tooltipItem}
-            style={{ color: entry.color }}
+            style={{ color: '#344154', borderLeft: `3px solid ${entry.color}`, paddingLeft: 8 }}
           >
             {entry.name}: {Number(entry.value).toFixed(1)}秒
           </p>
@@ -93,7 +93,7 @@ const LineChart = ({
   temperatureRange = [25, 30, 35, 40, 45],
   waterContentOptions = [15, 17, 19, 21],
   width = '100%',
-  height = 400,
+  height = /** @type {number | string} */ (400),
   showLegend = true,
   showGrid = true,
   onChartFocus,
@@ -143,6 +143,7 @@ const LineChart = ({
         <p className={styles.chartSubtitle}>横轴: 环境温度(°C) · 纵轴: 小球下落时间(秒)</p>
       </div>
 
+      <div className={styles.plotArea}>
       <ResponsiveContainer width={width} height={height}>
         <RechartsLineChart data={chartData} margin={{ top: 10, right: 30, left: 10, bottom: 20 }}>
           {showGrid && <CartesianGrid strokeDasharray="3 3" stroke="#e8e8e8" />}
@@ -153,9 +154,9 @@ const LineChart = ({
               value: '温度 (°C)',
               position: 'insideBottom',
               offset: -10,
-              style: { fontSize: 14, fontWeight: 600, fill: '#595959' },
+              style: { fontSize: 16, fontWeight: 600, fill: '#595959' },
             }}
-            tick={{ fontSize: 12, fill: '#8c8c8c' }}
+            tick={{ fontSize: 16, fill: '#586779' }}
             stroke="#d9d9d9"
           />
 
@@ -165,9 +166,9 @@ const LineChart = ({
               angle: -90,
               position: 'insideLeft',
               offset: 0,
-              style: { fontSize: 14, fontWeight: 600, fill: '#595959' },
+              style: { fontSize: 16, fontWeight: 600, fill: '#595959' },
             }}
-            tick={{ fontSize: 12, fill: '#8c8c8c' }}
+            tick={{ fontSize: 16, fill: '#586779' }}
             stroke="#d9d9d9"
             domain={[0, 'auto']}
             ticks={[0, 2, 4, 6, 8, 10, 12, 14, 16, 18]}
@@ -184,8 +185,9 @@ const LineChart = ({
           {showLegend && (
             <Legend
               verticalAlign="top"
-              height={40}
-              wrapperStyle={{ fontSize: 13, fontWeight: 600 }}
+              height={64}
+              formatter={value => <span style={{ color: '#344154' }}>{value}</span>}
+              wrapperStyle={{ fontSize: 18, fontWeight: 600 }}
               iconType="line"
             />
           )}
@@ -206,6 +208,7 @@ const LineChart = ({
           ))}
         </RechartsLineChart>
       </ResponsiveContainer>
+      </div>
     </div>
   );
 };
@@ -214,7 +217,7 @@ LineChart.propTypes = {
   temperatureRange: PropTypes.arrayOf(PropTypes.number),
   waterContentOptions: PropTypes.arrayOf(PropTypes.number),
   width: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-  height: PropTypes.number,
+  height: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   showLegend: PropTypes.bool,
   showGrid: PropTypes.bool,
   onChartFocus: PropTypes.func,

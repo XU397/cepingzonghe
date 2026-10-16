@@ -1,3 +1,4 @@
+import EmphasizedText from '../components/EmphasizedText';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { EventTypes } from '@shared/services/submission/eventTypes';
 import { isReservedElement } from '@shared/services/submission/submoduleAdapter';
@@ -18,13 +19,13 @@ function noticeItemsFromDeclaration(taskDurationMinutes) {
     return [];
   }
   return page.instances
-    .filter(instance => instance.fieldId.startsWith('notice_item_'))
+    .filter((instance) => instance.fieldId.startsWith('notice_item_'))
     .sort((a, b) => a.fieldId.localeCompare(b.fieldId))
     .map((instance, index) => ({
       id: instance.fieldId,
-      text: String(instance.content?.body || '').split('{taskDurationMinutes}').join(
-        String(taskDurationMinutes)
-      ),
+      text: String(instance.content?.body || '')
+        .split('{taskDurationMinutes}')
+        .join(String(taskDurationMinutes)),
       order: index,
     }));
 }
@@ -32,7 +33,7 @@ function noticeItemsFromDeclaration(taskDurationMinutes) {
 function noticeCheckboxLabelFromDeclaration() {
   const page = getDeclarationPage('notices');
   return (
-    page?.instances.find(instance => instance.fieldId === 'notice_checkbox')?.content?.body ||
+    page?.instances.find((instance) => instance.fieldId === 'notice_checkbox')?.content?.body ||
     '我已阅读并理解火车购票注意事项'
   );
 }
@@ -166,7 +167,7 @@ function Page01_Notices() {
           <ul className={styles.noticeList}>
             {noticeItems.map((item) => (
               <li key={item.id}>
-                {item.text}
+                <EmphasizedText text={item.text} />
               </li>
             ))}
           </ul>
@@ -202,7 +203,9 @@ function Page01_Notices() {
         {/* Error message */}
         {showError && (
           <div className={styles.errorMessage} data-testid="error-message">
-            {noticeCountdown > 0 ? '请等待倒计时结束后勾选确认' : '请勾选“我已阅读并理解火车购票注意事项”后继续'}
+            {noticeCountdown > 0
+              ? '请等待倒计时结束后勾选确认'
+              : '请勾选“我已阅读并理解火车购票注意事项”后继续'}
           </div>
         )}
 

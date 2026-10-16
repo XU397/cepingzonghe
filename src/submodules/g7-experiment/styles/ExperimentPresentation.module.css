@@ -1,0 +1,56 @@
+.root {
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  color: #344154;
+}
+.lock { min-width: 0; margin: 0; padding: 0; border: 0; }
+.heading, .parameterLabel {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.controls {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+  gap: 12px; margin-top: 18px; padding: 14px 8px 6px;
+}
+.parameter { display: flex; align-items: center; gap: 8px; }
+.parameterGroup { display: flex; align-items: center; gap: 8px; }
+.parameterValue {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 98px; min-height: 44px; padding: 6px 10px;
+  color: #9a3c00; background: #fffacd;
+  border: 1px solid #e8bd44; border-radius: 8px;
+  font: inherit; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.parameterButton, .runButton, .resetButton {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 8px 16px;
+  border: 1px solid transparent; border-radius: 8px;
+  font: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+  cursor: pointer; box-shadow: 0 2px 4px rgb(0 0 0 / 10%);
+  transition: filter 150ms ease, box-shadow 150ms ease;
+}
+.parameterButton {
+  min-width: 44px; padding: 6px 10px; color: #693c14;
+  background: linear-gradient(#ffcc80, #ffa726); border-color: #edab46; font-size: 24px;
+}
+.runButton { color: #fff; background: linear-gradient(#0e78ad, #0879b9); border-color: #0879b9; }
+.resetButton { color: #fff; background: linear-gradient(#ca3c35, #c73530); border-color: #ba302c; }
+.parameterButton:hover, .runButton:hover, .resetButton:hover { filter: brightness(.95); }
+.parameterButton:focus-visible, .runButton:focus-visible, .resetButton:focus-visible { outline: 3px solid #287bb0; outline-offset: 3px; }
+.parameterButton:disabled, .runButton:disabled, .resetButton:disabled {
+  cursor: not-allowed; opacity: .48; filter: saturate(.4); box-shadow: none;
+}
+.result { min-width: 0; }
+.status { min-height: 24px; margin: 6px 0 0; text-align: center; color: #526273; font-size: 16px; line-height: 1.5; }
+.parameterButton[data-guide-control], .runButton[data-guide-control], .resetButton[data-guide-control] {
+  min-width: 0; min-height: 28px; margin: 0 3px; padding: 3px 7px;
+  font-size: 18px; vertical-align: middle; cursor: default; box-shadow: none;
+}
+.parameterButton[data-guide-control] { width: 28px; }
+@media (prefers-reduced-motion: reduce) {
+  .parameterButton, .runButton, .resetButton { transition: none; }
+}

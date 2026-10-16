@@ -76,7 +76,7 @@
 }
 
 .pageTitle h2 {
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 700;
   color: #2d5b8e;
   margin: 0;
@@ -132,7 +132,7 @@
 }
 
 .zoneHint {
-  font-size: 14px;
+  font-size: 18px;
   color: #666666;
   margin: 0;
 }
@@ -162,7 +162,7 @@
 .resetButton {
   flex: 1;
   padding: 10px 16px;
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 600;
   border: none;
   border-radius: 4px;
@@ -207,7 +207,7 @@
   padding: 12px;
   background: white;
   border-radius: 4px;
-  font-size: 12px;
+  font-size: 18px;
   color: #595959;
 }
 
@@ -263,7 +263,7 @@
   padding: 7px 16px;
   background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
   color: white;
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 700;
   border-radius: 18px;
   box-shadow: 0 2px 8px rgba(24, 144, 255, 0.3);
@@ -278,7 +278,7 @@
 }
 
 .questionText {
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.85;
   color: #44403c;
   margin: 0;
@@ -328,7 +328,7 @@
 }
 
 .optionText {
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
   color: #44403c;
 }
@@ -362,7 +362,7 @@
 
 .hintText {
   flex: 1;
-  font-size: 14px;
+  font-size: 18px;
   line-height: 1.6;
   color: #2c3e50;
 }
@@ -382,7 +382,7 @@
   padding: 0 28px;
   background: linear-gradient(135deg, #59c1ff 0%, #3aadf0 100%);
   color: white;
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 600;
   border: none;
   border-radius: 10px;
@@ -455,7 +455,7 @@
   .badge {
     width: 30px;
     height: 30px;
-    font-size: 15px;
+    font-size: 18px;
   }
 
   .header {
@@ -464,7 +464,7 @@
   }
 
   .pageTitle h2 {
-    font-size: 18px;
+    font-size: 24px;
   }
 
   .contentLayout {
@@ -478,7 +478,7 @@
 
   .questionNumber {
     padding: 4px 10px;
-    font-size: 12px;
+    font-size: 18px;
   }
 
   .questionBody {
@@ -486,7 +486,7 @@
   }
 
   .questionText {
-    font-size: 14px;
+    font-size: 18px;
     line-height: 1.5;
   }
 
@@ -505,7 +505,7 @@
   }
 
   .optionText {
-    font-size: 13px;
+    font-size: 18px;
   }
 
   .navigationFooter {
@@ -515,7 +515,7 @@
   .btnPrimary {
     height: 32px;
     padding: 0 22px;
-    font-size: 13px;
+    font-size: 18px;
   }
 
   .btnPrimary svg {
@@ -530,7 +530,7 @@
   }
 
   .pageTitle h2 {
-    font-size: 16px;
+    font-size: 24px;
   }
 
   .questionCard {
@@ -538,7 +538,7 @@
   }
 
   .questionText {
-    font-size: 12px;
+    font-size: 18px;
   }
 
   .optionLabel {
@@ -546,6 +546,16 @@
   }
 
   .optionText {
-    font-size: 12px;
+    font-size: 18px;
   }
 }
+
+/* Student readability and viewport fit. */
+
+.container { overflow: clip; }
+.header { margin-bottom: 40px; }
+.contentLayout { grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr); overflow: auto; align-items: start; }
+.leftPanel, .rightPanel { min-width: 0; }
+.questionCard { padding: 16px; }
+.questionBody { padding: 0; }
+@media (max-width: 1024px) { .contentLayout { grid-template-columns: 1fr; } }

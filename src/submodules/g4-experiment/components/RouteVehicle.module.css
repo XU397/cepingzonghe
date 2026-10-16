@@ -1,0 +1,15 @@
+.car {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  background: white;
+  border: 2px solid #245b82;
+  border-radius: 9px;
+  color: #245b82;
+  box-shadow: 0 3px 8px #173f5e38;
+  pointer-events: none;
+}

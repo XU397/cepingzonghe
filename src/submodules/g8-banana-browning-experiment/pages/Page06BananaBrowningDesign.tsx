@@ -61,7 +61,8 @@ const Page06BananaBrowningDesign: React.FC = () => {
             <DeclarationInstructionText
               standardPageId="page_05_plan_generation"
               fieldId="plan_generation_instruction"
-              highlightTerms={[]}
+              highlightTerms={['黑变比例', '三个可能的想法']}
+              highlightClassName={styles.readingEmphasis}
             />
           </p>
         </div>

@@ -133,10 +133,9 @@ describe('definition mutation propagation (HCI-CP-11 AC04)', () => {
       BANANA_DECLARATION_PAGE_CONFIGS,
       BUILTIN_COMPONENT_DECLARATIONS
     );
-    // HCI-CP-13：banana 1.3.0 基线（页型改非保留名；历史 1.2.0 =
-    // bf438fc518ca6dabfe348fdb014269917a8981a74a81be2043827fd9aefa61ae）
+    // banana 1.3.1 基线：恢复资料阅读原题的六个选项。
     expect(bananaBaseline.manifest.bundleHash).toBe(
-      '95ac2fdffa67e2d97bc340415c3cae53e8555978131057f1b2557a3cf71c8b6f'
+      '6126c86cf78c5883998baa1e04cd7f69e753d71ca53717b97d67061f61a85b35'
     );
 
     const mutatedG4 = clone(G4_TASK_DECLARATION);

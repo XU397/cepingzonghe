@@ -5,7 +5,6 @@
   align-items: center;
   justify-content: center;
   background: var(--cartoon-bg);
-  padding: 16px;
   box-sizing: border-box;
 }
 
@@ -15,9 +14,6 @@
   border-radius: 18px;
   display: flex;
   width: 100%;
-  max-width: 900px;
-  height: 100%;
-  max-height: 520px;
   overflow: hidden;
   box-shadow: 0 10px 20px var(--cartoon-shadow);
 }
@@ -33,7 +29,6 @@
 
 .completionImage {
   max-width: 100%;
-  max-height: 460px;
   width: auto;
   height: auto;
   object-fit: contain;
@@ -46,13 +41,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 32px;
   background: var(--cartoon-light);
 }
 
 .content {
   text-align: center;
-  max-width: 320px;
 }
 
 .iconWrapper {
@@ -66,7 +59,6 @@
 }
 
 .title {
-  font-size: 28px;
   font-weight: 700;
   color: var(--cartoon-dark);
   margin-bottom: 16px;
@@ -74,9 +66,7 @@
 }
 
 .message {
-  font-size: 16px;
   color: var(--text-color);
-  line-height: 1.7;
   margin: 0;
 }
 
@@ -138,4 +128,41 @@
   .iconWrapper {
     margin-bottom: 12px;
   }
+}
+
+.page {
+  min-height: 0;
+  padding: 28px;
+}
+.card {
+  max-width: 980px;
+  height: 440px;
+  max-height: 100%;
+  align-self: center;
+}
+.title {
+  font-size: 32px;
+}
+.message {
+  font-size: 21px;
+  line-height: 1.8;
+}
+.completionImage {
+  max-height: 370px;
+}
+.rightSection {
+  padding: 24px;
+}
+.content {
+  max-width: 360px;
+}
+.message {
+  text-wrap: balance;
+}
+.badge,
+.titleBadge {
+  color: #164b3c;
+}
+.taskOrange {
+  color: #ae4809;
 }

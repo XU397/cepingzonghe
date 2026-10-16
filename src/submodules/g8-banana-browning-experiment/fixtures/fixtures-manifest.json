@@ -5,11 +5,11 @@
   ],
   "declaration": {
     "moduleId": "g8-banana-browning-experiment",
-    "declarationVersion": "1.3.0"
+    "declarationVersion": "1.3.1"
   },
   "files": {
-    "banana-migration-operation-fixture.json": "cbfa5c0cf901a31da7744762be958a3b1cadaea2fda6bd98109ac0190fdda382",
-    "banana-migration-boundary-fixture.json": "ec7fcd7fe76b479bc0df9ee0b3813bf05ba47505b00c2b22cd732b36fa6cea1d"
+    "banana-migration-operation-fixture.json": "f46ba3337a88318c7a4a2d40804174af21fd7cd2b3f007397e0acf1c6f574556",
+    "banana-migration-boundary-fixture.json": "1e8cc4a130c6eb91f6a8f65745430f740ea4c0b041fb494f592484b245b9a1fd"
   },
   "regeneration": "HCI_UPDATE_FIXTURES=1 npx vitest run src/submodules/g8-banana-browning-experiment/__tests__/operationFixtures.test.tsx",
   "hash_definition": "生成器写出的 LF 字节 sha256（beginTime/endTime 为真实系统时钟，无注入缝隙，已掩码为 <MASKED_REAL_CLOCK>）",

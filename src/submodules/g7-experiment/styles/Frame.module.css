@@ -1,0 +1,7 @@
+.frame {
+  width: calc(100vw - 40px);
+}
+
+@media (max-width: 768px) {
+  .frame { width: calc(100vw - 20px); }
+}

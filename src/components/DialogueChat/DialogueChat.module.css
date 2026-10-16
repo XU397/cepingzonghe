@@ -216,7 +216,7 @@
 .bubble {
   padding: 12px 20px;
   border-radius: 16px;
-  font-size: 15px;
+  font-size: var(--dialogue-bubble-font-size, 15px);
   line-height: 1.6;
   position: relative;
   z-index: 1;
@@ -472,7 +472,7 @@
   }
 
   .bubble {
-    font-size: 14px;
+    font-size: var(--dialogue-bubble-font-size, 14px);
     padding: 10px 16px;
   }
 

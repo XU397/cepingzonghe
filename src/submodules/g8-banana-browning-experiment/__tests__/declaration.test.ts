@@ -98,6 +98,8 @@ describe('banana 声明交互实例与选项保真（AC01/AC02）', () => {
       { optionId: 'option_b', label: '环境湿度' },
       { optionId: 'option_c', label: '香蕉形状' },
       { optionId: 'option_d', label: '香蕉品种' },
+      { optionId: 'option_e', label: '磕碰损伤' },
+      { optionId: 'option_f', label: '香蕉甜度' },
     ]);
     // 资料卡内容身份进入声明（旧 contentIds 同源）
     const page = getDeclarationPageByStandardPageId('page_03_factor_selection');

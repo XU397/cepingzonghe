@@ -12,6 +12,7 @@ import {
   type InstanceDeclaration,
 } from '@shared/assembly/types';
 import styles from './declarative.module.css';
+import type { MechanismClassNames } from './presentation';
 
 /**
  * 声明式计价键盘（hci.pricing.keyboard，HCI-CP-04）。
@@ -59,9 +60,11 @@ export default function DeclarativePricingKeyboard({
   disabled = false,
   initialCalculation,
   initialTotal,
+  classNames,
 }: {
   instance: InstanceDeclaration;
   disabled?: boolean;
+  classNames?: MechanismClassNames;
   initialCalculation?: string;
   initialTotal?: string;
 }) {
@@ -74,6 +77,7 @@ export default function DeclarativePricingKeyboard({
       disabled={disabled}
       initialCalculation={initialCalculation}
       initialTotal={initialTotal}
+      classNames={classNames}
     />
   );
 }
@@ -83,9 +87,11 @@ function PricingKeyboardScope({
   disabled,
   initialCalculation,
   initialTotal,
+  classNames = {},
 }: {
   instance: InstanceDeclaration;
   disabled: boolean;
+  classNames?: MechanismClassNames;
   initialCalculation?: string;
   initialTotal?: string;
 }) {
@@ -94,7 +100,7 @@ function PricingKeyboardScope({
   const pricing = instance.pricing;
 
   const layout = useMemo(
-    () => (pricing?.layout ?? DEFAULT_PRICING_KEYBOARD_LAYOUT).map(row => [...row]),
+    () => (pricing?.layout ?? DEFAULT_PRICING_KEYBOARD_LAYOUT).map((row) => [...row]),
     [pricing?.layout]
   );
   const totalLabel = pricing?.totalLabel ?? '总票价';
@@ -315,36 +321,48 @@ function PricingKeyboardScope({
 
   return (
     <section
-      className={styles.declarativeBlock}
+      className={classNames.declarativeBlock ?? styles.declarativeBlock}
       data-declarative-instance={instanceId}
       aria-label={instance.questionText || '计价键盘'}
     >
-      <legend className={styles.fieldLabel}>
+      <legend className={classNames.fieldLabel ?? styles.fieldLabel}>
         {instance.questionText || '计价键盘'}
-        {instance.required && <span className={styles.requiredMark}>*</span>}
+        {instance.required && (
+          <span className={classNames.requiredMark ?? styles.requiredMark}>*</span>
+        )}
       </legend>
 
-      <div className={styles.pricingLayout}>
-        <div className={styles.pricingCalcArea}>
-          <div className={styles.calcDisplay} data-calc-display={instanceId}>
+      <div className={classNames.pricingLayout ?? styles.pricingLayout}>
+        <div className={classNames.pricingCalcArea ?? styles.pricingCalcArea}>
+          <div
+            className={classNames.calcDisplay ?? styles.calcDisplay}
+            data-calc-display={instanceId}
+          >
             {calcLines.map((line, index) => (
               <div
                 key={`${instanceId}-line-${index}`}
-                className={styles.calcLine}
+                className={classNames.calcLine ?? styles.calcLine}
                 data-testid="pricing-calc-line"
               >
-                {line || <span className={styles.calcPlaceholder}>{calcPlaceholder}</span>}
+                {line || (
+                  <span className={classNames.calcPlaceholder ?? styles.calcPlaceholder}>
+                    {calcPlaceholder}
+                  </span>
+                )}
               </div>
             ))}
           </div>
-          <div className={styles.totalPriceRow}>
-            <label className={styles.totalPriceLabel} htmlFor={`${instanceId}_total_price`}>
+          <div className={classNames.totalPriceRow ?? styles.totalPriceRow}>
+            <label
+              className={classNames.totalPriceLabel ?? styles.totalPriceLabel}
+              htmlFor={`${instanceId}_total_price`}
+            >
               {totalLabel}（{unitLabel}）
             </label>
             <input
               id={`${instanceId}_total_price`}
               type="text"
-              className={styles.totalPriceInput}
+              className={classNames.totalPriceInput ?? styles.totalPriceInput}
               value={totalPrice}
               aria-label={`${totalLabel}（${unitLabel}）`}
               data-total-price-input={instanceId}
@@ -356,17 +374,25 @@ function PricingKeyboardScope({
           </div>
         </div>
 
-        <div className={styles.pricingKeyboard} data-pricing-keyboard={instanceId}>
+        <div
+          className={classNames.pricingKeyboard ?? styles.pricingKeyboard}
+          data-pricing-keyboard={instanceId}
+        >
           {layout.map((row, rowIndex) => (
-            <div key={`${instanceId}-krow-${rowIndex}`} className={styles.pricingKeyRow}>
-              {row.map(key => (
+            <div
+              key={`${instanceId}-krow-${rowIndex}`}
+              className={classNames.pricingKeyRow ?? styles.pricingKeyRow}
+            >
+              {row.map((key) => (
                 <button
                   key={`${instanceId}-key-${key}`}
                   type="button"
                   className={[
-                    styles.pricingKey,
-                    key === '↵' ? styles.pricingKeyEnter : '',
-                    ['+', '-', '×', '÷'].includes(key) ? styles.pricingKeyOperator : '',
+                    classNames.pricingKey ?? styles.pricingKey,
+                    key === '↵' ? (classNames.pricingKeyEnter ?? styles.pricingKeyEnter) : '',
+                    ['+', '-', '×', '÷'].includes(key)
+                      ? (classNames.pricingKeyOperator ?? styles.pricingKeyOperator)
+                      : '',
                   ].join(' ')}
                   onClick={() => handleKeyPress(key)}
                   aria-label={keyAriaLabel(key)}

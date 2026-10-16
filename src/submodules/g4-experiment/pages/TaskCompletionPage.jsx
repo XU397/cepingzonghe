@@ -20,10 +20,10 @@ import styles from './Page12_Completion.module.css';
  *   同口径）。
  */
 
-const declarationBodyText = fieldId => {
+const declarationBodyText = (fieldId) => {
   const page = getDeclarationPage('task-completion');
   const body =
-    page?.instances.find(instance => instance.fieldId === fieldId)?.content?.body || '';
+    page?.instances.find((instance) => instance.fieldId === fieldId)?.content?.body || '';
   return body;
 };
 
@@ -45,11 +45,7 @@ function TaskCompletionPage() {
       <div className={styles.page}>
         <div className={styles.card}>
           <div className={styles.leftSection}>
-            <img
-              src={completionImage}
-              alt={imageAlt}
-              className={styles.completionImage}
-            />
+            <img src={completionImage} alt={imageAlt} className={styles.completionImage} />
           </div>
 
           <div className={styles.rightSection}>
@@ -57,11 +53,27 @@ function TaskCompletionPage() {
               <div className={styles.iconWrapper}>
                 <svg className={styles.checkIcon} viewBox="0 0 24 24" fill="none">
                   <circle cx="12" cy="12" r="10" fill="#22c55e" />
-                  <path d="M8 12l2.5 2.5L16 9" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                  <path
+                    d="M8 12l2.5 2.5L16 9"
+                    stroke="white"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </svg>
               </div>
               <h1 className={styles.title}>{titleText}</h1>
-              <p className={styles.message}>{messageText}</p>
+              <p className={styles.message}>
+                {messageText.split(/(火车票购买|预祝)/).map((part, i) =>
+                  /^(火车票购买|预祝)$/.test(part) ? (
+                    <span key={i} style={{ whiteSpace: 'nowrap' }}>
+                      {part}
+                    </span>
+                  ) : (
+                    part
+                  )
+                )}
+              </p>
             </div>
           </div>
         </div>

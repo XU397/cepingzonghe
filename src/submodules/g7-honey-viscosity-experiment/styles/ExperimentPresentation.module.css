@@ -1,0 +1,20 @@
+.lock { min-width: 0; margin: 0; padding: 0; border: 0; }
+.panel { min-width: 0; padding: 10px; background: #fff; border-radius: 12px; }
+.heading, .parameterLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; padding: 12px 4px 2px; }
+.parameter, .parameterGroup { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.parameterValue { display: inline-flex; justify-content: center; align-items: center; min-width: 90px; min-height: 44px; padding: 4px 10px; border: 2px solid #607d8b; border-radius: 8px; background: #fff; color: #253746; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.adjust, .start, .reset { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border: 0; border-radius: 8px; color: #fff; font: inherit; font-size: 20px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 8px rgb(26 74 102 / 18%); transition: filter 150ms ease, box-shadow 150ms ease; }
+.adjust { width: 44px; padding: 0; border-radius: 6px; background: linear-gradient(135deg,#607683,#4f6875); }
+.start { background: linear-gradient(135deg,#137fb1,#08699b); }
+.reset { background: linear-gradient(135deg,#287dc0,#1b67a4); }
+.adjust:hover:not(:disabled), .start:hover:not(:disabled), .reset:hover:not(:disabled) { filter: brightness(1.08); }
+.adjust:focus-visible, .start:focus-visible, .reset:focus-visible { outline: 3px solid #287bb0; outline-offset: 3px; }
+.adjust:disabled, .start:disabled, .reset:disabled { background: #d3dce1; color: #5b6973; box-shadow: none; cursor: not-allowed; }
+.guideAdjust { composes: adjust; display: inline-flex; width: 28px; min-height: 28px; height: 28px; margin: 0 3px; font-size: 18px; vertical-align: middle; pointer-events: none; }
+.guideStart { composes: start; display: inline-flex; min-height: 30px; margin: 0 3px; padding: 2px 8px; font-size: 18px; white-space: nowrap; vertical-align: middle; pointer-events: none; }
+.guideReset { composes: reset; display: inline-flex; min-height: 30px; margin: 0 3px; padding: 2px 8px; font-size: 18px; white-space: nowrap; vertical-align: middle; pointer-events: none; }
+.guideTimeBar { display: inline-flex; padding: 3px; border-radius: 6px; background: linear-gradient(135deg,#66bb6a,#43a047); vertical-align: middle; margin: 0 3px; }
+.guideTime { composes: timeValue from './IntegratedExperimentPanel.module.css'; display: inline-block; min-width: 48px; padding: 1px 6px; font-size: 18px; pointer-events: none; }
+.emphasis { font-weight: 700; color: #2d5b8e; }
+@media (prefers-reduced-motion: reduce) { .adjust, .start, .reset { transition: none; } }

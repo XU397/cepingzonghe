@@ -19,7 +19,7 @@ const ObservationSVG = () => (
   <svg viewBox="0 0 320 150" fill="none" xmlns="http://www.w3.org/2000/svg">
     <rect x="15" y="25" width="130" height="105" rx="4" fill="#fff" stroke="#ddd" strokeWidth="1.5" />
     <rect x="175" y="25" width="130" height="105" rx="4" fill="#fff" stroke="#ddd" strokeWidth="1.5" />
-    <g className={styles.honeyDrop} transformOrigin="80 78">
+    <g className={styles.honeyDrop} style={{ transformOrigin: '80px 78px' }}>
       <ellipse cx="80" cy="80" rx="28" ry="26" fill="#e8a020" />
       <ellipse cx="80" cy="75" rx="22" ry="18" fill="#f5a623" />
       <ellipse cx="72" cy="68" rx="8" ry="5" fill="#ffd93d" opacity="0.6" />
@@ -153,6 +153,8 @@ const Page07HoneyEvaluation: React.FC = () => {
               <DeclarationInstructionText
                 standardPageId="page_06_method_evaluation"
                 fieldId="method_evaluation_instruction"
+                highlightTerms={['优缺点', '相应的方框']}
+                highlightClassName={styles.readingEmphasis}
               />
             </p>
           </div>

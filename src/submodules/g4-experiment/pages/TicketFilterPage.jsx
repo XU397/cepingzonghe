@@ -1,3 +1,4 @@
+import EmphasizedText from '../components/EmphasizedText';
 import { useEffect, useMemo } from 'react';
 import { getDeclarationPage } from '../declaration';
 import { useG4Context } from '../context/G4Context';
@@ -19,10 +20,10 @@ import styles from './Page10_TicketFilter.module.css';
  * - 旧 Page10_TicketFilter.jsx 已随 HCI-CP-11 旧页退役删除。
  */
 
-const declarationBodySections = fieldId => {
+const declarationBodySections = (fieldId) => {
   const page = getDeclarationPage('ticket-filter');
   const body =
-    page?.instances.find(instance => instance.fieldId === fieldId)?.content?.body || '';
+    page?.instances.find((instance) => instance.fieldId === fieldId)?.content?.body || '';
   return body.split('|');
 };
 
@@ -41,26 +42,11 @@ function TicketFilterPage() {
     flowContext,
   });
 
-  const titleText = useMemo(
-    () => declarationBodySections('page10_title').join(''),
-    []
-  );
-  const introText = useMemo(
-    () => declarationBodySections('page10_intro').join(''),
-    []
-  );
-  const momHintSections = useMemo(
-    () => declarationBodySections('page10_mom_hint'),
-    []
-  );
-  const momAvatarAlt = useMemo(
-    () => declarationBodySections('page10_mom_avatar_alt').join(''),
-    []
-  );
-  const instructionSections = useMemo(
-    () => declarationBodySections('page10_instruction'),
-    []
-  );
+  const titleText = useMemo(() => declarationBodySections('page10_title').join(''), []);
+  const introText = useMemo(() => declarationBodySections('page10_intro').join(''), []);
+  const momHintSections = useMemo(() => declarationBodySections('page10_mom_hint'), []);
+  const momAvatarAlt = useMemo(() => declarationBodySections('page10_mom_avatar_alt').join(''), []);
+  const instructionSections = useMemo(() => declarationBodySections('page10_instruction'), []);
 
   return (
     <G4AssemblyProvider pageId="ticket-filter" traceLogger={traceLogger}>
@@ -73,7 +59,9 @@ function TicketFilterPage() {
         </div>
 
         <div className={styles.xiaomingConstraint}>
-          <p>{introText}</p>
+          <p>
+            <EmphasizedText text={introText} />
+          </p>
         </div>
 
         <div className={styles.tableWrapper}>
@@ -90,8 +78,10 @@ function TicketFilterPage() {
               <span className={styles.avatarName}>{momAvatarAlt}</span>
             </div>
             <div className={styles.bubble}>
-              {momHintSections.slice(1).map(section => (
-                <p key={section}>{section}</p>
+              {momHintSections.slice(1).map((section) => (
+                <p key={section}>
+                  <EmphasizedText text={section} />
+                </p>
               ))}
             </div>
           </div>

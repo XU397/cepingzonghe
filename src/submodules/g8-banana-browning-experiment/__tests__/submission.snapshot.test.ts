@@ -422,10 +422,10 @@ describe('g8-banana-browning submission snapshots', () => {
             "value": {
               "metadata": {
                 "actor": "system",
-                "content_registry_hash": "94da7873e14579ae897a56b58b8cb6b9c2a86b516fb8fe4d35b1fa8e0130bdd3",
-                "content_registry_version": "g8-banana-browning-experiment-content-registry-1.3.0",
-                "field_registry_hash": "64a47b0f16a161b3425914d422034cfd05634d261e62e134b271fd3f3b026a5b",
-                "field_registry_version": "g8-banana-browning-experiment-field-registry-1.3.0",
+                "content_registry_hash": "949d51cb8e27c58fa513fbaf435b4620abc96088622843a246fd51126ff513a8",
+                "content_registry_version": "g8-banana-browning-experiment-content-registry-1.3.1",
+                "field_registry_hash": "43d36d3c0851a37ff038d34c8e9a77dafe840f4099b4f230d9a4b4c8ff08699f",
+                "field_registry_version": "g8-banana-browning-experiment-field-registry-1.3.1",
                 "flow_context": {
                   "flowId": "flow-banana",
                   "moduleName": "8年级香蕉变黑科学探究",
@@ -455,10 +455,10 @@ describe('g8-banana-browning submission snapshots', () => {
             "targetElement": "P1.10_exp_param_days",
             "value": {
               "metadata": {
-                "content_registry_hash": "94da7873e14579ae897a56b58b8cb6b9c2a86b516fb8fe4d35b1fa8e0130bdd3",
-                "content_registry_version": "g8-banana-browning-experiment-content-registry-1.3.0",
-                "field_registry_hash": "64a47b0f16a161b3425914d422034cfd05634d261e62e134b271fd3f3b026a5b",
-                "field_registry_version": "g8-banana-browning-experiment-field-registry-1.3.0",
+                "content_registry_hash": "949d51cb8e27c58fa513fbaf435b4620abc96088622843a246fd51126ff513a8",
+                "content_registry_version": "g8-banana-browning-experiment-content-registry-1.3.1",
+                "field_registry_hash": "43d36d3c0851a37ff038d34c8e9a77dafe840f4099b4f230d9a4b4c8ff08699f",
+                "field_registry_version": "g8-banana-browning-experiment-field-registry-1.3.1",
                 "legacy_page_id": "simulation_question_1",
                 "page_index": 9,
                 "param_snapshot": {
@@ -487,10 +487,10 @@ describe('g8-banana-browning submission snapshots', () => {
               "exp_run_id": "banana_days_6",
               "metadata": {
                 "click_debounce_applied": false,
-                "content_registry_hash": "94da7873e14579ae897a56b58b8cb6b9c2a86b516fb8fe4d35b1fa8e0130bdd3",
-                "content_registry_version": "g8-banana-browning-experiment-content-registry-1.3.0",
-                "field_registry_hash": "64a47b0f16a161b3425914d422034cfd05634d261e62e134b271fd3f3b026a5b",
-                "field_registry_version": "g8-banana-browning-experiment-field-registry-1.3.0",
+                "content_registry_hash": "949d51cb8e27c58fa513fbaf435b4620abc96088622843a246fd51126ff513a8",
+                "content_registry_version": "g8-banana-browning-experiment-content-registry-1.3.1",
+                "field_registry_hash": "43d36d3c0851a37ff038d34c8e9a77dafe840f4099b4f230d9a4b4c8ff08699f",
+                "field_registry_version": "g8-banana-browning-experiment-field-registry-1.3.1",
                 "legacy_page_id": "simulation_question_1",
                 "page_index": 9,
                 "param_snapshot": {
@@ -550,10 +550,10 @@ describe('g8-banana-browning submission snapshots', () => {
             "value": {
               "metadata": {
                 "actor": "student",
-                "content_registry_hash": "94da7873e14579ae897a56b58b8cb6b9c2a86b516fb8fe4d35b1fa8e0130bdd3",
-                "content_registry_version": "g8-banana-browning-experiment-content-registry-1.3.0",
-                "field_registry_hash": "64a47b0f16a161b3425914d422034cfd05634d261e62e134b271fd3f3b026a5b",
-                "field_registry_version": "g8-banana-browning-experiment-field-registry-1.3.0",
+                "content_registry_hash": "949d51cb8e27c58fa513fbaf435b4620abc96088622843a246fd51126ff513a8",
+                "content_registry_version": "g8-banana-browning-experiment-content-registry-1.3.1",
+                "field_registry_hash": "43d36d3c0851a37ff038d34c8e9a77dafe840f4099b4f230d9a4b4c8ff08699f",
+                "field_registry_version": "g8-banana-browning-experiment-field-registry-1.3.1",
                 "legacy_page_id": "simulation_question_1",
                 "option_text": "6天",
                 "page_index": 9,

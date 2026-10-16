@@ -55,26 +55,38 @@ const buildTraceLoggerStub = () => {
   return {
     emit,
     textFocus: vi.fn((fieldId: string, valueBefore: unknown) =>
-      emit('TEXT_FOCUS', { field_id: fieldId, value_before: String(valueBefore ?? '') }, {
-        targetId: fieldId,
-        targetType: 'text',
-      })
+      emit(
+        'TEXT_FOCUS',
+        { field_id: fieldId, value_before: String(valueBefore ?? '') },
+        {
+          targetId: fieldId,
+          targetType: 'text',
+        }
+      )
     ),
     textChange: vi.fn(
       (fieldId: string, before: string, after: string, metadata: Record<string, unknown>) =>
-        emit('TEXT_CHANGE', { field_id: fieldId, value_before: before }, {
-          targetId: fieldId,
-          targetType: 'text',
-          metadata: { char_count_after: after.length, ...metadata },
-        })
+        emit(
+          'TEXT_CHANGE',
+          { field_id: fieldId, value_before: before },
+          {
+            targetId: fieldId,
+            targetType: 'text',
+            metadata: { char_count_after: after.length, ...metadata },
+          }
+        )
     ),
     textBlur: vi.fn(
       (fieldId: string, before: string, after: string, metadata: Record<string, unknown>) =>
-        emit('TEXT_BLUR', { field_id: fieldId, value_before: before, value_after: after }, {
-          targetId: fieldId,
-          targetType: 'text',
-          metadata,
-        })
+        emit(
+          'TEXT_BLUR',
+          { field_id: fieldId, value_before: before, value_after: after },
+          {
+            targetId: fieldId,
+            targetType: 'text',
+            metadata,
+          }
+        )
     ),
     selectAnswer: vi.fn((options: Record<string, any>) =>
       emit(
@@ -92,8 +104,13 @@ const buildTraceLoggerStub = () => {
         }
       )
     ),
-    contentActivate: vi.fn((contentId: string, targetType: string, metadata: Record<string, unknown>) =>
-      emit('CONTENT_ACTIVATE', { content_id: contentId }, { targetId: contentId, targetType, metadata })
+    contentActivate: vi.fn(
+      (contentId: string, targetType: string, metadata: Record<string, unknown>) =>
+        emit(
+          'CONTENT_ACTIVATE',
+          { content_id: contentId },
+          { targetId: contentId, targetType, metadata }
+        )
     ),
   };
 };
@@ -112,9 +129,11 @@ const Harness = ({
   <AssemblyPageProvider
     pageDeclaration={pageDeclaration}
     pageNumber="1.01"
-    traceLogger={traceLogger as unknown as ReturnType<
-      typeof import('@shared/services/submission/trace/logger').createPageTraceLogger
-    > | null}
+    traceLogger={
+      traceLogger as unknown as ReturnType<
+        typeof import('@shared/services/submission/trace/logger').createPageTraceLogger
+      > | null
+    }
     onValueChange={onAnswer}
   >
     {children}
@@ -274,16 +293,44 @@ describe('DeclarativeTextInput', () => {
     required: true,
   } as const;
 
+  it('keeps restored values and text trace semantics with a custom label, skin and counter', () => {
+    const onAnswer = vi.fn();
+    render(
+      <Harness traceLogger={buildTraceLoggerStub()} onAnswer={onAnswer}>
+        <DeclarativeTextInput
+          instance={{ ...instance, initialText: '已存想法' }}
+          multiline
+          maxLength={20}
+          showCharacterCount
+          labelContent={<span>想法卡片</span>}
+          classNames={{ root: 'local-field', control: 'local-input', counter: 'local-counter' }}
+        />
+      </Harness>
+    );
+    const input = screen.getByRole('textbox', { name: '想法一' });
+    expect(input).toHaveValue('已存想法');
+    expect(screen.getByText('4/20')).toBeInTheDocument();
+    expect(operations).toHaveLength(0);
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: '新的想法' } });
+    fireEvent.blur(input);
+    expect(screen.getByText('4/20')).toBeInTheDocument();
+    expect(onAnswer).toHaveBeenLastCalledWith('inst_text_1', '新的想法');
+    expect(operations.find(op => op.eventType === 'TEXT_FOCUS')?.value.value_before).toBe(
+      '已存想法'
+    );
+    expect(operations.find(op => op.eventType === 'TEXT_BLUR')?.value.value_after).toBe('新的想法');
+  });
+
   const changeWithComposition = (
     element: HTMLInputElement | HTMLTextAreaElement,
     value: string,
     isComposing: boolean
   ) => {
     const setter = Object.getOwnPropertyDescriptor(
-      (element instanceof HTMLTextAreaElement
+      element instanceof HTMLTextAreaElement
         ? window.HTMLTextAreaElement.prototype
-        : window.HTMLInputElement.prototype
-      ),
+        : window.HTMLInputElement.prototype,
       'value'
     )?.set;
     act(() => {
@@ -306,9 +353,7 @@ describe('DeclarativeTextInput', () => {
 
     const input = screen.getByRole('textbox') as HTMLInputElement;
     fireEvent.focus(input);
-    expect(
-      operations.find(op => op.eventType === 'TEXT_FOCUS')
-    ).toBeDefined();
+    expect(operations.find(op => op.eventType === 'TEXT_FOCUS')).toBeDefined();
 
     changeWithComposition(input, '想', false);
     changeWithComposition(input, '想法', false);
@@ -378,9 +423,7 @@ describe('DeclarativeTextInput', () => {
       vi.advanceTimersByTime(2200);
     });
     // dispose 只补齐未 flush 内容；blur 后已收尾，不应产生重复 TEXT_BLUR
-    expect(
-      operations.filter(op => op.eventType === 'TEXT_BLUR')
-    ).toHaveLength(1);
+    expect(operations.filter(op => op.eventType === 'TEXT_BLUR')).toHaveLength(1);
     expect(operations.length).toBeGreaterThanOrEqual(before);
   });
 
@@ -417,9 +460,7 @@ describe('DeclarativeTextInput', () => {
     expect(onAnswer).toHaveBeenCalledWith('inst_restored', 'restored answer');
 
     // 恢复初始化不是学生操作：无任何 TEXT_* 事件
-    expect(
-      operations.filter(op => String(op.eventType || '').startsWith('TEXT_'))
-    ).toHaveLength(0);
+    expect(operations.filter(op => String(op.eventType || '').startsWith('TEXT_'))).toHaveLength(0);
   });
 });
 
@@ -429,15 +470,22 @@ describe('assembly page provider value isolation', () => {
     const logger = buildTraceLoggerStub();
     const values = new Map<string, unknown>();
     render(
-      <Harness
-        traceLogger={logger}
-        onAnswer={(instanceId, value) => values.set(instanceId, value)}
-      >
+      <Harness traceLogger={logger} onAnswer={(instanceId, value) => values.set(instanceId, value)}>
         <DeclarativeTextInput
-          instance={{ instanceId: 'inst_a', componentId: 'hci.text.input', fieldId: 'field_a', questionText: 'A' }}
+          instance={{
+            instanceId: 'inst_a',
+            componentId: 'hci.text.input',
+            fieldId: 'field_a',
+            questionText: 'A',
+          }}
         />
         <DeclarativeTextInput
-          instance={{ instanceId: 'inst_b', componentId: 'hci.text.input', fieldId: 'field_b', questionText: 'B' }}
+          instance={{
+            instanceId: 'inst_b',
+            componentId: 'hci.text.input',
+            fieldId: 'field_b',
+            questionText: 'B',
+          }}
         />
       </Harness>
     );

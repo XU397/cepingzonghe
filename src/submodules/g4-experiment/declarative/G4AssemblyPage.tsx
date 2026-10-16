@@ -3,7 +3,6 @@ import {
   AssemblyPageProvider,
   useAssemblyPage,
 } from '@shared/assembly/runtime/AssemblyPageProvider';
-import type { InstanceDeclaration } from '@shared/assembly/types';
 import type { PageTraceLogger } from '@shared/services/submission/trace/logger';
 import {
   DeclarativeSingleChoice,
@@ -18,10 +17,59 @@ import type { TimelinePlacement } from '@shared/components/interactive/Declarati
 import { BUILTIN_COMPONENT_DECLARATIONS } from '@shared/assembly/builtinComponentDeclarations';
 import { getDeclarationPage } from '../declaration';
 import { useG4Context } from '../context/G4Context';
-import {
-  deriveStatePatchFromInstanceValue,
-  restoreInstanceValueFromState,
-} from './adapters';
+import fieldStyles from '../styles/InteractiveFields.module.css';
+import RouteVehicle from '../components/RouteVehicle';
+import { ActivityLabel, MinuteAxis } from '../components/ActivityPresentation';
+import { activityStyle } from '../components/activityTheme';
+import type { RouteMapPresentation } from '@shared/components/interactive/DeclarativeRouteMap';
+import type { TimelinePlanPresentation } from '@shared/components/interactive/DeclarativeTimelinePlanBoard';
+
+const choiceClasses = {
+  root: fieldStyles.declarativeBlock,
+  label: fieldStyles.fieldLabel,
+  requiredMark: fieldStyles.requiredMark,
+  optionList: fieldStyles.optionList,
+  option: fieldStyles.optionItem,
+  optionSelected: fieldStyles.optionItemChecked,
+  optionLabel: fieldStyles.optionText,
+};
+const renderRouteVehicle: NonNullable<RouteMapPresentation['renderVehicle']> = ({
+  route,
+  stations,
+  replayKey,
+}) => (
+  <RouteVehicle
+    points={route.path
+      .map((id) => stations.find((station) => station.stationId === id))
+      .filter(Boolean)}
+    routeId={route.routeId}
+    replayKey={replayKey}
+  />
+);
+const mapPresentation: RouteMapPresentation = {
+  classNames: { ...fieldStyles, declarativeBlock: fieldStyles.integratedMap },
+  stationPositions: {
+    nanchong_north: { x: 12, y: 17 },
+    nn_a: { x: 36, y: 23 },
+    nn_b: { x: 22, y: 42 },
+    xiaoming: { x: 46, y: 60 },
+    nanchong: { x: 88, y: 90 },
+    n1: { x: 73, y: 88 },
+    n2a: { x: 66, y: 74 },
+    n2b: { x: 67, y: 88 },
+    n3a: { x: 59, y: 57 },
+    n3b: { x: 53, y: 77 },
+  },
+  renderVehicle: renderRouteVehicle,
+};
+const timelinePresentation: TimelinePlanPresentation = {
+  classNames: fieldStyles,
+  compact: true,
+  axis: <MinuteAxis />,
+  renderItem: (item) => <ActivityLabel item={item} />,
+  itemStyle: activityStyle,
+};
+import { deriveStatePatchFromInstanceValue, restoreInstanceValueFromState } from './adapters';
 
 /**
  * g4 声明式组装页上下文（HCI-CP-08，形态承接 CP-05 banana / CP-06 蜂蜜）。
@@ -41,9 +89,7 @@ import {
  * 迁移前 g4 无 CONTENT_EXPOSE 类采集）。
  */
 
-const componentById = new Map(
-  BUILTIN_COMPONENT_DECLARATIONS.map(c => [c.componentId, c])
-);
+const componentById = new Map(BUILTIN_COMPONENT_DECLARATIONS.map((c) => [c.componentId, c]));
 
 /**
  * 同页操作流内本实例已用的最大拖拽尝试序号（HCI-CP-09 修复轮 F1）：
@@ -73,8 +119,7 @@ const maxDragSeqInOperations = (
 
 export function useG4DeclarationInstance(pageId: string, instanceId: string) {
   return useMemo(
-    () =>
-      getDeclarationPage(pageId)?.instances.find(inst => inst.instanceId === instanceId),
+    () => getDeclarationPage(pageId)?.instances.find((inst) => inst.instanceId === instanceId),
     [pageId, instanceId]
   );
 }
@@ -100,6 +145,15 @@ export function DeclarativeSlot({ pageId, instanceId }: { pageId: string; instan
     return (
       <DeclarativeTextInput
         instance={runtimeInstance}
+        classNames={{
+          root: fieldStyles.declarativeBlock,
+          label: fieldStyles.fieldLabel,
+          requiredMark: fieldStyles.requiredMark,
+          control: presentation?.multiline
+            ? `${fieldStyles.textInput} ${fieldStyles.textArea}`
+            : fieldStyles.textInput,
+          counter: fieldStyles.characterCount,
+        }}
         {...(presentation?.multiline !== undefined ? { multiline: presentation.multiline } : {})}
         {...(presentation?.rows !== undefined ? { rows: presentation.rows } : {})}
         {...(presentation?.maxLength !== undefined ? { maxLength: presentation.maxLength } : {})}
@@ -107,10 +161,32 @@ export function DeclarativeSlot({ pageId, instanceId }: { pageId: string; instan
     );
   }
   if (kind === 'single_choice') {
-    return <DeclarativeSingleChoice instance={instance} />;
+    return (
+      <DeclarativeSingleChoice
+        instance={instance}
+        classNames={{
+          ...choiceClasses,
+          root:
+            instanceId === 'inst_plan_optimal'
+              ? `${fieldStyles.declarativeBlock} ${fieldStyles.inlineChoice}`
+              : fieldStyles.declarativeBlock,
+        }}
+      />
+    );
   }
   if (kind === 'multi_choice') {
-    return <DeclarativeMultiChoice instance={instance} />;
+    return (
+      <DeclarativeMultiChoice
+        instance={instance}
+        classNames={{
+          ...choiceClasses,
+          label:
+            instanceId === 'inst_factor_selection'
+              ? fieldStyles.visuallyHidden
+              : fieldStyles.fieldLabel,
+        }}
+      />
+    );
   }
   if (kind === 'route_map') {
     // 已填里程经 initialMileages 进入共享组件（首渲染一致，keyed 重挂即新作用域）
@@ -122,6 +198,7 @@ export function DeclarativeSlot({ pageId, instanceId }: { pageId: string; instan
     return (
       <DeclarativeRouteMap
         instance={instance}
+        presentation={mapPresentation}
         {...(restoredMileages && Object.keys(restoredMileages).length > 0
           ? { initialMileages: restoredMileages }
           : {})}
@@ -141,6 +218,7 @@ export function DeclarativeSlot({ pageId, instanceId }: { pageId: string; instan
     return (
       <DeclarativeTimelinePlanBoard
         instance={instance}
+        presentation={timelinePresentation}
         {...(restoredPlacements && restoredPlacements.length > 0
           ? { initialPlacements: restoredPlacements as TimelinePlacement[] }
           : {})}
@@ -159,6 +237,12 @@ export function DeclarativeSlot({ pageId, instanceId }: { pageId: string; instan
     return (
       <DeclarativeConditionFilter
         instance={instance}
+        classNames={{
+          ...fieldStyles,
+          ...(instanceId === 'inst_page11_filter'
+            ? { fieldLabel: fieldStyles.visuallyHidden }
+            : {}),
+        }}
         {...(restoredItemIds && restoredItemIds.length > 0
           ? { initialSelectedItemIds: restoredItemIds }
           : {})}
@@ -180,6 +264,7 @@ export function DeclarativeSlot({ pageId, instanceId }: { pageId: string; instan
     return (
       <DeclarativePricingKeyboard
         instance={instance}
+        classNames={fieldStyles}
         {...(typeof restoredCalc === 'string' && restoredCalc.length > 0
           ? { initialCalculation: restoredCalc }
           : {})}
@@ -206,8 +291,15 @@ export function DeclarationInstructionText({
   pageId,
   fieldId,
   interpolations = {},
-  highlightTerms = [],
-  highlightClassName,
+  highlightTerms = [
+    '40分钟',
+    '无法进入下一步',
+    '无法返回修改',
+    '18时30分前',
+    '【路线1】',
+    '【路线5】',
+  ],
+  highlightClassName = fieldStyles.important,
 }: {
   pageId: string;
   fieldId: string;
@@ -216,7 +308,7 @@ export function DeclarationInstructionText({
   highlightClassName?: string;
 }) {
   const instance = useMemo(
-    () => getDeclarationPage(pageId)?.instances.find(inst => inst.fieldId === fieldId),
+    () => getDeclarationPage(pageId)?.instances.find((inst) => inst.fieldId === fieldId),
     [pageId, fieldId]
   );
   const body = instance?.content?.body || '';
@@ -229,7 +321,7 @@ export function DeclarationInstructionText({
     rendered = rendered.split(`{${key}}`).join(String(value));
   });
 
-  const normalizedTerms: DeclarationHighlightTerm[] = highlightTerms.map(term =>
+  const normalizedTerms: DeclarationHighlightTerm[] = highlightTerms.map((term) =>
     typeof term === 'string' ? { term } : term
   );
   if (normalizedTerms.length === 0) {
@@ -240,7 +332,7 @@ export function DeclarationInstructionText({
     `(${normalizedTerms.map(({ term }) => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`
   );
   const parts = rendered.split(pattern);
-  const termByExact = new Map(normalizedTerms.map(item => [item.term, item]));
+  const termByExact = new Map(normalizedTerms.map((item) => [item.term, item]));
   return (
     <>
       {parts.map((part, index) => {
@@ -331,13 +423,12 @@ function G4RestoreSeeder({ pageId }: { pageId: string }) {
 
   useEffect(() => {
     const page = getDeclarationPage(pageId);
-    page?.instances.forEach(instance => {
+    page?.instances.forEach((instance) => {
       const restored = restoreInstanceValueFromState(pageId, instance.instanceId, state);
       if (restored === undefined) {
         return;
       }
-      const isEmpty =
-        restored === '' || (Array.isArray(restored) && restored.length === 0);
+      const isEmpty = restored === '' || (Array.isArray(restored) && restored.length === 0);
       if (isEmpty) {
         return;
       }

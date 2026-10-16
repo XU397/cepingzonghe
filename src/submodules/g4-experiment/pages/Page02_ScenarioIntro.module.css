@@ -8,8 +8,6 @@
   justify-content: center;
   width: 100%;
   height: 100% !important;
-  min-height: 500px;
-  padding: 20px;
   background: url('../../../assets/images/g4-1bg.jpg') no-repeat top center;
   background-size: 100% 100%;
   position: relative;
@@ -19,7 +17,6 @@
 .introContent {
   position: relative;
   z-index: 1;
-  max-width: 800px;
   width: 100%;
   display: flex;
   justify-content: center;
@@ -27,22 +24,15 @@
 
 /* Semi-transparent text block */
 .textBlock {
-  background: rgba(255, 255, 255, 0.9);
   /* Semi-transparent white */
-  padding: 40px;
   border-radius: 16px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
   backdrop-filter: blur(5px);
   /* specific glassmorphism touch */
   text-align: center;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  margin-top: -230px;
-  height: 150px;
 }
 
 .scenarioText {
-  font-size: 20px;
-  line-height: 1.8;
   color: #333;
   font-weight: 500;
   margin: 0;
@@ -59,4 +49,30 @@
   .scenarioText {
     font-size: 16px;
   }
+}
+.introContainer {
+  padding: 32px;
+  min-height: 0;
+}
+.introContent {
+  max-width: 960px;
+}
+.textBlock {
+  height: auto;
+  min-height: 158px;
+  padding: 28px 36px;
+  margin-top: -190px;
+  border: 2px solid #d3e3bf;
+  background: rgba(255, 255, 255, 0.95);
+}
+.scenarioText {
+  font-size: 22px;
+  line-height: 1.85;
+}
+.badge,
+.titleBadge {
+  color: #164b3c;
+}
+.taskOrange {
+  color: #ae4809;
 }

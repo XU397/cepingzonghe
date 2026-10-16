@@ -1,3 +1,4 @@
+import { ACTIVITY_COLORS, ACTIVITY_SYMBOLS } from '../activityTheme';
 import styles from './TimelineCanvas.module.css';
 
 const BLOCK_HEIGHT = 48;
@@ -7,7 +8,8 @@ const BLOCK_HEIGHT = 48;
  * 用于在时间轴画布上渲染单个任务条
  */
 export function TimelineTaskBlock({ block, onPointerDown, isDragging = false, style = {} }) {
-  const handlePointerDown = e => {
+  const color = ACTIVITY_COLORS[ACTIVITY_SYMBOLS.indexOf(block.label)] ?? block.color;
+  const handlePointerDown = (e) => {
     if (onPointerDown) {
       onPointerDown(e, block);
     }
@@ -24,7 +26,8 @@ export function TimelineTaskBlock({ block, onPointerDown, isDragging = false, st
         width={block.width}
         height={BLOCK_HEIGHT}
         rx="6"
-        fill={block.color}
+        fill={color}
+        stroke="#8faaca"
         className={styles.blockRect}
       />
       <text
@@ -33,7 +36,12 @@ export function TimelineTaskBlock({ block, onPointerDown, isDragging = false, st
         textAnchor="middle"
         className={styles.blockText}
       >
-        {block.label}
+        <tspan x={block.width / 2} dy="-10">
+          {block.label}
+        </tspan>
+        <tspan x={block.width / 2} dy="20">
+          {block.duration}分
+        </tspan>
       </text>
     </g>
   );

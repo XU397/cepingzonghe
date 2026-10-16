@@ -9,8 +9,10 @@ import {
   routeMileageFieldId,
   type InstanceDeclaration,
   type RouteMapRouteDeclaration,
+  type RouteMapStationDeclaration,
 } from '@shared/assembly/types';
 import styles from './declarative.module.css';
+import type { MechanismClassNames } from './presentation';
 
 /**
  * 声明式地图路线选择（hci.map.route，HCI-CP-04）。
@@ -40,6 +42,15 @@ import styles from './declarative.module.css';
  * 效果，不属于选择关系/里程展示/采集语义，共享组件不携带定时器动画）。
  */
 
+export interface RouteMapPresentation {
+  classNames?: MechanismClassNames;
+  stationPositions?: Record<string, { x: number; y: number }>;
+  renderVehicle?: (_props: {
+    route: RouteMapRouteDeclaration;
+    stations: RouteMapStationDeclaration[];
+    replayKey: number;
+  }) => React.ReactNode;
+}
 export interface RouteMapSnapshot {
   selectedRouteId: string | null;
   mileages: Record<string, string>;
@@ -51,7 +62,7 @@ export function deriveRouteMapBaseLines(
 ): Array<{ from: string; to: string }> {
   const seen = new Set<string>();
   const lines: Array<{ from: string; to: string }> = [];
-  routes.forEach(route => {
+  routes.forEach((route) => {
     for (let i = 0; i < route.path.length - 1; i += 1) {
       const [a, b] = [route.path[i], route.path[i + 1]];
       const key = a < b ? `${a}|${b}` : `${b}|${a}`;
@@ -68,9 +79,11 @@ export default function DeclarativeRouteMap({
   instance,
   disabled = false,
   initialMileages,
+  presentation,
 }: {
   instance: InstanceDeclaration;
   disabled?: boolean;
+  presentation?: RouteMapPresentation;
   /**
    * 呈现层恢复 props（HCI-CP-08）：里程输入的首渲染初始值（恢复场景）。
    * 与 multiline/maxLength/runLabel 同款边界：只影响首渲染形态，不改变
@@ -88,6 +101,7 @@ export default function DeclarativeRouteMap({
       instance={instance}
       disabled={disabled}
       initialMileages={initialMileages}
+      presentation={presentation}
     />
   );
 }
@@ -96,19 +110,31 @@ function RouteMapScope({
   instance,
   disabled,
   initialMileages,
+  presentation,
 }: {
   instance: InstanceDeclaration;
   disabled: boolean;
+  presentation?: RouteMapPresentation;
   initialMileages?: Record<string, string>;
 }) {
   const { traceLogger, updateInstanceValue, registerFlush } = useAssemblyPage();
+  const classNames = presentation?.classNames ?? {};
+  const [vehicleReplay, setVehicleReplay] = useState(0);
   const instanceId = instance.instanceId;
   const routeMap = instance.routeMap!;
-  const { stations, routes } = routeMap;
+  const { stations: originalStations, routes } = routeMap;
+  const positions = presentation?.stationPositions;
+  const stations = useMemo(
+    () =>
+      positions
+        ? originalStations.map((station) => ({ ...station, ...positions[station.stationId] }))
+        : originalStations,
+    [originalStations, positions]
+  );
 
   const stationById = useMemo(() => {
     const map = new Map<string, (typeof stations)[number]>();
-    stations.forEach(station => map.set(station.stationId, station));
+    stations.forEach((station) => map.set(station.stationId, station));
     return map;
   }, [stations]);
   const baseLines = useMemo(() => deriveRouteMapBaseLines(routes), [routes]);
@@ -125,14 +151,9 @@ function RouteMapScope({
   const [selectedRouteId, setSelectedRouteId] = useState<string | null>(initialRouteId);
   const [mileages, setMileages] = useState<Record<string, string>>(initialMileageSnapshot);
 
-  const editableRoutes = useMemo(
-    () => routes.filter(route => route.mileageEditable),
-    [routes]
-  );
+  const editableRoutes = useMemo(() => routes.filter((route) => route.mileageEditable), [routes]);
 
-  const collectorsRef = useRef(
-    new Map<string, ReturnType<typeof createTextEventCollector>>()
-  );
+  const collectorsRef = useRef(new Map<string, ReturnType<typeof createTextEventCollector>>());
 
   const getMileageCollector = useCallback(
     (routeId: string) => {
@@ -188,18 +209,18 @@ function RouteMapScope({
   /** 提交收尾/卸载：未闭合的里程输入补齐 TEXT_CHANGE/TEXT_BLUR */
   useEffect(() => {
     const flushMileages = () => {
-      collectorsRef.current.forEach(collector => collector.flush('submit'));
+      collectorsRef.current.forEach((collector) => collector.flush('submit'));
     };
     const unregister = registerFlush(flushMileages);
     return () => {
       unregister();
-      collectorsRef.current.forEach(collector => collector.dispose());
+      collectorsRef.current.forEach((collector) => collector.dispose());
       collectorsRef.current.clear();
     };
   }, [registerFlush]);
 
   const activeRoute = useMemo(
-    () => routes.find(route => route.routeId === selectedRouteId) ?? routes[0],
+    () => routes.find((route) => route.routeId === selectedRouteId) ?? routes[0],
     [routes, selectedRouteId]
   );
 
@@ -208,6 +229,7 @@ function RouteMapScope({
       if (disabled) {
         return;
       }
+      if (presentation?.renderVehicle) setVehicleReplay((value) => value + 1);
       const valueBefore = selectedRouteIdRef.current;
       traceLogger?.selectAnswer({
         questionId: instance.fieldId,
@@ -221,7 +243,14 @@ function RouteMapScope({
       setSelectedRouteId(route.routeId);
       publishSnapshot(route.routeId, mileagesRef.current);
     },
-    [disabled, instance.fieldId, instanceId, publishSnapshot, traceLogger]
+    [
+      disabled,
+      instance.fieldId,
+      instanceId,
+      publishSnapshot,
+      traceLogger,
+      presentation?.renderVehicle,
+    ]
   );
 
   const handleMileageFocus = useCallback(
@@ -288,10 +317,7 @@ function RouteMapScope({
       }
       const path = activeRoute.path;
       for (let i = 0; i < path.length - 1; i += 1) {
-        if (
-          (path[i] === from && path[i + 1] === to) ||
-          (path[i] === to && path[i + 1] === from)
-        ) {
+        if ((path[i] === from && path[i + 1] === to) || (path[i] === to && path[i + 1] === from)) {
           return true;
         }
       }
@@ -300,47 +326,63 @@ function RouteMapScope({
     [activeRoute]
   );
 
-  const trainStartStation = activeRoute
-    ? stationById.get(activeRoute.path[0])
-    : undefined;
+  const trainStartStation = activeRoute ? stationById.get(activeRoute.path[0]) : undefined;
 
   return (
     <section
-      className={styles.declarativeBlock}
+      className={classNames.declarativeBlock ?? styles.declarativeBlock}
       data-declarative-instance={instanceId}
       aria-label={instance.questionText || '地图路线'}
     >
-      <legend className={styles.fieldLabel}>
+      <legend className={classNames.fieldLabel ?? styles.fieldLabel}>
         {instance.questionText || '地图路线'}
-        {instance.required && <span className={styles.requiredMark}>*</span>}
+        {instance.required && (
+          <span className={classNames.requiredMark ?? styles.requiredMark}>*</span>
+        )}
       </legend>
 
-      <div className={styles.routeMapLayout}>
-        <div className={styles.routeMapArea} data-route-map={instanceId}>
-          <div className={styles.routeButtons} data-route-locked={disabled ? 'true' : undefined}>
-            {routes.map(route => {
+      <div className={classNames.routeMapLayout ?? styles.routeMapLayout}>
+        <div className={classNames.routeMapArea ?? styles.routeMapArea} data-route-map={instanceId}>
+          <div
+            className={classNames.routeButtons ?? styles.routeButtons}
+            data-route-locked={disabled ? 'true' : undefined}
+          >
+            {routes.map((route) => {
               const isActive = activeRoute?.routeId === route.routeId;
               return (
                 <button
                   key={route.routeId}
                   type="button"
-                  className={`${styles.routeButton}${isActive ? ` ${styles.routeButtonActive}` : ''}`}
-                  style={isActive ? { backgroundColor: route.color || '#3B82F6' } : undefined}
+                  className={`${classNames.routeButton ?? styles.routeButton}${isActive ? ` ${classNames.routeButtonActive ?? styles.routeButtonActive}` : ''}`}
+                  style={
+                    presentation?.classNames?.routeButtonActive
+                      ? ({ '--route-color': route.color || '#3B82F6' } as React.CSSProperties)
+                      : isActive
+                        ? { backgroundColor: route.color || '#3B82F6' }
+                        : undefined
+                  }
                   onClick={() => handleRouteSelect(route)}
                   aria-pressed={isActive}
                   aria-label={`选择路线 ${route.routeId}`}
                   data-route-button={route.routeId}
                   disabled={disabled}
                 >
-                  <span className={styles.routeNumber}>{route.routeId.replace(/^route_/, '')}</span>
-                  <span className={styles.routeName}>路线</span>
+                  <span className={classNames.routeNumber ?? styles.routeNumber}>
+                    {route.routeId.replace(/^route_/, '')}
+                  </span>
+                  <span className={classNames.routeName ?? styles.routeName}>路线</span>
                 </button>
               );
             })}
           </div>
 
-          <div className={styles.routeMapCanvas}>
-            <svg className={styles.routeMapSvg} viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="路线地图">
+          <div className={classNames.routeMapCanvas ?? styles.routeMapCanvas}>
+            <svg
+              className={classNames.routeMapSvg ?? styles.routeMapSvg}
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              aria-label="路线地图"
+            >
               <title>路线地图</title>
               {baseLines.map((line, index) => {
                 const s = stationById.get(line.from);
@@ -361,23 +403,28 @@ function RouteMapScope({
               })}
             </svg>
 
-            {activeDistanceLabels.map(label => (
+            {activeDistanceLabels.map((label) => (
               <span
                 key={label.id}
-                className={styles.distanceLabel}
-                style={{ left: `${label.x}%`, top: `${label.y}%`, color: activeColor, borderColor: activeColor }}
+                className={classNames.distanceLabel ?? styles.distanceLabel}
+                style={{
+                  left: `${label.x}%`,
+                  top: `${label.y}%`,
+                  color: activeColor,
+                  borderColor: activeColor,
+                }}
                 data-segment-distance={label.id}
               >
                 {label.distance}km
               </span>
             ))}
 
-            {stations.map(station => {
+            {stations.map((station) => {
               const inActiveRoute = activeRoute?.path?.includes(station.stationId);
               return (
                 <div
                   key={station.stationId}
-                  className={`${styles.stationDot}${inActiveRoute ? ` ${styles.stationDotActive}` : ''}`}
+                  className={`${classNames.stationDot ?? styles.stationDot}${inActiveRoute ? ` ${classNames.stationDotActive ?? styles.stationDotActive}` : ''}`}
                   style={{
                     left: `${station.x}%`,
                     top: `${station.y}%`,
@@ -388,32 +435,39 @@ function RouteMapScope({
               );
             })}
             {stations
-              .filter(station => station.isCore)
-              .map(station => (
+              .filter((station) => station.isCore)
+              .map((station) => (
                 <span
                   key={`label-${station.stationId}`}
-                  className={styles.stationLabel}
+                  className={classNames.stationLabel ?? styles.stationLabel}
                   style={{ left: `${station.x}%`, top: `${station.y}%` }}
+                  data-station-label={station.stationId}
                 >
                   {station.name}
                 </span>
               ))}
 
-            {trainStartStation && (
-              <span
-                className={styles.trainMarker}
-                style={{ left: `${trainStartStation.x}%`, top: `${trainStartStation.y}%` }}
-                aria-hidden="true"
-                data-testid="route-map-train"
-              >
-                车
-              </span>
-            )}
+            {activeRoute && presentation?.renderVehicle
+              ? presentation.renderVehicle({
+                  route: activeRoute,
+                  stations,
+                  replayKey: vehicleReplay,
+                })
+              : trainStartStation && (
+                  <span
+                    className={classNames.trainMarker ?? styles.trainMarker}
+                    style={{ left: `${trainStartStation.x}%`, top: `${trainStartStation.y}%` }}
+                    aria-hidden="true"
+                    data-testid="route-map-train"
+                  >
+                    车
+                  </span>
+                )}
           </div>
         </div>
 
-        <div className={styles.routeTableWrap}>
-          <table className={styles.routeTable}>
+        <div className={classNames.routeTableWrap ?? styles.routeTableWrap}>
+          <table className={classNames.routeTable ?? styles.routeTable}>
             <thead>
               <tr>
                 <th>路线</th>
@@ -421,13 +475,17 @@ function RouteMapScope({
               </tr>
             </thead>
             <tbody>
-              {routes.map(route => {
+              {routes.map((route) => {
                 const isActive = activeRoute?.routeId === route.routeId;
                 const mileageValue = mileages[route.routeId] ?? '';
                 return (
                   <tr
                     key={route.routeId}
-                    className={isActive ? styles.routeTableRowActive : undefined}
+                    className={
+                      isActive
+                        ? (classNames.routeTableRowActive ?? styles.routeTableRowActive)
+                        : undefined
+                    }
                     data-route-row={route.routeId}
                   >
                     <td>{route.name}</td>
@@ -437,18 +495,20 @@ function RouteMapScope({
                           type="number"
                           min="0"
                           step="0.01"
-                          className={styles.mileageInput}
+                          className={classNames.mileageInput ?? styles.mileageInput}
                           value={mileageValue}
                           placeholder="请输入"
                           aria-label={`填写路线 ${route.routeId} 的路程`}
                           data-mileage-input={route.routeId}
                           onFocus={() => handleMileageFocus(route.routeId)}
-                          onChange={event => handleMileageChange(route.routeId, event)}
+                          onChange={(event) => handleMileageChange(route.routeId, event)}
                           onBlur={() => handleMileageBlur(route.routeId)}
                           disabled={disabled}
                         />
                       ) : (
-                        <span className={styles.routeDistance}>{route.totalDistance}</span>
+                        <span className={classNames.routeDistance ?? styles.routeDistance}>
+                          {route.totalDistance}
+                        </span>
                       )}
                     </td>
                   </tr>
@@ -457,8 +517,8 @@ function RouteMapScope({
             </tbody>
           </table>
           {editableRoutes.length > 0 && (
-            <div className={styles.routeTableTip}>
-              {editableRoutes.map(route => route.name).join('、')}需填写
+            <div className={classNames.routeTableTip ?? styles.routeTableTip}>
+              {editableRoutes.map((route) => route.name).join('、')}需填写
             </div>
           )}
         </div>

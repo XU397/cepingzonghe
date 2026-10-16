@@ -20,8 +20,8 @@ import adulterationImage from '@/assets/images/掺假蜂蜜探析.png';
  * 多选组件（DeclarativeMultiChoice，fieldId=factor_selection）；
  * 五条资料的图片弹层为蜂蜜专有部件，补齐 OPEN_MODAL/CLOSE_MODAL
  * 采集（旧骨架只注册了 contentIds 未接线；content_id 与声明
- * resource_card_* 同源）。说明正文（instructionCard 与 taskSection
- * 两处）唯一源自声明 reading_instruction。
+ * resource_card_* 同源）。顶部资料引导源自 reading_instruction，
+ * 选项题干与操作说明源自 factor_selection.questionText，各显示一次。
  */
 interface ResourceItem {
   id: string;
@@ -136,7 +136,10 @@ const Page04HoneyFactorSelection: React.FC = () => {
             <DeclarationInstructionText
               standardPageId="page_03_factor_selection"
               fieldId="reading_instruction"
-            />
+              highlightTerms={['请点击并查看资料']}
+              highlightClassName={styles.readingEmphasis}
+              beforeText="，思考"
+            />。
           </p>
         </div>
 
@@ -159,12 +162,6 @@ const Page04HoneyFactorSelection: React.FC = () => {
 
           <div className={styles.rightPanel}>
             <div className={styles.taskSection}>
-              <p className={styles.taskDescription}>
-                <DeclarationInstructionText
-                  standardPageId="page_03_factor_selection"
-                  fieldId="reading_instruction"
-                />
-              </p>
               <DeclarativeSlot
                 standardPageId="page_03_factor_selection"
                 instanceId="inst_factor_selection"

@@ -4,6 +4,9 @@
  */
 
 .summaryContainer {
+  width: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -86,7 +89,7 @@
 }
 
 .conclusionText {
-  font-size: 16px; /* 从18px减少到16px */
+  font-size: 18px; /* 从18px减少到16px */
   line-height: 1.7; /* 从1.8减少到1.7 */
   color: #34495e;
   margin: 0 0 16px 0; /* 从24px减少到16px */
@@ -114,7 +117,7 @@
 }
 
 .nextStepText {
-  font-size: 16px; /* 从18px减少到16px */
+  font-size: 18px; /* 从18px减少到16px */
   color: #f0f0f0;
   margin: 0;
 }
@@ -155,7 +158,7 @@
   }
 
   .title {
-    font-size: 30px; /* 从36px减少到30px */
+    font-size: 36px; /* 从36px减少到30px */
     margin: 0 0 16px 0; /* 从24px减少到16px */
   }
 
@@ -176,7 +179,7 @@
   }
 
   .conclusionText {
-    font-size: 14px; /* 从16px减少到14px */
+    font-size: 18px; /* 从16px减少到14px */
     line-height: 1.6; /* 从1.7减少到1.6 */
     margin: 0 0 12px 0; /* 从16px减少到12px */
     padding: 0 16px;
@@ -193,17 +196,17 @@
   }
 
   .congratsText {
-    font-size: 17px; /* 从19px减少到17px */
+    font-size: 19px; /* 从19px减少到17px */
     margin: 0 0 8px 0; /* 从10px减少到8px */
   }
 
   .nextStepText {
-    font-size: 14px; /* 从16px减少到14px */
+    font-size: 18px; /* 从16px减少到14px */
   }
 
   .continueButton {
     padding: 14px 56px; /* 从16px 64px减少到14px 56px */
-    font-size: 18px; /* 从20px减少到18px */
+    font-size: 20px; /* 从20px减少到18px */
   }
 }
 
@@ -217,7 +220,7 @@
   }
 
   .title {
-    font-size: 32px;
+    font-size: 36px;
     margin-bottom: 28px;
   }
 
@@ -228,7 +231,7 @@
   }
 
   .conclusionText {
-    font-size: 16px;
+    font-size: 18px;
     padding: 0 12px;
   }
 
@@ -237,11 +240,11 @@
   }
 
   .congratsText {
-    font-size: 18px;
+    font-size: 19px;
   }
 
   .nextStepText {
-    font-size: 16px;
+    font-size: 18px;
   }
 
   .continueButton {
