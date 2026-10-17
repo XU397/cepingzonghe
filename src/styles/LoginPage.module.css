@@ -1,0 +1,368 @@
+.page {
+  --login-brand: #016ac6;
+  --login-brand-hover: #0057a5;
+  --login-text: #20354c;
+  --login-muted: #4e6782;
+  --login-border: #aebfd1;
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  background: #f8fafc;
+  color: var(--login-text);
+  font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  isolation: isolate;
+}
+
+.page,
+.page * {
+  box-sizing: border-box;
+}
+
+.page .header {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  min-height: 76px;
+  padding: 20px 56px;
+  margin: 0;
+  background: var(--login-brand);
+}
+
+.logoContainer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 32px;
+  min-width: 0;
+}
+
+.logoLeft {
+  justify-content: flex-start;
+}
+
+.logoCenter {
+  justify-content: center;
+}
+
+.logoRight {
+  justify-content: flex-end;
+}
+
+.headerLogo {
+  display: block;
+  flex-shrink: 0;
+  max-width: 360px;
+  height: 32px;
+  width: auto;
+  object-fit: contain;
+}
+
+.logoText {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.main {
+  flex: 0 0 auto;
+  width: 100%;
+  margin: auto 0;
+  padding: 0 clamp(32px, 5.55vw, 80px);
+}
+
+.canvas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 450px;
+  width: 100%;
+  min-width: 900px;
+  max-width: 1280px;
+  min-height: 630px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid #d8e5f0;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 16px 55px #1c4d7e0c;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  background: #edf6ff;
+}
+
+.introHeading {
+  position: relative;
+  z-index: 1;
+  padding: 44px 48px 0;
+}
+
+.productTitle {
+  margin: 0;
+  color: #1c3552;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -1px;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.highlight {
+  display: block;
+  color: var(--login-brand);
+}
+
+.subtitle {
+  margin: 16px 0 0;
+  color: var(--login-muted);
+  font-size: 18px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.demo {
+  display: flex;
+  align-items: flex-end;
+  flex: 1;
+  min-height: 0;
+  margin-top: -14%;
+  pointer-events: none;
+}
+
+.demoImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  mask-image:
+    linear-gradient(to right, transparent, #000 6%, #000 94%, transparent),
+    linear-gradient(to bottom, transparent, #000 14%, #000 91%, transparent);
+  mask-composite: intersect;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 64px 44px;
+}
+
+.welcome {
+  margin-bottom: 32px;
+}
+
+.welcomeTitle {
+  margin: 0;
+  color: #21384f;
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.page .form {
+  width: 100%;
+  margin: 0;
+}
+
+.field + .field {
+  margin-top: 24px;
+}
+
+.label {
+  display: block;
+  margin-bottom: 10px;
+  color: #344d65;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.input {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  height: 56px;
+  padding: 0 16px;
+  border: 1px solid var(--login-border);
+  border-radius: 10px;
+  background: #fcfdff;
+  color: var(--login-text);
+  font-family: inherit;
+  font-size: 20px;
+  line-height: 1.5;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.input::placeholder {
+  color: #66798d;
+  opacity: 1;
+}
+
+.input:focus {
+  outline: 3px solid #96c8f6;
+  outline-offset: 2px;
+  border-color: var(--login-brand);
+}
+
+.input:disabled {
+  background: #f0f4f8;
+  color: #526a80;
+  cursor: wait;
+}
+
+.submitButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  margin-top: 32px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--login-brand);
+  color: #fff;
+  box-shadow: 0 5px 12px #016ac622;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.5;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.submitButton:hover:not(:disabled) {
+  background: var(--login-brand-hover);
+}
+
+.submitButton:active:not(:disabled) {
+  box-shadow: 0 2px 5px #016ac622;
+}
+
+.submitButton:focus-visible {
+  outline: 3px solid #143e70;
+  outline-offset: 4px;
+}
+
+.submitButton:disabled {
+  background: #dce5ef;
+  color: #39536e;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.errorMessage {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  margin-bottom: 22px;
+  padding: 12px 14px;
+  border: 1px solid #edb7ae;
+  border-radius: 10px;
+  background: #fff3f1;
+  color: #a72c1e;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.errorIcon {
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  margin-top: 3px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #738aa3;
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: loginSpin 700ms linear infinite;
+}
+
+@keyframes loginSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.page .footer {
+  flex: 0 0 auto;
+  margin-top: auto;
+  padding: 8px 24px 18px;
+  border: 0;
+  color: #526a80;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.copyright {
+  margin: 4px 0 0;
+}
+
+@media (max-height: 850px) {
+  .main {
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+
+  .canvas {
+    min-height: 560px;
+  }
+
+  .panel {
+    padding-top: 36px;
+    padding-bottom: 36px;
+  }
+
+  .introHeading {
+    padding-top: 36px;
+    padding-inline: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .input,
+  .submitButton {
+    transition: none;
+  }
+
+  .spinner {
+    animation: none;
+  }
+}

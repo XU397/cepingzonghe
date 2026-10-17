@@ -2,9 +2,9 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { loginUser } from '../shared/services/apiService';
 import { useLoginPageConfig } from '../shared/services/loginPageConfig';
-import '../styles/LoginPage.css';
+import styles from '../styles/LoginPage.module.css';
 import logoImage from '../assets/images/img_logo.png';
-import demoImage from '../assets/images/logoinback.png';
+import demoImage from '../assets/images/login-exploration-book.png';
 
 const VALID_DISPLAY_TYPES = new Set(['none', 'image', 'text', 'image_text']);
 const VALID_POSITIONS = new Set(['top_left', 'top_center', 'top_right']);
@@ -26,9 +26,10 @@ function isSafeLogoImageUrl(imageUrl) {
     return true;
   }
 
-  const baseOrigin = typeof window !== 'undefined' && window.location?.origin
-    ? window.location.origin
-    : 'http://localhost';
+  const baseOrigin =
+    typeof window !== 'undefined' && window.location?.origin
+      ? window.location.origin
+      : 'http://localhost';
 
   try {
     const parsedUrl = new URL(trimmedUrl, baseOrigin);
@@ -57,11 +58,14 @@ const LoginPage = () => {
 
   const config = useLoginPageConfig();
 
-  const isPasswordFreeEnv = import.meta.env.VITE_PASSWORD_FREE === '1'
-    || String(import.meta.env.VITE_PASSWORD_FREE).toLowerCase() === 'true';
+  const isPasswordFreeEnv =
+    import.meta.env.VITE_PASSWORD_FREE === '1' ||
+    String(import.meta.env.VITE_PASSWORD_FREE).toLowerCase() === 'true';
   const hidePassword = config.password.hidden || isPasswordFreeEnv;
 
-  const displayType = VALID_DISPLAY_TYPES.has(config.logo.displayType) ? config.logo.displayType : 'none';
+  const displayType = VALID_DISPLAY_TYPES.has(config.logo.displayType)
+    ? config.logo.displayType
+    : 'none';
   const position = VALID_POSITIONS.has(config.logo.position) ? config.logo.position : 'top_center';
 
   const highlightText = config.title.highlightText || '';
@@ -144,66 +148,96 @@ const LoginPage = () => {
     }
   };
 
-  const logoContainerClass = `login-logo-container login-logo--${position.replace('_', '-')}`;
+  const logoPositionClass = {
+    top_left: styles.logoLeft,
+    top_center: styles.logoCenter,
+    top_right: styles.logoRight,
+  }[position];
+  const logoContainerClass = `${styles.logoContainer} ${logoPositionClass} login-logo-container login-logo--${position.replace('_', '-')}`;
 
   return (
-    <div className="login-page">
-      <header className="login-header">
+    <div className={`${styles.page} login-page`}>
+      <header className={`${styles.header} login-header`}>
         <div className={logoContainerClass}>
-          {displayType !== 'none' && (displayType === 'image' || displayType === 'image_text') && (
+          {displayType !== 'none' &&
+            (displayType === 'image' || displayType === 'image_text') &&
             !logoImageError && (
               <img
                 src={getLogoImageSrc(config.logo.imageUrl)}
                 alt={config.logo.imageAlt || config.logo.text || 'Logo'}
-                className="login-header-logo"
+                className={`${styles.headerLogo} login-header-logo`}
                 onError={handleLogoImageError}
                 referrerPolicy="no-referrer"
               />
-            )
-          )}
+            )}
           {displayType !== 'none' && (displayType === 'text' || displayType === 'image_text') && (
-            <span className="login-logo-text">{config.logo.text}</span>
+            <span className={`${styles.logoText} login-logo-text`}>{config.logo.text}</span>
           )}
         </div>
       </header>
 
-      <main className="login-main-container">
-        <div className="login-content-container">
-          <section className="login-product-intro">
-            <h1 className="login-product-title">
-              {highlightText && <span className="login-product-highlight">{highlightText}</span>}
-              {mainText}
-            </h1>
-            {subtitleText && <p className="login-product-subtitle">{subtitleText}</p>}
-            <div className="login-product-demo">
+      <main className={`${styles.main} login-main-container`}>
+        <div className={`${styles.canvas} login-content-container`}>
+          <section className={`${styles.intro} login-product-intro`}>
+            <div className={styles.introHeading}>
+              <h1 className={`${styles.productTitle} login-product-title`}>
+                {highlightText && (
+                  <span className={`${styles.highlight} login-product-highlight`}>
+                    {highlightText}
+                  </span>
+                )}
+                {mainText}
+              </h1>
+              {subtitleText && (
+                <p className={`${styles.subtitle} login-product-subtitle`}>{subtitleText}</p>
+              )}
+            </div>
+            <div className={`${styles.demo} login-product-demo`}>
               <img
                 src={demoImage}
-                alt="平台演示"
-                className="login-demo-image"
+                alt="学生在书本展开的场景中共同探索"
+                className={`${styles.demoImage} login-demo-image`}
                 onError={(e) => {
-                  e.target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="500" height="400"%3E%3Crect fill="%23f0f0f0" width="500" height="400"/%3E%3Ctext fill="%23999" x="50%25" y="50%25" text-anchor="middle" dominant-baseline="middle" font-size="20"%3E演示图片%3C/text%3E%3C/svg%3E';
+                  e.target.src =
+                    'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="500" height="400"%3E%3Crect fill="%23f0f0f0" width="500" height="400"/%3E%3Ctext fill="%23999" x="50%25" y="50%25" text-anchor="middle" dominant-baseline="middle" font-size="20"%3E演示图片%3C/text%3E%3C/svg%3E';
                 }}
               />
             </div>
           </section>
 
-          <section className="login-form-container">
-            <div className="login-welcome-section">
-              <h2 className="login-welcome-title">{loginBoxTitle}</h2>
+          <section className={`${styles.panel} login-form-container`}>
+            <div className={`${styles.welcome} login-welcome-section`}>
+              <h2 className={`${styles.welcomeTitle} login-welcome-title`}>{loginBoxTitle}</h2>
             </div>
 
             {errorMessage && (
-              <div className="login-error-message">
-                <span className="error-icon">⚠️</span>
+              <div
+                id="login-error"
+                className={`${styles.errorMessage} login-error-message`}
+                role="alert"
+              >
+                <span className={styles.errorIcon} aria-hidden="true">
+                  !
+                </span>
                 <span>{errorMessage}</span>
               </div>
             )}
 
-            <form className="login-form" onSubmit={handleSubmit}>
-              <div className="login-input-container">
-                <label className="login-input-label">账号</label>
+            <form
+              className={`${styles.form} login-form`}
+              onSubmit={handleSubmit}
+              aria-busy={isLoading}
+              aria-describedby={errorMessage ? 'login-error' : undefined}
+            >
+              <div className={`${styles.field} login-input-container`}>
+                <label className={`${styles.label} login-input-label`} htmlFor="login-user-id">
+                  账号
+                </label>
                 <input
-                  className="login-input-field"
+                  id="login-user-id"
+                  name="userId"
+                  autoComplete="username"
+                  className={`${styles.input} login-input-field`}
                   type="text"
                   placeholder="请输入账号"
                   value={userId}
@@ -213,10 +247,15 @@ const LoginPage = () => {
               </div>
 
               {!hidePassword && (
-                <div className="login-input-container">
-                  <label className="login-input-label">密码</label>
+                <div className={`${styles.field} login-input-container`}>
+                  <label className={`${styles.label} login-input-label`} htmlFor="login-password">
+                    密码
+                  </label>
                   <input
-                    className="login-input-field"
+                    id="login-password"
+                    name="password"
+                    autoComplete="current-password"
+                    className={`${styles.input} login-input-field`}
                     type="password"
                     placeholder="请输入密码"
                     value={password}
@@ -226,20 +265,32 @@ const LoginPage = () => {
                 </div>
               )}
 
-              <button type="submit" className="login-submit-button" disabled={isLoading || cooldownTime > 0}>
-                {isLoading && <div className="login-loading-spinner"></div>}
-                {cooldownTime > 0 ? `请等待 ${cooldownTime} 秒` : (isLoading ? '登录中…' : (hidePassword ? '快速登录' : '登录'))}
+              <button
+                type="submit"
+                className={`${styles.submitButton} login-submit-button`}
+                disabled={isLoading || cooldownTime > 0}
+              >
+                {isLoading && (
+                  <span className={`${styles.spinner} login-loading-spinner`} aria-hidden="true" />
+                )}
+                {cooldownTime > 0
+                  ? `请等待 ${cooldownTime} 秒`
+                  : isLoading
+                    ? '登录中…'
+                    : hidePassword
+                      ? '快速登录'
+                      : '登录'}
               </button>
             </form>
           </section>
         </div>
       </main>
 
-      <footer className="login-footer">
+      <footer className={`${styles.footer} login-footer`}>
         <div className="login-footer-links">
-          <span className="login-footer-link">内部使用，不提供外部访问支持</span>
+          <span>内部使用，不提供外部访问支持</span>
         </div>
-        <p className="login-copyright">版权所有 © 2025</p>
+        <p className={`${styles.copyright} login-copyright`}>版权所有 © 2025</p>
       </footer>
     </div>
   );
