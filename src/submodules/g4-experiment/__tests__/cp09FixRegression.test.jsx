@@ -1,3 +1,4 @@
+import { installTimelineGeometry } from './timelineGeometry';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import React from 'react';
 import { render, fireEvent, act } from '@testing-library/react';
@@ -68,11 +69,17 @@ const renderModule = pageId =>
 const board = (root, id) => root.querySelector(`[data-timeline-board="${id}"]`);
 
 const drag = (root, id, item = 'task-1', x = 260) => {
-  const el = board(root, id).querySelector(`[data-timeline-item="${item}"]`);
+  const el =
+    board(root, id).querySelector(`[data-timeline-item="${item}"]`) ??
+    root.querySelector(`[data-timeline-common-palette] [data-timeline-item="${item}"]`);
+  const y =
+    board(root, id).getBoundingClientRect().top +
+    Number.parseFloat(board(root, id).querySelector('[data-timeline-track]').style.top) +
+    30;
   act(() => {
     fireEvent.pointerDown(el, { pointerId: 7, clientX: 60, clientY: 40 });
-    fireEvent.pointerMove(el, { pointerId: 7, clientX: x, clientY: 160 });
-    fireEvent.pointerUp(el, { pointerId: 7, clientX: x, clientY: 160 });
+    fireEvent.pointerMove(el, { pointerId: 7, clientX: x, clientY: y });
+    fireEvent.pointerUp(el, { pointerId: 7, clientX: x, clientY: y });
   });
 };
 
@@ -97,9 +104,7 @@ const answer = (mark, fragment) =>
   mark.answerList.find(a => a.targetElement.includes(fragment))?.value;
 
 const dragStartIds = () =>
-  context.state.operations
-    .filter(op => op.eventType === 'DRAG_START')
-    .map(op => op.value.drag_id);
+  context.state.operations.filter(op => op.eventType === 'DRAG_START').map(op => op.value.drag_id);
 
 beforeEach(() => submitPageMarkData.mockClear());
 
@@ -112,10 +117,7 @@ describe('F1 拖拽尝试 ID 跨挂载唯一（AC04/AC05）', () => {
     await select(utils, 1);
     drag(utils.container, 'inst_improved_plan');
     // 历史尝试事件保留 + 新尝试 ID 接续（不靠删除历史事件规避）
-    expect(dragStartIds()).toEqual([
-      'inst_improved_plan_drag_1',
-      'inst_improved_plan_drag_2',
-    ]);
+    expect(dragStartIds()).toEqual(['inst_improved_plan_drag_1', 'inst_improved_plan_drag_2']);
     expect(() => validator({ operationList: context.state.operations })).not.toThrow();
   });
 
@@ -222,9 +224,9 @@ describe('F2 页 9 条件重入显示值与 context/提交一致（AC03）', () 
 
 describe('F3 Q6a 提交值从声明同源派生（AC03）', () => {
   const optimalInstance = () =>
-    G4_TASK_DECLARATION.pages.find(p => p.pageId === 'plan-optimization').instances.find(
-      i => i.instanceId === 'inst_plan_optimal'
-    );
+    G4_TASK_DECLARATION.pages
+      .find(p => p.pageId === 'plan-optimization')
+      .instances.find(i => i.instanceId === 'inst_plan_optimal');
 
   it('首项（是）标签变异：UI、SELECT_ANSWER 事件与提交答案三者一致（Base 前证据提交仍固定「是」）', async () => {
     const instance = optimalInstance();
@@ -277,3 +279,5 @@ describe('F3 Q6a 提交值从声明同源派生（AC03）', () => {
     expect(answer(submitted(), '问题6a')).toBe('A. 是');
   });
 });
+
+beforeEach(() => installTimelineGeometry(vi));

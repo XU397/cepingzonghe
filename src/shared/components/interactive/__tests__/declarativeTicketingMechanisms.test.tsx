@@ -5,7 +5,7 @@ import {
   AssemblyPageProvider,
   useAssemblyPage,
 } from '@shared/assembly/runtime/AssemblyPageProvider';
-import DeclarativeRouteMap from '@shared/components/interactive/DeclarativeRouteMap';
+import DeclarativeRouteMap, { type RouteMapCanvasProps } from '@shared/components/interactive/DeclarativeRouteMap';
 import DeclarativeConditionFilter from '@shared/components/interactive/DeclarativeConditionFilter';
 import DeclarativePricingKeyboard from '@shared/components/interactive/DeclarativePricingKeyboard';
 import {
@@ -266,6 +266,41 @@ beforeEach(() => {
 });
 
 describe('DeclarativeRouteMap (hci.map.route, HCI-CP-04)', () => {
+  it('keeps selection, restored mileage and text capture owned by the shared mechanism with a custom canvas', () => {
+    const renderCanvas = vi.fn(({ activeRoute, replayKey }: RouteMapCanvasProps) => (
+      <div data-testid="custom-map-canvas">{activeRoute?.routeId}:{replayKey}</div>
+    ));
+    renderMechanism(<DeclarativeRouteMap instance={buildRouteInstance()} initialMileages={{ route_1: '7.90' }} presentation={{ renderCanvas }} />);
+    expect(operations).toHaveLength(0);
+    expect(mileageInput('route_1')).toHaveValue(7.9);
+    expect(screen.getByTestId('custom-map-canvas')).toHaveTextContent('route_1:0');
+    fireEvent.click(routeButton('route_2'));
+    fireEvent.click(routeButton('route_2'));
+    expect(screen.getByTestId('custom-map-canvas')).toHaveTextContent('route_2:2');
+    act(() => {
+      fireEvent.focus(mileageInput('route_1'));
+      fireEvent.change(mileageInput('route_1'), { target: { value: '8.10' } });
+      fireEvent.blur(mileageInput('route_1'));
+    });
+    expect(operations.map(op => op.eventType)).toEqual(['SELECT_ANSWER', 'SELECT_ANSWER', 'TEXT_FOCUS', 'TEXT_CHANGE', 'TEXT_BLUR']);
+    expect(operations.slice(0, 2).map(op => [op.value.value_before, op.value.value_after])).toEqual([['route_1', 'route_2'], ['route_2', 'route_2']]);
+    expect(operations[4].value.field_id).toBe(routeMileageFieldId('field_route', 'route_1'));
+    expect(values.inst_route).toEqual({ selectedRouteId: 'route_2', mileages: { route_1: '8.10' } });
+    expect(renderCanvas.mock.lastCall?.[0].baseLines).toHaveLength(3);
+    expect(renderCanvas.mock.lastCall?.[0].disabled).toBe(false);
+  });
+
+  it('keeps a custom canvas locked with no answer or trace changes during submission', () => {
+    const renderCanvas = vi.fn((_props: RouteMapCanvasProps) => <div data-testid="locked-map-canvas" />);
+    renderMechanism(<DeclarativeRouteMap instance={buildRouteInstance()} disabled presentation={{ renderCanvas }} />);
+    fireEvent.click(routeButton('route_2'));
+    fireEvent.change(mileageInput('route_1'), { target: { value: '9' } });
+    expect(renderCanvas.mock.lastCall?.[0].disabled).toBe(true);
+    expect(renderCanvas.mock.lastCall?.[0].replayKey).toBe(0);
+    expect(operations).toHaveLength(0);
+    expect(values.inst_route).toEqual({ selectedRouteId: 'route_1', mileages: {} });
+  });
+
   it('renders stations, route buttons, active-route mileage labels and the distance table', () => {
     renderMechanism(<DeclarativeRouteMap instance={buildRouteInstance()} />);
 

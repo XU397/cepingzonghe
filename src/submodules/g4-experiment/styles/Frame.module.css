@@ -3,7 +3,7 @@
   position: relative;
   top: calc(var(--userinfo-bar-height, 50px) / 2);
   --frame-max-width: 1440px;
-  --frame-height: calc(100vh - var(--userinfo-bar-height, 50px) - 40px);
+  max-height: calc(100vh - var(--userinfo-bar-height, 50px) - 40px);
   --page-frame-content-padding: 0;
   --page-frame-body-gap: 0;
   --page-frame-nav-width: 82px;

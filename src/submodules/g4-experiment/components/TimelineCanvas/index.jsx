@@ -2,8 +2,9 @@ import { forwardRef } from 'react';
 import { TimelineTaskBlock } from './TimelineTaskBlock';
 import { VirtualCursor } from './VirtualCursor';
 import styles from './TimelineCanvas.module.css';
+import wood from '../WoodTimeline.module.css';
 
-const BLOCK_HEIGHT = 48;
+const BLOCK_HEIGHT = 52;
 
 export const TimelineCanvas = forwardRef(function TimelineCanvas(
   {
@@ -27,14 +28,19 @@ export const TimelineCanvas = forwardRef(function TimelineCanvas(
   return (
     <svg
       ref={ref}
-      className={styles.svgCanvas}
+      className={wood.svgCanvas}
       viewBox={`0 0 ${width} ${height}`}
+      width={width}
+      height={height}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerLeave={onPointerLeave}
       {...svgProps}
     >
       <title>任务条拖放区域</title>
+      {initialBlocks.length > 0 && (
+        <rect x="20" y="0" width={width - 40} height="76" rx="10" className={wood.svgPalette} />
+      )}
 
       {solutionZones.map((zone, idx) => (
         <SolutionZone
@@ -45,7 +51,7 @@ export const TimelineCanvas = forwardRef(function TimelineCanvas(
         />
       ))}
 
-      {initialBlocks.map((block) => (
+      {initialBlocks.map(block => (
         <TimelineTaskBlock
           key={`source-${block.id}`}
           block={block}
@@ -54,12 +60,12 @@ export const TimelineCanvas = forwardRef(function TimelineCanvas(
         />
       ))}
 
-      {placedBlocks.map((block) => (
+      {placedBlocks.map(block => (
         <TimelineTaskBlock
-          key={block.cloneId}
+          key={block.cloneId ?? `demo-${block.id}`}
           block={block}
           onPointerDown={
-            disabled ? undefined : (e) => onBlockPointerDown?.(e, block, true, block.cloneId)
+            disabled ? undefined : e => onBlockPointerDown?.(e, block, true, block.cloneId)
           }
           isDragging={false}
         />
@@ -82,55 +88,27 @@ export const TimelineCanvas = forwardRef(function TimelineCanvas(
 
 function SolutionZone({ zone, canvasWidth, blockHeight }) {
   const { key, mainY, subY, label, showTimeInput, timeInputProps } = zone;
-  const threshold = 25;
-  const zoneHeight = subY + blockHeight + threshold - mainY + threshold;
+  const threshold = 4;
 
   return (
     <g key={key}>
-      <rect
-        x="20"
-        y={mainY - threshold}
-        width={canvasWidth - 40}
-        height={zoneHeight}
-        rx="14"
-        className={styles.dropZoneRect}
-      />
+      {[mainY, subY].map(y => (
+        <rect
+          key={y}
+          x="20"
+          y={y - threshold}
+          width={canvasWidth - 40}
+          height={blockHeight + threshold * 2}
+          rx="8"
+          className={wood.svgTray}
+        />
+      ))}
       <text x="28" y={mainY - threshold - 8} className={styles.zoneLabel}>
         {label}
       </text>
-      <line
-        x1="24"
-        y1={mainY + blockHeight / 2}
-        x2={canvasWidth - 24}
-        y2={mainY + blockHeight / 2}
-        className={styles.axisLine}
-      />
-      <line
-        x1="24"
-        y1={subY + blockHeight / 2}
-        x2={canvasWidth - 24}
-        y2={subY + blockHeight / 2}
-        className={styles.axisLine}
-      />
-      <g aria-hidden="true" style={{ pointerEvents: 'none', fill: '#53634b', fontSize: 14 }}>
-        {Array.from({ length: 21 }, (_, i) => (
-          <text key={i} x={40 + i * 40} y={mainY - 8} textAnchor="middle">
-            {i}
-          </text>
-        ))}
-        <text x={canvasWidth - 140} y={mainY - 8}>
-          分钟
-        </text>
-        <text x={canvasWidth - 72} y={mainY - 8} style={{ fontSize: 16 }}>
-          主线
-        </text>
-        <text x={canvasWidth - 72} y={subY - 8} style={{ fontSize: 16 }}>
-          并行线
-        </text>
-      </g>
       {showTimeInput && timeInputProps && (
         <foreignObject x={canvasWidth - 260} y={subY + 8} width="240" height="44">
-          <div xmlns="http://www.w3.org/1999/xhtml" className={styles.timeInputWrap}>
+          <div xmlns="http://www.w3.org/1999/xhtml" className={wood.timeInputWrap}>
             <label htmlFor={`time-input-${key}`}>总用时：</label>
             <input
               id={`time-input-${key}`}
@@ -138,7 +116,7 @@ function SolutionZone({ zone, canvasWidth, blockHeight }) {
               inputMode="numeric"
               value={timeInputProps.value}
               onChange={timeInputProps.onChange}
-              className={styles.timeInput}
+              className={wood.timeInput}
               readOnly={timeInputProps.readOnly}
             />
             <span>分钟</span>

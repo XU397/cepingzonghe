@@ -1,4 +1,5 @@
-import { describe, it, expect, vi, beforeAll } from 'vitest';
+import { installTimelineGeometry } from './timelineGeometry';
+import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
 import React from 'react';
 import { render, fireEvent, act, waitFor } from '@testing-library/react';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -43,7 +44,8 @@ const FIXTURES_DIR = resolve(process.cwd(), 'src/submodules/g4-experiment/fixtur
 const OPERATION_FIXTURE = resolve(FIXTURES_DIR, 'g4-page5-operation-fixture.json');
 const BOUNDARY_FIXTURE = resolve(FIXTURES_DIR, 'g4-page3-boundary-fixture.json');
 const DEMO_FIXTURE = resolve(FIXTURES_DIR, 'g4-page7-demo-fixture.json');
-const SOLUTIONS_FIXTURE = resolve(FIXTURES_DIR, 'g4-page8-solutions-fixture.json');
+// Preserve the original independent-palette fixture as historical evidence.
+const SOLUTIONS_FIXTURE = resolve(FIXTURES_DIR, 'g4-page8-shared-palette-fixture.json');
 const FILTER_FIXTURE = resolve(FIXTURES_DIR, 'g4-page10-filter-fixture.json');
 const PRICING_FIXTURE = resolve(FIXTURES_DIR, 'g4-page11-pricing-fixture.json');
 const MANIFEST_PATH = resolve(FIXTURES_DIR, 'fixtures-manifest.json');
@@ -133,7 +135,8 @@ const boardIn = (root: HTMLElement, instanceId: string) =>
   root.querySelector(`[data-timeline-board="${instanceId}"]`);
 
 const paletteItemIn = (root: HTMLElement, instanceId: string, itemId: string) =>
-  boardIn(root, instanceId)?.querySelector(`[data-timeline-item="${itemId}"]`);
+  boardIn(root, instanceId)?.querySelector(`[data-timeline-item="${itemId}"]`) ??
+  root.querySelector(`[data-timeline-common-palette] [data-timeline-item="${itemId}"]`);
 
 const dragTo = (
   root: HTMLElement,
@@ -142,10 +145,8 @@ const dragTo = (
   from: { x: number; y: number },
   to: { x: number; y: number }
 ) => {
-  const tab = root.querySelector(
-    `[aria-controls="g4-plan-${instanceId === 'inst_solution_plan_two' ? 'two' : 'one'}"]`
-  );
-  if (tab) act(() => fireEvent.click(tab));
+  const board = boardIn(root, instanceId);
+  if (!board) throw new Error('Missing board ' + instanceId);
   // Original journey targets remain the same tracks; only display geometry changed.
   const trackIndex = Math.floor((to.y - 120) / 80);
   const track =
@@ -155,10 +156,19 @@ const dragTo = (
         ]
       : null;
   const targetY = track
-    ? Number.parseFloat(track.style.top) + (Number.parseFloat(track.style.height) || 80) / 2
-    : to.y;
+    ? board.getBoundingClientRect().top +
+      Number.parseFloat(track.style.top) +
+      (Number.parseFloat(track.style.height) || 80) / 2
+    : to.y === 95
+      ? Number.parseFloat(
+          boardIn(root, instanceId)?.querySelector<HTMLElement>('[data-timeline-track]')?.style
+            .top || '120'
+        ) -
+        4 +
+        board.getBoundingClientRect().top
+      : to.y;
   const el = paletteItemIn(root, instanceId, itemId);
-  expect(el).toBeTruthy();
+  if (!el) throw new Error('Missing palette item ' + itemId);
   act(() => {
     fireEvent.pointerDown(el, { pointerId: 7, clientX: from.x, clientY: from.y });
     fireEvent.pointerMove(el, { pointerId: 7, clientX: to.x - 10, clientY: targetY });
@@ -436,13 +446,13 @@ describe('fixtures 锁定与 manifest', () => {
       operationList: Array<{ eventType: string; value: Record<string, unknown> }>;
       answerList: Array<{ targetElement: string; value: string }>;
     };
-    const selects = operationMark.operationList.filter((op) => op.eventType === 'SELECT_ANSWER');
-    expect(selects.map((op) => [op.value.value_before, op.value.value_after])).toEqual([
+    const selects = operationMark.operationList.filter(op => op.eventType === 'SELECT_ANSWER');
+    expect(selects.map(op => [op.value.value_before, op.value.value_after])).toEqual([
       ['route_1', 'route_2'],
       ['route_2', 'route_1'],
     ]);
     const answerMap = Object.fromEntries(
-      operationMark.answerList.map((a) => [a.targetElement, a.value])
+      operationMark.answerList.map(a => [a.targetElement, a.value])
     );
     expect(answerMap['P1.05_问题3a：请填写路线1的总路程（单位：千米）。']).toBe('7.9');
     expect(answerMap['P1.05_问题3b：请填写路线5的总路程（单位：千米）。']).toBe('7.88');
@@ -453,11 +463,11 @@ describe('fixtures 锁定与 manifest', () => {
       operationList: Array<{ eventType: string; value: Record<string, unknown> }>;
       answerList: Array<{ targetElement: string; value: string }>;
     };
-    const dragStarts = solutionsMark.operationList.filter((op) => op.eventType === 'DRAG_START');
-    const dragEnds = solutionsMark.operationList.filter((op) => op.eventType === 'DRAG_END');
+    const dragStarts = solutionsMark.operationList.filter(op => op.eventType === 'DRAG_START');
+    const dragEnds = solutionsMark.operationList.filter(op => op.eventType === 'DRAG_END');
     expect(dragStarts).toHaveLength(5);
     expect(dragEnds).toHaveLength(5);
-    expect(dragEnds.map((op) => op.value.drag_outcome)).toEqual([
+    expect(dragEnds.map(op => op.value.drag_outcome)).toEqual([
       'complete',
       'complete',
       'cancel',
@@ -465,7 +475,7 @@ describe('fixtures 锁定与 manifest', () => {
       'complete',
     ]);
     const solutionsAnswers = Object.fromEntries(
-      solutionsMark.answerList.map((a) => [a.targetElement, a.value])
+      solutionsMark.answerList.map(a => [a.targetElement, a.value])
     );
     const planOne = JSON.parse(solutionsAnswers['P1.08_问题5a：请给出方案一的任务安排及总用时。']);
     const planTwo = JSON.parse(solutionsAnswers['P1.08_问题5b：请给出方案二的任务安排及总用时。']);
@@ -483,26 +493,24 @@ describe('fixtures 锁定与 manifest', () => {
       answerList: Array<{ targetElement: string; value: string }>;
     };
     const filterSubmitAttempts = filterMark.operationList.filter(
-      (op) => op.eventType === 'SUBMIT_ATTEMPT'
+      op => op.eventType === 'SUBMIT_ATTEMPT'
     );
-    expect(filterSubmitAttempts.map((op) => op.value.validation_status)).toEqual([
+    expect(filterSubmitAttempts.map(op => op.value.validation_status)).toEqual([
       'blocked',
       'success',
     ]);
     expect(filterSubmitAttempts[0].value.metadata.missing_fields).toEqual([
       'ticket_filter_selection',
     ]);
-    const filterToggles = filterMark.operationList.filter(
-      (op) => op.eventType === 'CHECKBOX_TOGGLE'
-    );
-    expect(filterToggles.map((op) => [op.value.value_before, op.value.value_after])).toEqual([
+    const filterToggles = filterMark.operationList.filter(op => op.eventType === 'CHECKBOX_TOGGLE');
+    expect(filterToggles.map(op => [op.value.value_before, op.value.value_after])).toEqual([
       [[], ['D175']],
       [['D175'], ['D175', 'C751']],
       [['D175', 'C751'], ['D175']],
       [['D175'], ['D175', 'C751']],
     ]);
     const filterAnswers = Object.fromEntries(
-      filterMark.answerList.map((a) => [a.targetElement, a.value])
+      filterMark.answerList.map(a => [a.targetElement, a.value])
     );
     expect(filterAnswers['P1.10_问题7：请筛选并填写符合妈妈要求的车次。']).toBe('B. D175, C. C751');
 
@@ -511,22 +519,20 @@ describe('fixtures 锁定与 manifest', () => {
       operationList: Array<{ eventType: string; value: Record<string, unknown> }>;
       answerList: Array<{ targetElement: string; value: string }>;
     };
-    const pricingSelects = pricingMark.operationList.filter(
-      (op) => op.eventType === 'SELECT_ANSWER'
-    );
-    expect(pricingSelects.map((op) => [op.value.value_before, op.value.value_after])).toEqual([
+    const pricingSelects = pricingMark.operationList.filter(op => op.eventType === 'SELECT_ANSWER');
+    expect(pricingSelects.map(op => [op.value.value_before, op.value.value_after])).toEqual([
       [null, 'D175'],
       ['D175', 'C751'],
       ['C751', 'C751'],
     ]);
     const calcBlurFinal = pricingMark.operationList
       .filter(
-        (op) => op.eventType === 'TEXT_BLUR' && op.value.field_id === 'ticket_pricing__calc_process'
+        op => op.eventType === 'TEXT_BLUR' && op.value.field_id === 'ticket_pricing__calc_process'
       )
       .pop();
     expect(calcBlurFinal.value.value_after).toBe('148×2+56\n112÷2');
     const pricingAnswers = Object.fromEntries(
-      pricingMark.answerList.map((a) => [a.targetElement, a.value])
+      pricingMark.answerList.map(a => [a.targetElement, a.value])
     );
     expect(pricingAnswers['P1.11_问题8a：请推荐一个最合适的车次。']).toBe('B. C751');
     expect(pricingAnswers['P1.11_问题8c：请填写三人总票价的计算过程。']).toBe('148×2+56\n112÷2');
@@ -538,6 +544,20 @@ describe('fixtures 锁定与 manifest', () => {
     const solutionsText = `${JSON.stringify(captured.solutionsFixtureMark, null, 2)}\n`;
     const filterText = `${JSON.stringify(captured.filterFixtureMark, null, 2)}\n`;
     const pricingText = `${JSON.stringify(captured.pricingFixtureMark, null, 2)}\n`;
+
+    if (process.env.HCI_UPDATE_SHARED_PALETTE_FIXTURE === '1') {
+      writeFileSync(SOLUTIONS_FIXTURE, solutionsText, 'utf-8');
+      const manifest = JSON.parse(readFixtureText(MANIFEST_PATH));
+      const entry = manifest.fixtures.find((item: { file: string }) =>
+        /^g4-page8-/.test(item.file)
+      );
+      entry.file = 'g4-page8-shared-palette-fixture.json';
+      entry.sha256_lf = sha256(solutionsText);
+      entry.journey =
+        'Page08 共用顶部活动条：5次尝试均起止配对，来源为共用素材所属inst_solution_plan_one；complete目标分别为方案一/二；两个答案独立，cancel/outside保留，原合同及registry不变';
+      writeFileSync(MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`, 'utf-8');
+      return;
+    }
 
     if (UPDATE_MODE) {
       writeFileSync(OPERATION_FIXTURE, operationText, 'utf-8');
@@ -575,7 +595,7 @@ describe('fixtures 锁定与 manifest', () => {
               'Page07 拖拽演示完整旅程（HCI-CP-09）：播放演示 CONTENT_ACTIVATE(actor=student) → 演示完成 CONTENT_EXPOSE(actor=system, demo_outcome=timeline_demo_completed, total_minutes=19) → SUBMIT_ATTEMPT(success)；零学生 DRAG 事件（系统演示与学生拖拽区分）',
           },
           {
-            file: 'g4-page8-solutions-fixture.json',
+            file: 'g4-page8-shared-palette-fixture.json',
             sha256_lf: sha256(solutionsText),
             journey:
               'Page08 双方案设计完整旅程（HCI-CP-09）：方案一 洗水壶 complete(主线 m5)+烧热水 complete(并行线 m0，跨轨道并行事实)+吃早饭 cancel(放回调色板)+整理背包 outside_target(zone_board_void)；方案二 吃早饭 complete(主线 m4)；总用时 15/19 TEXT 链 → SUBMIT_ATTEMPT(success)；5 次尝试全部成对，answerList 含各自 placements',
@@ -638,3 +658,5 @@ describe('fixtures 锁定与 manifest', () => {
     expect(manifest.content_registry_hash).toBe(g4ContentRegistry.registry_hash);
   }, 20000);
 });
+
+beforeEach(() => installTimelineGeometry(vi));

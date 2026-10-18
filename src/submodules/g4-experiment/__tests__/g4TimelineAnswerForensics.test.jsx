@@ -1,3 +1,4 @@
+import { installTimelineGeometry } from './timelineGeometry';
 import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
 import React from 'react';
 import { render, fireEvent, act, waitFor } from '@testing-library/react';
@@ -46,7 +47,7 @@ const g4TaskTraceValidator = createTaskTraceValidator({
   schemaVersionLiteral: G4_SCHEMA_VERSION_LITERAL,
 });
 
-const renderModule = (initialPageId) =>
+const renderModule = initialPageId =>
   render(
     <AppContext.Provider value={{ shouldHideTimer: false }}>
       <G4ExperimentComponent
@@ -62,7 +63,7 @@ const lastMark = () => {
   return payload.mark ?? payload;
 };
 
-const clickFrameNext = async (utils) => {
+const clickFrameNext = async utils => {
   const button = utils.getByTestId('frame-next-button');
   await act(async () => {
     fireEvent.click(button);
@@ -72,24 +73,21 @@ const clickFrameNext = async (utils) => {
 
 /** 按映射题干定位答案（Frame 层 code 重排为 index+1，不用 code 定位） */
 const answerByQuestionText = (mark, questionTextFragment) =>
-  mark.answerList.find((answer) => answer.targetElement.includes(questionTextFragment))?.value;
+  mark.answerList.find(answer => answer.targetElement.includes(questionTextFragment))?.value;
 
 // ---------- 共享编排板驱动（真实 pointer 事件，板坐标=client 坐标） ----------
 
 const boardIn = (root, instanceId) => root.querySelector(`[data-timeline-board="${instanceId}"]`);
 
 const paletteItemIn = (root, instanceId, itemId) =>
-  boardIn(root, instanceId)?.querySelector(`[data-timeline-item="${itemId}"]`);
+  boardIn(root, instanceId)?.querySelector(`[data-timeline-item="${itemId}"]`) ??
+  root.querySelector(`[data-timeline-common-palette] [data-timeline-item="${itemId}"]`);
 
 const placedItemsIn = (root, instanceId) =>
   Array.from(boardIn(root, instanceId)?.querySelectorAll('[data-timeline-placement]') ?? []);
 
 /** 按板坐标驱动一次完整拖拽（CP-03 页面集成同款形态） */
 const dragTo = (root, instanceId, itemId, from, to, startElOverride) => {
-  const tab = root.querySelector(
-    `[aria-controls="g4-plan-${instanceId === 'inst_solution_plan_two' ? 'two' : 'one'}"]`
-  );
-  if (tab) act(() => fireEvent.click(tab));
   // Preserve the fixture's logical target track while deriving its new visual position.
   const trackIndex = Math.floor((to.y - 120) / 80);
   const track =
@@ -97,8 +95,16 @@ const dragTo = (root, instanceId, itemId, from, to, startElOverride) => {
       ? boardIn(root, instanceId)?.querySelectorAll('[data-timeline-track]')[trackIndex]
       : null;
   const targetY = track
-    ? Number.parseFloat(track.style.top) + (Number.parseFloat(track.style.height) || 80) / 2
-    : to.y;
+    ? boardIn(root, instanceId).getBoundingClientRect().top +
+      Number.parseFloat(track.style.top) +
+      (Number.parseFloat(track.style.height) || 80) / 2
+    : to.y === 95
+      ? Number.parseFloat(
+          boardIn(root, instanceId).querySelector('[data-timeline-track]').style.top
+        ) -
+        4 +
+        boardIn(root, instanceId).getBoundingClientRect().top
+      : to.y;
   const el = startElOverride ?? paletteItemIn(root, instanceId, itemId);
   expect(el).toBeTruthy();
   act(() => {
@@ -164,14 +170,14 @@ describe('E1 修复回归（页 8 双方案）：放置整组进提交答案，�
 
     // Q5a（方案一）：画面两项放置进入提交答案（Base 前证据 tasks 恒为 []）
     const planOne = JSON.parse(answerByQuestionText(mark, '问题5a'));
-    expect(planOne.tasks.map((t) => t.itemId).sort()).toEqual(['task-1', 'task-2']);
-    expect(planOne.tasks.every((t) => t.durationMinutes > 0)).toBe(true);
+    expect(planOne.tasks.map(t => t.itemId).sort()).toEqual(['task-1', 'task-2']);
+    expect(planOne.tasks.every(t => t.durationMinutes > 0)).toBe(true);
     expect(planOne.userInputTime).toBe('15');
     // 跨轨道时间重叠（并行线 task-2 minute 0 与主线 task-1 minute 5）
-    expect(planOne.relationships.some((r) => r.kind === 'parallel')).toBe(true);
+    expect(planOne.relationships.some(r => r.kind === 'parallel')).toBe(true);
     // Q5b（方案二）：独立快照（不含方案一放置）
     const planTwo = JSON.parse(answerByQuestionText(mark, '问题5b'));
-    expect(planTwo.tasks.map((t) => t.itemId)).toEqual(['task-5']);
+    expect(planTwo.tasks.map(t => t.itemId)).toEqual(['task-5']);
     expect(planTwo.userInputTime).toBe('19');
     expect(planTwo.tasks[0]).toMatchObject({
       trackId: 'track_main',
@@ -179,8 +185,8 @@ describe('E1 修复回归（页 8 双方案）：放置整组进提交答案，�
       durationMinutes: 6,
     });
     // 时间输入 TEXT 链进入 mark（字段在 registry）
-    const textEvents = mark.operationList.filter((op) => op.eventType === 'TEXT_BLUR');
-    expect(textEvents.map((op) => op.value.field_id).sort()).toEqual([
+    const textEvents = mark.operationList.filter(op => op.eventType === 'TEXT_BLUR');
+    expect(textEvents.map(op => op.value.field_id).sort()).toEqual([
       'solution_one_time',
       'solution_two_time',
     ]);
@@ -220,17 +226,17 @@ describe('E2 修复回归（页 8）：未完成尝试保留成对结局事实',
     await waitFor(() => expect(submitPageMarkData.mock.calls.length).toBe(1));
     const mark = lastMark();
     expect(() => g4TaskTraceValidator(mark)).not.toThrow();
-    const dragStarts = mark.operationList.filter((op) => op.eventType === 'DRAG_START');
-    const dragEnds = mark.operationList.filter((op) => op.eventType === 'DRAG_END');
+    const dragStarts = mark.operationList.filter(op => op.eventType === 'DRAG_START');
+    const dragEnds = mark.operationList.filter(op => op.eventType === 'DRAG_END');
     expect(dragStarts).toHaveLength(2);
     expect(dragEnds).toHaveLength(2);
-    expect(dragEnds.map((op) => op.value.drag_outcome)).toEqual(['cancel', 'outside_target']);
+    expect(dragEnds.map(op => op.value.drag_outcome)).toEqual(['cancel', 'outside_target']);
     expect(dragEnds[1].value.drop_zone_id).toBe('zone_board_void');
     // 未放置尝试不改变答案：方案一快照无放置
     const planOne = JSON.parse(answerByQuestionText(mark, '问题5a'));
     expect(planOne.tasks).toEqual([]);
     // Base 前证据形态：旧链路只有 drag_start 小写事件且无结局
-    expect(mark.operationList.some((op) => op.eventType === 'drag_start')).toBe(false);
+    expect(mark.operationList.some(op => op.eventType === 'drag_start')).toBe(false);
   }, 15000);
 });
 
@@ -273,7 +279,7 @@ describe('E1’ 修复回归（页 9）：是否最优与改进方案进入提�
     expect(answerByQuestionText(mark, '问题6a')).toBe('B. 否');
     // Q6b（改进方案）：放置与总用时进入提交答案
     const improved = JSON.parse(answerByQuestionText(mark, '问题6b'));
-    expect(improved.tasks.map((t) => t.itemId)).toEqual(['task-1']);
+    expect(improved.tasks.map(t => t.itemId)).toEqual(['task-1']);
     expect(improved.userInputTime).toBe('14');
   }, 20000);
 
@@ -293,8 +299,8 @@ describe('E1’ 修复回归（页 9）：是否最优与改进方案进入提�
     await clickFrameNext(utils);
     await waitFor(() => expect(submitPageMarkData.mock.calls.length).toBe(1));
     const mark = lastMark();
-    const selects = mark.operationList.filter((op) => op.eventType === 'SELECT_ANSWER');
-    expect(selects.map((op) => op.value.value_after)).toEqual(['option_b', 'option_a']);
+    const selects = mark.operationList.filter(op => op.eventType === 'SELECT_ANSWER');
+    expect(selects.map(op => op.value.value_after)).toEqual(['option_b', 'option_a']);
     expect(answerByQuestionText(mark, '问题6a')).toBe('A. 是');
     // 选“是”后改进方案不进答案（分支未进入，无改进方案事实）
     expect(answerByQuestionText(mark, '问题6b')).toBeUndefined();
@@ -312,7 +318,7 @@ describe('AC03 三一致：页 8 重挂恢复（initialPlacements 路径）', ()
           <button
             type="button"
             data-testid="remount-page"
-            onClick={() => setRemountKey((k) => k + 1)}
+            onClick={() => setRemountKey(k => k + 1)}
           >
             remount
           </button>
@@ -337,10 +343,11 @@ describe('AC03 三一致：页 8 重挂恢复（initialPlacements 路径）', ()
     expect(restored[0].dataset.placementId).toBe(placementIdBefore);
 
     // 恢复后调整该放置（学生事件）：placementId 稳定（调整非新增），序号不冲突
+    const restoredY = restored[0].getBoundingClientRect().top + 26;
     act(() => {
-      fireEvent.pointerDown(restored[0], { pointerId: 9, clientX: 250, clientY: 160 });
-      fireEvent.pointerMove(restored[0], { pointerId: 9, clientX: 380, clientY: 160 });
-      fireEvent.pointerUp(restored[0], { pointerId: 9, clientX: 380, clientY: 160 });
+      fireEvent.pointerDown(restored[0], { pointerId: 9, clientX: 250, clientY: restoredY });
+      fireEvent.pointerMove(restored[0], { pointerId: 9, clientX: 380, clientY: restoredY });
+      fireEvent.pointerUp(restored[0], { pointerId: 9, clientX: 380, clientY: restoredY });
     });
     const afterAdjust = placedItemsIn(root, 'inst_solution_plan_one');
     expect(afterAdjust).toHaveLength(1);
@@ -348,3 +355,5 @@ describe('AC03 三一致：页 8 重挂恢复（initialPlacements 路径）', ()
     utils.unmount();
   }, 20000);
 });
+
+beforeEach(() => installTimelineGeometry(vi));

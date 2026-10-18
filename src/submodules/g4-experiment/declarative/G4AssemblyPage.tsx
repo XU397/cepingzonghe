@@ -18,8 +18,10 @@ import { BUILTIN_COMPONENT_DECLARATIONS } from '@shared/assembly/builtinComponen
 import { getDeclarationPage } from '../declaration';
 import { useG4Context } from '../context/G4Context';
 import fieldStyles from '../styles/InteractiveFields.module.css';
-import RouteVehicle from '../components/RouteVehicle';
-import { ActivityLabel, MinuteAxis } from '../components/ActivityPresentation';
+import G4RouteCanvas from '../components/G4RouteCanvas';
+import mapStyles from '../components/RouteSandbox.module.css';
+import { ActivityLabel } from '../components/ActivityPresentation';
+import woodStyles from '../components/WoodTimeline.module.css';
 import { activityStyle } from '../components/activityTheme';
 import type { RouteMapPresentation } from '@shared/components/interactive/DeclarativeRouteMap';
 import type { TimelinePlanPresentation } from '@shared/components/interactive/DeclarativeTimelinePlanBoard';
@@ -33,40 +35,24 @@ const choiceClasses = {
   optionSelected: fieldStyles.optionItemChecked,
   optionLabel: fieldStyles.optionText,
 };
-const renderRouteVehicle: NonNullable<RouteMapPresentation['renderVehicle']> = ({
-  route,
-  stations,
-  replayKey,
-}) => (
-  <RouteVehicle
-    points={route.path
-      .map((id) => stations.find((station) => station.stationId === id))
-      .filter(Boolean)}
-    routeId={route.routeId}
-    replayKey={replayKey}
-  />
-);
 const mapPresentation: RouteMapPresentation = {
-  classNames: { ...fieldStyles, declarativeBlock: fieldStyles.integratedMap },
-  stationPositions: {
-    nanchong_north: { x: 12, y: 17 },
-    nn_a: { x: 36, y: 23 },
-    nn_b: { x: 22, y: 42 },
-    xiaoming: { x: 46, y: 60 },
-    nanchong: { x: 88, y: 90 },
-    n1: { x: 73, y: 88 },
-    n2a: { x: 66, y: 74 },
-    n2b: { x: 67, y: 88 },
-    n3a: { x: 59, y: 57 },
-    n3b: { x: 53, y: 77 },
-  },
-  renderVehicle: renderRouteVehicle,
+  classNames: { ...mapStyles, declarativeBlock: mapStyles.root },
+  renderCanvas: props => <G4RouteCanvas {...props} />,
 };
 const timelinePresentation: TimelinePlanPresentation = {
-  classNames: fieldStyles,
-  compact: true,
-  axis: <MinuteAxis />,
-  renderItem: (item) => <ActivityLabel item={item} />,
+  classNames: { ...woodStyles, declarativeBlock: woodStyles.root },
+  geometry: {
+    blockHeight: 52,
+    paletteHeight: 64,
+    trackStartY: 72,
+    trackBandHeight: 60,
+    blockInset: 4,
+  },
+  hideTrackLabels: true,
+  hidePaletteLabel: true,
+  showSnapPreview: true,
+  scrollable: true,
+  renderItem: item => <ActivityLabel item={item} />,
   itemStyle: activityStyle,
 };
 import { deriveStatePatchFromInstanceValue, restoreInstanceValueFromState } from './adapters';
@@ -89,7 +75,7 @@ import { deriveStatePatchFromInstanceValue, restoreInstanceValueFromState } from
  * 迁移前 g4 无 CONTENT_EXPOSE 类采集）。
  */
 
-const componentById = new Map(BUILTIN_COMPONENT_DECLARATIONS.map((c) => [c.componentId, c]));
+const componentById = new Map(BUILTIN_COMPONENT_DECLARATIONS.map(c => [c.componentId, c]));
 
 /**
  * 同页操作流内本实例已用的最大拖拽尝试序号（HCI-CP-09 修复轮 F1）：
@@ -119,7 +105,7 @@ const maxDragSeqInOperations = (
 
 export function useG4DeclarationInstance(pageId: string, instanceId: string) {
   return useMemo(
-    () => getDeclarationPage(pageId)?.instances.find((inst) => inst.instanceId === instanceId),
+    () => getDeclarationPage(pageId)?.instances.find(inst => inst.instanceId === instanceId),
     [pageId, instanceId]
   );
 }
@@ -308,7 +294,7 @@ export function DeclarationInstructionText({
   highlightClassName?: string;
 }) {
   const instance = useMemo(
-    () => getDeclarationPage(pageId)?.instances.find((inst) => inst.fieldId === fieldId),
+    () => getDeclarationPage(pageId)?.instances.find(inst => inst.fieldId === fieldId),
     [pageId, fieldId]
   );
   const body = instance?.content?.body || '';
@@ -321,7 +307,7 @@ export function DeclarationInstructionText({
     rendered = rendered.split(`{${key}}`).join(String(value));
   });
 
-  const normalizedTerms: DeclarationHighlightTerm[] = highlightTerms.map((term) =>
+  const normalizedTerms: DeclarationHighlightTerm[] = highlightTerms.map(term =>
     typeof term === 'string' ? { term } : term
   );
   if (normalizedTerms.length === 0) {
@@ -332,7 +318,7 @@ export function DeclarationInstructionText({
     `(${normalizedTerms.map(({ term }) => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`
   );
   const parts = rendered.split(pattern);
-  const termByExact = new Map(normalizedTerms.map((item) => [item.term, item]));
+  const termByExact = new Map(normalizedTerms.map(item => [item.term, item]));
   return (
     <>
       {parts.map((part, index) => {
@@ -423,7 +409,7 @@ function G4RestoreSeeder({ pageId }: { pageId: string }) {
 
   useEffect(() => {
     const page = getDeclarationPage(pageId);
-    page?.instances.forEach((instance) => {
+    page?.instances.forEach(instance => {
       const restored = restoreInstanceValueFromState(pageId, instance.instanceId, state);
       if (restored === undefined) {
         return;

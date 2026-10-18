@@ -1,4 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { TimelinePaletteOutlet } from './TimelinePaletteGroup';
+import { useTimelinePaletteGroup } from './timelinePaletteContext';
 import { useAssemblyPage } from '@shared/assembly/runtime/AssemblyPageProvider';
 import type { InstanceDeclaration, TimelineItemDeclaration } from '@shared/assembly/types';
 import styles from './declarative.module.css';
@@ -10,6 +13,9 @@ import type { MechanismClassNames } from './presentation';
  * 一个实例 = 一套独立时间安排（方案）：任务通过声明携带活动集合（含
  * 任务规则时长）与并行轨道集合，本组件只负责拖放编排、结构与采集，
  * 不重新设计测评、不做规则解释。
+ * 可选 TimelinePaletteGroup 将一组素材放在多个方案上方：素材所属实例
+ * 记录真实开始，结束仍使用既有 target_instance_id 记录目标方案；
+ * 目标方案自己发布快照，不新增采集字段，不支持已放置条跨方案直移。
  *
  * 采集（hci-common-l2-contract v1.1.0 拖拽边界）：
  * - 每次拖拽尝试 DRAG_START + DRAG_END 成对（drag_id 配对，实例内递增）；
@@ -121,7 +127,7 @@ export function deriveTimelineRelationships(
 
 export function buildTimelinePlanSnapshot(placements: TimelinePlacement[]): TimelinePlanSnapshot {
   return {
-    placements: placements.map((placement) => ({ ...placement })),
+    placements: placements.map(placement => ({ ...placement })),
     relationships: deriveTimelineRelationships(placements),
   };
 }
@@ -162,7 +168,7 @@ const buildGeometry = (
   const paletteItemX: Record<string, number> = {};
   let x = TIMELINE_X_ORIGIN;
   const sortedItems = [...timeline.items].sort((a, b) => a.orderIndex - b.orderIndex);
-  sortedItems.forEach((item) => {
+  sortedItems.forEach(item => {
     paletteItemX[item.itemId] = x;
     x += item.durationMinutes * TIMELINE_PX_PER_MINUTE + TIMELINE_PALETTE_GAP;
   });
@@ -177,6 +183,18 @@ export interface TimelinePlanPresentation {
   axis?: React.ReactNode;
   renderItem?: (_item: TimelineItemDeclaration) => React.ReactNode;
   itemStyle?: (_item: TimelineItemDeclaration) => React.CSSProperties;
+  /** Optional visual geometry; durations, minute snapping and trace identities stay unchanged. */
+  geometry?: {
+    blockHeight: number;
+    paletteHeight: number;
+    trackStartY: number;
+    trackBandHeight: number;
+    blockInset: number;
+  };
+  hideTrackLabels?: boolean;
+  hidePaletteLabel?: boolean;
+  showSnapPreview?: boolean;
+  scrollable?: boolean;
 }
 export interface DeclarativeTimelinePlanBoardProps {
   presentation?: TimelinePlanPresentation;
@@ -247,10 +265,24 @@ function TimelinePlanBoardScope({
   initialDragSeq?: number;
   presentation?: TimelinePlanPresentation;
 }) {
+  const paletteGroup = useTimelinePaletteGroup();
   const classNames = presentation?.classNames ?? {};
-  const trackStartY = presentation?.compact ? 100 : TIMELINE_TRACK_Y_START;
-  const trackBandHeight = presentation?.compact ? 60 : TIMELINE_TRACK_BAND_HEIGHT;
-  const blockInset = presentation?.compact ? 8 : TIMELINE_TRACK_BLOCK_INSET;
+  const trackStartY = paletteGroup
+    ? 8
+    : (presentation?.geometry?.trackStartY ??
+      (presentation?.compact ? 100 : TIMELINE_TRACK_Y_START));
+  const trackBandHeight =
+    presentation?.geometry?.trackBandHeight ??
+    (presentation?.compact ? 60 : TIMELINE_TRACK_BAND_HEIGHT);
+  const blockInset =
+    presentation?.geometry?.blockInset ?? (presentation?.compact ? 8 : TIMELINE_TRACK_BLOCK_INSET);
+  const blockHeight = presentation?.geometry?.blockHeight ?? TIMELINE_BLOCK_HEIGHT;
+  const paletteHeight = paletteGroup
+    ? 0
+    : (presentation?.geometry?.paletteHeight ?? TIMELINE_PALETTE_HEIGHT);
+  const paletteItemY = presentation?.geometry
+    ? (paletteHeight - blockHeight) / 2
+    : TIMELINE_PALETTE_HEIGHT - TIMELINE_BLOCK_HEIGHT - TIMELINE_PALETTE_GAP;
   const { traceLogger, updateInstanceValue, registerFlush } = useAssemblyPage();
   const instanceId = instance.instanceId;
   const timeline = instance.timeline!;
@@ -260,19 +292,20 @@ function TimelinePlanBoardScope({
   );
   const itemById = useMemo(() => {
     const map = new Map<string, TimelineItemDeclaration>();
-    timeline.items.forEach((item) => map.set(item.itemId, item));
+    timeline.items.forEach(item => map.set(item.itemId, item));
     return map;
   }, [timeline]);
 
   const trackBandY = useCallback(
     (trackId: string) => {
-      const index = timeline.tracks.findIndex((track) => track.trackId === trackId);
+      const index = timeline.tracks.findIndex(track => track.trackId === trackId);
       return trackStartY + index * trackBandHeight;
     },
     [timeline, trackStartY, trackBandHeight]
   );
 
   const boardRef = useRef<HTMLDivElement | null>(null);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
 
   /**
    * 批处理安全的当前值源（沿用 CP-02 F1/F2 教训）：放置状态与拖拽计数
@@ -285,7 +318,7 @@ function TimelinePlanBoardScope({
   const seededPlacementsRef = useRef<TimelinePlacement[] | null>(null);
   if (seededPlacementsRef.current === null) {
     seededPlacementsRef.current = initialPlacements
-      ? initialPlacements.map((placement) => ({ ...placement }))
+      ? initialPlacements.map(placement => ({ ...placement }))
       : [];
   }
   const placementsRef = useRef<TimelinePlacement[]>(seededPlacementsRef.current);
@@ -317,6 +350,11 @@ function TimelinePlanBoardScope({
     y: number;
     width: number;
   } | null>(null);
+  const [groupPreview, setGroupPreview] = useState<{
+    trackId: string;
+    startMinute: number;
+    width: number;
+  } | null>(null);
 
   const publishSnapshot = useCallback(
     (next: TimelinePlacement[]) => {
@@ -339,6 +377,7 @@ function TimelinePlanBoardScope({
     }
     activeDragRef.current = null;
     setGhost(null);
+    paletteGroup?.clearPreview();
     // 拖拽被外力收尾（提交/卸载/指针捕获丢失）：尝试事实保留，答案不变
     traceLogger?.dragEnd({
       dragId: active.dragId,
@@ -347,7 +386,7 @@ function TimelinePlanBoardScope({
       valueBefore: active.valueBefore,
       metadata: { source_instance_id: instanceId, close_reason: 'session_close' },
     });
-  }, [instanceId, traceLogger]);
+  }, [instanceId, traceLogger, paletteGroup]);
 
   /**
    * 拖拽进行中页面提交/组件卸载时补齐 DRAG_END（cancel），
@@ -434,16 +473,13 @@ function TimelinePlanBoardScope({
 
   const handlePalettePointerDown = useCallback(
     (event: React.PointerEvent, item: TimelineItemDeclaration) => {
-      beginDrag(
-        event,
-        item,
-        'palette',
-        geometry.paletteItemX[item.itemId],
-        TIMELINE_PALETTE_HEIGHT - TIMELINE_BLOCK_HEIGHT - TIMELINE_PALETTE_GAP,
-        null
-      );
+      const rect = paletteGroup ? event.currentTarget.getBoundingClientRect() : null;
+      const origin = rect
+        ? toBoardPoint(rect.left, rect.top)
+        : { x: geometry.paletteItemX[item.itemId], y: paletteItemY };
+      beginDrag(event, item, 'palette', origin.x, origin.y, null);
     },
-    [beginDrag, geometry]
+    [beginDrag, geometry, paletteItemY, paletteGroup, toBoardPoint]
   );
 
   const handlePlacedPointerDown = useCallback(
@@ -471,10 +507,30 @@ function TimelinePlanBoardScope({
       if (!active || event.pointerId !== active.pointerId) {
         return;
       }
+      // Optional scrolling is purely visual; no move/scroll events enter the trace.
+      const viewport = presentation?.scrollable ? viewportRef.current : null;
+      if (viewport) {
+        const rect = viewport.getBoundingClientRect();
+        if (event.clientY >= rect.top && event.clientY <= rect.bottom) {
+          if (event.clientX > rect.right - 32 && event.clientX < rect.right)
+            viewport.scrollLeft += 24;
+          else if (event.clientX < rect.left + 32 && event.clientX > rect.left)
+            viewport.scrollLeft -= 24;
+        }
+      }
       const point = toBoardPoint(event.clientX, event.clientY);
       active.pointerX = point.x;
       active.pointerY = point.y;
-      setGhost((prev) =>
+      if (paletteGroup && active.source === 'palette') {
+        paletteGroup.clearPreview();
+        const hit = paletteGroup.locate(event.clientX, event.clientY, active.grabOffsetX);
+        hit?.target.preview({
+          trackId: hit.trackId,
+          startMinute: hit.startMinute,
+          width: active.item.durationMinutes * TIMELINE_PX_PER_MINUTE,
+        });
+      }
+      setGhost(prev =>
         prev
           ? {
               ...prev,
@@ -484,7 +540,7 @@ function TimelinePlanBoardScope({
           : prev
       );
     },
-    [toBoardPoint]
+    [toBoardPoint, presentation?.scrollable, paletteGroup]
   );
 
   /** 命中轨道带：返回 trackId（带内含内缩容差）；未命中返回 null */
@@ -502,8 +558,8 @@ function TimelinePlanBoardScope({
   );
 
   const hitPalette = useCallback(
-    (point: { x: number; y: number }) => point.y >= 0 && point.y < TIMELINE_PALETTE_HEIGHT,
-    []
+    (point: { x: number; y: number }) => point.y >= 0 && point.y < paletteHeight,
+    [paletteHeight]
   );
 
   /**
@@ -525,6 +581,54 @@ function TimelinePlanBoardScope({
     return fromClient ?? fromRect ?? { width: geometry.boardWidth, height: geometry.boardHeight };
   }, [geometry.boardHeight, geometry.boardWidth]);
 
+  useEffect(() => {
+    if (!paletteGroup) return;
+    return paletteGroup.register({
+      instanceId,
+      hit: (x, y, grabX) => {
+        if (disabled) return null;
+        const viewport = viewportRef.current?.getBoundingClientRect();
+        if (
+          viewport &&
+          viewport.width > 0 &&
+          (x < viewport.left || x > viewport.right || y < viewport.top || y > viewport.bottom)
+        )
+          return null;
+        const point = toBoardPoint(x, y),
+          bounds = getBoardBounds();
+        const trackId = hitTrack(point.y);
+        const startMinute = Math.max(
+          0,
+          Math.round((point.x - grabX - TIMELINE_X_ORIGIN) / TIMELINE_PX_PER_MINUTE)
+        );
+        return trackId &&
+          point.x >= 0 &&
+          point.x <= bounds.width &&
+          TIMELINE_X_ORIGIN + startMinute * TIMELINE_PX_PER_MINUTE < bounds.width
+          ? { trackId, startMinute }
+          : null;
+      },
+      preview: setGroupPreview,
+      place: (item, trackId, startMinute) => {
+        placementSeqRef.current += 1;
+        const next = [
+          ...placementsRef.current,
+          {
+            placementId: `${instanceId}_p${placementSeqRef.current}`,
+            itemId: item.itemId,
+            trackId,
+            startMinute,
+            durationMinutes: item.durationMinutes,
+          },
+        ];
+        placementsRef.current = next;
+        setPlacements(next);
+        publishSnapshot(next);
+        return buildTimelinePlanSnapshot(next);
+      },
+    });
+  }, [paletteGroup, instanceId, disabled, toBoardPoint, getBoardBounds, hitTrack, publishSnapshot]);
+
   const handlePointerUp = useCallback(
     (event: React.PointerEvent) => {
       const active = activeDragRef.current;
@@ -534,6 +638,7 @@ function TimelinePlanBoardScope({
       }
       activeDragRef.current = null;
       setGhost(null);
+      paletteGroup?.clearPreview();
       try {
         (event.currentTarget as HTMLElement).releasePointerCapture?.(event.pointerId);
       } catch {
@@ -542,14 +647,53 @@ function TimelinePlanBoardScope({
 
       const point = toBoardPoint(event.clientX, event.clientY);
 
+      if (paletteGroup && active.source === 'palette') {
+        const hit = paletteGroup.locate(event.clientX, event.clientY, active.grabOffsetX);
+        if (hit && hit.target.instanceId !== instanceId) {
+          const after = hit.target.place(active.item, hit.trackId, hit.startMinute);
+          traceLogger?.dragEnd({
+            dragId: active.dragId,
+            itemId: active.itemId,
+            outcome: 'complete',
+            targetInstanceId: hit.target.instanceId,
+            valueBefore: active.valueBefore,
+            valueAfter: after,
+            metadata: { source_instance_id: instanceId, drop_zone_id: `zone_track_${hit.trackId}` },
+          });
+          return;
+        }
+      }
+      const commonPalette = paletteGroup?.host?.getBoundingClientRect();
+      const insideCommonPalette =
+        !!commonPalette &&
+        commonPalette.width > 0 &&
+        event.clientX >= commonPalette.left &&
+        event.clientX <= commonPalette.right &&
+        event.clientY >= commonPalette.top &&
+        event.clientY < commonPalette.bottom;
+
       // F2/R2a：板边界（二维）先行且以实际渲染尺寸为准——指针越出
       // 板面（左右或上下）一律 outside_target(zone_outside_board)，
       // 先于任何区域命中判断，防止"y 命中轨道带但 x 已越界"产生
       // 画面外不可见放置（宽板误拒/窄板误收均消除）。
       const bounds = getBoardBounds();
+      const viewport = presentation?.scrollable
+        ? viewportRef.current?.getBoundingClientRect()
+        : null;
+      const insideViewport =
+        !viewport ||
+        viewport.width === 0 ||
+        (event.clientX >= viewport.left &&
+          event.clientX <= viewport.right &&
+          event.clientY >= viewport.top &&
+          event.clientY <= viewport.bottom);
       const insideBoard =
-        point.x >= 0 && point.x <= bounds.width && point.y >= 0 && point.y <= bounds.height;
-      if (!insideBoard) {
+        insideViewport &&
+        point.x >= 0 &&
+        point.x <= bounds.width &&
+        point.y >= 0 &&
+        point.y <= bounds.height;
+      if (!insideBoard && !insideCommonPalette) {
         traceLogger?.dragEnd({
           dragId: active.dragId,
           itemId: active.itemId,
@@ -562,7 +706,7 @@ function TimelinePlanBoardScope({
       }
 
       const blockLeft = point.x - active.grabOffsetX;
-      const trackId = hitTrack(point.y);
+      const trackId = insideCommonPalette ? null : hitTrack(point.y);
 
       if (trackId !== null) {
         // complete：落入本方案轨道（新增放置或调整）
@@ -588,7 +732,7 @@ function TimelinePlanBoardScope({
         }
         let nextPlacements: TimelinePlacement[];
         if (active.source === 'placed' && active.placementId) {
-          nextPlacements = placementsRef.current.map((placement) =>
+          nextPlacements = placementsRef.current.map(placement =>
             placement.placementId === active.placementId
               ? { ...placement, trackId, startMinute }
               : placement
@@ -619,11 +763,11 @@ function TimelinePlanBoardScope({
         return;
       }
 
-      if (hitPalette(point)) {
+      if (hitPalette(point) || insideCommonPalette) {
         if (active.source === 'placed' && active.placementId) {
           // complete：明确移回调色板（方案状态改变：移除该放置）
           const nextPlacements = placementsRef.current.filter(
-            (placement) => placement.placementId !== active.placementId
+            placement => placement.placementId !== active.placementId
           );
           placementsRef.current = nextPlacements;
           setPlacements(nextPlacements);
@@ -660,7 +804,17 @@ function TimelinePlanBoardScope({
         metadata: { source_instance_id: instanceId },
       });
     },
-    [getBoardBounds, hitPalette, hitTrack, instanceId, publishSnapshot, toBoardPoint, traceLogger]
+    [
+      getBoardBounds,
+      hitPalette,
+      hitTrack,
+      instanceId,
+      publishSnapshot,
+      toBoardPoint,
+      traceLogger,
+      presentation?.scrollable,
+      paletteGroup,
+    ]
   );
 
   const handlePointerCancel = useCallback(
@@ -672,6 +826,7 @@ function TimelinePlanBoardScope({
       }
       activeDragRef.current = null;
       setGhost(null);
+      paletteGroup?.clearPreview();
       try {
         (event.currentTarget as HTMLElement).releasePointerCapture?.(event.pointerId);
       } catch {
@@ -686,7 +841,7 @@ function TimelinePlanBoardScope({
         metadata: { source_instance_id: instanceId, close_reason: 'pointercancel' },
       });
     },
-    [instanceId, traceLogger]
+    [instanceId, traceLogger, paletteGroup]
   );
 
   /**
@@ -702,6 +857,7 @@ function TimelinePlanBoardScope({
       }
       activeDragRef.current = null;
       setGhost(null);
+      paletteGroup?.clearPreview();
       traceLogger?.dragEnd({
         dragId: active.dragId,
         itemId: active.itemId,
@@ -710,7 +866,7 @@ function TimelinePlanBoardScope({
         metadata: { source_instance_id: instanceId, close_reason: 'lostpointercapture' },
       });
     },
-    [instanceId, traceLogger]
+    [instanceId, traceLogger, paletteGroup]
   );
 
   const handleReset = useCallback(() => {
@@ -731,6 +887,37 @@ function TimelinePlanBoardScope({
     [timeline]
   );
 
+  const contentWidth = Math.max(
+    geometry.boardWidth,
+    ...placements.map(
+      p => TIMELINE_X_ORIGIN + (p.startMinute + p.durationMinutes) * TIMELINE_PX_PER_MINUTE + 24
+    )
+  );
+  const active = activeDragRef.current;
+  const previewTrack =
+    groupPreview?.trackId ??
+    (ghost && active && presentation?.showSnapPreview ? hitTrack(active.pointerY) : null);
+  const previewLeft = groupPreview
+    ? TIMELINE_X_ORIGIN + groupPreview.startMinute * TIMELINE_PX_PER_MINUTE
+    : ghost
+      ? TIMELINE_X_ORIGIN +
+        Math.max(0, Math.round((ghost.x - TIMELINE_X_ORIGIN) / TIMELINE_PX_PER_MINUTE)) *
+          TIMELINE_PX_PER_MINUTE
+      : 0;
+  const bounds = getBoardBounds();
+  const canPreview =
+    groupPreview ||
+    (previewTrack !== null &&
+      active &&
+      active.pointerX >= 0 &&
+      active.pointerX <= bounds.width &&
+      active.pointerY <= bounds.height &&
+      previewLeft < bounds.width);
+  const previewWidth = groupPreview?.width ?? ghost?.width;
+  const overlayOrigin = boardRef.current?.getBoundingClientRect();
+  const overlay = (node: React.ReactNode) =>
+    paletteGroup ? createPortal(node, document.body) : node;
+
   return (
     <section
       className={classNames.declarativeBlock ?? styles.declarativeBlock}
@@ -741,112 +928,184 @@ function TimelinePlanBoardScope({
         {instance.questionText || '时间线方案'}
       </legend>
       <div
-        ref={boardRef}
-        className={`${classNames.timelineBoard ?? styles.timelineBoard}${disabled ? ` ${classNames.timelineBoardLocked ?? styles.timelineBoardLocked}` : ''}`}
-        data-timeline-board={instanceId}
-        data-timeline-locked={disabled ? 'true' : undefined}
-        aria-disabled={disabled || undefined}
-        style={{ height: geometry.boardHeight }}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerCancel}
-        onLostPointerCapture={handleLostPointerCapture}
+        ref={viewportRef}
+        className={classNames.timelineViewport}
+        style={presentation?.scrollable ? { overflowX: 'auto', overflowY: 'hidden' } : undefined}
       >
         <div
-          className={classNames.timelinePalette ?? styles.timelinePalette}
-          data-timeline-palette={instanceId}
+          ref={boardRef}
+          className={`${classNames.timelineBoard ?? styles.timelineBoard}${disabled ? ` ${classNames.timelineBoardLocked ?? styles.timelineBoardLocked}` : ''}`}
+          data-timeline-board={instanceId}
+          data-timeline-locked={disabled ? 'true' : undefined}
+          aria-disabled={disabled || undefined}
+          style={{
+            height: geometry.boardHeight,
+            ...(presentation?.scrollable ? { minWidth: contentWidth } : {}),
+          }}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerCancel}
+          onLostPointerCapture={handleLostPointerCapture}
         >
-          <span className={classNames.timelinePaletteLabel ?? styles.timelinePaletteLabel}>
-            活动条（拖入下方方案时间线）
-          </span>
-          {sortedPaletteItems.map((item) => (
+          <TimelinePaletteOutlet instanceId={instanceId}>
             <div
-              key={item.itemId}
-              role="button"
-              tabIndex={0}
-              className={classNames.timelineItem ?? styles.timelineItem}
-              data-timeline-item={item.itemId}
-              aria-label={`活动 ${item.itemId} ${item.label} ${item.durationMinutes}分钟`}
-              style={{
-                ...presentation?.itemStyle?.(item),
-                left: geometry.paletteItemX[item.itemId],
-                width: item.durationMinutes * TIMELINE_PX_PER_MINUTE,
-              }}
-              onPointerDown={(event) => handlePalettePointerDown(event, item)}
+              className={classNames.timelinePalette ?? styles.timelinePalette}
+              data-timeline-palette={instanceId}
             >
-              {presentation?.renderItem ? (
-                presentation.renderItem(item)
-              ) : (
-                <>
-                  {item.label}（{item.durationMinutes}分钟）
-                </>
-              )}
+              <span
+                hidden={presentation?.hidePaletteLabel}
+                className={classNames.timelinePaletteLabel ?? styles.timelinePaletteLabel}
+              >
+                活动条（拖入下方方案时间线）
+              </span>
+              {sortedPaletteItems.map(item => (
+                <div
+                  key={item.itemId}
+                  role="button"
+                  tabIndex={0}
+                  className={classNames.timelineItem ?? styles.timelineItem}
+                  data-timeline-item={item.itemId}
+                  aria-label={`活动 ${item.itemId} ${item.label} ${item.durationMinutes}分钟`}
+                  style={{
+                    ...presentation?.itemStyle?.(item),
+                    left: geometry.paletteItemX[item.itemId],
+                    width: item.durationMinutes * TIMELINE_PX_PER_MINUTE,
+                    ...(presentation?.geometry
+                      ? { top: paletteGroup ? 6 : paletteItemY, height: blockHeight }
+                      : {}),
+                  }}
+                  onPointerDown={event => handlePalettePointerDown(event, item)}
+                >
+                  {presentation?.renderItem ? (
+                    presentation.renderItem(item)
+                  ) : (
+                    <>
+                      {item.label}（{item.durationMinutes}分钟）
+                    </>
+                  )}
+                </div>
+              ))}
+            </div>
+          </TimelinePaletteOutlet>
+          {presentation?.axis}
+          {timeline.tracks.map(track => (
+            <div
+              key={track.trackId}
+              className={classNames.timelineTrack ?? styles.timelineTrack}
+              data-timeline-track={track.trackId}
+              data-snap-active={canPreview && previewTrack === track.trackId ? 'true' : undefined}
+              style={{
+                top: trackBandY(track.trackId),
+                ...(presentation?.compact || presentation?.geometry
+                  ? { height: trackBandHeight }
+                  : {}),
+              }}
+            >
+              <span
+                hidden={presentation?.hideTrackLabels}
+                className={classNames.timelineTrackLabel ?? styles.timelineTrackLabel}
+              >
+                {track.label}
+              </span>
             </div>
           ))}
-        </div>
-        {presentation?.axis}
-        {timeline.tracks.map((track) => (
-          <div
-            key={track.trackId}
-            className={classNames.timelineTrack ?? styles.timelineTrack}
-            data-timeline-track={track.trackId}
-            style={{
-              top: trackBandY(track.trackId),
-              ...(presentation?.compact ? { height: trackBandHeight } : {}),
-            }}
-          >
-            <span className={classNames.timelineTrackLabel ?? styles.timelineTrackLabel}>
-              {track.label}
-            </span>
-          </div>
-        ))}
-        {placements.map((placement) => {
-          const item = itemById.get(placement.itemId);
-          return (
+          {canPreview && previewWidth && (
             <div
-              key={placement.placementId}
-              role="button"
-              tabIndex={0}
-              className={classNames.timelinePlacedItem ?? styles.timelinePlacedItem}
-              data-timeline-placement={placement.placementId}
-              data-item-id={placement.itemId}
-              aria-label={`已放置 ${placement.itemId} ${item?.label ?? ''} 第${placement.startMinute}分钟起 ${placement.durationMinutes}分钟`}
+              aria-hidden="true"
+              data-timeline-preview
+              className={classNames.timelinePreview}
               style={{
-                ...(item ? presentation?.itemStyle?.(item) : {}),
-                left: TIMELINE_X_ORIGIN + placement.startMinute * TIMELINE_PX_PER_MINUTE,
-                top: trackBandY(placement.trackId) + blockInset,
-                width: placement.durationMinutes * TIMELINE_PX_PER_MINUTE,
+                position: 'absolute',
+                pointerEvents: 'none',
+                left: previewLeft,
+                top: trackBandY(previewTrack!) + blockInset,
+                width: previewWidth,
+                height: blockHeight,
               }}
-              onPointerDown={(event) => handlePlacedPointerDown(event, placement)}
-            >
-              {item && presentation?.renderItem ? (
-                presentation.renderItem(item)
-              ) : (
-                <>
-                  {item?.label ?? placement.itemId}（{placement.durationMinutes}分钟）
-                </>
-              )}
-            </div>
-          );
-        })}
-        {ghost && (
-          <div
-            className={classNames.timelineGhost ?? styles.timelineGhost}
-            aria-hidden="true"
-            style={{
-              ...(activeDragRef.current
-                ? presentation?.itemStyle?.(activeDragRef.current.item)
-                : {}),
-              left: ghost.x,
-              top: ghost.y,
-              width: ghost.width,
-            }}
-          >
-            {activeDragRef.current && presentation?.renderItem
-              ? presentation.renderItem(activeDragRef.current.item)
-              : (activeDragRef.current?.item.label ?? '')}
-          </div>
-        )}
+            />
+          )}
+          {placements.map(placement => {
+            const item = itemById.get(placement.itemId);
+            return (
+              <div
+                key={placement.placementId}
+                role="button"
+                tabIndex={0}
+                className={classNames.timelinePlacedItem ?? styles.timelinePlacedItem}
+                data-timeline-placement={placement.placementId}
+                data-item-id={placement.itemId}
+                aria-label={`已放置 ${placement.itemId} ${item?.label ?? ''} 第${placement.startMinute}分钟起 ${placement.durationMinutes}分钟`}
+                style={{
+                  ...(item ? presentation?.itemStyle?.(item) : {}),
+                  left: TIMELINE_X_ORIGIN + placement.startMinute * TIMELINE_PX_PER_MINUTE,
+                  top: trackBandY(placement.trackId) + blockInset,
+                  width: placement.durationMinutes * TIMELINE_PX_PER_MINUTE,
+                  ...(presentation?.geometry ? { height: blockHeight } : {}),
+                  ...(ghost &&
+                  active?.placementId === placement.placementId &&
+                  presentation?.showSnapPreview
+                    ? { opacity: 0.25 }
+                    : {}),
+                }}
+                onPointerDown={event => handlePlacedPointerDown(event, placement)}
+              >
+                {item && presentation?.renderItem ? (
+                  presentation.renderItem(item)
+                ) : (
+                  <>
+                    {item?.label ?? placement.itemId}（{placement.durationMinutes}分钟）
+                  </>
+                )}
+              </div>
+            );
+          })}
+          {ghost &&
+            overlay(
+              <div
+                className={classNames.timelineGhost ?? styles.timelineGhost}
+                data-timeline-ghost
+                data-item-id={activeDragRef.current?.itemId}
+                aria-hidden="true"
+                style={{
+                  ...(activeDragRef.current
+                    ? presentation?.itemStyle?.(activeDragRef.current.item)
+                    : {}),
+                  ...(paletteGroup ? { position: 'fixed', zIndex: 2100 } : {}),
+                  left: ghost.x + (paletteGroup ? (overlayOrigin?.left ?? 0) : 0),
+                  top: ghost.y + (paletteGroup ? (overlayOrigin?.top ?? 0) : 0),
+                  width: ghost.width,
+                  ...(presentation?.geometry ? { height: blockHeight } : {}),
+                }}
+              >
+                {activeDragRef.current && presentation?.renderItem
+                  ? presentation.renderItem(activeDragRef.current.item)
+                  : (activeDragRef.current?.item.label ?? '')}
+              </div>
+            )}
+          {ghost &&
+            presentation?.showSnapPreview &&
+            overlay(
+              <div
+                aria-hidden="true"
+                className={classNames.timelineDragLabel}
+                style={{
+                  position: paletteGroup ? 'fixed' : 'absolute',
+                  zIndex: 2101,
+                  pointerEvents: 'none',
+                  left: Math.max(
+                    0,
+                    Math.min(
+                      ghost.x + (paletteGroup ? (overlayOrigin?.left ?? 0) : 0),
+                      paletteGroup ? window.innerWidth - 250 : bounds.width - 250
+                    )
+                  ),
+                  top: Math.max(0, ghost.y + (paletteGroup ? (overlayOrigin?.top ?? 0) : 0) - 36),
+                }}
+              >
+                {active?.item.label}
+              </div>
+            )}
+        </div>
       </div>
       <div className={classNames.timelineToolbar ?? styles.timelineToolbar}>
         <button type="button" onClick={handleReset} aria-label={`重置方案 ${instanceId}`}>

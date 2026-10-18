@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { getDeclarationPage } from '../declaration';
 import { useG4Context } from '../context/G4Context';
 import { useG4TracePageStart } from '../trace/useG4TracePageStart';
@@ -9,6 +9,7 @@ import {
 } from '../declarative/G4AssemblyPage';
 import styles from './Page08_SolutionDesign.module.css';
 import planStyles from './SolutionDesignPage.module.css';
+import { TimelinePaletteGroup } from '@shared/components/interactive/TimelinePaletteGroup';
 
 /**
  * 方案设计（HCI-CP-09 声明式骨架，逻辑页 8 / 提交页码 1.08）。
@@ -39,21 +40,18 @@ const TASK_COLOR_CLASSES = [
 const taskListSectionsFromDeclaration = () => {
   const page = getDeclarationPage('user-solution-design');
   const body =
-    page?.instances.find((instance) => instance.fieldId === 'page8_task_list')?.content?.body || '';
+    page?.instances.find(instance => instance.fieldId === 'page8_task_list')?.content?.body || '';
   return body.split('|');
 };
 
 /** 修复轮 F4：页面标题从声明同源渲染（页面源码不维护第二份副本） */
 const pageTitleFromDeclaration = () => {
   const page = getDeclarationPage('user-solution-design');
-  return (
-    page?.instances.find((instance) => instance.fieldId === 'page8_title')?.content?.body || ''
-  );
+  return page?.instances.find(instance => instance.fieldId === 'page8_title')?.content?.body || '';
 };
 
 function SolutionDesignPage() {
   const { state, pageNumber, flowContext } = useG4Context();
-  const [activePlan, setActivePlan] = useState(1);
 
   useEffect(() => {
     if (flowContext?.updateModuleProgress && state.currentPageNum) {
@@ -90,39 +88,32 @@ function SolutionDesignPage() {
           </p>
         </div>
 
-        <div className={planStyles.planTabs} role="tablist" aria-label="查看方案">
-          <button
-            role="tab"
-            aria-selected={activePlan === 1}
-            aria-controls="g4-plan-one"
-            onClick={() => setActivePlan(1)}
-          >
-            方案一
-          </button>
-          <button
-            role="tab"
-            aria-selected={activePlan === 2}
-            aria-controls="g4-plan-two"
-            onClick={() => setActivePlan(2)}
-          >
-            方案二
-          </button>
-          <span>切换查看，两套方案分别保留</span>
-        </div>
-        <div className={planStyles.planSections}>
-          <section id="g4-plan-one" hidden={activePlan !== 1} className={planStyles.planSection}>
-            <DeclarativeSlot pageId="user-solution-design" instanceId="inst_solution_plan_one" />
-            <div className={planStyles.planTimeInput}>
-              <DeclarativeSlot pageId="user-solution-design" instanceId="inst_solution_one_time" />
-            </div>
-          </section>
-          <section id="g4-plan-two" hidden={activePlan !== 2} className={planStyles.planSection}>
-            <DeclarativeSlot pageId="user-solution-design" instanceId="inst_solution_plan_two" />
-            <div className={planStyles.planTimeInput}>
-              <DeclarativeSlot pageId="user-solution-design" instanceId="inst_solution_two_time" />
-            </div>
-          </section>
-        </div>
+        <TimelinePaletteGroup
+          ownerInstanceId="inst_solution_plan_one"
+          className={planStyles.sharedTimeline}
+          paletteClassName={planStyles.sharedPalette}
+        >
+          <div className={planStyles.planSections}>
+            <section id="g4-plan-one" className={planStyles.planSection}>
+              <DeclarativeSlot pageId="user-solution-design" instanceId="inst_solution_plan_one" />
+              <div className={planStyles.planTimeInput}>
+                <DeclarativeSlot
+                  pageId="user-solution-design"
+                  instanceId="inst_solution_one_time"
+                />
+              </div>
+            </section>
+            <section id="g4-plan-two" className={planStyles.planSection}>
+              <DeclarativeSlot pageId="user-solution-design" instanceId="inst_solution_plan_two" />
+              <div className={planStyles.planTimeInput}>
+                <DeclarativeSlot
+                  pageId="user-solution-design"
+                  instanceId="inst_solution_two_time"
+                />
+              </div>
+            </section>
+          </div>
+        </TimelinePaletteGroup>
       </div>
     </G4AssemblyProvider>
   );

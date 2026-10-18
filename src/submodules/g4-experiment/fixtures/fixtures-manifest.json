@@ -24,9 +24,9 @@
       "journey": "Page07 拖拽演示完整旅程（HCI-CP-09）：播放演示 CONTENT_ACTIVATE(actor=student) → 演示完成 CONTENT_EXPOSE(actor=system, demo_outcome=timeline_demo_completed, total_minutes=19) → SUBMIT_ATTEMPT(success)；零学生 DRAG 事件（系统演示与学生拖拽区分）"
     },
     {
-      "file": "g4-page8-solutions-fixture.json",
-      "sha256_lf": "216be6928738c5801928368d57915e842920c4ff1b2f8b3793b7e55f4debe09f",
-      "journey": "Page08 双方案设计完整旅程（HCI-CP-09）：方案一 洗水壶 complete(主线 m5)+烧热水 complete(并行线 m0，跨轨道并行事实)+吃早饭 cancel(放回调色板)+整理背包 outside_target(zone_board_void)；方案二 吃早饭 complete(主线 m4)；总用时 15/19 TEXT 链 → SUBMIT_ATTEMPT(success)；5 次尝试全部成对，answerList 含各自 placements"
+      "file": "g4-page8-shared-palette-fixture.json",
+      "sha256_lf": "32f6a1b6be6abdc9f641ff6376bc18b5bbfd406f30f6985db77e2b71848af8c3",
+      "journey": "Page08 共用顶部活动条：5次尝试均起止配对，来源为共用素材所属inst_solution_plan_one；complete目标分别为方案一/二；两个答案独立，cancel/outside保留，原合同及registry不变"
     },
     {
       "file": "g4-page10-filter-fixture.json",

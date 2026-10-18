@@ -948,6 +948,9 @@
 .page p {
   color: #28352f;
 }
+.page.timelinePage {
+  padding-bottom: 0;
+}
 .page input,
 .page textarea,
 .page button {

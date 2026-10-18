@@ -1,0 +1,29 @@
+{
+  "north": {
+    "width": 1774,
+    "height": 887,
+    "alpha": [112, 175, 1659, 737],
+    "x": -120,
+    "y": -102,
+    "displayWidth": 240,
+    "displayHeight": 120
+  },
+  "south": {
+    "width": 1536,
+    "height": 1024,
+    "alpha": [93, 147, 1488, 929],
+    "x": -120,
+    "y": -137,
+    "displayWidth": 240,
+    "displayHeight": 160
+  },
+  "home": {
+    "width": 1536,
+    "height": 1024,
+    "alpha": [234, 136, 1319, 824],
+    "x": -105,
+    "y": -116,
+    "displayWidth": 210,
+    "displayHeight": 140
+  }
+}

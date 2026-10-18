@@ -1,208 +1,85 @@
 .container {
+  box-sizing: border-box;
+  max-width: 1280px;
   margin: 0 auto;
+  padding: 14px 22px 12px;
 }
-
 .header {
-  margin-bottom: 8px;
-  padding: 0;
+  margin-bottom: 6px;
 }
-
 .titleRow {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 4px;
-}
-
-.titleBadge {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #67d5b5 0%, #4bc4a0 100%);
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-  font-weight: 700;
-  box-shadow: 0 4px 14px rgba(103, 213, 181, 0.35);
-}
-
-.title {
-  margin: 0;
-  line-height: 1.1;
-  font-weight: 700;
-  color: #5b9f34;
-}
-
-.description {
-  margin: 0 0 8px;
-  color: #333333;
-  text-indent: 2em;
-}
-
-.xiaomingSolution {
   margin-bottom: 6px;
 }
-
-.svgCanvas {
-  width: 100%;
-  display: block;
-  border-radius: 8px;
-  background: #ffffff;
-}
-
-.taskDesc {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  font-weight: 600;
-}
-
-.taskBlue {
-  color: var(--g4-task-blue, #2563eb);
-}
-
-.taskGray {
-  color: var(--g4-task-gray, #4b5563);
-}
-
-.taskGreen {
-  color: var(--g4-task-green, #15803d);
-}
-
-.taskPink {
-  color: var(--g4-task-pink, #db2777);
-}
-
-.questionInline {
-  margin: 12px 0 8px;
-  font-size: 18px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.radioLabelInline {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  cursor: pointer;
-  font-size: 15px;
-  margin-left: 12px;
-}
-
-.radioLabelInline input {
-  width: 16px;
-  height: 16px;
-  cursor: pointer;
-  margin: 0;
-}
-
-@media (max-width: 1024px) {
-  .container {
-    padding: 8px 16px;
-  }
-
-  .title {
-    font-size: 24px;
-  }
-
-  .description {
-    font-size: 14px;
-  }
-
-  .taskDesc {
-    font-size: 14px;
-  }
-}
-
-.container {
-  padding: 14px 22px 8px;
+.titleBadge {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #67d5b5, #4bc4a0);
+  color: #164b3c;
+  font-size: 22px;
+  font-weight: 700;
+  box-shadow: 0 4px 14px #67d5b535;
 }
 .title {
+  margin: 0;
+  color: #5b9f34;
   font-size: 32px;
+  line-height: 1.2;
 }
 .description {
+  margin: 0 0 6px;
+  color: #333;
   font-size: 20px;
   line-height: 1.55;
-}
-.taskDesc {
-  font-size: 18px;
-  line-height: 1.5;
-}
-.improveSection {
-  margin-top: 10px;
+  text-indent: 2em;
 }
 .xiaomingSolution {
-  max-width: 820px;
-  margin: 0 auto;
+  border: 1px solid #dacbaa;
+  border-radius: 12px;
+  background: #fffdf8;
+  overflow-x: auto;
+  padding: 4px 8px;
 }
 .svgCanvas {
-  height: 145px;
+  display: block;
+  width: 1000px;
+  min-width: 1000px;
+  height: 144px;
+  max-width: none;
+  margin: 0 auto;
 }
 .taskDesc {
-  margin: 4px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 18px;
+  line-height: 1.55;
+  font-weight: 700;
+  margin: 8px 0;
 }
-.container {
-  max-width: 1280px;
-}
-.improveSection .planSections {
-  padding-bottom: 0;
-}
-.badge,
-.titleBadge {
-  color: #164b3c;
+.taskBlue {
+  color: #1d4ed8;
 }
 .taskOrange {
   color: #ae4809;
 }
-
+.taskGray {
+  color: #4b5563;
+}
+.taskGreen {
+  color: #15803d;
+}
+.taskPink {
+  color: #be185d;
+}
+.improveSection {
+  margin-top: 10px;
+}
 .improvedPlan {
   position: relative;
-}
-.improvedPlan > div:last-child {
-  position: absolute;
-  bottom: 5px;
-  left: 14px;
-  z-index: 2;
-}
-
-@media (max-height: 850px) {
-  .svgCanvas {
-    height: 120px;
-  }
-  .titleBadge {
-    width: 42px;
-    height: 42px;
-  }
-  .description {
-    margin-bottom: 6px;
-  }
-  .taskDesc {
-    margin: 2px 0;
-  }
-  .improveSection {
-    margin-top: 6px;
-  }
-  .improvedPlan > section {
-    padding: 10px;
-  }
-  .xiaomingSolution :global(svg text) {
-    font-size: 23px !important;
-  }
-  .xiaomingSolution :global(input) {
-    font-size: 26px;
-    line-height: 1.2;
-    padding: 1px 4px;
-  }
-  .xiaomingSolution :global(foreignObject label),
-  .xiaomingSolution :global(foreignObject span) {
-    font-size: 23px;
-  }
 }

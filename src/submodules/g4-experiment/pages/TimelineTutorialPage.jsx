@@ -56,14 +56,14 @@ const TASK_COLOR_CLASSES = [
 
 const declarationBodySections = fieldId => {
   const page = getDeclarationPage('timeline-planning-tutorial');
-  const body =
-    page?.instances.find(instance => instance.fieldId === fieldId)?.content?.body || '';
+  const body = page?.instances.find(instance => instance.fieldId === fieldId)?.content?.body || '';
   return body.split('|');
 };
 
 function TimelineTutorialPage() {
   const { state, pageNumber, flowContext } = useG4Context();
   const [totalTime, setTotalTime] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
   const svgRef = useRef(null);
   const timeInputRef = useRef(null);
 
@@ -79,10 +79,7 @@ function TimelineTutorialPage() {
     flowContext,
   });
 
-  const descriptionSections = useMemo(
-    () => declarationBodySections('page7_description'),
-    []
-  );
+  const descriptionSections = useMemo(() => declarationBodySections('page7_description'), []);
   const noteText = useMemo(() => declarationBodySections('page7_note').join(''), []);
   const guideSections = useMemo(() => declarationBodySections('page7_demo_guide'), []);
   const demoZoneLabel = useMemo(
@@ -96,10 +93,7 @@ function TimelineTutorialPage() {
     () => declarationBodySections('page7_total_time_label').join(''),
     []
   );
-  const minutesUnit = useMemo(
-    () => declarationBodySections('page7_minutes_unit').join(''),
-    []
-  );
+  const minutesUnit = useMemo(() => declarationBodySections('page7_minutes_unit').join(''), []);
   const demoInProgressText = useMemo(
     () => declarationBodySections('page7_demo_in_progress').join(''),
     []
@@ -114,6 +108,7 @@ function TimelineTutorialPage() {
   );
   // 按钮文案与正文同源（演示说明分节第 2 段即「播放演示」）
   const playLabel = guideSections[1] || '';
+  const guideEndIndex = (guideSections[2] || '').indexOf(`${DEMO_TOTAL_MINUTES}${minutesUnit}`);
 
   // 调色板块从声明活动集合构建（宽度=时长×40px；符号按展示序）
   const initialBlocks = useMemo(() => {
@@ -165,6 +160,8 @@ function TimelineTutorialPage() {
     if (isPlaying) return;
 
     const onDemoStart = () => {
+      setTotalTime('');
+      setIsTyping(false);
       // 学生主动激活演示（AC01：与学生拖拽/系统呈现经事件族+actor 区分）
       traceLogger?.contentActivate('page7_demo_guide', 'content', {
         actor: 'student',
@@ -175,16 +172,22 @@ function TimelineTutorialPage() {
     const onTimeInput = async () => {
       const inputPos = getInputSvgPosition();
       if (inputPos) {
-        await animateCursor(inputPos.x, inputPos.y, 560);
+        if (!(await animateCursor(inputPos.x, inputPos.y, 560))) return;
       }
       if (timeInputRef.current) {
-        timeInputRef.current.focus();
+        timeInputRef.current.focus({ preventScroll: true });
       }
+      setIsTyping(true);
       setTotalTime('');
-      await wait(180);
+      // 点击后将演示指针移开，保证逐位出现的数字不被指针遮挡。
+      if (inputPos && !(await animateCursor(inputPos.x + 55, inputPos.y + 22, 180))) return;
+      if (!(await wait(450))) return;
       setTotalTime('1');
-      await wait(200);
+      if (!(await wait(600))) return;
       setTotalTime(DEMO_TOTAL_MINUTES);
+      if (!(await wait(600))) return;
+      setIsTyping(false);
+      timeInputRef.current?.blur();
     };
 
     const onDemoComplete = () => {
@@ -205,15 +208,7 @@ function TimelineTutorialPage() {
     };
 
     await playDemo(initialBlocks, DEMO_STEPS, onDemoStart, onDemoComplete, onTimeInput);
-  }, [
-    isPlaying,
-    initialBlocks,
-    playDemo,
-    animateCursor,
-    wait,
-    getInputSvgPosition,
-    traceLogger,
-  ]);
+  }, [isPlaying, initialBlocks, playDemo, animateCursor, wait, getInputSvgPosition, traceLogger]);
 
   const solutionZones = [
     {
@@ -245,7 +240,14 @@ function TimelineTutorialPage() {
           <p className={styles.note}>{noteText}</p>
           <p className={`${styles.note} ${styles.noteWithBtn}`}>
             {guideSections[0]} <span className={styles.inlinePlayBtn}>{playLabel}</span>{' '}
-            {guideSections[2]}
+            {guideEndIndex < 0 ? (
+              guideSections[2]
+            ) : (
+              <>
+                {guideSections[2].slice(0, guideEndIndex)}
+                <span className={styles.keepTogether}>{guideSections[2].slice(guideEndIndex)}</span>
+              </>
+            )}
           </p>
         </div>
 
@@ -266,17 +268,26 @@ function TimelineTutorialPage() {
               }}
             />
 
-            <div className={styles.totalTime}>
+            <div className={`${styles.totalTime} ${isTyping ? styles.typing : ''}`}>
               <label htmlFor="timeline-total-time">{totalTimeLabel}</label>
-              <input
-                id="timeline-total-time"
-                ref={timeInputRef}
-                className={styles.timeInput}
-                value={totalTime}
-                readOnly
-                aria-label={timeInputAria}
-                placeholder="--"
-              />
+              <span className={styles.inputShell} data-demo-typing={isTyping || undefined}>
+                <input
+                  id="timeline-total-time"
+                  ref={timeInputRef}
+                  className={styles.timeInput}
+                  value={totalTime}
+                  readOnly
+                  aria-label={timeInputAria}
+                  placeholder="--"
+                />
+                {isTyping && (
+                  <span
+                    aria-hidden="true"
+                    className={styles.typingCaret}
+                    style={{ left: `calc(50% + ${totalTime.length * 7}px)` }}
+                  />
+                )}
+              </span>
               <span>{minutesUnit}</span>
             </div>
           </div>

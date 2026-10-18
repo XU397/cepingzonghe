@@ -1,0 +1,238 @@
+.root {
+  position: relative;
+  min-width: 0;
+  border: 1px solid #dacbaa;
+  border-radius: 12px;
+  background: #fffdf8;
+  overflow: hidden;
+}
+.fieldLabel {
+  display: block;
+  margin: 0;
+  padding: 8px 14px;
+  color: #385c2b;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+  background: #f4f7ed;
+  border-bottom: 1px solid #e3dfcf;
+}
+.timelineViewport {
+  scrollbar-width: thin;
+  scrollbar-color: #b9c49c #faf8ef;
+}
+.timelineBoard {
+  position: relative;
+  user-select: none;
+  touch-action: none;
+  overflow: hidden;
+  background: #fffdf8;
+}
+.timelinePalette {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 64px;
+  background: linear-gradient(#f8edda, #efe0c4);
+  border-bottom: 1px solid #cfb78f;
+}
+.timelineTrack {
+  position: absolute;
+  left: 20px;
+  right: 16px;
+  box-sizing: border-box;
+  background: #f4f6ed;
+  border: 1px solid #d7dfc6;
+  border-radius: 8px;
+}
+.timelineTrack[data-snap-active] {
+  background: #e6f1d8;
+  border-color: #81a464;
+}
+.timelinePaletteLabel,
+.timelineTrackLabel {
+  display: none;
+}
+.timelineItem,
+.timelinePlacedItem,
+.timelineGhost,
+.bar {
+  --cap: 7px;
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  padding: 0;
+  border: 1px solid #b88950;
+  border-radius: 8px;
+  background:
+    linear-gradient(90deg, #f4d8aa88, transparent 7px, transparent calc(100% - 7px), #93663435),
+    repeating-linear-gradient(
+      2deg,
+      #edc38b55 0 1px,
+      transparent 1px 4px,
+      #9e6e3524 4px 5px,
+      transparent 5px 8px
+    ),
+    linear-gradient(#efd09b, #d7a76b 43%, #e2ba82 78%, #b3844d);
+  box-shadow:
+    inset 0 1px 0 #fff4d4,
+    inset 2px 0 1px #fff0ca88,
+    inset -2px 0 1px #94622c38,
+    inset 0 -3px 0 #9e703f40,
+    0 2px 3px #63481c25;
+  isolation: isolate;
+  cursor: grab;
+}
+.timelineItem[data-timeline-item='task-1'],
+.timelinePlacedItem[data-item-id='task-1'],
+.timelineGhost[data-item-id='task-1'],
+.bar[data-item-id='task-1'] {
+  --cap: 4px;
+}
+.timelineItem::before,
+.timelinePlacedItem::before,
+.timelineGhost::before,
+.bar::before {
+  content: '';
+  position: absolute;
+  inset: 6px var(--cap) 8px;
+  border: 1px solid #67492366;
+  border-radius: 2px;
+  z-index: -1;
+  background:
+    repeating-linear-gradient(
+      1deg,
+      #ffffff0b 0 1px,
+      transparent 1px 5px,
+      #00000009 5px 6px,
+      transparent 6px 9px
+    ),
+    linear-gradient(#ffffff1f, transparent 27%, #00000012), var(--activity-color);
+  box-shadow:
+    inset 0 1px 3px #31200e55,
+    0 1px 0 #ffe1b466;
+}
+.timelineItem::after,
+.timelinePlacedItem::after,
+.timelineGhost::after,
+.bar::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border: 1px solid #fff0d477;
+  border-radius: 6px;
+  pointer-events: none;
+  z-index: -1;
+}
+.number {
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1px solid #b99a67;
+  background: linear-gradient(#fff9e9, #f6dfb4);
+  color: #3e2c18;
+  font:
+    700 22px/1 'Microsoft YaHei',
+    sans-serif;
+  box-shadow:
+    inset 0 1px 0 #fffdf5,
+    0 1px 2px #3d2a1340;
+}
+.timelineItem:hover,
+.timelinePlacedItem:hover {
+  filter: brightness(1.04);
+}
+.timelineItem:focus-visible,
+.timelinePlacedItem:focus-visible {
+  outline: 3px solid #507f36;
+  outline-offset: 2px;
+}
+.timelineGhost {
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0.9;
+  cursor: grabbing;
+}
+.timelinePreview {
+  box-sizing: border-box;
+  border: 2px dashed #507f36;
+  border-radius: 8px;
+  background: #87ae4824;
+}
+.timelineDragLabel {
+  z-index: 7;
+  padding: 4px 12px;
+  border: 1px solid #b9ce9c;
+  border-radius: 7px;
+  background: #fffef5;
+  color: #263f21;
+  font-size: 18px;
+  line-height: 24px;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px #354b2325;
+}
+.timelineToolbar {
+  position: absolute;
+  right: 14px;
+  top: 5px;
+}
+.timelineToolbar button {
+  padding: 5px 12px;
+  border: 1px solid #bccb9d;
+  border-radius: 7px;
+  background: #fffef9;
+  color: #395c2b;
+  font-size: 17px;
+  cursor: pointer;
+}
+.timelineBoardLocked {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.bar {
+  position: relative;
+  width: 100%;
+  cursor: default;
+}
+.svgCanvas {
+  display: block;
+  width: 1000px;
+  min-width: 1000px;
+  max-width: none;
+}
+.svgTray {
+  fill: #f4f6ed;
+  stroke: #d7dfc6;
+}
+.svgPalette {
+  fill: #f3e5cc;
+  stroke: #cfb78f;
+}
+.timeInputWrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #33482b;
+  font-size: 19px;
+  white-space: nowrap;
+  height: 44px;
+}
+.timeInput {
+  box-sizing: border-box;
+  width: 72px;
+  height: 40px;
+  border: 1.5px solid #a8bb86;
+  border-radius: 8px;
+  background: #fffef8;
+  color: #263f21;
+  text-align: center;
+  font:
+    700 22px 'Microsoft YaHei',
+    sans-serif;
+}

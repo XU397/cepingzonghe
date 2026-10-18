@@ -1,7 +1,8 @@
 import { ACTIVITY_COLORS, ACTIVITY_SYMBOLS } from '../activityTheme';
 import styles from './TimelineCanvas.module.css';
+import wood from '../WoodTimeline.module.css';
 
-const BLOCK_HEIGHT = 48;
+const BLOCK_HEIGHT = 52;
 
 /**
  * TimelineTaskBlock - SVG 任务条组件
@@ -9,7 +10,7 @@ const BLOCK_HEIGHT = 48;
  */
 export function TimelineTaskBlock({ block, onPointerDown, isDragging = false, style = {} }) {
   const color = ACTIVITY_COLORS[ACTIVITY_SYMBOLS.indexOf(block.label)] ?? block.color;
-  const handlePointerDown = (e) => {
+  const handlePointerDown = e => {
     if (onPointerDown) {
       onPointerDown(e, block);
     }
@@ -21,28 +22,18 @@ export function TimelineTaskBlock({ block, onPointerDown, isDragging = false, st
       className={`${styles.blockGroup} ${!isDragging ? styles.draggable : ''}`}
       onPointerDown={handlePointerDown}
       style={style}
+      data-demo-activity={block.id}
     >
-      <rect
-        width={block.width}
-        height={BLOCK_HEIGHT}
-        rx="6"
-        fill={color}
-        stroke="#8faaca"
-        className={styles.blockRect}
-      />
-      <text
-        x={block.width / 2}
-        y={BLOCK_HEIGHT / 2 + 8}
-        textAnchor="middle"
-        className={styles.blockText}
-      >
-        <tspan x={block.width / 2} dy="-10">
-          {block.label}
-        </tspan>
-        <tspan x={block.width / 2} dy="20">
-          {block.duration}分
-        </tspan>
-      </text>
+      <foreignObject width={block.width} height={BLOCK_HEIGHT + 4}>
+        <div
+          xmlns="http://www.w3.org/1999/xhtml"
+          className={wood.bar}
+          data-item-id={block.id}
+          style={{ '--activity-color': color }}
+        >
+          <span className={wood.number}>{ACTIVITY_SYMBOLS.indexOf(block.label) + 1}</span>
+        </div>
+      </foreignObject>
     </g>
   );
 }

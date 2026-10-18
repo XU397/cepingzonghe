@@ -160,7 +160,7 @@
   overflow: visible;
 }
 .layout {
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
+  grid-template-columns: minmax(340px, 0.8fr) minmax(0, 1.45fr);
   gap: 20px;
 }
 .title {

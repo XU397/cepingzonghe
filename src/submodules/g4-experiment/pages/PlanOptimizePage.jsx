@@ -24,9 +24,9 @@ import planStyles from './SolutionDesignPage.module.css';
  */
 
 const CANVAS_WIDTH = 1000;
-const CANVAS_HEIGHT_READONLY = 195;
-const MAIN_AXIS_Y_READONLY = 50;
-const SUB_AXIS_Y_READONLY = 110;
+const CANVAS_HEIGHT_READONLY = 144;
+const MAIN_AXIS_Y_READONLY = 12;
+const SUB_AXIS_Y_READONLY = 76;
 const START_X = 40;
 
 /** 小明方案示例总用时（分钟，只读展示材料；数值经页面事实登记） */
@@ -51,15 +51,14 @@ const TASK_COLOR_CLASSES = [
   styles.taskPink,
 ];
 
-const declarationBodySections = (fieldId) => {
+const declarationBodySections = fieldId => {
   const page = getDeclarationPage('plan-optimization');
-  const body =
-    page?.instances.find((instance) => instance.fieldId === fieldId)?.content?.body || '';
+  const body = page?.instances.find(instance => instance.fieldId === fieldId)?.content?.body || '';
   return body.split('|');
 };
 
 /** 修复轮 F4：页面标题与只读展示区 aria 标签从声明同源渲染 */
-const declarationBodyText = (fieldId) => declarationBodySections(fieldId).join('');
+const declarationBodyText = fieldId => declarationBodySections(fieldId).join('');
 
 function PlanOptimizePage() {
   const { state, pageNumber, flowContext } = useG4Context();

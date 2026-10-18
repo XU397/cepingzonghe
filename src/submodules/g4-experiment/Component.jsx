@@ -62,8 +62,7 @@ const g4TaskTraceValidator = createTaskTraceValidator({
 const createSubmitAttemptId = () =>
   `submit_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 
-const isRecordValue = (value) =>
-  Boolean(value && typeof value === 'object' && !Array.isArray(value));
+const isRecordValue = value => Boolean(value && typeof value === 'object' && !Array.isArray(value));
 
 /**
  * blocked missing 键（G4Context getCurrentMissingFields）→ L2 fieldId。
@@ -112,7 +111,7 @@ const buildL2BlockedMessage = (pageId, state) => {
   return '请完成当前页面必填项';
 };
 
-const withSequentialOperationCodes = (operations) =>
+const withSequentialOperationCodes = operations =>
   operations.map((operation, index) => ({
     ...operation,
     code: index + 1,
@@ -229,7 +228,7 @@ function G4ExperimentFrame({ userContext, flowContext, traceCaptureHarness }) {
   const answerList = useMemo(
     () =>
       collectAnswersFromConfig(currentPageId, answerSource, SUBMODULE_MAPPING_CONFIG).filter(
-        (answer) => typeof answer.value === 'string' && answer.value.trim().length > 0
+        answer => typeof answer.value === 'string' && answer.value.trim().length > 0
       ),
     [answerSource, currentPageId]
   );
@@ -300,7 +299,7 @@ function G4ExperimentFrame({ userContext, flowContext, traceCaptureHarness }) {
       return [];
     }
     return getOperationsSnapshot()
-      .filter((operation) => {
+      .filter(operation => {
         const value = operation?.value;
         return (
           isRecordValue(value) &&
@@ -308,7 +307,7 @@ function G4ExperimentFrame({ userContext, flowContext, traceCaptureHarness }) {
           value.page_id === tracePageConfig.standardPageId
         );
       })
-      .map((operation) => withStartPageFlowContext(operation, tracePageConfig, traceFlowContext));
+      .map(operation => withStartPageFlowContext(operation, tracePageConfig, traceFlowContext));
   }, [getOperationsSnapshot, traceFlowContext, tracePageConfig]);
 
   /** L2 页提交 mark（flush 收尾 + L2 操作流 + 既有 answerList 管线） */
@@ -319,7 +318,7 @@ function G4ExperimentFrame({ userContext, flowContext, traceCaptureHarness }) {
     // START_PAGE 尚未落账——校验器要求 mark 必含 START_PAGE，此处补系统
     // 事件（emit:false，不重复入 operations）。与 handleFrameNext success
     // 路径的合并逻辑同源。
-    const hasStartPage = operations.some((operation) => operation.eventType === 'START_PAGE');
+    const hasStartPage = operations.some(operation => operation.eventType === 'START_PAGE');
     if (!hasStartPage && frameTraceLogger) {
       const startPageOperation = frameTraceLogger.emit(
         'START_PAGE',
@@ -490,14 +489,14 @@ function G4ExperimentFrame({ userContext, flowContext, traceCaptureHarness }) {
         // 保留此前的 blocked SUBMIT_ATTEMPT（操作链完整保留是设计行为）；
         // 仅排除不应存在的 success 形态（由下方显式追加，防重复）
         const l2Operations = baseMark.operationList.filter(
-          (operation) =>
+          operation =>
             !(
               operation.eventType === 'SUBMIT_ATTEMPT' &&
               operation.value?.validation_status === 'success' &&
               operation.value?.target_id === 'next_button'
             )
         );
-        const hasStartPage = l2Operations.some((operation) => operation.eventType === 'START_PAGE');
+        const hasStartPage = l2Operations.some(operation => operation.eventType === 'START_PAGE');
         const operationList = withSequentialOperationCodes([
           ...(!hasStartPage ? [startPageOperation] : []),
           ...l2Operations,
@@ -582,7 +581,7 @@ function G4ExperimentFrame({ userContext, flowContext, traceCaptureHarness }) {
   return (
     <AssessmentPageFrame
       className={frameStyles.frame}
-      bodyClassName={fieldStyles.page}
+      bodyClassName={`${fieldStyles.page} ${['timeline-planning-tutorial', 'user-solution-design', 'plan-optimization'].includes(currentPageId) ? fieldStyles.timelinePage : ''}`}
       pageId={currentPageId}
       navigationMode={navigationMode}
       currentStep={stepIndex}

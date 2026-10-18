@@ -1,0 +1,309 @@
+/* Only G4 supplies these presentation slots; other mechanisms retain their defaults. */
+.root {
+  width: 100%;
+  min-width: 0;
+  font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  color: #24483e;
+}
+.fieldLabel {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+  margin: 0 0 6px;
+}
+.root[data-declarative-instance='inst_route_map_analysis'] > .fieldLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.routeMapLayout {
+  position: relative;
+  width: 100%;
+  height: min(522px, calc(100vh - var(--userinfo-bar-height, 50px) - 278px));
+  min-height: 462px;
+  border: 1px solid #c9d9be;
+  border-radius: 15px;
+  overflow: hidden;
+  background: #f7faef;
+}
+.root[data-declarative-instance='inst_route_map_review'] .routeMapLayout {
+  height: min(622px, calc(100vh - var(--userinfo-bar-height, 50px) - 198px));
+  min-height: 512px;
+}
+.routeMapArea {
+  display: contents;
+}
+.root .routeButtons {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 94px;
+  padding: 14px 10px 64px;
+  background: #f0f5e7;
+  border-right: 1px solid #d3dfc8;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  z-index: 2;
+}
+.root button.routeButton {
+  flex: 0 0 54px;
+  width: 74px;
+  height: 54px;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px;
+  border: 1px solid #a6bea2;
+  border-radius: 9px;
+  background: #fffef9;
+  color: #355540;
+  box-shadow: none;
+  transition:
+    transform 130ms,
+    background 160ms,
+    border-color 160ms;
+}
+.root button.routeButton:hover {
+  background: #f9fced;
+  border-color: #608463;
+}
+.root button.routeButtonActive {
+  background: color-mix(in srgb, var(--route-color) 10%, #fffef9);
+  border: 2px solid var(--route-color);
+  color: #264638;
+  box-shadow: 0 2px 4px #35522b15;
+}
+.root button.routeButton:active {
+  transform: scale(0.96);
+}
+.routeNumber {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.routeName {
+  font-size: 18px;
+  line-height: 1.2;
+}
+.root button:focus-visible,
+.root input:focus-visible {
+  outline: 3px solid #2479b5;
+  outline-offset: 3px;
+}
+.root button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.routeMapCanvas {
+  position: absolute;
+  inset: 0 0 0 94px;
+  min-width: 0;
+  overflow: visible;
+  background: radial-gradient(ellipse at 29% 12%, #eef5dd 0, transparent 47%), #f7faef;
+}
+.canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.baseRoad {
+  fill: none;
+  stroke: #c3cdc7;
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.baseCenter {
+  fill: none;
+  stroke: #f7faef;
+  stroke-width: 1.8;
+  stroke-dasharray: 6 8;
+}
+.activeRim {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 17;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.activeRoad {
+  fill: none;
+  stroke: var(--route-color);
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.activeCenter {
+  fill: none;
+  stroke: #ffffffe0;
+  stroke-width: 1.7;
+  stroke-dasharray: 6 9;
+}
+.leader {
+  fill: none;
+  stroke: var(--route-color);
+  stroke-width: 1.6;
+  stroke-dasharray: 3 3;
+  opacity: 0.8;
+}
+.node {
+  fill: #fffef9;
+  stroke: #a6b9af;
+  stroke-width: 2.5;
+}
+.activeNode {
+  fill: #fffef9;
+  stroke: var(--route-color);
+  stroke-width: 3;
+}
+.place rect {
+  fill: #fffef9;
+  stroke: #c0d5bb;
+}
+.place text,
+.distance text {
+  font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  fill: #234b43;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.place text {
+  font-size: 21px;
+}
+.distance text {
+  font-size: 19px;
+}
+.distance rect {
+  fill: #fffef9;
+  stroke: var(--route-color);
+  stroke-width: 1.5;
+}
+.root .play {
+  position: absolute;
+  left: -84px;
+  bottom: 13px;
+  width: 74px;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: #fffef9;
+  border: 1px solid #a6bea2;
+  border-radius: 8px;
+  padding: 8px 2px;
+  font-size: 16px;
+  color: #345c48;
+  z-index: 4;
+  cursor: pointer;
+}
+.pauseIcon {
+  width: 11px;
+  height: 13px;
+  border-left: 4px solid currentColor;
+  border-right: 4px solid currentColor;
+}
+.playIcon {
+  width: 0;
+  height: 0;
+  border-left: 10px solid currentColor;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+}
+.root .routeTableWrap {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  width: 236px;
+  padding: 10px;
+  border: 1px solid #c9d8bd;
+  border-radius: 12px;
+  background: #fffef9;
+  box-shadow: 0 3px 10px #3553390c;
+  z-index: 3;
+  box-sizing: border-box;
+}
+.root[data-declarative-instance='inst_route_map_review'] .routeTableWrap {
+  width: 214px;
+}
+.root .routeTable {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+  font-size: 18px;
+  line-height: 1.3;
+  color: #294f42;
+}
+.root .routeTable th,
+.root .routeTable td {
+  padding: 4px 6px;
+  border: 0;
+  border-bottom: 1px solid #dfe8d9;
+  text-align: left;
+  height: 32px;
+}
+.root .routeTable td:has(input) {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+.root .routeTable th {
+  background: #e9f0de;
+  white-space: nowrap;
+  font-size: 18px;
+  font-weight: 700;
+}
+.root .routeTable th:first-child,
+.root .routeTable td:first-child {
+  width: 76px;
+  white-space: nowrap;
+}
+.root .routeTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+.routeTableRowActive {
+  background: #edf4ee;
+}
+.routeDistance {
+  font-size: 18px;
+  color: #294f42;
+}
+.root .mileageInput {
+  width: 100%;
+  height: 35px;
+  padding: 3px 6px;
+  font-size: 19px;
+  border: 1.5px solid #7e9d6c;
+  border-radius: 5px;
+  background: #fff;
+  color: #203e34;
+  box-sizing: border-box;
+}
+.root .mileageInput::placeholder {
+  color: #536c52;
+  opacity: 1;
+}
+.root .routeTableTip {
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 4px 1px 0;
+  color: #3c5e47;
+}
+@media (prefers-reduced-motion: reduce) {
+  .root button.routeButton {
+    transition: none;
+  }
+}
