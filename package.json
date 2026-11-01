@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "build:bc": "vite build --mode bc",
+    "build:g7-bun-3d": "vite build --config vite.g7-bun-3d.config.js",
+    "build:g7-honey-viscosity-3d": "vite build --config vite.g7-honey-viscosity-3d.config.js",
     "build:g8-banana-browning-3d": "vite build --config vite.g8-banana-browning-3d.config.js",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "lint:submission": "eslint src/shared/services/submission --ext js,jsx,ts,tsx --config .eslintrc.submission-rules.json --max-warnings 0",

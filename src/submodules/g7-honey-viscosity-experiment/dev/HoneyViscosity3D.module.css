@@ -1,0 +1,131 @@
+/* honey 3D 独立小样页面壳样式（DEV ONLY）。
+   3D Canvas、场景标签与加载/失败样式已随实现提升到
+   components/honey3d/HoneyViscosity3D.module.css（生产与 dev 单一实现），
+   本文件只保留小样页面框架（页头/引导面板/控制台/页脚）。 */
+
+:root {
+  font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  color: #253746;
+  background: #f1f3ef;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+button, input { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+
+.page {
+  min-height: 100vh;
+  padding: 30px;
+  background:
+    radial-gradient(circle at 8% 3%, rgba(255, 255, 255, .96), transparent 28%),
+    radial-gradient(circle at 94% 100%, rgba(240, 190, 71, .18), transparent 34%),
+    #f1f3ef;
+}
+
+.shell { width: min(1500px, 100%); margin: 0 auto; }
+.header { display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; margin-bottom: 22px; }
+.eyebrow { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; color: #607683; font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.devBadge { padding: 4px 8px; border: 1px solid #b4c1c6; border-radius: 5px; color: #455f6d; background: rgba(255,255,255,.66); font-size: 10px; letter-spacing: .1em; }
+.header h1 { margin: 0; color: #253f4b; font-size: clamp(28px, 3vw, 42px); line-height: 1.16; letter-spacing: -.035em; }
+.header p { margin: 10px 0 0; color: #6c7e84; font-size: 15px; }
+.techNotes { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; padding-bottom: 4px; color: #7d8d91; font-size: 12px; white-space: nowrap; }
+
+.workspace { display: grid; grid-template-columns: 270px minmax(0, 1fr); overflow: hidden; border: 1px solid rgba(96, 118, 131, .18); border-radius: 22px; background: #fff; box-shadow: 0 22px 65px rgba(45, 67, 75, .11); }
+.guidePanel { display: flex; flex-direction: column; padding: 30px 26px; border-right: 1px solid #e1e7e7; background: linear-gradient(165deg, #fafbf8, #f0f4f1); }
+.panelKicker { color: #82938f; font-size: 11px; font-weight: 800; letter-spacing: .15em; }
+.guidePanel h2 { margin: 10px 0 24px; color: #334f59; font-size: 23px; line-height: 1.35; letter-spacing: -.025em; }
+.steps { display: flex; flex-direction: column; gap: 22px; margin: 0; padding: 0; list-style: none; }
+.steps li { display: grid; grid-template-columns: 27px 1fr; gap: 11px; color: #5c7176; font-size: 13px; line-height: 1.75; }
+.steps li > span { display: grid; place-items: center; width: 27px; height: 27px; margin-top: 1px; border: 1px solid #c6d2cf; border-radius: 50%; color: #4f6875; background: #fff; font-size: 12px; font-weight: 800; }
+.factCard { display: flex; gap: 11px; margin-top: 28px; padding: 14px; border: 1px solid #dedfc9; border-radius: 12px; background: rgba(255,252,235,.72); }
+.factIcon { color: #d59b2f; font-size: 22px; line-height: 1.2; }
+.factCard div { display: flex; flex-direction: column; gap: 5px; }
+.factCard strong { color: #5c665d; font-size: 12px; }
+.factCard div span { color: #899087; font-size: 11px; line-height: 1.55; }
+.guideNote { margin: auto 0 0; padding-top: 28px; color: #879791; font-size: 11px; line-height: 1.7; }
+
+.experimentPanel { min-width: 0; background: #f8faf7; }
+.scene { position: relative; height: 550px; overflow: hidden; background: linear-gradient(180deg, #edf3f3, #fafaf3); }
+.sceneBadge, .snapshotBadge { position: absolute; top: 18px; z-index: 110; display: flex; align-items: center; gap: 7px; padding: 7px 11px; border: 1px solid rgba(96, 118, 131, .22); border-radius: 8px; color: #536e79; background: rgba(255,255,255,.86); box-shadow: 0 3px 12px rgba(37,55,70,.06); backdrop-filter: blur(8px); font-size: 11px; font-weight: 700; pointer-events: none; }
+.sceneBadge { left: 18px; }
+.sceneBadge > span { width: 6px; height: 6px; border-radius: 50%; background: #d6a33d; box-shadow: 0 0 0 3px rgba(214,163,61,.14); }
+.snapshotBadge { right: 18px; color: #8b6a2d; }
+
+.controlDeck { border-top: 1px solid #dee7e5; background: #fff; }
+.experimentControls { display: grid; grid-template-columns: 110px minmax(230px, 1fr) 170px; align-items: center; gap: 18px; padding: 20px 24px 10px; }
+.experimentControls button, .viewControls button { border: 0; cursor: pointer; transition: transform .16s ease, box-shadow .16s ease, filter .16s ease; }
+.experimentControls button:hover:not(:disabled), .viewControls button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.05); }
+.experimentControls button:focus-visible, .viewControls button:focus-visible, input:focus-visible { outline: 3px solid rgba(40,123,176,.26); outline-offset: 3px; }
+.experimentControls button:disabled { cursor: not-allowed; opacity: .52; }
+.resetButton { height: 46px; border: 1px solid #1b67a4 !important; border-radius: 9px; color: #fff; background: linear-gradient(135deg,#287dc0,#1b67a4); box-shadow: 0 4px 12px rgba(27,103,164,.15); font-size: 13px; font-weight: 700; }
+.temperatureControl { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.controlLabel { color: #607683; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.stepper { display: grid; grid-template-columns: 44px 100px 44px; align-items: center; gap: 5px; }
+.stepper button { height: 44px; border-radius: 7px; color: #fff; background: linear-gradient(135deg,#607683,#4f6875); box-shadow: 0 3px 8px rgba(38,60,71,.16); font-size: 22px; font-weight: 700; }
+.stepper output { display: flex; align-items: baseline; justify-content: center; gap: 6px; min-height: 44px; padding: 8px; border: 2px solid #607d8b; border-radius: 8px; color: #253746; background: #fff; font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.stepper output span { color: #607683; font-size: 12px; font-weight: 700; }
+.runButton { height: 46px; border: 1px solid #08699b !important; border-radius: 9px; color: #fff; background: linear-gradient(135deg,#137fb1,#08699b); box-shadow: 0 6px 16px rgba(8,105,155,.18); font-size: 14px; font-weight: 800; }
+.status { min-height: 18px; margin: 0; padding: 0 24px 12px; color: #74878b; font-size: 11px; text-align: center; }
+.viewControls { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border-top: 1px solid #edf1ef; background: #fafcfb; }
+.dragHint { margin-right: 5px; color: #8a999b; font-size: 11px; }
+.viewControls button { padding: 7px 10px; border: 1px solid #dfe7e5; border-radius: 7px; color: #58717a; background: #fff; font-size: 11px; }
+.elevationControl { display: flex; align-items: center; gap: 8px; margin-left: 12px; color: #74878b; font-size: 11px; }
+.elevationControl input { width: 105px; accent-color: #607d8b; }
+.elevationControl output { min-width: 30px; color: #536e79; font-variant-numeric: tabular-nums; }
+
+.accessibleData { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 17px 5px 0; color: #7d8f8d; font-size: 11px; }
+.footer strong { color: #5b7476; }
+.footer code { color: #7a8e8d; font-family: inherit; }
+
+@media (max-width: 1050px) {
+  .page { padding: 20px; }
+  .workspace { grid-template-columns: 220px minmax(0,1fr); }
+  .guidePanel { padding: 25px 20px; }
+  .guidePanel h2 { font-size: 20px; }
+  .scene { height: 500px; }
+  .experimentControls { grid-template-columns: 85px minmax(200px,1fr) 135px; gap: 12px; padding-inline: 16px; }
+  .controlLabel { display: none; }
+  .techNotes { display: none; }
+}
+
+@media (max-width: 760px) {
+  .page { padding: 12px; }
+  .header { margin: 6px 3px 17px; }
+  .header h1 { font-size: 28px; }
+  .header p { max-width: 350px; font-size: 13px; line-height: 1.6; }
+  .workspace { display: block; border-radius: 16px; }
+  .guidePanel { display: block; padding: 18px; border-right: 0; border-bottom: 1px solid #dfe7e5; }
+  .panelKicker, .guidePanel h2, .factCard, .guideNote { display: none; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .steps li { display: block; font-size: 11px; line-height: 1.6; }
+  .steps li > span { margin-bottom: 7px; }
+  .scene { height: 430px; }
+  .experimentControls { grid-template-columns: 70px 1fr 105px; gap: 8px; padding: 14px 12px 9px; }
+  .stepper { grid-template-columns: 38px 76px 38px; gap: 3px; }
+  .stepper output { font-size: 18px; }
+  .stepper output span { font-size: 10px; }
+  .resetButton, .runButton { font-size: 12px; }
+  .status { min-height: 32px; padding-inline: 14px; line-height: 1.5; }
+  .viewControls { flex-wrap: wrap; gap: 6px; padding: 10px 12px; }
+  .dragHint { width: 100%; margin: 0 0 2px; text-align: center; }
+  .elevationControl { margin-left: 5px; }
+  .elevationControl input { width: 80px; }
+  .sceneBadge, .snapshotBadge { top: 12px; padding: 6px 8px; font-size: 10px; }
+  .sceneBadge { left: 12px; }
+  .snapshotBadge { right: 12px; }
+  .footer { align-items: flex-start; flex-direction: column; gap: 5px; padding: 13px 4px 0; }
+}
+
+@media (max-width: 390px) {
+  .scene { height: 390px; }
+  .experimentControls { grid-template-columns: 58px 1fr 90px; }
+  .stepper { grid-template-columns: 34px 66px 34px; }
+  .runButton { font-size: 11px; }
+  .elevationControl input { width: 64px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}

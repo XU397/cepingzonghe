@@ -7,6 +7,10 @@ yarn-error.log*
 # Production builds
 dist/
 build/
+dist-g7-bun-3d/
+dist-g7-bun-3d.zip
+dist-g7-honey-viscosity-3d/
+dist-g7-honey-viscosity-3d.zip
 dist-g8-banana-browning-3d/
 dist-g8-banana-browning-3d.zip
 

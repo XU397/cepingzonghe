@@ -211,6 +211,12 @@ function ExperimentSlotWithFallLock({
   );
 
   const intercept = (event: React.SyntheticEvent) => {
+    const target = event.target as HTMLElement;
+    // 3D 画布拖拽为纯呈现状态，不采集不提交；落球锁窗内仍允许旋转
+    // 和俯仰，温度/计时/重置继续被拦截（蜂蜜原面板无重置豁免）
+    if (typeof target.closest === 'function' && target.closest('[data-honey-view-control]')) {
+      return;
+    }
     // 蜂蜜原面板语义：动画窗口内温度/计时/重置全部禁用（无豁免按钮）
     event.preventDefault();
     event.stopPropagation();

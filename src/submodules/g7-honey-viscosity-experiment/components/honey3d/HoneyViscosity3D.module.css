@@ -1,0 +1,45 @@
+/* honey 3D 呈现样式（任务私有，自 g7 dev 小样提升）。
+   正式结果区为固定高度可拖拽画布（初始 0° 正面），回退/加载期呈现
+   原 DOM 结果（height:auto 不裁切）。清亮蜜色/暖白基调，无暗灰大背景。
+   全局规则（:root/*）不进入本文件，避免随 chunk 影响正式页面。 */
+
+.canvasHost { position: absolute; inset: 0; }
+.canvasHost canvas { display: block; cursor: grab; touch-action: none; }
+.canvasHost canvas:active { cursor: grabbing; }
+
+/* 正式结果舞台：3d 固定高度（无内部滚动）；loading/svg 呈现原 DOM 结果
+   （自适应高度、不遮挡），3D 就绪后切固定高度画布 */
+.resultStage { position: relative; overflow: hidden; border: 1px solid #e3ddc8; border-radius: 12px; background: linear-gradient(180deg, #f8f4e9, #fffaf0); }
+.resultStage[data-phase="3d"] { height: 480px; }
+.resultStage[data-phase="svg"], .resultStage[data-phase="loading"] { height: auto; overflow: visible; }
+
+/* 加载徽标：非遮挡（悬浮小角标、半透明、不拦事件）——原 DOM 结果在
+   加载期间保持可见并继续其原 CSS 动画（冷加载契约） */
+.loading { position: absolute; right: 10px; bottom: 10px; z-index: 110; display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border: 1px solid #dcd3b8; border-radius: 999px; color: #6b7a6e; background: rgba(255,252,240,.92); box-shadow: 0 3px 10px rgba(74,62,23,.10); font-size: 12px; font-weight: 700; pointer-events: none; }
+.loadingDot { width: 7px; height: 7px; border-radius: 50%; background: #d6a33d; box-shadow: 0 0 0 3px rgba(214,163,61,.16); }
+/* Canvas 内部 GLB 场景准备态（3D 舞台内，原 DOM 已交接） */
+.sceneLoading { position: absolute; inset: 0; z-index: 120; display: grid; place-content: center; gap: 8px; padding: 30px; color: #6b7a6e; background: #f5f2e6; text-align: center; }
+.sceneLoading strong { color: #4f6252; font-size: 17px; }
+.sceneLoading span { font-size: 13px; }
+.sceneError { position: absolute; inset: 0; z-index: 120; display: grid; place-content: center; gap: 8px; padding: 30px; color: #875c50; background: #f7efeb; text-align: center; }
+.sceneError strong { color: #7a4a3e; font-size: 17px; }
+.sceneError span { font-size: 13px; }
+
+.temperatureLabel, .concentrationLabel, .timeValue, .scaleLabel { user-select: none; pointer-events: none; }
+.temperatureLabel { display: block; min-width: 132px; padding: 7px 12px; border: 1px solid #78909c; border-radius: 8px; color: #ffe082; background: rgba(38,63,73,.96); box-shadow: 0 3px 12px rgba(20,38,46,.16); font-size: 14px; font-weight: 800; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.concentrationLabel { display: block; min-width: 72px; padding: 6px 10px; border: 1px solid #d7b765; border-radius: 8px; color: #745019; background: rgba(255,248,218,.96); box-shadow: 0 3px 10px rgba(92,67,23,.08); font-size: 14px; font-weight: 800; text-align: center; white-space: nowrap; }
+.timeValue { display: block; min-width: 72px; padding: 6px 9px; border: 1px solid #66bb6a; border-radius: 7px; color: #2e7d32; background: rgba(232,245,233,.97); box-shadow: 0 3px 9px rgba(46,125,50,.08); font-size: 13px; font-weight: 800; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.timeValue[data-running="true"] { border-color: #a5b5ae; color: #668076; background: rgba(244,248,245,.96); }
+.scaleLabel { display: block; min-width: 25px; color: #fff4cf; font-size: 10px; font-weight: 800; line-height: 1; text-align: center; text-shadow: 0 1px 3px #253746; }
+
+.accessibleData { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.accessibleData h3 { margin: 0; }
+.accessibleData dl { display: grid; grid-template-columns: auto auto; gap: 2px 10px; margin: 4px 0 0; }
+
+@media (max-width: 760px) {
+  .resultStage[data-phase="3d"], .resultStage[data-phase="loading"] { height: 320px; }
+  .temperatureLabel { min-width: 105px; padding: 5px 8px; font-size: 11px; }
+  .concentrationLabel { min-width: 56px; padding: 4px 6px; font-size: 12px; }
+  .timeValue { min-width: 58px; padding: 4px 5px; font-size: 11px; }
+  .scaleLabel { min-width: 20px; font-size: 8px; }
+}

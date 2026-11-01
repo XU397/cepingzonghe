@@ -202,6 +202,12 @@ function ExperimentSlotWithRunLock({
   );
 
   const intercept = (event: React.SyntheticEvent) => {
+    const target = event.target as HTMLElement;
+    // 3D 画布拖拽为纯呈现状态，不采集不提交；膨胀锁窗内仍允许旋转
+    // 和俯仰，时长/计时/重置继续被拦截（蒸馒头原面板无重置豁免）
+    if (typeof target.closest === 'function' && target.closest('[data-bun-view-control]')) {
+      return;
+    }
     // 蒸馒头原面板语义：动画窗口内时间/计时/重置全部禁用（无豁免按钮）
     event.preventDefault();
     event.stopPropagation();
