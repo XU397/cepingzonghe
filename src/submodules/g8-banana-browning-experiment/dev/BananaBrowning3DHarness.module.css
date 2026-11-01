@@ -1,0 +1,166 @@
+/* g8 banana 3D 独立小样（dev only）页面级样式。
+   3D 画布/舞台/视角控件的正式样式在
+   components/banana3d/BananaBrowning3D.module.css；
+   本文件的 :root/* 全局规则只为独立预览页服务，不随生产构建发布。 */
+
+:root {
+  font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  color: #2c3e50;
+  background: #f4f3ed;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+button, input { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+
+.page {
+  min-height: 100vh;
+  padding: 28px;
+  background:
+    radial-gradient(circle at 8% 2%, rgba(255, 255, 255, .98), transparent 28%),
+    radial-gradient(circle at 92% 96%, rgba(229, 176, 64, .20), transparent 33%),
+    #f4f3ed;
+}
+
+.shell { width: min(1540px, 100%); margin: 0 auto; }
+.header { display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; margin-bottom: 22px; }
+.eyebrow { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; color: #7b7057; font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.devBadge { padding: 4px 8px; border: 1px solid #c6bda7; border-radius: 5px; color: #6e654f; background: rgba(255,255,255,.68); font-size: 10px; letter-spacing: .1em; }
+.header h1 { margin: 0; color: #394b4a; font-size: clamp(28px, 3vw, 42px); line-height: 1.16; letter-spacing: -.035em; }
+.header p { margin: 10px 0 0; color: #7c8178; font-size: 14px; }
+.techNotes { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; padding-bottom: 4px; color: #8a8b80; font-size: 12px; white-space: nowrap; }
+
+.workspace { display: grid; grid-template-columns: 282px minmax(0, 1fr); overflow: hidden; border: 1px solid rgba(112, 117, 101, .18); border-radius: 22px; background: #fff; box-shadow: 0 22px 65px rgba(66, 68, 53, .11); }
+.guidePanel { display: flex; flex-direction: column; padding: 30px 26px; border-right: 1px solid #e7e5dc; background: linear-gradient(165deg, #fdfcf7, #f3f3ea); }
+.panelKicker { color: #9a8c68; font-size: 11px; font-weight: 800; letter-spacing: .15em; }
+.guidePanel h2 { margin: 10px 0 24px; color: #5d5c45; font-size: 22px; line-height: 1.35; letter-spacing: -.025em; }
+.steps { display: flex; flex-direction: column; gap: 20px; margin: 0; padding: 0; list-style: none; }
+.steps li { display: grid; grid-template-columns: 27px 1fr; gap: 11px; color: #707366; font-size: 13px; line-height: 1.75; }
+.steps li > span { display: grid; place-items: center; width: 27px; height: 27px; margin-top: 2px; border: 1px solid #d4cfbb; border-radius: 50%; color: #857344; background: #fff; font-size: 12px; font-weight: 800; }
+.steps strong { color: #8b5d16; font-weight: 750; }
+.factCard { display: flex; gap: 11px; margin-top: 26px; padding: 14px; border: 1px solid #e2d9b9; border-radius: 12px; background: rgba(255,250,225,.78); }
+.factIcon { color: #cf9b31; font-size: 22px; line-height: 1.2; }
+.factCard div { display: flex; flex-direction: column; gap: 5px; }
+.factCard strong { color: #696449; font-size: 12px; }
+.factCard div span { color: #8d8a76; font-size: 11px; line-height: 1.55; }
+.guideNote { margin: auto 0 0; padding-top: 26px; color: #8b8d7e; font-size: 11px; line-height: 1.7; }
+
+.experimentPanel { min-width: 0; background: #f8f9f5; }
+.timeLapseDeck { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 16px; padding: 12px 18px; border-bottom: 1px solid #e0e5dc; background: linear-gradient(180deg, #fff, #fafbf7); }
+.clockCluster { display: flex; align-items: center; gap: 12px; }
+.clockFace { position: relative; flex: 0 0 auto; width: 56px; height: 56px; border: 3px solid #5d706a; border-radius: 50%; background: repeating-conic-gradient(from 0deg, #87958d 0deg 1deg, transparent 1deg 15deg), #fdfdf8; box-shadow: inset 0 0 0 3px #fdfdf8, 0 3px 9px rgba(44,62,80,.10); }
+.clockMarker { position: absolute; top: 4px; left: 50%; z-index: 1; transform: translateX(-50%); color: #61716a; font-size: 7px; font-weight: 800; }
+.clockHand { position: absolute; bottom: 50%; left: 50%; width: 2px; height: 19px; border-radius: 2px; background: #b26813; transform-origin: 50% 100%; }
+.clockPin { position: absolute; top: 50%; left: 50%; width: 7px; height: 7px; transform: translate(-50%,-50%); border: 2px solid #fdfdf8; border-radius: 50%; background: #b26813; box-shadow: 0 0 0 1px #b26813; }
+.clockReadout { display: flex; flex-direction: column; gap: 2px; white-space: nowrap; }
+.timeKicker { color: #93998f; font-size: 9px; font-weight: 800; letter-spacing: .10em; }
+.clockReadout output { color: #425750; font-size: 17px; font-weight: 850; font-variant-numeric: tabular-nums; }
+.clockReadout > span:last-child { color: #8b9288; font-size: 9px; }
+.dayNightWindow { position: relative; display: flex; align-items: center; gap: 11px; min-width: 0; min-height: 70px; overflow: hidden; padding: 10px 14px 12px; border: 1px solid rgba(72,94,101,.18); border-radius: 12px; color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.24); transition: background-color .10s linear; }
+.dayNightWindow::after { position: absolute; inset: 0; content: ""; opacity: 0; background: radial-gradient(circle at 18% 26%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 72% 20%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 84% 56%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 42% 64%, #fff 0 1px, transparent 1.5px); pointer-events: none; transition: opacity .18s ease; }
+.timeLapseDeck[data-phase="night"] .dayNightWindow::after { opacity: .62; }
+.celestialIcon, .dayNightReadout, .timeRate { position: relative; z-index: 1; }
+.celestialIcon { color: #ffe49a; font-size: 29px; line-height: 1; text-shadow: 0 0 14px rgba(255,224,137,.52); }
+.dayNightReadout { display: flex; flex-direction: column; gap: 3px; min-width: 0; text-shadow: 0 1px 4px rgba(23,38,51,.32); }
+.dayNightReadout strong { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dayNightReadout > span { color: rgba(255,255,255,.82); font-size: 9px; }
+.timeRate { margin-left: auto; padding: 5px 8px; border: 1px solid rgba(255,255,255,.35); border-radius: 6px; background: rgba(27,47,55,.16); font-size: 10px; font-weight: 800; white-space: nowrap; }
+.timeTrack { position: absolute; right: 0; bottom: 0; left: 0; z-index: 2; height: 3px; background: rgba(21,37,49,.18); }
+.timeTrack > span { display: block; height: 100%; background: #ffe39a; box-shadow: 0 0 7px rgba(255,227,154,.45); }
+.scene { position: relative; height: 550px; overflow: hidden; background: linear-gradient(180deg, #e9efed, #f7f6ec); }
+.sceneBadge, .snapshotBadge { position: absolute; top: 18px; z-index: 110; display: flex; align-items: center; gap: 7px; padding: 7px 11px; border: 1px solid rgba(103, 116, 108, .22); border-radius: 8px; color: #5a6f6b; background: rgba(255,255,255,.88); box-shadow: 0 3px 12px rgba(44,62,80,.06); backdrop-filter: blur(8px); font-size: 11px; font-weight: 700; pointer-events: none; }
+.sceneBadge { left: 18px; }
+.sceneBadge > span { width: 6px; height: 6px; border-radius: 50%; background: #d2a33c; box-shadow: 0 0 0 3px rgba(210,163,60,.14); }
+.snapshotBadge { right: 18px; color: #94671f; }
+
+.controlDeck { border-top: 1px solid #e0e5dc; background: #fff; }
+.experimentControls { display: grid; grid-template-columns: 110px minmax(250px, 1fr) 170px; align-items: center; gap: 18px; padding: 20px 24px 10px; }
+.experimentControls button, .viewControls button { border: 0; cursor: pointer; transition: transform .16s ease, box-shadow .16s ease, filter .16s ease; }
+.experimentControls button:hover:not(:disabled), .viewControls button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.05); }
+.experimentControls button:focus-visible, .viewControls button:focus-visible, input:focus-visible { outline: 3px solid rgba(183,109,8,.30); outline-offset: 3px; }
+.experimentControls button:disabled { cursor: not-allowed; opacity: .52; }
+.resetButton { height: 46px; border: 1px solid #4f6875 !important; border-radius: 9px; color: #fff; background: linear-gradient(135deg,#607683,#4f6875); box-shadow: 0 4px 12px rgba(96,118,131,.18); font-size: 13px; font-weight: 700; }
+.dayControl { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.controlLabel { color: #65736d; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.stepper { display: grid; grid-template-columns: 44px 100px 44px; align-items: center; gap: 5px; }
+.stepper button { height: 44px; border-radius: 7px; color: #fff; background: linear-gradient(135deg,#607683,#4f6875); box-shadow: 0 3px 8px rgba(38,60,71,.16); font-size: 22px; font-weight: 700; }
+.stepper output { display: flex; align-items: baseline; justify-content: center; gap: 6px; min-height: 44px; padding: 8px; border: 2px solid #607d8b; border-radius: 8px; color: #2c3e50; background: #fff; font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.stepper output span { color: #75837c; font-size: 12px; font-weight: 700; }
+.runButton { height: 46px; border: 1px solid #a64d00 !important; border-radius: 9px; color: #fff; background: linear-gradient(135deg,#b85e00,#a64d00); box-shadow: 0 6px 16px rgba(217,119,6,.22); font-size: 14px; font-weight: 800; }
+.status { min-height: 18px; margin: 0; padding: 0 24px 12px; color: #7c867e; font-size: 11px; text-align: center; }
+.viewControls { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border-top: 1px solid #edf0e9; background: #fbfcf9; }
+.viewControls button { padding: 7px 10px; border: 1px solid #e0e5dc; border-radius: 7px; color: #60736c; background: #fff; font-size: 11px; }
+.elevationControl { display: flex; align-items: center; gap: 8px; margin-left: 12px; color: #7e887f; font-size: 11px; }
+.elevationControl input { width: 105px; accent-color: #9b762e; }
+.elevationControl output { min-width: 30px; color: #65756d; font-variant-numeric: tabular-nums; }
+
+.accessibleData { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 17px 5px 0; color: #858b7e; font-size: 11px; }
+.footer strong { color: #66766b; }
+.footer code { color: #818a7d; font-family: inherit; }
+
+@media (max-width: 1080px) {
+  .page { padding: 20px; }
+  .workspace { grid-template-columns: 226px minmax(0,1fr); }
+  .guidePanel { padding: 25px 20px; }
+  .guidePanel h2 { font-size: 20px; }
+  .scene { height: 520px; }
+  .timeLapseDeck { grid-template-columns: 172px minmax(0,1fr); gap: 10px; padding-inline: 14px; }
+  .timeRate { font-size: 9px; }
+  .experimentControls { grid-template-columns: 85px minmax(210px,1fr) 135px; gap: 12px; padding-inline: 16px; }
+  .controlLabel { display: none; }
+  .techNotes { display: none; }
+}
+
+@media (max-width: 760px) {
+  .page { padding: 12px; }
+  .header { margin: 6px 3px 17px; }
+  .header h1 { font-size: 28px; }
+  .header p { max-width: 360px; font-size: 13px; line-height: 1.6; }
+  .workspace { display: block; border-radius: 16px; }
+  .guidePanel { display: block; padding: 18px; border-right: 0; border-bottom: 1px solid #e0e4db; }
+  .panelKicker, .guidePanel h2, .factCard, .guideNote { display: none; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .steps li { display: block; font-size: 11px; line-height: 1.6; }
+  .steps li > span { margin-bottom: 7px; }
+  .scene { height: 450px; }
+  .timeLapseDeck { grid-template-columns: 142px minmax(0,1fr); gap: 8px; padding: 10px 12px; }
+  .clockCluster { gap: 8px; }
+  .clockFace { width: 46px; height: 46px; border-width: 2px; }
+  .clockHand { height: 15px; }
+  .clockReadout output { font-size: 14px; }
+  .dayNightWindow { min-height: 62px; gap: 7px; padding: 8px 9px 10px; }
+  .celestialIcon { font-size: 23px; }
+  .dayNightReadout strong { font-size: 11px; }
+  .timeRate { padding: 4px 5px; font-size: 8px; }
+  .experimentControls { grid-template-columns: 70px 1fr 105px; gap: 8px; padding: 14px 12px 9px; }
+  .stepper { grid-template-columns: 38px 76px 38px; gap: 3px; }
+  .stepper output { font-size: 18px; }
+  .stepper output span { font-size: 10px; }
+  .resetButton, .runButton { font-size: 12px; }
+  .status { min-height: 32px; padding-inline: 14px; line-height: 1.5; }
+  .viewControls { flex-wrap: wrap; gap: 6px; padding: 10px 12px; }
+  .dragHint { width: 100%; margin: 0 0 2px; text-align: center; }
+  .elevationControl { margin-left: 5px; }
+  .elevationControl input { width: 80px; }
+  .sceneBadge, .snapshotBadge { top: 12px; padding: 6px 8px; font-size: 10px; }
+  .sceneBadge { left: 12px; }
+  .snapshotBadge { right: 12px; }
+  .footer { align-items: flex-start; flex-direction: column; gap: 5px; padding: 13px 4px 0; }
+}
+
+@media (max-width: 390px) {
+  .scene { height: 410px; }
+  .timeLapseDeck { grid-template-columns: 128px minmax(0,1fr); }
+  .clockReadout output { font-size: 13px; }
+  .timeRate { display: none; }
+  .experimentControls { grid-template-columns: 58px 1fr 90px; }
+  .stepper { grid-template-columns: 34px 66px 34px; }
+  .runButton { font-size: 11px; }
+  .elevationControl input { width: 64px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}

@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "build:bc": "vite build --mode bc",
+    "build:g8-banana-browning-3d": "vite build --config vite.g8-banana-browning-3d.config.js",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "lint:submission": "eslint src/shared/services/submission --ext js,jsx,ts,tsx --config .eslintrc.submission-rules.json --max-warnings 0",
     "preview": "vite preview",
@@ -23,6 +24,8 @@
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.14",
     "@radix-ui/react-icons": "^1.3.2",
+    "@react-three/drei": "^9.122.0",
+    "@react-three/fiber": "^8.18.0",
     "chart.js": "^4.5.0",
     "d3": "^7.9.0",
     "jsencrypt": "^3.3.2",
@@ -32,6 +35,7 @@
     "react-dom": "^18.2.0",
     "react-router-dom": "^7.7.1",
     "recharts": "^2.15.4",
+    "three": "^0.175.0",
     "topojson-client": "^3.1.0",
     "zod": "^3.23.8"
   },

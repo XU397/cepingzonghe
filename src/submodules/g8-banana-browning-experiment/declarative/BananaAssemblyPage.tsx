@@ -269,9 +269,14 @@ function ExperimentSlotWithRunLock({
   );
 
   const intercept = (event: React.SyntheticEvent) => {
+    const target = event.target as HTMLElement;
+    // 3D 画布拖拽为纯呈现状态，不采集不提交；运行锁窗内仍允许
+    // 旋转和俯仰，参数与再次运行继续被拦截。
+    if (typeof target.closest === 'function' && target.closest('[data-banana-view-control]')) {
+      return;
+    }
     // 旧行为（SimulationPanel.handleReset 无 isAnimating 门控）：运行锁
     // 窗口内"重置"保持可用（可中断呈现回到初始），仅拦截参数与再次运行
-    const target = event.target as HTMLElement;
     const button = typeof target.closest === 'function' ? target.closest('button') : null;
     if (button && button.textContent === '重置') {
       return;

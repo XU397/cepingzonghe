@@ -1,0 +1,68 @@
+/* banana 3D 呈现样式（任务私有，自 g8 dev 小样提升）。
+   正式结果区使用紧凑时间条与可拖拽画布，不显示视角按钮栏。
+   全局规则（:root/*）不进入本文件，避免随主包影响正式页面。 */
+
+.canvasHost { position: absolute; inset: 0; }
+.canvasHost canvas { display: block; cursor: grab; touch-action: none; }
+.canvasHost canvas:active { cursor: grabbing; }
+
+.resultStage { position: relative; overflow: hidden; border: 1px solid #dfe7da; border-radius: 12px; background: linear-gradient(180deg, #f3f7ef, #fffaf0); }
+.resultStage[data-phase="3d"], .resultStage[data-phase="loading"] { height: 478px; }
+.resultStage[data-phase="svg"] { height: auto; overflow: visible; }
+
+.timeLapseDeck { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 12px; margin-bottom: 8px; padding: 6px 12px; border: 1px solid #e0e5dc; border-radius: 10px; background: linear-gradient(180deg, #fff, #fafbf7); }
+.clockCluster { display: flex; align-items: center; gap: 10px; }
+.clockFace { position: relative; flex: 0 0 auto; width: 40px; height: 40px; border: 2px solid #5d706a; border-radius: 50%; background: repeating-conic-gradient(from 0deg, #87958d 0deg 1deg, transparent 1deg 15deg), #fdfdf8; box-shadow: inset 0 0 0 2px #fdfdf8, 0 2px 6px rgba(44,62,80,.10); }
+.clockMarker { position: absolute; top: 3px; left: 50%; z-index: 1; transform: translateX(-50%); color: #61716a; font-size: 7px; font-weight: 800; }
+.clockHand { position: absolute; bottom: 50%; left: 50%; width: 2px; height: 13px; border-radius: 2px; background: #b26813; transform-origin: 50% 100%; }
+.clockPin { position: absolute; top: 50%; left: 50%; width: 6px; height: 6px; transform: translate(-50%,-50%); border: 2px solid #fdfdf8; border-radius: 50%; background: #b26813; box-shadow: 0 0 0 1px #b26813; }
+.clockReadout { display: flex; flex-direction: column; gap: 1px; white-space: nowrap; }
+.timeKicker { color: #93998f; font-size: 8px; font-weight: 800; letter-spacing: .08em; }
+.clockReadout output { color: #425750; font-size: 15px; font-weight: 850; font-variant-numeric: tabular-nums; }
+.clockReadout > span:last-child { color: #8b9288; font-size: 8px; }
+.dayNightWindow { position: relative; display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 40px; overflow: hidden; padding: 6px 10px 8px; border: 1px solid rgba(72,94,101,.18); border-radius: 10px; color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.24); transition: background-color .10s linear; }
+.dayNightWindow::after { position: absolute; inset: 0; content: ""; opacity: 0; background: radial-gradient(circle at 18% 26%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 72% 20%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 84% 56%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 42% 64%, #fff 0 1px, transparent 1.5px); pointer-events: none; transition: opacity .18s ease; }
+.timeLapseDeck[data-phase="night"] .dayNightWindow::after { opacity: .62; }
+.celestialIcon, .dayNightReadout, .timeRate { position: relative; z-index: 1; }
+.celestialIcon { color: #ffe49a; font-size: 24px; line-height: 1; text-shadow: 0 0 14px rgba(255,224,137,.52); }
+.dayNightReadout { display: flex; flex-direction: column; gap: 2px; min-width: 0; text-shadow: 0 1px 4px rgba(23,38,51,.32); }
+.dayNightReadout strong { font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dayNightReadout > span { color: rgba(255,255,255,.82); font-size: 8px; }
+.timeRate { margin-left: auto; padding: 3px 6px; border: 1px solid rgba(255,255,255,.35); border-radius: 6px; background: rgba(27,47,55,.16); font-size: 9px; font-weight: 800; white-space: nowrap; }
+.timeTrack { position: absolute; right: 0; bottom: 0; left: 0; z-index: 2; height: 3px; background: rgba(21,37,49,.18); }
+.timeTrack > span { display: block; height: 100%; background: #ffe39a; box-shadow: 0 0 7px rgba(255,227,154,.45); }
+
+.loading, .sceneError { position: absolute; inset: 0; z-index: 120; display: grid; place-content: center; gap: 8px; padding: 30px; color: #647873; background: #edf2ef; text-align: center; }
+.loading strong, .sceneError strong { color: #405a55; font-size: 17px; }
+.loading span, .sceneError span { font-size: 13px; }
+.sceneError { color: #875c50; background: #f7efeb; }
+
+.originLabel, .temperatureLabel, .percentageFrame { user-select: none; pointer-events: none; }
+.originLabel { display: block; min-width: 76px; padding: 7px 9px; border: 1px solid rgba(255,255,255,.72); border-radius: 8px; color: #fff9df; background: rgba(55,73,70,.91); box-shadow: 0 3px 10px rgba(32,47,44,.14); font-size: 11px; font-weight: 800; text-align: center; white-space: nowrap; }
+.temperatureLabel { display: block; min-width: 66px; padding: 5px 8px; border: 1px solid #8fa39d; border-radius: 6px; color: #ffdf83; background: rgba(33,51,50,.96); box-shadow: 0 2px 8px rgba(20,38,36,.16); font-size: 12px; font-weight: 800; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.percentageFrame { display: flex; align-items: baseline; justify-content: center; gap: 5px; min-width: 82px; padding: 5px 8px; border: 1px solid #d8c796; border-radius: 7px; color: #7b5317; background: rgba(255,252,235,.97); box-shadow: 0 3px 9px rgba(92,67,23,.10); white-space: nowrap; }
+.percentageDisplay { font-size: 14px; font-weight: 850; font-variant-numeric: tabular-nums; }
+.percentageCaption { color: #96845c; font-size: 9px; font-weight: 700; }
+.percentageFrame[data-running="true"] { border-color: #b8c4bb; background: rgba(249,251,245,.97); }
+
+.accessibleData { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.accessibleData h3 { margin: 0; }
+.accessibleData dl { display: grid; grid-template-columns: auto auto; gap: 2px 10px; margin: 4px 0 0; }
+
+@media (max-width: 760px) {
+  .resultStage[data-phase="3d"], .resultStage[data-phase="loading"] { height: 300px; }
+  .timeLapseDeck { grid-template-columns: 132px minmax(0,1fr); gap: 8px; padding: 6px 10px; }
+  .clockCluster { gap: 8px; }
+  .clockFace { width: 36px; height: 36px; border-width: 2px; }
+  .clockHand { height: 12px; }
+  .clockReadout output { font-size: 13px; }
+  .dayNightWindow { min-height: 38px; gap: 7px; padding: 6px 8px 8px; }
+  .celestialIcon { font-size: 21px; }
+  .dayNightReadout strong { font-size: 11px; }
+  .timeRate { display: none; }
+  .originLabel { min-width: 58px; padding: 5px 6px; font-size: 9px; }
+  .temperatureLabel { min-width: 50px; padding: 4px 5px; font-size: 10px; }
+  .percentageFrame { min-width: 62px; padding: 4px 5px; }
+  .percentageDisplay { font-size: 11px; }
+  .percentageCaption { font-size: 8px; }
+}
