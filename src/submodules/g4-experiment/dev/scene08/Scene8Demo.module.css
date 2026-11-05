@@ -1,0 +1,643 @@
+.scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: #153f37;
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.scene *,
+.scene *::before,
+.scene *::after {
+  box-sizing: border-box;
+}
+
+.frameBody {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.stage {
+  --u: 0.059808cqw;
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  overflow: hidden;
+}
+
+.stage::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(180deg, rgba(230, 246, 240, 0.3) 0%, rgba(236, 248, 238, 0.55) 30%, rgba(238, 249, 238, 0.72) 100%);
+}
+
+.themeBar {
+  position: absolute;
+  z-index: 20;
+  top: calc(18 * var(--u));
+  right: calc(24 * var(--u));
+  left: calc(24 * var(--u));
+  display: flex;
+  align-items: center;
+  height: calc(58 * var(--u));
+  padding: 0 calc(22 * var(--u));
+  border: calc(2 * var(--u)) solid rgba(255, 255, 255, 0.74);
+  border-radius: calc(34 * var(--u));
+  background: rgba(255, 254, 246, 0.9);
+  box-shadow: 0 calc(6 * var(--u)) calc(16 * var(--u)) rgba(48, 86, 65, 0.12);
+}
+
+.themeTitle,
+.themeLocation {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  color: #2c6e49;
+  font-size: calc(30 * var(--u));
+  font-weight: 850;
+}
+
+.themeTitle svg,
+.themeLocation svg {
+  width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: calc(3 * var(--u));
+}
+
+.themeDivider {
+  width: calc(2 * var(--u));
+  height: calc(26 * var(--u));
+  margin: 0 calc(20 * var(--u));
+  border-radius: calc(2 * var(--u));
+  background: rgba(44, 110, 73, 0.24);
+}
+
+.headRow {
+  position: absolute;
+  z-index: 13;
+  top: calc(88 * var(--u));
+  right: calc(24 * var(--u));
+  left: calc(24 * var(--u));
+}
+
+.headingInline {
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--u));
+}
+
+.sceneBadge {
+  display: grid;
+  place-items: center;
+  height: calc(46 * var(--u));
+  padding: 0 calc(20 * var(--u));
+  border: calc(3 * var(--u)) solid rgba(255, 255, 255, 0.9);
+  border-radius: calc(24 * var(--u));
+  background: #ffe9a6;
+  box-shadow: 0 calc(4 * var(--u)) calc(10 * var(--u)) rgba(47, 81, 61, 0.14);
+  color: #7a5514;
+  font-size: calc(26 * var(--u));
+  font-weight: 850;
+}
+
+.title {
+  margin: 0;
+  outline: none;
+  color: #1d5b3b;
+  font-size: calc(44 * var(--u));
+  font-weight: 900;
+  letter-spacing: calc(1 * var(--u));
+}
+
+.intro {
+  width: fit-content;
+  margin: calc(10 * var(--u)) 0 0;
+  padding: calc(6 * var(--u)) calc(18 * var(--u));
+  border: calc(2 * var(--u)) solid rgba(255, 255, 255, 0.92);
+  border-radius: calc(20 * var(--u));
+  background: rgba(255, 255, 252, 0.96);
+  color: #2f5c44;
+  font-size: calc(23 * var(--u));
+  font-weight: 700;
+  line-height: 1.4;
+  box-shadow: 0 calc(3 * var(--u)) calc(8 * var(--u)) rgba(47, 81, 61, 0.1);
+}
+
+/* 两列布局：左列=对照表在上、地图在下；右列=双方想法、任务与回应。 */
+.content {
+  position: absolute;
+  z-index: 10;
+  top: calc(196 * var(--u));
+  right: calc(24 * var(--u));
+  bottom: calc(24 * var(--u));
+  left: calc(24 * var(--u));
+  display: grid;
+  grid-template-columns: minmax(0, 790fr) minmax(0, 794fr);
+  gap: calc(20 * var(--u));
+}
+
+.leftCol {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--u));
+  min-height: 0;
+  min-width: 0;
+}
+
+/* 对照表：只读参考，整行可点击在地图上查看对应走法。 */
+.tableCard {
+  flex: none;
+  padding: calc(8 * var(--u)) calc(10 * var(--u)) calc(6 * var(--u));
+  border: calc(3 * var(--u)) solid rgba(255, 255, 255, 0.8);
+  border-radius: calc(20 * var(--u));
+  background: rgba(255, 253, 243, 0.94);
+  box-shadow: 0 calc(6 * var(--u)) calc(16 * var(--u)) rgba(47, 81, 61, 0.1);
+}
+
+.routeTable {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: calc(20 * var(--u));
+}
+
+.routeTable th,
+.routeTable td {
+  height: calc(40 * var(--u));
+  padding: calc(2 * var(--u)) calc(6 * var(--u));
+  text-align: center;
+  white-space: nowrap;
+}
+
+.routeTable thead th {
+  height: calc(36 * var(--u));
+  border-bottom: calc(2 * var(--u)) solid rgba(74, 138, 108, 0.28);
+  color: #2c6e49;
+  font-size: calc(19 * var(--u));
+  font-weight: 850;
+}
+
+.routeTable tbody tr + tr td,
+.routeTable tbody tr + tr th {
+  border-top: calc(2 * var(--u)) solid rgba(74, 138, 108, 0.14);
+}
+
+.routeTable tbody tr:last-child th,
+.routeTable tbody tr:last-child td {
+  border-radius: 0 0 calc(12 * var(--u)) calc(12 * var(--u));
+}
+
+.routeRow {
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.routeRow:hover {
+  background: rgba(232, 243, 253, 0.7);
+}
+
+.routeRowViewing {
+  background: #e8f3fd;
+}
+
+.routeRowViewing:hover {
+  background: #e8f3fd;
+}
+
+.routeRow th {
+  text-align: left;
+}
+
+.routeNameButton {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  height: calc(30 * var(--u));
+  padding: 0 calc(10 * var(--u));
+  border: calc(2 * var(--u)) solid rgba(76, 158, 231, 0);
+  border-radius: calc(15 * var(--u));
+  background: none;
+  color: #2c6e49;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: calc(19 * var(--u));
+  font-weight: 850;
+  white-space: nowrap;
+}
+
+.routeNameButton:focus-visible {
+  outline: calc(3 * var(--u)) solid rgba(76, 158, 231, 0.55);
+  outline-offset: calc(2 * var(--u));
+}
+
+.routeRowViewing .routeNameButton {
+  border-color: rgba(76, 158, 231, 0.65);
+  background: #cfe7fb;
+  color: #1d5b8a;
+}
+
+.viewingBadge {
+  display: inline-grid;
+  place-items: center;
+  height: calc(22 * var(--u));
+  padding: 0 calc(8 * var(--u));
+  border-radius: calc(11 * var(--u));
+  background: #3489b6;
+  color: #fff;
+  font-size: calc(15 * var(--u));
+  font-weight: 850;
+}
+
+.pathCell {
+  color: #35543f;
+  font-weight: 700;
+}
+
+.advantageCell {
+  color: #7a5514;
+  font-weight: 800;
+}
+
+/* 地图卡：查看高亮完全由表格行驱动，节点仅作对照观察。 */
+.mapWrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border: calc(3 * var(--u)) solid rgba(255, 255, 255, 0.8);
+  border-radius: calc(24 * var(--u));
+  background: #dff3fb;
+  box-shadow: 0 calc(8 * var(--u)) calc(20 * var(--u)) rgba(47, 81, 61, 0.12);
+}
+
+.mapWrap [data-campus-node] {
+  min-width: 66px;
+  min-height: 30px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.mapWrap [data-campus-node] span {
+  font-size: 12px;
+}
+
+.mapChip {
+  position: absolute;
+  z-index: 130;
+  top: calc(12 * var(--u));
+  left: calc(14 * var(--u));
+  display: grid;
+  place-items: center;
+  height: calc(42 * var(--u));
+  padding: 0 calc(18 * var(--u));
+  border: calc(2 * var(--u)) solid rgba(255, 255, 255, 0.9);
+  border-radius: calc(22 * var(--u));
+  background: rgba(255, 254, 246, 0.95);
+  box-shadow: 0 calc(3 * var(--u)) calc(8 * var(--u)) rgba(47, 81, 61, 0.14);
+  color: #2c6e49;
+  font-size: calc(21 * var(--u));
+  font-weight: 800;
+}
+
+.mapChipViewing {
+  background: #e8f3fd;
+  color: #1d5b8a;
+}
+
+.mapControls {
+  position: absolute;
+  z-index: 130;
+  bottom: calc(12 * var(--u));
+  left: calc(14 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+}
+
+.mapControl {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  height: calc(40 * var(--u));
+  padding: 0 calc(14 * var(--u));
+  border: calc(2 * var(--u)) solid rgba(255, 255, 255, 0.9);
+  border-radius: calc(20 * var(--u));
+  background: rgba(255, 254, 246, 0.92);
+  color: #2c6e49;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: calc(18 * var(--u));
+  font-weight: 800;
+}
+
+.mapControl svg {
+  width: calc(17 * var(--u));
+  height: calc(17 * var(--u));
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: calc(2.6 * var(--u));
+}
+
+.zoomGroup {
+  display: inline-flex;
+  align-items: center;
+  height: calc(40 * var(--u));
+  border: calc(2 * var(--u)) solid rgba(255, 255, 255, 0.9);
+  border-radius: calc(20 * var(--u));
+  background: rgba(255, 254, 246, 0.92);
+}
+
+.zoomButton {
+  display: grid;
+  place-items: center;
+  width: calc(36 * var(--u));
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #2c6e49;
+  cursor: pointer;
+}
+
+.zoomButton svg {
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: calc(2.8 * var(--u));
+}
+
+.zoomDivider {
+  width: calc(2 * var(--u));
+  height: calc(20 * var(--u));
+  background: rgba(44, 110, 73, 0.25);
+}
+
+/* 右列：双方想法 + 我的任务 + 回应输入。 */
+.sideCol {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * var(--u));
+  min-height: 0;
+  min-width: 0;
+}
+
+.speakerCard {
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--u));
+  padding: calc(10 * var(--u)) calc(16 * var(--u));
+  border: calc(2 * var(--u)) solid rgba(255, 255, 255, 0.85);
+  border-radius: calc(24 * var(--u));
+  background: rgba(255, 250, 222, 0.94);
+  box-shadow: 0 calc(6 * var(--u)) calc(14 * var(--u)) rgba(47, 81, 61, 0.12);
+}
+
+.speakerCardXiaoming {
+  background: rgba(255, 246, 224, 0.94);
+}
+
+.speakerCardXiaoli {
+  background: rgba(255, 250, 222, 0.94);
+}
+
+.avatar {
+  display: block;
+  flex: none;
+  width: calc(76 * var(--u));
+  height: calc(66 * var(--u));
+  border: calc(3 * var(--u)) solid #fff;
+  border-radius: calc(18 * var(--u));
+  overflow: hidden;
+  background: #f2ead7;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.speakerBody {
+  min-width: 0;
+}
+
+.speakerName {
+  margin: 0;
+  color: #7a5514;
+  font-size: calc(22 * var(--u));
+  font-weight: 850;
+}
+
+.speakerText {
+  margin: calc(2 * var(--u)) 0 0;
+  color: #4c6b52;
+  font-size: calc(23 * var(--u));
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.taskNote {
+  display: flex;
+  align-items: baseline;
+  gap: calc(12 * var(--u));
+  margin: 0;
+  padding: calc(10 * var(--u)) calc(16 * var(--u));
+  border: calc(2 * var(--u)) solid rgba(255, 255, 255, 0.9);
+  border-radius: calc(18 * var(--u));
+  background: rgba(255, 233, 166, 0.95);
+  box-shadow: 0 calc(3 * var(--u)) calc(8 * var(--u)) rgba(191, 144, 38, 0.22);
+}
+
+.taskLabel {
+  flex: none;
+  padding: calc(3 * var(--u)) calc(14 * var(--u));
+  border-radius: calc(14 * var(--u));
+  background: #2c8a5a;
+  color: #fff;
+  font-size: calc(19 * var(--u));
+  font-weight: 850;
+}
+
+.taskText {
+  margin: 0;
+  color: #7a5514;
+  font-size: calc(22 * var(--u));
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.responseInput {
+  flex: 1;
+  min-height: calc(120 * var(--u));
+  padding: calc(14 * var(--u)) calc(16 * var(--u));
+  border: calc(2 * var(--u)) solid rgba(74, 138, 108, 0.35);
+  border-radius: calc(18 * var(--u));
+  background: #fffef8;
+  color: #2f4f3e;
+  font-family: inherit;
+  font-size: calc(23 * var(--u));
+  line-height: 1.5;
+  resize: none;
+}
+
+.responseInput:focus-visible {
+  outline: calc(3 * var(--u)) solid #287aa2;
+  outline-offset: calc(2 * var(--u));
+}
+
+.notice {
+  margin: 0;
+  padding: calc(8 * var(--u)) calc(14 * var(--u));
+  border: calc(2 * var(--u)) solid rgba(224, 199, 116, 0.46);
+  border-radius: calc(14 * var(--u));
+  background: #fff4d6;
+  color: #8a611c;
+  font-size: calc(21 * var(--u));
+  font-weight: 700;
+}
+
+.nextRow {
+  display: flex;
+  justify-content: flex-end;
+  flex: none;
+}
+
+.primaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(12 * var(--u));
+  min-height: calc(60 * var(--u));
+  padding: 0 calc(30 * var(--u));
+  border: 0;
+  border-radius: calc(30 * var(--u));
+  background: linear-gradient(180deg, #70cda6 0%, #45b68d 46%, #2b9a73 100%);
+  box-shadow:
+    inset 0 calc(3 * var(--u)) calc(3 * var(--u)) rgba(255, 255, 255, 0.42),
+    inset 0 calc(-5 * var(--u)) calc(7 * var(--u)) rgba(14, 105, 73, 0.2),
+    0 calc(6 * var(--u)) calc(10 * var(--u)) rgba(34, 105, 76, 0.24);
+  color: #fffef3;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: calc(26 * var(--u));
+  font-weight: 800;
+  letter-spacing: calc(1 * var(--u));
+  text-shadow: 0 calc(2 * var(--u)) calc(2 * var(--u)) rgba(25, 106, 77, 0.26);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.primaryButton svg {
+  width: calc(26 * var(--u));
+  height: calc(17 * var(--u));
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: calc(3.2 * var(--u));
+}
+
+.primaryButton:active {
+  transform: scale(0.98);
+}
+
+.responseView {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: calc(12 * var(--u));
+  min-height: 0;
+  outline: none;
+}
+
+.dialogueReview {
+  display: grid;
+  gap: calc(5 * var(--u));
+  padding: calc(10 * var(--u)) calc(14 * var(--u));
+  border-left: calc(4 * var(--u)) solid rgba(44, 138, 90, 0.45);
+  border-radius: calc(14 * var(--u));
+  background: rgba(239, 247, 236, 0.92);
+}
+
+.dialogueReview p {
+  display: grid;
+  grid-template-columns: calc(48 * var(--u)) minmax(0, 1fr);
+  gap: calc(8 * var(--u));
+  margin: 0;
+  color: #4c6b52;
+  font-size: calc(19 * var(--u));
+  line-height: 1.45;
+}
+
+.dialogueReview strong {
+  color: #2c6e49;
+  font-weight: 850;
+}
+
+.handoffCard {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: calc(18 * var(--u));
+  padding: calc(28 * var(--u));
+  border: calc(3 * var(--u)) solid rgba(255, 255, 255, 0.9);
+  border-radius: calc(26 * var(--u));
+  outline: none;
+  background: rgba(255, 253, 243, 0.96);
+  box-shadow: 0 calc(10 * var(--u)) calc(24 * var(--u)) rgba(47, 81, 61, 0.14);
+}
+
+.handoffBadge {
+  padding: calc(4 * var(--u)) calc(12 * var(--u));
+  border-radius: calc(12 * var(--u));
+  background: #e4f1e4;
+  color: #2c6e49;
+  font-size: calc(20 * var(--u));
+  font-weight: 850;
+}
+
+.handoffCard h2 {
+  margin: 0;
+  color: #1d5b3b;
+  font-size: calc(34 * var(--u));
+  line-height: 1.35;
+}
+
+.handoffCard p {
+  margin: 0;
+  color: #4c6b52;
+  font-size: calc(24 * var(--u));
+  font-weight: 650;
+  line-height: 1.6;
+}
+
+.handoffCard .primaryButton {
+  align-self: flex-end;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene *,
+  .scene *::before,
+  .scene *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

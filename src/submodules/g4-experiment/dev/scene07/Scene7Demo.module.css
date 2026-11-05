@@ -1,0 +1,1141 @@
+.scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: #153f37;
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.scene *,
+.scene *::before,
+.scene *::after {
+  box-sizing: border-box;
+}
+
+.frameBody {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.stage {
+  --u: 0.059808cqw;
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  overflow: hidden;
+}
+
+.stage::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(180deg, rgba(230, 246, 240, 0.3) 0%, rgba(236, 248, 238, 0.55) 30%, rgba(238, 249, 238, 0.72) 100%);
+}
+
+.themeBar {
+  position: absolute;
+  z-index: 20;
+  top: calc(18 * var(--u));
+  right: calc(24 * var(--u));
+  left: calc(24 * var(--u));
+  display: flex;
+  align-items: center;
+  height: calc(58 * var(--u));
+  padding: 0 calc(22 * var(--u));
+  border: calc(2 * var(--u)) solid rgba(255, 255, 255, 0.74);
+  border-radius: calc(34 * var(--u));
+  background: rgba(255, 254, 246, 0.9);
+  box-shadow: 0 calc(6 * var(--u)) calc(16 * var(--u)) rgba(48, 86, 65, 0.12);
+}
+
+.themeTitle,
+.themeLocation {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  color: #2c6e49;
+  font-size: calc(30 * var(--u));
+  font-weight: 850;
+}
+
+.themeTitle svg,
+.themeLocation svg {
+  width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: calc(3 * var(--u));
+}
+
+.themeDivider {
+  width: calc(2 * var(--u));
+  height: calc(26 * var(--u));
+  margin: 0 calc(20 * var(--u));
+  border-radius: calc(2 * var(--u));
+  background: rgba(44, 110, 73, 0.24);
+}
+
+/* 两列布局：左列文字与候选路线，右列地图与路线表。 */
+.content {
+  position: absolute;
+  z-index: 10;
+  top: calc(112 * var(--u));
+  right: calc(24 * var(--u));
+  bottom: calc(24 * var(--u));
+  left: calc(24 * var(--u));
+  display: grid;
+  grid-template-columns: minmax(0, 592fr) minmax(0, 985fr);
+  gap: calc(22 * var(--u));
+}
+
+.sideCol {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--u));
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-right: calc(4 * var(--u));
+}
+
+.sideColRelative {
+  overflow: visible;
+}
+
+.headingInline {
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--u));
+}
+
+.sceneBadge {
+  display: grid;
+  place-items: center;
+  height: calc(46 * var(--u));
+  padding: 0 calc(20 * var(--u));
+  border: calc(3 * var(--u)) solid rgba(255, 255, 255, 0.9);
+  border-radius: calc(24 * var(--u));
+  background: #ffe9a6;
+  box-shadow: 0 calc(4 * var(--u)) calc(10 * var(--u)) rgba(47, 81, 61, 0.14);
+  color: #7a5514;
+  font-size: calc(26 * var(--u));
+  font-weight: 850;
+}
+
+.title {
+  margin: 0;
+  outline: none;
+  color: #1d5b3b;
+  font-size: calc(44 * var(--u));
+  font-weight: 900;
+  letter-spacing: calc(1 * var(--u));
+}
+
+.intro {
+  margin: 0;
+  color: #35543f;
+  font-size: calc(21 * var(--u));
+  font-weight: 650;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.taskNote {
+  margin: 0;
+  padding: calc(9 * var(--u)) calc(16 * var(--u));
+  border: calc(2 * var(--u)) solid rgba(255, 255, 255, 0.9);
+  border-radius: calc(16 * var(--u));
+  background: rgba(255, 233, 166, 0.95);
+  box-shadow: 0 calc(3 * var(--u)) calc(8 * var(--u)) rgba(191, 144, 38, 0.22);
+  color: #7a5514;
+  font-size: calc(21 * var(--u));
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.rulesButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(10 * var(--u));
+  height: calc(56 * var(--u));
+  margin-top: auto;
+  padding: 0 calc(24 * var(--u));
+  border: calc(3 * var(--u)) solid #e7b64f;
+  border-radius: calc(30 * var(--u));
+  background: #ffe9a6;
+  box-shadow: 0 calc(5 * var(--u)) calc(12 * var(--u)) rgba(191, 144, 38, 0.35);
+  color: #7a5514;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: calc(28 * var(--u));
+  font-weight: 850;
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+.rulesButton:hover {
+  background: #fff3c4;
+}
+
+.rulesButton:active {
+  transform: scale(0.98);
+}
+
+.rulesButton svg {
+  width: calc(26 * var(--u));
+  height: calc(26 * var(--u));
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: calc(3 * var(--u));
+}
+
+.rulesButtonOpen {
+  background: #ffd980;
+}
+
+/* 规则参考层：浮在左列上方，地图与表格保持可见。 */
+.rulesPanel {
+  position: absolute;
+  z-index: 60;
+  right: 0;
+  bottom: calc(70 * var(--u));
+  left: 0;
+  padding: calc(12 * var(--u)) calc(14 * var(--u)) calc(14 * var(--u));
+  border: calc(3 * var(--u)) solid #f4d98d;
+  border-radius: calc(26 * var(--u));
+  background: #fffade;
+  box-shadow: 0 calc(12 * var(--u)) calc(28 * var(--u)) rgba(47, 81, 61, 0.2);
+  animation: rules-panel-in 320ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.rulesHead {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  margin-bottom: calc(8 * var(--u));
+  color: #7a5514;
+  font-size: calc(25 * var(--u));
+}
+
+.rulesHead svg {
+  width: calc(24 * var(--u));
+  height: calc(24 * var(--u));
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: calc(3 * var(--u));
+}
+
+.rulesHead strong {
+  flex: 1;
+}
+
+.rulesClose {
+  display: grid;
+  place-items: center;
+  width: calc(34 * var(--u));
+  height: calc(34 * var(--u));
+  padding: 0;
+  border: calc(2 * var(--u)) solid rgba(122, 85, 20, 0.3);
+  border-radius: 50%;
+  background: rgba(255, 254, 246, 0.9);
+  color: #7a5514;
+  cursor: pointer;
+}
+
+.rulesClose svg {
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: calc(3 * var(--u));
+}
+
+.rulesList {
+  display: grid;
+  gap: calc(6 * var(--u));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rulesList li {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  color: #4c6b52;
+  font-size: calc(22 * var(--u));
+  font-weight: 650;
+}
+
+.ruleIndex {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: calc(26 * var(--u));
+  height: calc(26 * var(--u));
+  border: calc(2 * var(--u)) solid #e7b64f;
+  border-radius: calc(9 * var(--u));
+  background: #fffdf3;
+  color: #7a5514;
+  font-size: calc(18 * var(--u));
+  font-weight: 850;
+}
+
+.rulesPanel .judgeChip {
+  margin-top: calc(10 * var(--u));
+}
+
+.tutorialCard {
+  display: flex;
+  flex-direction: column;
+  gap: calc(16 * var(--u));
+  margin: auto 0;
+  padding: calc(22 * var(--u));
+  border: calc(3 * var(--u)) solid rgba(255, 255, 255, 0.92);
+  border-radius: calc(26 * var(--u));
+  background: rgba(255, 253, 243, 0.97);
+  box-shadow: 0 calc(10 * var(--u)) calc(24 * var(--u)) rgba(47, 81, 61, 0.14);
+}
+
+.tutorialHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(12 * var(--u));
+}
+
+.tutorialBadge {
+  padding: calc(5 * var(--u)) calc(12 * var(--u));
+  border-radius: calc(13 * var(--u));
+  background: #e4f1e4;
+  color: #2c6e49;
+  font-size: calc(20 * var(--u));
+  font-weight: 850;
+}
+
+.tutorialSkip {
+  flex: none;
+  padding: calc(5 * var(--u)) calc(10 * var(--u));
+  border: 0;
+  border-radius: calc(10 * var(--u));
+  background: transparent;
+  color: #5f7d6c;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: calc(20 * var(--u));
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: calc(4 * var(--u));
+}
+
+.tutorialSkip:hover {
+  background: #edf5e9;
+  color: #2c6e49;
+}
+
+.tutorialProgress {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(8 * var(--u));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tutorialProgress li {
+  display: grid;
+  place-items: center;
+  height: calc(30 * var(--u));
+  border-radius: calc(15 * var(--u));
+  background: #e9eee6;
+  color: #7d9182;
+  font-size: calc(18 * var(--u));
+  font-weight: 850;
+}
+
+.tutorialProgress .tutorialProgressActive {
+  background: #d6ecdd;
+  color: #2c6e49;
+}
+
+.tutorialCopy h2 {
+  margin: 0 0 calc(8 * var(--u));
+  color: #1d5b3b;
+  font-size: calc(32 * var(--u));
+  line-height: 1.35;
+}
+
+.tutorialCopy p,
+.tutorialResetNote {
+  margin: 0;
+  color: #4c6b52;
+  font-size: calc(24 * var(--u));
+  font-weight: 650;
+  line-height: 1.6;
+}
+
+.tutorialPath {
+  margin: 0;
+  padding: calc(9 * var(--u)) calc(12 * var(--u));
+  border-radius: calc(13 * var(--u));
+  background: #fff0bd;
+  color: #7a5514;
+  font-size: calc(22 * var(--u));
+  font-weight: 850;
+  text-align: center;
+}
+
+.tutorialResetNote {
+  padding: calc(10 * var(--u)) calc(12 * var(--u));
+  border-radius: calc(13 * var(--u));
+  background: #edf5e9;
+  font-size: calc(21 * var(--u));
+}
+
+.tutorialButtons {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+}
+
+.tutorialButtons .primaryButton {
+  min-width: 0;
+  font-size: calc(24 * var(--u));
+}
+
+.helpLink {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: calc(7 * var(--u));
+  min-height: calc(32 * var(--u));
+  padding: 0 calc(10 * var(--u));
+  border: 0;
+  border-radius: calc(10 * var(--u));
+  background: rgba(255, 254, 246, 0.76);
+  color: #52765f;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: calc(19 * var(--u));
+  font-weight: 800;
+}
+
+.helpLink:hover {
+  background: #fff3c4;
+  color: #7a5514;
+}
+
+.tutorialSkip:focus-visible,
+.helpLink:focus-visible {
+  outline: calc(3 * var(--u)) solid #287aa2;
+  outline-offset: calc(2 * var(--u));
+}
+
+.helpLink svg {
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: calc(2.5 * var(--u));
+}
+
+.helpPanel {
+  bottom: calc(70 * var(--u));
+}
+
+.speakerCard {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  padding: calc(8 * var(--u)) calc(14 * var(--u));
+  border: calc(2 * var(--u)) solid rgba(255, 255, 255, 0.85);
+  border-radius: calc(26 * var(--u));
+  background: rgba(255, 250, 222, 0.94);
+  box-shadow: 0 calc(6 * var(--u)) calc(14 * var(--u)) rgba(47, 81, 61, 0.12);
+}
+
+.avatar {
+  display: block;
+  flex: none;
+  width: calc(72 * var(--u));
+  height: calc(62 * var(--u));
+  border: calc(3 * var(--u)) solid #fff;
+  border-radius: calc(18 * var(--u));
+  overflow: hidden;
+  background: #f2ead7;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.speakerHeading {
+  margin: 0;
+  color: #7a5514;
+  font-size: calc(27 * var(--u));
+  font-weight: 850;
+}
+
+.routeList {
+  display: grid;
+  gap: calc(8 * var(--u));
+}
+
+/* 路线为纯展示列表：不可点击预览，已记录的路线在此高亮。 */
+.routeRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: calc(10 * var(--u));
+  min-height: calc(40 * var(--u));
+  padding: calc(3 * var(--u)) calc(10 * var(--u)) calc(3 * var(--u)) calc(6 * var(--u));
+  border: calc(2 * var(--u)) solid rgba(255, 255, 255, 0.9);
+  border-radius: calc(13 * var(--u));
+  background: rgba(255, 254, 246, 0.95);
+  box-shadow: 0 calc(2 * var(--u)) calc(6 * var(--u)) rgba(47, 81, 61, 0.1);
+  color: #35543f;
+  font-size: calc(20 * var(--u));
+  font-weight: 700;
+}
+
+.routeRowFilled {
+  border-color: rgba(76, 158, 231, 0.65);
+  background: #e8f3fd;
+}
+
+.routeRowFilled .routeChip {
+  background: #cfe7fb;
+  color: #1d5b8a;
+}
+
+.routePath {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.routeChip {
+  display: inline-grid;
+  place-items: center;
+  min-width: calc(66 * var(--u));
+  height: calc(26 * var(--u));
+  padding: 0 calc(8 * var(--u));
+  border-radius: calc(13 * var(--u));
+  background: #dff0e2;
+  color: #2c6e49;
+  font-size: calc(18 * var(--u));
+  font-weight: 850;
+}
+
+/* 表格内的路线名 chip 随表格整体压缩，不影响左列路线行。 */
+.routeTable .routeChip {
+  min-width: calc(66 * var(--u));
+  height: calc(28 * var(--u));
+  padding: 0 calc(8 * var(--u));
+  border-radius: calc(14 * var(--u));
+  font-size: calc(19 * var(--u));
+}
+
+.judgeChip {
+  display: grid;
+  place-items: center;
+  height: calc(40 * var(--u));
+  margin: 0;
+  border: calc(2 * var(--u)) solid rgba(255, 255, 255, 0.9);
+  border-radius: calc(20 * var(--u));
+  background: rgba(223, 240, 226, 0.9);
+  color: #2c6e49;
+  font-size: calc(23 * var(--u));
+  font-weight: 850;
+}
+
+.allJudgedCta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(10 * var(--u));
+  min-height: calc(48 * var(--u));
+  flex: none;
+  padding: 0 calc(22 * var(--u));
+  border: 0;
+  border-radius: calc(24 * var(--u));
+  background: linear-gradient(180deg, #70cda6 0%, #45b68d 46%, #2b9a73 100%);
+  box-shadow:
+    inset 0 calc(3 * var(--u)) calc(3 * var(--u)) rgba(255, 255, 255, 0.42),
+    inset 0 calc(-5 * var(--u)) calc(7 * var(--u)) rgba(14, 105, 73, 0.2),
+    0 calc(6 * var(--u)) calc(12 * var(--u)) rgba(34, 105, 76, 0.24);
+  color: #fffef3;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: calc(22 * var(--u));
+  font-weight: 800;
+  /* 引导光圈用 outline 实现：不占布局、不产生滚动溢出。 */
+  outline: calc(3 * var(--u)) solid rgba(58, 148, 232, 0.9);
+  outline-offset: calc(2 * var(--u));
+  animation: cta-arrive 420ms cubic-bezier(0.2, 0.75, 0.25, 1) both, scene7-guided-halo 1800ms ease-out infinite;
+}
+
+.allJudgedCta svg {
+  width: calc(22 * var(--u));
+  height: calc(14 * var(--u));
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: calc(3 * var(--u));
+}
+
+@keyframes scene7-guided-halo {
+  0%, 100% { outline-color: rgba(58, 148, 232, 0.9); outline-offset: calc(2 * var(--u)); }
+  70% { outline-color: rgba(58, 148, 232, 0.15); outline-offset: calc(6 * var(--u)); }
+}
+
+@keyframes rules-panel-in {
+  from { opacity: 0; transform: translateY(calc(-8 * var(--u))); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cta-arrive {
+  from { opacity: 0; transform: translateY(calc(10 * var(--u))); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.routeStatus {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(3 * var(--u));
+  min-height: calc(56 * var(--u));
+  padding: calc(6 * var(--u)) calc(12 * var(--u));
+  border: calc(2 * var(--u)) solid rgba(74, 138, 108, 0.2);
+  border-radius: calc(14 * var(--u));
+  background: rgba(237, 245, 233, 0.9);
+}
+
+.routeStatus > div {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  min-width: 0;
+}
+
+.routeStatus strong {
+  flex: none;
+  color: #2c6e49;
+  font-size: calc(20 * var(--u));
+}
+
+.routeStatus span {
+  overflow: hidden;
+  color: #1d5b3b;
+  font-size: calc(21 * var(--u));
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.routeStatus p {
+  margin: 0;
+  overflow: hidden;
+  color: #64806d;
+  font-size: calc(18 * var(--u));
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.routeStatusWarning {
+  border-color: rgba(191, 144, 38, 0.5);
+  background: #fff4d6;
+}
+
+.routeStatusWarning p {
+  color: #8a611c;
+  font-weight: 800;
+}
+
+.mapCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--u));
+  min-height: 0;
+  padding: calc(16 * var(--u));
+  border: calc(3 * var(--u)) solid rgba(255, 255, 255, 0.8);
+  border-radius: calc(34 * var(--u));
+  background: rgba(255, 253, 243, 0.94);
+  box-shadow: 0 calc(10 * var(--u)) calc(26 * var(--u)) rgba(47, 81, 61, 0.13);
+}
+
+.mapWrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: calc(24 * var(--u));
+  background: #dff3fb;
+}
+
+/* 场景7的地图面板更宽更矮：节点标签整体缩小，避免相互叠压。 */
+.mapWrap [data-campus-node] {
+  min-width: 66px;
+  min-height: 30px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.mapWrap [data-campus-node] span {
+  font-size: 12px;
+}
+
+.mapChip {
+  position: absolute;
+  z-index: 130;
+  top: calc(12 * var(--u));
+  left: calc(14 * var(--u));
+  display: grid;
+  place-items: center;
+  height: calc(42 * var(--u));
+  padding: 0 calc(20 * var(--u));
+  border: calc(2 * var(--u)) solid rgba(255, 255, 255, 0.9);
+  border-radius: calc(22 * var(--u));
+  background: rgba(255, 254, 246, 0.95);
+  box-shadow: 0 calc(3 * var(--u)) calc(8 * var(--u)) rgba(47, 81, 61, 0.14);
+  color: #2c6e49;
+  font-size: calc(24 * var(--u));
+  font-weight: 800;
+}
+
+/* 重选路线：悬浮地图右下角，黄色高亮便于识别；只清地图组合与高亮，不动表格记录。 */
+.resetRouteButton {
+  position: absolute;
+  z-index: 130;
+  right: calc(14 * var(--u));
+  bottom: calc(14 * var(--u));
+  display: inline-flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  height: calc(46 * var(--u));
+  padding: 0 calc(20 * var(--u));
+  border: calc(3 * var(--u)) solid #e7b64f;
+  border-radius: calc(24 * var(--u));
+  background: #ffd980;
+  box-shadow: 0 calc(4 * var(--u)) calc(10 * var(--u)) rgba(191, 144, 38, 0.45);
+  color: #7a5514;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: calc(23 * var(--u));
+  font-weight: 850;
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+.resetRouteButton:hover {
+  background: #ffe9a6;
+}
+
+.resetRouteButton:active {
+  transform: scale(0.96);
+}
+
+.resetRouteButton svg {
+  width: calc(22 * var(--u));
+  height: calc(22 * var(--u));
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: calc(3 * var(--u));
+}
+
+.routeTable {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: calc(21 * var(--u));
+}
+
+.routeTable th,
+.routeTable td {
+  height: calc(38 * var(--u));
+  padding: calc(2 * var(--u)) calc(8 * var(--u));
+  text-align: center;
+}
+
+.routeTable thead th {
+  height: calc(34 * var(--u));
+  border-bottom: calc(2 * var(--u)) solid rgba(74, 138, 108, 0.28);
+  color: #2c6e49;
+  font-size: calc(20 * var(--u));
+  font-weight: 850;
+}
+
+.routeTable tbody tr + tr td,
+.routeTable tbody tr + tr th {
+  border-top: calc(2 * var(--u)) solid rgba(74, 138, 108, 0.14);
+}
+
+.routeTable tbody tr:first-child th,
+.routeTable tbody tr:first-child td {
+  border-radius: calc(12 * var(--u)) calc(12 * var(--u)) 0 0;
+}
+
+.routeTable tbody tr:last-child th,
+.routeTable tbody tr:last-child td {
+  border-radius: 0 0 calc(12 * var(--u)) calc(12 * var(--u));
+}
+
+.routeTable tbody tr.rowFilled {
+  background: rgba(226, 240, 224, 0.66);
+}
+
+.routeTable th:first-child {
+  text-align: left;
+}
+
+.emptyCell {
+  color: #9ab0a4;
+  letter-spacing: calc(4 * var(--u));
+}
+
+.pending {
+  color: #9ab0a4;
+  font-size: calc(19 * var(--u));
+  font-weight: 650;
+}
+
+.judgmentOptions {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(16 * var(--u));
+}
+
+.judgmentOption {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  color: #35543f;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.judgmentOption input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.radioDot {
+  display: inline-block;
+  width: calc(17 * var(--u));
+  height: calc(17 * var(--u));
+  border: calc(3 * var(--u)) solid #98a398;
+  border-radius: 50%;
+  background: #fffef8;
+}
+
+.judgmentOption input:checked + .radioDot {
+  border-color: #3489b6;
+  background: radial-gradient(circle at center, #287fb2 0 44%, transparent 46%);
+}
+
+.judgmentOption:has(input:focus-visible) {
+  outline: calc(3 * var(--u)) solid #287aa2;
+  outline-offset: calc(2 * var(--u));
+  border-radius: calc(6 * var(--u));
+}
+
+.judgmentText {
+  font-weight: 850;
+}
+
+.judgmentFit {
+  color: #2c7a4f;
+}
+
+.judgmentUnfit {
+  color: #a05a2c;
+}
+
+.choiceOptions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(14 * var(--u));
+}
+
+.choiceOption {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  min-width: calc(158 * var(--u));
+  height: calc(56 * var(--u));
+  padding: 0 calc(20 * var(--u));
+  border: calc(2 * var(--u)) solid rgba(255, 255, 255, 0.9);
+  border-radius: calc(28 * var(--u));
+  background: rgba(255, 254, 246, 0.96);
+  box-shadow: 0 calc(3 * var(--u)) calc(8 * var(--u)) rgba(47, 81, 61, 0.1);
+  color: #35543f;
+  cursor: pointer;
+  font-size: calc(26 * var(--u));
+  font-weight: 800;
+}
+
+.choiceOption input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.radioRing {
+  display: inline-block;
+  width: calc(22 * var(--u));
+  height: calc(22 * var(--u));
+  border: calc(3 * var(--u)) solid #98a398;
+  border-radius: 50%;
+  background: #fffef8;
+}
+
+.choiceOption input:checked ~ .radioRing {
+  border-color: #3489b6;
+  background: radial-gradient(circle at center, #287fb2 0 44%, transparent 46%);
+}
+
+.choiceSelected {
+  border-color: rgba(76, 158, 231, 0.7);
+  background: #e8f3fd;
+}
+
+.choiceOption:has(input:focus-visible) {
+  outline: calc(3 * var(--u)) solid #287aa2;
+  outline-offset: calc(2 * var(--u));
+}
+
+.chosenLine {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  min-height: calc(48 * var(--u));
+  margin: 0;
+  padding: 0 calc(16 * var(--u));
+  border: calc(2 * var(--u)) solid rgba(255, 255, 255, 0.9);
+  border-radius: calc(16 * var(--u));
+  background: rgba(255, 250, 222, 0.94);
+  color: #4c6b52;
+  font-size: calc(23 * var(--u));
+}
+
+.chosenLine strong {
+  flex: none;
+  color: #35543f;
+}
+
+.chosenLine span {
+  overflow: hidden;
+  color: #1d5b3b;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reasonHeading {
+  margin: 0;
+  color: #35543f;
+  font-size: calc(26 * var(--u));
+  font-weight: 850;
+}
+
+.reasonInput {
+  flex: 1;
+  min-height: calc(150 * var(--u));
+  padding: calc(14 * var(--u)) calc(16 * var(--u));
+  border: calc(2 * var(--u)) solid rgba(74, 138, 108, 0.35);
+  border-radius: calc(18 * var(--u));
+  background: #fffef8;
+  color: #2f4f3e;
+  font-family: inherit;
+  font-size: calc(24 * var(--u));
+  line-height: 1.5;
+  resize: none;
+}
+
+.reasonInput:focus-visible {
+  outline: calc(3 * var(--u)) solid #287aa2;
+  outline-offset: calc(2 * var(--u));
+}
+
+.notice {
+  margin: 0;
+  padding: calc(8 * var(--u)) calc(14 * var(--u));
+  border: calc(2 * var(--u)) solid rgba(224, 199, 116, 0.46);
+  border-radius: calc(14 * var(--u));
+  background: #fff4d6;
+  color: #8a611c;
+  font-size: calc(22 * var(--u));
+  font-weight: 700;
+}
+
+.choiceButtons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(12 * var(--u));
+  margin-top: auto;
+}
+
+.primaryButton {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(12 * var(--u));
+  flex: 1;
+  min-height: calc(64 * var(--u));
+  padding: 0 calc(28 * var(--u));
+  border: 0;
+  border-radius: calc(32 * var(--u));
+  background: linear-gradient(180deg, #70cda6 0%, #45b68d 46%, #2b9a73 100%);
+  box-shadow:
+    inset 0 calc(3 * var(--u)) calc(3 * var(--u)) rgba(255, 255, 255, 0.42),
+    inset 0 calc(-5 * var(--u)) calc(7 * var(--u)) rgba(14, 105, 73, 0.2),
+    0 calc(6 * var(--u)) calc(10 * var(--u)) rgba(34, 105, 76, 0.24);
+  color: #fffef3;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: calc(28 * var(--u));
+  font-weight: 800;
+  letter-spacing: calc(1 * var(--u));
+  text-shadow: 0 calc(2 * var(--u)) calc(2 * var(--u)) rgba(25, 106, 77, 0.26);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.primaryButton svg {
+  width: calc(28 * var(--u));
+  height: calc(18 * var(--u));
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: calc(3 * var(--u));
+}
+
+.primaryButton:active {
+  transform: scale(0.98);
+}
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  height: calc(56 * var(--u));
+  padding: 0 calc(20 * var(--u));
+  border: calc(2 * var(--u)) solid rgba(255, 255, 255, 0.9);
+  border-radius: calc(26 * var(--u));
+  background: rgba(255, 254, 246, 0.95);
+  box-shadow: 0 calc(3 * var(--u)) calc(8 * var(--u)) rgba(47, 81, 61, 0.12);
+  color: #376c59;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: calc(24 * var(--u));
+  font-weight: 800;
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+.backButton:hover {
+  background: #fffef8;
+}
+
+.backButton:active {
+  transform: scale(0.98);
+}
+
+.backButton svg {
+  width: calc(24 * var(--u));
+  height: calc(16 * var(--u));
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: calc(3 * var(--u));
+}
+
+.choiceRulesButton {
+  align-self: flex-start;
+  /* 为“点击查看”气泡预留空间；理由输入框可弹性收缩，底部操作区不外溢。 */
+  margin-top: calc(18 * var(--u));
+}
+
+.handoffCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(16 * var(--u));
+  margin: auto 0;
+  padding: calc(28 * var(--u));
+  border: calc(3 * var(--u)) solid rgba(255, 255, 255, 0.9);
+  border-radius: calc(26 * var(--u));
+  outline: none;
+  background: rgba(255, 253, 243, 0.96);
+  box-shadow: 0 calc(10 * var(--u)) calc(24 * var(--u)) rgba(47, 81, 61, 0.14);
+  animation: cta-arrive 280ms ease-out both;
+}
+
+.handoffBadge {
+  padding: calc(4 * var(--u)) calc(12 * var(--u));
+  border-radius: calc(12 * var(--u));
+  background: #e4f1e4;
+  color: #2c6e49;
+  font-size: calc(20 * var(--u));
+  font-weight: 850;
+}
+
+.handoffCard h2 {
+  margin: 0;
+  color: #1d5b3b;
+  font-size: calc(34 * var(--u));
+  line-height: 1.3;
+}
+
+.handoffCard p {
+  margin: 0;
+  color: #4c6b52;
+  font-size: calc(24 * var(--u));
+  font-weight: 650;
+  line-height: 1.6;
+}
+
+.handoffCard .primaryButton {
+  align-self: flex-end;
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene *,
+  .scene *::before,
+  .scene *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

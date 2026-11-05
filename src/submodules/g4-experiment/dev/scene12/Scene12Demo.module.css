@@ -1,0 +1,928 @@
+.scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: #153f37;
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.scene *,
+.scene *::before,
+.scene *::after {
+  box-sizing: border-box;
+}
+
+.frameBody {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.stage {
+  --u: 0.059808cqw;
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center top;
+}
+
+.stage::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(180deg, rgba(230, 246, 233, 0.28) 0%, rgba(233, 248, 236, 0.62) 30%, #eef9ee 78%);
+}
+
+.themeBar {
+  position: absolute;
+  z-index: 20;
+  top: calc(16 * var(--u));
+  right: calc(24 * var(--u));
+  left: calc(24 * var(--u));
+  display: flex;
+  align-items: center;
+  height: calc(56 * var(--u));
+  padding: 0 calc(22 * var(--u));
+  border: calc(2 * var(--u)) solid rgba(255, 255, 255, 0.74);
+  border-radius: calc(32 * var(--u));
+  background: rgba(255, 254, 246, 0.9);
+  box-shadow: 0 calc(6 * var(--u)) calc(16 * var(--u)) rgba(48, 86, 65, 0.12);
+}
+
+.themeTitle,
+.themeLocation {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  color: #2c6e49;
+  font-size: calc(30 * var(--u));
+  font-weight: 850;
+}
+
+.themeTitle svg,
+.themeLocation svg {
+  width: calc(28 * var(--u));
+  height: calc(28 * var(--u));
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: calc(3 * var(--u));
+}
+
+.themeDivider {
+  width: calc(2 * var(--u));
+  height: calc(26 * var(--u));
+  margin: 0 calc(20 * var(--u));
+  border-radius: calc(2 * var(--u));
+  background: rgba(44, 110, 73, 0.24);
+}
+
+/* ===== 公共标题行（两小场景一致） ===== */
+
+.introHead {
+  position: absolute;
+  z-index: 10;
+  top: calc(88 * var(--u));
+  left: calc(28 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(16 * var(--u));
+}
+
+.sceneBadge {
+  display: grid;
+  place-items: center;
+  height: calc(46 * var(--u));
+  padding: 0 calc(20 * var(--u));
+  border: calc(3 * var(--u)) solid rgba(255, 255, 255, 0.9);
+  border-radius: calc(24 * var(--u));
+  background: #ffe9a6;
+  box-shadow: 0 calc(4 * var(--u)) calc(10 * var(--u)) rgba(47, 81, 61, 0.14);
+  color: #7a5514;
+  font-size: calc(26 * var(--u));
+  font-weight: 850;
+}
+
+.title {
+  position: relative;
+  margin: 0;
+  font-size: calc(44 * var(--u));
+  font-weight: 900;
+  letter-spacing: calc(2 * var(--u));
+  outline: none;
+}
+
+.title::after {
+  position: absolute;
+  right: calc(4 * var(--u));
+  bottom: calc(-8 * var(--u));
+  left: 0;
+  height: calc(12 * var(--u));
+  content: "";
+  border-radius: calc(6 * var(--u));
+  background: rgba(255, 209, 84, 0.85);
+}
+
+/* ===== 小场景1：出发前对话 ===== */
+
+.intro {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+}
+
+.introCharacters {
+  position: absolute;
+  top: calc(120 * var(--u));
+  bottom: 0;
+  left: 0;
+  width: calc(760 * var(--u));
+}
+
+.introXiaoming,
+.introXiaoli {
+  position: absolute;
+  bottom: 0;
+  height: calc(730 * var(--u));
+  object-fit: contain;
+  object-position: bottom;
+}
+
+.introXiaoming {
+  left: calc(60 * var(--u));
+}
+
+.introXiaoli {
+  left: calc(330 * var(--u));
+  height: calc(690 * var(--u));
+}
+
+.introPanel {
+  position: absolute;
+  top: calc(150 * var(--u));
+  right: calc(32 * var(--u));
+  left: calc(790 * var(--u));
+  display: flex;
+  flex-direction: column;
+  gap: calc(18 * var(--u));
+  max-height: calc(560 * var(--u));
+  padding: calc(26 * var(--u)) calc(28 * var(--u));
+  border-radius: calc(28 * var(--u));
+  background: rgba(255, 253, 244, 0.94);
+  box-shadow: 0 calc(10 * var(--u)) calc(28 * var(--u)) rgba(48, 86, 65, 0.16);
+}
+
+.introDialogue {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(16 * var(--u));
+}
+
+.introAvatar {
+  width: calc(96 * var(--u));
+  height: calc(96 * var(--u));
+  flex: 0 0 auto;
+  border-radius: 50%;
+  border: calc(3 * var(--u)) solid #fff;
+  object-fit: cover;
+  box-shadow: 0 calc(4 * var(--u)) calc(10 * var(--u)) rgba(48, 86, 65, 0.18);
+}
+
+.introBubbleWrap {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: calc(8 * var(--u));
+  min-width: 0;
+}
+
+.introName {
+  display: inline-grid;
+  place-items: center;
+  width: fit-content;
+  padding: calc(2 * var(--u)) calc(18 * var(--u));
+  border-radius: calc(18 * var(--u));
+  background: #ffe9a6;
+  color: #7a5514;
+  font-size: calc(24 * var(--u));
+  font-weight: 850;
+}
+
+.introBubble {
+  margin: 0;
+  padding: calc(16 * var(--u)) calc(20 * var(--u));
+  border-radius: calc(20 * var(--u));
+  background: #fff;
+  border: calc(2 * var(--u)) solid rgba(44, 110, 73, 0.14);
+  font-size: calc(27 * var(--u));
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.introTaskBlock {
+  margin-top: calc(6 * var(--u));
+  padding: calc(18 * var(--u)) calc(22 * var(--u)) calc(20 * var(--u));
+  border-radius: calc(20 * var(--u));
+  background: #fdf3cd;
+  border: calc(2 * var(--u)) solid rgba(233, 179, 52, 0.5);
+}
+
+.introTaskLabel {
+  display: inline-grid;
+  place-items: center;
+  padding: calc(4 * var(--u)) calc(20 * var(--u));
+  border-radius: calc(20 * var(--u));
+  background: #2c8a5a;
+  color: #fff;
+  font-size: calc(26 * var(--u));
+  font-weight: 850;
+}
+
+.introTaskText {
+  margin: calc(10 * var(--u)) 0 0;
+  color: #153f37;
+  font-size: calc(32 * var(--u));
+  font-weight: 900;
+}
+
+.introCta {
+  position: absolute;
+  right: calc(40 * var(--u));
+  bottom: calc(36 * var(--u));
+  z-index: 15;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  height: calc(74 * var(--u));
+  padding: 0 calc(34 * var(--u));
+  border: none;
+  border-radius: calc(40 * var(--u));
+  background: linear-gradient(180deg, #3ba76a 0%, #2c8a5a 100%);
+  color: #fff;
+  font-size: calc(30 * var(--u));
+  font-weight: 900;
+  letter-spacing: calc(1 * var(--u));
+  box-shadow: 0 calc(8 * var(--u)) calc(20 * var(--u)) rgba(35, 110, 70, 0.35);
+  cursor: pointer;
+}
+
+.introCta svg {
+  width: calc(30 * var(--u));
+  height: calc(20 * var(--u));
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: calc(3.4 * var(--u));
+}
+
+/* ===== 小场景2：任务连线分配 ===== */
+
+.assignment {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+}
+
+.taskPrompt {
+  position: absolute;
+  z-index: 10;
+  top: calc(152 * var(--u));
+  right: calc(28 * var(--u));
+  left: calc(28 * var(--u));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(80 * var(--u));
+  margin: 0;
+  flex-direction: column;
+  gap: calc(3 * var(--u));
+  border: calc(2 * var(--u)) solid rgba(255, 255, 255, 0.8);
+  border-radius: calc(18 * var(--u));
+  background: #fdf0bd;
+  color: #153f37;
+  font-size: calc(30 * var(--u));
+  font-weight: 900;
+}
+
+.board {
+  position: absolute;
+  top: calc(250 * var(--u));
+  right: calc(28 * var(--u));
+  left: calc(28 * var(--u));
+  bottom: calc(96 * var(--u));
+  display: grid;
+  grid-template-columns: minmax(0, 45fr) minmax(0, 8fr) minmax(0, 47fr);
+  gap: calc(14 * var(--u));
+}
+
+.linesLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  /* 连线是纯视觉元素：不接收指针，避免盖住连线中点的取消按钮与卡片点击。 */
+  pointer-events: none;
+  overflow: visible;
+}
+
+.linesLayer path {
+  pointer-events: none;
+}
+
+.line {
+  fill: none;
+  /* SVG path 的描边宽度不随 --u（cqw）缩放会归零，这里直接用固定像素。 */
+  stroke-width: 7px;
+  stroke-linecap: round;
+}
+
+.lineActive {
+  fill: none;
+  stroke-width: 7px;
+  stroke-linecap: round;
+  stroke-dasharray: 14px 10px;
+}
+
+.colTitle {
+  display: inline-grid;
+  place-items: center;
+  width: fit-content;
+  height: calc(48 * var(--u));
+  padding: 0 calc(24 * var(--u));
+  border-radius: calc(24 * var(--u));
+  color: #fff;
+  font-size: calc(26 * var(--u));
+  font-weight: 900;
+}
+
+.colTitleTasks,
+.colTitleMembers {
+  background: #2c8a5a;
+}
+
+.colTitleLane {
+  padding: 0 calc(16 * var(--u));
+  background: #f3c93c;
+  color: #6b4d0c;
+  font-size: calc(24 * var(--u));
+  white-space: nowrap;
+}
+
+.tasksCol,
+.membersCol,
+.lane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.lane {
+  align-items: center;
+}
+
+.tasksList,
+.membersList {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: calc(12 * var(--u));
+  margin-top: calc(12 * var(--u));
+  min-height: 0;
+}
+
+/* 三张卡等分列内剩余高度：窗口变化时不溢出、连线端点随卡片贴合。 */
+.tasksList > *,
+.membersList > * {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.taskCard {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: calc(22 * var(--u));
+  background: rgba(255, 253, 244, 0.96);
+  box-shadow: 0 calc(6 * var(--u)) calc(18 * var(--u)) rgba(48, 86, 65, 0.13);
+}
+
+.taskCardSelected {
+  outline: calc(4 * var(--u)) solid #3b82c4;
+  outline-offset: calc(-2 * var(--u));
+}
+
+.taskHit {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: calc(16 * var(--u));
+  padding: calc(18 * var(--u)) calc(52 * var(--u)) calc(18 * var(--u)) calc(20 * var(--u));
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.taskLabel {
+  flex: 0 0 auto;
+  padding: calc(6 * var(--u)) calc(18 * var(--u));
+  border-radius: calc(16 * var(--u));
+  background: #ffe07a;
+  color: #6b4d0c;
+  font-size: calc(28 * var(--u));
+  font-weight: 900;
+}
+
+.taskText {
+  font-size: calc(27 * var(--u));
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.memberCard {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(18 * var(--u));
+  padding: calc(14 * var(--u)) calc(22 * var(--u)) calc(14 * var(--u)) calc(58 * var(--u));
+  border-radius: calc(22 * var(--u));
+  background: rgba(255, 253, 244, 0.96);
+  box-shadow: 0 calc(6 * var(--u)) calc(18 * var(--u)) rgba(48, 86, 65, 0.13);
+  cursor: pointer;
+}
+
+.memberCardReceptive {
+  outline: calc(4 * var(--u)) dashed rgba(59, 130, 196, 0.65);
+  outline-offset: calc(-2 * var(--u));
+}
+
+.memberAvatar {
+  width: calc(104 * var(--u));
+  height: calc(104 * var(--u));
+  flex: 0 0 auto;
+  border-radius: 50%;
+  border: calc(3 * var(--u)) solid #fff;
+  object-fit: cover;
+  box-shadow: 0 calc(4 * var(--u)) calc(10 * var(--u)) rgba(48, 86, 65, 0.16);
+}
+
+.memberInfo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: calc(8 * var(--u));
+  min-width: 0;
+  padding-left: calc(16 * var(--u));
+  border-left: calc(3 * var(--u)) solid rgba(44, 110, 73, 0.22);
+}
+
+.memberName {
+  font-size: calc(30 * var(--u));
+  font-weight: 900;
+}
+
+.memberTraits {
+  font-size: calc(25 * var(--u));
+  font-weight: 650;
+  line-height: 1.4;
+  color: #2f5d49;
+}
+
+.memberBadge {
+  position: absolute;
+  top: calc(-12 * var(--u));
+  right: calc(14 * var(--u));
+  padding: calc(3 * var(--u)) calc(14 * var(--u));
+  border-radius: calc(16 * var(--u));
+  background: #2c8a5a;
+  color: #fff;
+  font-size: calc(20 * var(--u));
+  font-weight: 850;
+  box-shadow: 0 calc(3 * var(--u)) calc(8 * var(--u)) rgba(35, 110, 70, 0.3);
+}
+
+.dot {
+  position: absolute;
+  z-index: 5;
+  width: calc(34 * var(--u));
+  height: calc(34 * var(--u));
+  border-radius: 50%;
+  background: #fff;
+  border: calc(5 * var(--u)) solid #2c8a5a;
+}
+
+.dotFilled {
+  background: #2c8a5a;
+  box-shadow: inset 0 0 0 calc(5 * var(--u)) #fff;
+}
+
+.dotTask {
+  top: 50%;
+  right: calc(-17 * var(--u));
+  transform: translateY(-50%);
+  cursor: grab;
+}
+
+.dotTask:active {
+  cursor: grabbing;
+}
+
+.dotMember {
+  top: 50%;
+  left: calc(-17 * var(--u));
+  transform: translateY(-50%);
+}
+
+/* 连线中点的取消按钮（只删除这一条关系）。 */
+.lineCancel {
+  position: absolute;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: calc(36 * var(--u));
+  height: calc(36 * var(--u));
+  padding: 0;
+  border: calc(3 * var(--u)) solid #fff;
+  border-radius: 50%;
+  background: #e9534f;
+  color: #fff;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 calc(3 * var(--u)) calc(8 * var(--u)) rgba(120, 40, 38, 0.35);
+}
+
+.lineCancel svg {
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: calc(4 * var(--u));
+  /* 图标纯视觉：不参与命中测试，点击统一落在按钮本体。 */
+  pointer-events: none;
+}
+
+/* ===== footer 与提示 ===== */
+
+.footer {
+  position: absolute;
+  z-index: 10;
+  right: calc(28 * var(--u));
+  bottom: calc(22 * var(--u));
+  left: calc(28 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(18 * var(--u));
+}
+
+.progressChip {
+  display: inline-flex;
+  align-items: center;
+  height: calc(58 * var(--u));
+  margin: 0;
+  padding: 0 calc(24 * var(--u));
+  border-radius: calc(30 * var(--u));
+  background: rgba(255, 253, 244, 0.95);
+  box-shadow: 0 calc(4 * var(--u)) calc(12 * var(--u)) rgba(48, 86, 65, 0.12);
+  font-size: calc(26 * var(--u));
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.tip {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: calc(12 * var(--u));
+  margin: 0;
+  font-size: calc(25 * var(--u));
+  font-weight: 700;
+  color: #2f5d49;
+}
+
+.tipIcon {
+  width: calc(40 * var(--u));
+  height: calc(40 * var(--u));
+  object-fit: contain;
+}
+
+.nextButton {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  height: calc(74 * var(--u));
+  padding: 0 calc(40 * var(--u));
+  border: none;
+  border-radius: calc(40 * var(--u));
+  background: linear-gradient(180deg, #3ba76a 0%, #2c8a5a 100%);
+  color: #fff;
+  font-size: calc(30 * var(--u));
+  font-weight: 900;
+  letter-spacing: calc(1 * var(--u));
+  box-shadow: 0 calc(8 * var(--u)) calc(20 * var(--u)) rgba(35, 110, 70, 0.35);
+  cursor: pointer;
+}
+
+.nextButton svg {
+  width: calc(30 * var(--u));
+  height: calc(20 * var(--u));
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: calc(3.4 * var(--u));
+}
+
+.occupiedBar {
+  position: absolute;
+  z-index: 30;
+  top: calc(150 * var(--u));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--u));
+  padding: calc(12 * var(--u)) calc(20 * var(--u));
+  border-radius: calc(16 * var(--u));
+  background: #fdebea;
+  border: calc(2 * var(--u)) solid rgba(233, 83, 79, 0.45);
+  color: #8c2f2c;
+  font-size: calc(24 * var(--u));
+  font-weight: 800;
+  transform: translateX(-50%);
+  box-shadow: 0 calc(6 * var(--u)) calc(16 * var(--u)) rgba(120, 40, 38, 0.18);
+}
+
+.occupiedClose {
+  display: grid;
+  place-items: center;
+  width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(233, 83, 79, 0.16);
+  color: #8c2f2c;
+  cursor: pointer;
+}
+
+.occupiedClose svg {
+  width: calc(14 * var(--u));
+  height: calc(14 * var(--u));
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: calc(3.6 * var(--u));
+}
+
+.storageNotice {
+  position: absolute;
+  z-index: 30;
+  bottom: calc(110 * var(--u));
+  left: 50%;
+  margin: 0;
+  padding: calc(10 * var(--u)) calc(20 * var(--u));
+  border-radius: calc(14 * var(--u));
+  background: #fdebea;
+  color: #8c2f2c;
+  font-size: calc(24 * var(--u));
+  font-weight: 800;
+  transform: translateX(-50%);
+}
+
+.pickHint {
+  position: absolute;
+  z-index: 25;
+  bottom: calc(110 * var(--u));
+  left: 50%;
+  margin: 0;
+  padding: calc(10 * var(--u)) calc(20 * var(--u));
+  border-radius: calc(14 * var(--u));
+  background: rgba(59, 130, 196, 0.12);
+  border: calc(2 * var(--u)) solid rgba(59, 130, 196, 0.4);
+  color: #24557f;
+  font-size: calc(24 * var(--u));
+  font-weight: 800;
+  transform: translateX(-50%);
+}
+
+/* ===== 完成卡（链尾终点） ===== */
+
+.doneWrap {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+}
+
+.doneCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(18 * var(--u));
+  width: calc(620 * var(--u));
+  padding: calc(40 * var(--u)) calc(36 * var(--u));
+  border-radius: calc(28 * var(--u));
+  background: rgba(255, 253, 244, 0.96);
+  box-shadow: 0 calc(12 * var(--u)) calc(32 * var(--u)) rgba(48, 86, 65, 0.2);
+}
+
+.doneMark {
+  display: grid;
+  place-items: center;
+  width: calc(84 * var(--u));
+  height: calc(84 * var(--u));
+  border-radius: 50%;
+  background: #2c8a5a;
+  color: #fff;
+  font-size: calc(44 * var(--u));
+  font-weight: 900;
+}
+
+.doneTitle {
+  margin: 0;
+  font-size: calc(40 * var(--u));
+  font-weight: 900;
+  outline: none;
+}
+
+.doneNote {
+  margin: 0;
+  font-size: calc(26 * var(--u));
+  font-weight: 650;
+  color: #2f5d49;
+  text-align: center;
+}
+
+.restartButton {
+  height: calc(70 * var(--u));
+  padding: 0 calc(36 * var(--u));
+  border: none;
+  border-radius: calc(36 * var(--u));
+  background: linear-gradient(180deg, #3ba76a 0%, #2c8a5a 100%);
+  color: #fff;
+  font-size: calc(28 * var(--u));
+  font-weight: 900;
+  box-shadow: 0 calc(8 * var(--u)) calc(20 * var(--u)) rgba(35, 110, 70, 0.35);
+  cursor: pointer;
+}
+
+/* 自控对白、提交后的真实分工摘要与固定收束共用右侧叙事区。 */
+.dialogueWrap {
+  position: absolute;
+  top: calc(160 * var(--u));
+  right: calc(32 * var(--u));
+  left: calc(790 * var(--u));
+}
+
+.taskPromptLead,
+.taskPromptMain {
+  margin: 0;
+}
+
+.taskPromptLead {
+  color: #6b4d0c;
+  font-size: calc(20 * var(--u));
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.taskPromptLead strong {
+  margin-right: calc(6 * var(--u));
+  color: #2c8a5a;
+}
+
+.taskPromptMain {
+  font-size: calc(25 * var(--u));
+  line-height: 1.25;
+}
+
+.memberCard:focus-visible {
+  outline: calc(4 * var(--u)) solid rgba(59, 130, 196, 0.65);
+  outline-offset: calc(2 * var(--u));
+}
+
+.responsePanel,
+.handoffCard {
+  position: absolute;
+  top: calc(154 * var(--u));
+  right: calc(32 * var(--u));
+  bottom: calc(34 * var(--u));
+  left: calc(790 * var(--u));
+  display: flex;
+  flex-direction: column;
+  gap: calc(16 * var(--u));
+  min-height: 0;
+  padding: calc(24 * var(--u));
+  border: calc(2 * var(--u)) solid rgba(255, 255, 255, 0.88);
+  border-radius: calc(28 * var(--u));
+  background: rgba(255, 253, 244, 0.96);
+  box-shadow: 0 calc(10 * var(--u)) calc(28 * var(--u)) rgba(48, 86, 65, 0.16);
+}
+
+.assignmentReview {
+  display: grid;
+  gap: calc(7 * var(--u));
+}
+
+.assignmentReview p {
+  display: grid;
+  grid-template-columns: calc(72 * var(--u)) minmax(0, 1fr) calc(100 * var(--u));
+  align-items: center;
+  gap: calc(10 * var(--u));
+  margin: 0;
+  padding: calc(9 * var(--u)) calc(12 * var(--u));
+  border-radius: calc(14 * var(--u));
+  background: #eef6eb;
+  color: #35543f;
+  font-size: calc(19 * var(--u));
+  line-height: 1.35;
+}
+
+.assignmentReview strong {
+  color: #7a5514;
+}
+
+.assignmentReview b {
+  color: #2c6e49;
+  text-align: right;
+}
+
+.partnerCard {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(14 * var(--u));
+  padding: calc(16 * var(--u));
+  border-radius: calc(20 * var(--u));
+  background: #fff4d6;
+}
+
+.partnerCard img {
+  width: calc(62 * var(--u));
+  height: calc(62 * var(--u));
+  flex: none;
+  border: calc(3 * var(--u)) solid #fff;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.partnerCard strong {
+  color: #7a5514;
+  font-size: calc(22 * var(--u));
+}
+
+.partnerCard p {
+  margin: calc(5 * var(--u)) 0 0;
+  color: #35543f;
+  font-size: calc(23 * var(--u));
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.responsePanel > .nextButton,
+.handoffCard > .nextButton {
+  align-self: flex-end;
+  flex: none;
+  margin-top: auto;
+}
+
+.handoffCard {
+  justify-content: center;
+  gap: calc(20 * var(--u));
+}
+
+.handoffBadge {
+  width: fit-content;
+  padding: calc(5 * var(--u)) calc(14 * var(--u));
+  border-radius: calc(14 * var(--u));
+  background: #e4f1e4;
+  color: #2c6e49;
+  font-size: calc(21 * var(--u));
+  font-weight: 850;
+}
+
+.handoffCard h2 {
+  margin: 0;
+  color: #1d5b3b;
+  font-size: calc(36 * var(--u));
+  line-height: 1.35;
+}
+
+.handoffCard p {
+  margin: 0;
+  color: #35543f;
+  font-size: calc(25 * var(--u));
+  font-weight: 650;
+  line-height: 1.6;
+}

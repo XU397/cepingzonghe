@@ -1,0 +1,31 @@
+/* 场景11 专属布局：开场先出示备忘录；审核时原对白与备忘录并排，五个选项完整直显。 */
+.openingView {
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * var(--u));
+  min-height: 0;
+}
+
+.topRow {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  gap: calc(10 * var(--u));
+}
+
+.dialogueCell {
+  display: grid;
+  flex: 0 0 38%;
+  min-width: 0;
+}
+
+.dialogueCell p {
+  grid-template-columns: calc(58 * var(--u)) minmax(0, 1fr);
+  font-size: calc(16 * var(--u));
+  line-height: 1.35;
+}
+
+.memoCell {
+  flex: 1;
+  min-width: 0;
+}

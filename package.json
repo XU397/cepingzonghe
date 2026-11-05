@@ -7,6 +7,12 @@
     "dev": "vite",
     "build": "vite build",
     "build:bc": "vite build --mode bc",
+    "build:g4-route-3d": "vite build --config vite.g4-route-3d.config.js",
+    "build:g4-campus-3d": "vite build --config vite.g4-campus-3d.config.js",
+    "dev:g4-scene02": "vite --config vite.g4-scene02-demo.config.js",
+    "build:g4-scene02": "vite build --config vite.g4-scene02-demo.config.js",
+    "test:g4-scene02": "vitest run src/submodules/g4-experiment/dev/scene02/__tests__",
+    "optimize:g4-campus-3d": "node scripts/g4-campus-3d/optimize_assets.mjs",
     "build:g7-bun-3d": "vite build --config vite.g7-bun-3d.config.js",
     "build:g7-honey-viscosity-3d": "vite build --config vite.g7-honey-viscosity-3d.config.js",
     "build:g8-banana-browning-3d": "vite build --config vite.g8-banana-browning-3d.config.js",
@@ -41,9 +47,12 @@
     "topojson-client": "^3.1.0",
     "zod": "^3.23.8"
   },
+  "optionalDependencies": {
+    "@rollup/rollup-linux-x64-gnu": "^4.53.3"
+  },
   "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
     "@playwright/test": "^1.56.0",
-    "@rollup/rollup-linux-x64-gnu": "^4.53.3",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.0",
@@ -60,6 +69,7 @@
     "eslint-plugin-react": "^7.32.2",
     "eslint-plugin-react-hooks": "^4.6.0",
     "eslint-plugin-react-refresh": "^0.4.3",
+    "gltf-validator": "^2.0.0-dev.3.10",
     "jsdom": "^27.2.0",
     "prettier": "^3.0.0",
     "puppeteer": "^24.30.0",
