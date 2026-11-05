@@ -62,6 +62,10 @@ class SubmoduleRegistry {
       const { G4ExperimentSubmodule } = await import('./g4-experiment');
       this.register(G4ExperimentSubmodule as unknown as SubmoduleDefinition);
 
+      // 4年级校园寻踪-交互（寻找时光里的信件）
+      const { G4CampusExperimentSubmodule } = await import('./g4-campus-experiment');
+      this.register(G4CampusExperimentSubmodule as unknown as SubmoduleDefinition);
+
       this.initialized = true;
       console.log(
         '[SubmoduleRegistry] ✅ Submodule registry initialized with',

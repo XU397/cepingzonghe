@@ -73,6 +73,18 @@ const G4_EXPERIMENT_STEPS = [
 ];
 
 /**
+ * G4 校园寻踪实验 Flow（单模块，用于手工测试）
+ * @type {FlowStep[]}
+ */
+const G4_CAMPUS_EXPERIMENT_STEPS = [
+  {
+    submoduleId: 'g4-campus-experiment',
+    displayName: '四年级校园寻踪-交互',
+    transitionPage: null,
+  },
+];
+
+/**
  * Mock Flow 定义 Map。
  * @type {Map<string, FlowDefinition & { displayName?: string }>}
  */
@@ -86,6 +98,17 @@ export const mockFlowDefinitions = new Map([
       description: '4年级火车购票场景化问题解决评测',
       url: '/flow/g4-train-ticket',
       steps: G4_EXPERIMENT_STEPS,
+    }),
+  ],
+  [
+    'g4-campus-flow-001',
+    defineFlow({
+      flowId: 'g4-campus-flow-001',
+      name: '4年级校园寻踪实验',
+      displayName: '四年级校园寻踪-交互',
+      description: '四年级寻找时光里的信件（校园寻踪）交互测评（P01-P14）',
+      url: '/flow/g4-campus-flow-001',
+      steps: G4_CAMPUS_EXPERIMENT_STEPS,
     }),
   ],
   [

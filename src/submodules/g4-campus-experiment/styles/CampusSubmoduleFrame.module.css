@@ -1,0 +1,52 @@
+/*
+ * g4-campus-experiment 外框样式（挂在 AssessmentPageFrame 的 className，即 .frame 元素上）。
+ * 基线复用 g4-experiment 的 Frame 变量（内容区零内边距、无侧边导航），并叠加：
+ * - 右上角浮动倒计时：让 AssessmentPageFrame 顶部的 timerSlot（位于
+ *   .frame > section.content > div.contentCard > div.header 下）绝对定位在
+ *   16:9 舞台右上角最顶层，不参与正常流（不挤压舞台画布高度）；
+ *   TimerContainer 原生受管理端 DisplayOptions（hideTimerDisplay）控制。
+ */
+
+.campusFrame {
+  width: calc(100vw - 40px);
+  position: relative;
+  top: calc(var(--userinfo-bar-height, 50px) / 2);
+  --frame-max-width: 1440px;
+  max-height: calc(100vh - var(--userinfo-bar-height, 50px) - 40px);
+  --page-frame-content-padding: 0;
+  --page-frame-body-gap: 0;
+  --page-frame-nav-width: 82px;
+  --nav-container-width: 82px;
+  --nav-container-padding: 16px 6px;
+  --nav-dot-active-text: #123f5b;
+  --nav-dot-completed-text: #24473d;
+  --page-frame-button-text: #123f5b;
+  --frame-border-radius: 16px;
+}
+
+/*
+ * 浮动倒计时：结构选择器（元素名不受 CSS Modules 哈希影响）。
+ * 依赖 AssessmentPageFrame 的 DOM 结构：
+ *   .frame(campusFrame) > section.content > div.contentCard > div.header(首子元素) > div.timerSlot
+ * 若共享 Frame 结构调整，需同步更新此选择器。
+ */
+.campusFrame > section > div > div:first-child > div {
+  position: absolute;
+  top: 12px;
+  right: 20px;
+  z-index: 60;
+  pointer-events: none;
+}
+
+/* 舞台宿主：占满 Frame body，交给各场景组件自行铺满 16:9 舞台。 */
+.stageHost {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+@media (max-width: 768px) {
+  .campusFrame {
+    width: calc(100vw - 20px);
+  }
+}
