@@ -101,6 +101,47 @@ describe('LoginPage', () => {
     });
   });
 
+  it('requires a deliberate confirmation before taking over the other device', async () => {
+    loginUser.mockResolvedValueOnce({ code: 409, msg: '该账号正在其他设备使用' });
+    loginUser.mockResolvedValueOnce({
+      code: 200,
+      obj: { examNo: 'E001', batchCode: 'B001', progress: { stepIndex: 1, modulePageNum: '4' } },
+    });
+    render(<LoginPage />);
+    fireEvent.change(screen.getByLabelText('账号'), { target: { value: 'abcdefg' } });
+    fireEvent.change(screen.getByLabelText('密码'), { target: { value: 'pass123' } });
+    fireEvent.click(screen.getByRole('button', { name: '登录' }));
+
+    const confirm = await screen.findByRole('button', { name: '继续登录' });
+    expect(screen.getByRole('status')).toHaveTextContent('该账号正在其他设备使用');
+    expect(loginUser).toHaveBeenCalledTimes(1);
+    fireEvent.submit(confirm.closest('form'));
+    expect(loginUser).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(confirm);
+    await waitFor(() => {
+      expect(loginUser).toHaveBeenNthCalledWith(2, {
+        userId: 'abcdefg', password: 'pass123', confirmTakeover: true,
+      });
+    });
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: '继续登录' })).not.toBeInTheDocument();
+    });
+  });
+
+  it('cancels the takeover without sending another login request', async () => {
+    loginUser.mockResolvedValueOnce({ code: 409, msg: '该账号正在其他设备使用' });
+    render(<LoginPage />);
+    fireEvent.change(screen.getByLabelText('账号'), { target: { value: 'abcdefg' } });
+    fireEvent.change(screen.getByLabelText('密码'), { target: { value: 'pass123' } });
+    fireEvent.click(screen.getByRole('button', { name: '登录' }));
+
+    fireEvent.click(await screen.findByRole('button', { name: '取消' }));
+    expect(screen.queryByRole('button', { name: '继续登录' })).not.toBeInTheDocument();
+    expect(screen.getByLabelText('账号')).toBeEnabled();
+    expect(loginUser).toHaveBeenCalledTimes(1);
+  });
+
   it('does not load a non-whitelisted remote logo URL', async () => {
     const mod = await import('../../shared/services/loginPageConfig');
     mod.__setMockConfig({

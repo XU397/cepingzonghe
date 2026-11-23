@@ -179,6 +179,9 @@ export const loginUser = async (credentials) => {
       accountPass: encryptedPassword,
       type: 2
     });
+    if (credentials.confirmTakeover === true) {
+      params.set('confirmTakeover', 'true');
+    }
 
     const fullUrl = `${buildApiUrl('/login')}?${params.toString()}`;
     console.log('发起登录请求 (敏感信息已隐藏)');
@@ -193,14 +196,12 @@ export const loginUser = async (credentials) => {
     const response = await fetch(fullUrl, fetchOptions);
 
     console.log('响应状态:', response.status, response.statusText);
-    console.log('响应头:', Object.fromEntries(response.headers.entries()));
 
     if (!response.ok) {
       // 如果HTTP状态码表示错误，尝试解析错误信息
       let errorText;
       try {
         errorText = await response.text();
-        console.log('错误响应内容:', errorText);
         
         // 尝试解析为JSON
         const errorData = JSON.parse(errorText);
@@ -208,9 +209,9 @@ export const loginUser = async (credentials) => {
       } catch (parseError) {
         // 如果不是JSON，检查是否是HTML（通常表示404或服务器错误）
         if (errorText && errorText.trim().startsWith('<!DOCTYPE')) {
-          throw new Error(`API端点不存在或服务器配置错误。请求URL: ${fullUrl}，返回了HTML页面而不是JSON响应。`);
+          throw new Error('登录服务返回了无法识别的响应');
         }
-        throw new Error(`网络错误 ${response.status}: ${response.statusText}。响应内容: ${errorText || '无内容'}`);
+        throw new Error(`登录请求失败（HTTP ${response.status}）`);
       }
     }
 
@@ -218,22 +219,20 @@ export const loginUser = async (credentials) => {
     let responseText;
     try {
       responseText = await response.text();
-      console.log('原始响应内容:', responseText);
       responseData = JSON.parse(responseText);
-      console.log('服务器响应数据:', responseData);
     } catch (parseError) {
       console.error('JSON解析失败:', parseError);
-      const responseTextPreview = responseText ? responseText.substring(0, 200) : '无内容';
       throw new Error(`服务器返回了非JSON格式的响应。响应预览: ${responseTextPreview}${responseText && responseText.length > 200 ? '...' : ''}`);
     }
     
+    if (responseData.code === 409) return responseData;
+
     // 检查业务层面的成功/失败
     if (responseData.code !== 200) {
       console.log('业务逻辑失败:', responseData.msg);
       throw new Error(responseData.msg || '登录失败');
     }
 
-    console.log('登录成功:', responseData);
     return responseData;
   } catch (error) {
     console.error('登录API错误:', error);

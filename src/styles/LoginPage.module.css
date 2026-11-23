@@ -276,6 +276,43 @@
   cursor: not-allowed;
 }
 
+.takeoverPrompt {
+  margin-top: 24px;
+  padding: 14px;
+  border: 1px solid #b8cce1;
+  border-radius: 10px;
+  background: #f3f8fd;
+  color: #173657;
+}
+.takeoverPrompt h3,
+.takeoverPrompt p {
+  margin: 0 0 8px;
+}
+.takeoverActions {
+  display: flex;
+  gap: 10px;
+}
+.takeoverActions .submitButton,
+.takeoverCancel {
+  flex: 1;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px;
+  font: inherit;
+  font-weight: 600;
+}
+.takeoverCancel {
+  border: 1px solid #b8cce1;
+  border-radius: 10px;
+  background: #fff;
+  color: #173657;
+  cursor: pointer;
+}
+.takeoverCancel:focus-visible {
+  outline: 3px solid #143e70;
+  outline-offset: 4px;
+}
+
 .errorMessage {
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr);

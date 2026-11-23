@@ -52,6 +52,7 @@ const LoginPage = () => {
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [takeoverMessage, setTakeoverMessage] = useState('');
   const [cooldownTime, setCooldownTime] = useState(0);
   const [logoImageError, setLogoImageError] = useState(false);
   const { handleLoginSuccess } = useAppContext();
@@ -91,8 +92,8 @@ const LoginPage = () => {
     setLogoImageError(true);
   }, []);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const submitLogin = async (confirmTakeover = false) => {
+    if (isLoading || cooldownTime > 0 || (takeoverMessage && !confirmTakeover)) return;
     setIsLoading(true);
     setErrorMessage('');
 
@@ -119,7 +120,16 @@ const LoginPage = () => {
       }
 
       const actualPassword = hidePassword ? '1234' : password;
-      const result = await loginUser({ userId, password: actualPassword });
+      const result = await loginUser({
+        userId,
+        password: actualPassword,
+        ...(confirmTakeover ? { confirmTakeover: true } : {}),
+      });
+      if (result?.code === 409) {
+        setTakeoverMessage(result.msg || '该账号正在其他设备使用。继续登录会使原设备下线。');
+        return;
+      }
+      setTakeoverMessage('');
       if (result?.code === 429) {
         setCooldownTime(60);
         setErrorMessage(result.msg || '请求过于频繁，请稍后再试');
@@ -136,6 +146,7 @@ const LoginPage = () => {
       };
       await handleLoginSuccess(userData);
     } catch (err) {
+      setTakeoverMessage('');
       const errorMsg = err?.message || '';
       if (errorMsg.includes('429') || errorMsg.includes('请求过于频繁')) {
         setCooldownTime(60);
@@ -225,7 +236,10 @@ const LoginPage = () => {
 
             <form
               className={`${styles.form} login-form`}
-              onSubmit={handleSubmit}
+              onSubmit={(event) => {
+                event.preventDefault();
+                void submitLogin();
+              }}
               aria-busy={isLoading}
               aria-describedby={errorMessage ? 'login-error' : undefined}
             >
@@ -242,7 +256,7 @@ const LoginPage = () => {
                   placeholder="请输入账号"
                   value={userId}
                   onChange={(e) => setUserId(e.target.value)}
-                  disabled={isLoading}
+                  disabled={isLoading || Boolean(takeoverMessage)}
                 />
               </div>
 
@@ -260,27 +274,52 @@ const LoginPage = () => {
                     placeholder="请输入密码"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    disabled={isLoading}
+                    disabled={isLoading || Boolean(takeoverMessage)}
                   />
                 </div>
               )}
 
-              <button
-                type="submit"
-                className={`${styles.submitButton} login-submit-button`}
-                disabled={isLoading || cooldownTime > 0}
-              >
-                {isLoading && (
-                  <span className={`${styles.spinner} login-loading-spinner`} aria-hidden="true" />
-                )}
-                {cooldownTime > 0
-                  ? `请等待 ${cooldownTime} 秒`
-                  : isLoading
-                    ? '登录中…'
-                    : hidePassword
-                      ? '快速登录'
-                      : '登录'}
-              </button>
+              {takeoverMessage ? (
+                <section className={styles.takeoverPrompt} aria-labelledby="login-takeover-title">
+                  <h3 id="login-takeover-title">换设备继续测评</h3>
+                  <p role="status">{takeoverMessage}</p>
+                  <div className={styles.takeoverActions}>
+                    <button
+                      type="button"
+                      className={styles.takeoverCancel}
+                      onClick={() => setTakeoverMessage('')}
+                      disabled={isLoading}
+                    >
+                      取消
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.submitButton}
+                      onClick={() => void submitLogin(true)}
+                      disabled={isLoading}
+                    >
+                      {isLoading ? '登录中…' : '继续登录'}
+                    </button>
+                  </div>
+                </section>
+              ) : (
+                <button
+                  type="submit"
+                  className={`${styles.submitButton} login-submit-button`}
+                  disabled={isLoading || cooldownTime > 0}
+                >
+                  {isLoading && (
+                    <span className={`${styles.spinner} login-loading-spinner`} aria-hidden="true" />
+                  )}
+                  {cooldownTime > 0
+                    ? `请等待 ${cooldownTime} 秒`
+                    : isLoading
+                      ? '登录中…'
+                      : hidePassword
+                        ? '快速登录'
+                        : '登录'}
+                </button>
+              )}
             </form>
           </section>
         </div>

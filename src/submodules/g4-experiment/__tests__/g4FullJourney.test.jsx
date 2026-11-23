@@ -107,9 +107,9 @@ beforeAll(() => {
   vi.spyOn(submoduleRegistry, 'initialize').mockResolvedValue(undefined);
 });
 
-const renderFlow = () =>
+const renderFlow = (handleSessionExpired) =>
   render(
-    <AppContext.Provider value={{ shouldHideTimer: false }}>
+    <AppContext.Provider value={{ shouldHideTimer: false, handleSessionExpired }}>
       <FlowModule flowId={FLOW_ID} userContext={{ batchCode: 'B01', examNo: 'E01' }} />
     </AppContext.Provider>
   );
@@ -148,6 +148,24 @@ beforeEach(() => {
 });
 
 describe('F1 完整旅程：同一模块实例页 1→12，真实 Flow 完成出口（999+计时器重置+完成态切换）', () => {
+  it('routes a rejected heartbeat to session expiry and drops that student’s queued writes', async () => {
+    const queueKey = `flow.${FLOW_ID}.progressQueue`;
+    const prior = { flowId: FLOW_ID, examNo: 'E01', batchCode: 'B01', stepIndex: 0, modulePageNum: '2' };
+    const other = { ...prior, examNo: 'E02' };
+    localStorage.setItem(queueKey, JSON.stringify([other, prior]));
+    fetch.mockClear();
+    fetch.mockResolvedValueOnce({ ok: false, status: 401 });
+    const handleSessionExpired = vi.fn();
+
+    await act(async () => {
+      renderFlow(handleSessionExpired);
+    });
+    await waitFor(() => expect(handleSessionExpired).toHaveBeenCalledTimes(1));
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(fetch.mock.calls[0][1].body).examNo).toBe('E01');
+    expect(JSON.parse(localStorage.getItem(queueKey))).toEqual([other]);
+  });
+
   it('十二页逐页走通（页码链 1.01..1.12）→ 页 12 提交触发真实 Flow 完成机制', async () => {
     // ---- 页 1 注意事项（legacy：40s 倒计时 + 勾选；fake timers 推进倒计时 ----
     vi.useFakeTimers({ shouldAdvanceTime: true });

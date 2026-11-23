@@ -13,7 +13,7 @@ import { submoduleRegistry } from '@/submodules/registry';
 import { useAppContext } from '@/context/AppContext';
 import { createFlowContextOperation } from '@/shared/types/flow';
 import { TimerService } from '@shared/services/timers';
-import { endpoints } from '@shared/services/api';
+import { endpoints, SessionExpiredError, isSessionExpiredError } from '@shared/services/api';
 import styles from './FlowModule.module.css';
 import { createModuleUserContext } from '@/modules/utils/createModuleUserContext.js';
 import { useRenderCounter } from '@shared/utils/RenderCounter.jsx';
@@ -66,42 +66,53 @@ const saveProgressQueue = (flowId, queue) => {
   }
 };
 
-const flushProgressQueue = async (flowId, onError) => {
-  if (flushingProgressFlows.has(flowId)) {
-    return;
-  }
+const sameProgressStudent = (first, second) =>
+  String(first.examNo) === String(second.examNo) &&
+  String(first.batchCode) === String(second.batchCode);
 
-  const queue = loadProgressQueue(flowId);
-  if (!queue.length) {
-    return;
+const postFlowProgress = async (flowId, payload) => {
+  const url = (import.meta.env.VITE_API_BASE_URL || '') + endpoints.flow.updateProgress(flowId);
+  const res = await fetch(url, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (res.status === 401) throw new SessionExpiredError();
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error(`HTTP ${res.status}: ${text || 'Request failed'}`);
   }
+};
+
+const flushProgressQueue = async (payload, onError) => {
+  const { flowId } = payload;
+  if (flushingProgressFlows.has(flowId)) return true;
+  const queue = loadProgressQueue(flowId);
+  if (!queue.length) return true;
 
   flushingProgressFlows.add(flowId);
   try {
-    const progressEndpoint = endpoints.flow.updateProgress(flowId);
-    const baseURL = import.meta.env.VITE_API_BASE_URL || '';
-    const url = baseURL + progressEndpoint;
     const remain = [];
-
     for (const item of queue) {
-      try {
-        const res = await fetch(url, {
-          method: 'POST',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(item),
-        });
-        if (!res.ok) {
-          const text = await res.text().catch(() => '');
-          throw new Error(`HTTP ${res.status}: ${text || 'Request failed'}`);
-        }
-      } catch (err) {
+      if (!sameProgressStudent(item, payload)) {
         remain.push(item);
-        onError?.(err);
+        continue;
+      }
+      try {
+        await postFlowProgress(flowId, item);
+      } catch (err) {
+        if (isSessionExpiredError(err)) {
+          saveProgressQueue(flowId, queue.filter(entry => !sameProgressStudent(entry, payload)));
+          onError(err);
+          return false;
+        }
+        remain.push(item);
+        onError(err);
       }
     }
-
     saveProgressQueue(flowId, remain);
+    return true;
   } finally {
     flushingProgressFlows.delete(flowId);
   }
@@ -110,28 +121,17 @@ const flushProgressQueue = async (flowId, onError) => {
 const sendProgressNow = async (payload, onError) => {
   const { flowId } = payload;
   if (!flowId) return;
-
-  const progressEndpoint = endpoints.flow.updateProgress(flowId);
-  const baseURL = import.meta.env.VITE_API_BASE_URL || '';
-  const url = baseURL + progressEndpoint;
-
   try {
-    const res = await fetch(url, {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-
-    if (!res.ok) {
-      const text = await res.text().catch(() => '');
-      throw new Error(`HTTP ${res.status}: ${text || 'Request failed'}`);
-    }
+    await postFlowProgress(flowId, payload);
   } catch (err) {
     const queue = loadProgressQueue(flowId);
-    queue.push(payload);
-    saveProgressQueue(flowId, queue);
-    onError?.(err);
+    if (isSessionExpiredError(err)) {
+      saveProgressQueue(flowId, queue.filter(entry => !sameProgressStudent(entry, payload)));
+    } else {
+      queue.push(payload);
+      saveProgressQueue(flowId, queue);
+    }
+    onError(err);
   }
 };
 
@@ -941,16 +941,21 @@ function FlowModuleInner({ userContext, initialPageId, flowId: flowIdProp }) {
   });
 
   const handleProgressError = useCallback(error => {
+    if (isSessionExpiredError(error)) {
+      appContext.handleSessionExpired?.();
+      return;
+    }
     console.error('[FlowModule] Progress sync failed:', error);
-  }, []);
+  }, [appContext.handleSessionExpired]);
 
   const sendProgressUpdate = useCallback(
     async payload => {
       if (!flowHeartbeatEnabled || !payload?.flowId) {
         return;
       }
-      await flushProgressQueue(payload.flowId, handleProgressError);
-      await sendProgressNow(payload, handleProgressError);
+      if (await flushProgressQueue(payload, handleProgressError)) {
+        await sendProgressNow(payload, handleProgressError);
+      }
     },
     [handleProgressError]
   );
