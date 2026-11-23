@@ -42,8 +42,7 @@ function createSceneStub(testId, answerPatch, nextProp = 'onNext', extraDataset 
     }, []);
     const dataset = {
       'data-testid': `campus-scene-${testId}`,
-      'data-embedded': String(Boolean(props.embedded)),
-      'data-scene1-response': props.scene1ResponseIdProp ?? '',
+      'data-scene1-response': props.scene1ResponseId ?? '',
       ...Object.fromEntries(
         Object.entries(extraDataset).map(([key, value]) => [key, String(value)]),
       ),
@@ -63,59 +62,59 @@ function createSceneStub(testId, answerPatch, nextProp = 'onNext', extraDataset 
   };
 }
 
-// 场景2：以 onNextPage 触发离场提交，并回显 scene1ResponseIdProp。
-vi.mock('../../g4-experiment/dev/scene02/Scene02Demo', () => ({
-  default: createSceneStub('scene-02', { team_response: 'organize_information' }, 'onNextPage'),
+// 场景2 桩件回显跨页承接的场景1回应。
+vi.mock('../scenes/scene02/Scene02', () => ({
+  default: createSceneStub('scene-02', { team_response: 'organize_information' }),
 }));
-vi.mock('../../g4-experiment/dev/scene03/Scene3Demo', () => ({
+vi.mock('../scenes/scene03/Scene3', () => ({
   default: createSceneStub('scene-03', {
     letter_clues_cards: ['exclude_sports', 'exclude_classrooms'],
     route_planning_cards: ['start_gate', 'time_and_speed'],
   }),
 }));
-vi.mock('../../g4-experiment/dev/scene04/Scene4Demo', () => ({
+vi.mock('../scenes/scene04/Scene4', () => ({
   default: createSceneStub('scene-04', { understanding_choice: 'check_map_together' }),
 }));
-vi.mock('../../g4-experiment/dev/scene05/Scene5Demo', () => ({
+vi.mock('../scenes/scene05/Scene5', () => ({
   default: createSceneStub('scene-05', { reply_xiaoming: '我们按地图和线索逐项核对吧' }),
 }));
-vi.mock('../../g4-experiment/dev/scene06/Scene6Demo', () => ({
+vi.mock('../scenes/scene06/Scene6', () => ({
   default: createSceneStub('scene-06', {
     inferred_place: 'library',
     inferred_reason: '线索说信件不在上课的地方',
   }),
 }));
-vi.mock('../../g4-experiment/dev/scene07/Scene7Demo', () => ({
+vi.mock('../scenes/scene07/Scene7', () => ({
   default: createSceneStub('scene-07', {
     route_judgments: { route1: 'unfit', route2: 'fit', route3: 'fit', route4: 'unfit', route5: 'unfit' },
     best_route: 'route2',
     best_route_reason: '满足签到和两个打卡点规则',
   }),
 }));
-vi.mock('../../g4-experiment/dev/scene08/Scene8Demo', () => ({
+vi.mock('../scenes/scene08/Scene8', () => ({
   default: createSceneStub('scene-08', { discussion_reply: '先拿水，再顺路看展览' }),
 }));
-vi.mock('../../g4-experiment/dev/scene09/Scene9Demo', () => ({
+vi.mock('../scenes/scene09/Scene9', () => ({
   default: createSceneStub('scene-09', { contingency_choice: 'option3' }),
 }));
-vi.mock('../../g4-experiment/dev/scene10/Scene10Demo', () => ({
+vi.mock('../scenes/scene10/Scene10', () => ({
   default: createSceneStub('scene-10', { route1_proposal_reply: 'option4' }),
 }));
-vi.mock('../../g4-experiment/dev/scene11/Scene11Demo', () => ({
+vi.mock('../scenes/scene11/Scene11', () => ({
   default: createSceneStub('scene-11', { memo_errors: ['option1', 'option3'] }),
 }));
-vi.mock('../../g4-experiment/dev/scene12/Scene12Demo', () => ({
+vi.mock('../scenes/scene12/Scene12', () => ({
   default: createSceneStub('scene-12', {
     task_assignments: { task_a: 'xiaoming', task_b: 'xiaoli', task_c: 'captain' },
   }),
 }));
-vi.mock('../../g4-experiment/dev/scene14/Scene14Demo', () => ({
-  default: createSceneStub('scene-14-ending', {}, 'onNext', { 'data-hide-restart': 'true' }),
+vi.mock('../scenes/scene14/Scene14', () => ({
+  default: createSceneStub('scene-14-ending', {}),
 }));
 
 // 场景1 使用真实组件（见「场景1 真实组件交互」用例），不在此 mock。
 
-vi.mock('../../g4-experiment/dev/scene02/CampusCoverScene', () => ({
+vi.mock('../scenes/scene02/CampusCoverScene', () => ({
   default: ({ onMeetTeam }) =>
     React.createElement(
       'div',
@@ -284,7 +283,6 @@ describe('g4-campus-experiment 提交管道', () => {
 
     await screen.findByTestId(`campus-scene-${pageId}`);
     if (pageId !== 'cover') {
-      expect(screen.getByTestId(`campus-scene-${pageId}`).dataset.embedded).toBe('true');
     }
 
     const mark = await submitCurrentPage(nextTestId);

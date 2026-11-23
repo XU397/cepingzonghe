@@ -2,21 +2,21 @@
  * g4-campus-experiment（四年级校园寻踪-交互）mapping 配置。
  *
  * 14 个逻辑页（cover + scene-01..12 + scene-14-ending）与 Q1~Q12 答案映射。
- * 选项文本与既有场景内容（src/submodules/g4-experiment/dev 各 sceneNN 内容文件）
+ * 选项文本与子模块的场景内容（scenes 下各场景的内容定义）
  * 同源引用：场景文案变化时答案格式化随之变化，不维护副本。
  */
 
 import type { SubmoduleMappingConfig, PageConfig as SharedPageConfig } from '@shared/services/submission/submoduleAdapter';
-import { SCENE1_OPTIONS } from '../g4-experiment/dev/scene01/scene01Content';
-import { RESPONSE } from '../g4-experiment/dev/scene02/scene02Content';
-import { SCENE3_CARDS } from '../g4-experiment/dev/scene03/scene03Content';
-import { SCENE4_OPTIONS } from '../g4-experiment/dev/scene04/scene04Content';
-import { SCENE6_PLACES } from '../g4-experiment/dev/scene06/scene06Content';
-import { SCENE7_ROUTES } from '../g4-experiment/dev/scene07/scene07Data';
-import { SCENE9_OPTIONS } from '../g4-experiment/dev/scene09/scene09Content';
-import { SCENE10_OPTIONS } from '../g4-experiment/dev/scene10/scene10Content';
-import { SCENE11_OPTIONS } from '../g4-experiment/dev/scene11/scene11Content';
-import { SCENE12_MEMBERS, SCENE12_TASKS } from '../g4-experiment/dev/scene12/scene12Content';
+import { SCENE1_OPTIONS } from './scenes/scene01/scene01Content';
+import { RESPONSE } from './scenes/scene02/scene02Content';
+import { SCENE3_CARDS } from './scenes/scene03/scene03Content';
+import { SCENE4_OPTIONS } from './scenes/scene04/scene04Content';
+import { SCENE6_PLACES } from './scenes/scene06/scene06Content';
+import { SCENE7_ROUTES } from './scenes/scene07/scene07Data';
+import { SCENE9_OPTIONS } from './scenes/scene09/scene09Content';
+import { SCENE10_OPTIONS } from './scenes/scene10/scene10Content';
+import { SCENE11_OPTIONS } from './scenes/scene11/scene11Content';
+import { SCENE12_MEMBERS, SCENE12_TASKS } from './scenes/scene12/scene12Content';
 import {
   DEFAULT_PAGE_ID,
   EXPERIMENT_DURATION_SECONDS,

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import validator from 'gltf-validator';
 
 const projectRoot = fileURLToPath(new URL('../../', import.meta.url));
-const defaultAsset = resolve(projectRoot, 'src/submodules/g4-experiment/dev/campus/assets/campus-kit.glb');
+const defaultAsset = resolve(projectRoot, 'src/submodules/g4-campus-experiment/scenes/campus/assets/campus-kit.glb');
 const input = resolve(process.argv[2] ?? defaultAsset);
 const output = resolve(process.argv[3] ?? input);
 const cli = fileURLToPath(new URL('../bin/cli.js', import.meta.resolve('@gltf-transform/cli')));

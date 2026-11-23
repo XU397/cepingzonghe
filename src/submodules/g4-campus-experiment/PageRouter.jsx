@@ -1,31 +1,29 @@
 /**
  * g4-campus-experiment 页面路由：按 currentPageId 渲染 14 个逻辑页。
  *
- * 复用 `src/submodules/g4-experiment/dev/` 已验收的场景组件（embedded 模式）：
- * 各场景不再渲染内部 AssessmentPageFrame，直接渲染舞台根容器，由顶层唯一的
- * AssessmentPageFrame（Component.jsx）提供提交上下文、错误托盘与右上角浮动计时器。
+ * 场景由 Component 的 AssessmentPageFrame 提供提交上下文、错误托盘与计时器。
  * 提交触发点在各场景内置的离场按钮：点击后调用 campus.submitAndAdvance()。
  */
 
 import React, { Suspense, lazy, useCallback, useRef, useState } from 'react';
-import CampusCoverScene from '../g4-experiment/dev/scene02/CampusCoverScene';
-import scene02Styles from '../g4-experiment/dev/scene02/Scene02Demo.module.css';
-import { BACKGROUND } from '../g4-experiment/dev/scene02/scene02Assets';
-import Scene1Demo from '../g4-experiment/dev/scene01/Scene1Demo';
-import Scene02Demo from '../g4-experiment/dev/scene02/Scene02Demo';
-import Scene3Demo from '../g4-experiment/dev/scene03/Scene3Demo';
-import Scene4Demo from '../g4-experiment/dev/scene04/Scene4Demo';
-import Scene6Demo from '../g4-experiment/dev/scene06/Scene6Demo';
-import Scene12Demo from '../g4-experiment/dev/scene12/Scene12Demo';
+import CampusCoverScene from './scenes/scene02/CampusCoverScene';
+import scene02Styles from './scenes/scene02/Scene02.module.css';
+import { BACKGROUND } from './scenes/scene02/scene02Assets';
+import Scene1 from './scenes/scene01/Scene1';
+import Scene02 from './scenes/scene02/Scene02';
+import Scene3 from './scenes/scene03/Scene3';
+import Scene4 from './scenes/scene04/Scene4';
+import Scene6 from './scenes/scene06/Scene6';
+import Scene12 from './scenes/scene12/Scene12';
 import { useCampusContext } from './context/G4CampusContext';
-// 3D 地图与尾声保持惰性加载，与 DEMO 一致：封面与轻量场景不下载对应 chunk。
-const Scene5Demo = lazy(() => import('../g4-experiment/dev/scene05/Scene5Demo'));
-const Scene7Demo = lazy(() => import('../g4-experiment/dev/scene07/Scene7Demo'));
-const Scene8Demo = lazy(() => import('../g4-experiment/dev/scene08/Scene8Demo'));
-const Scene9Demo = lazy(() => import('../g4-experiment/dev/scene09/Scene9Demo'));
-const Scene10Demo = lazy(() => import('../g4-experiment/dev/scene10/Scene10Demo'));
-const Scene11Demo = lazy(() => import('../g4-experiment/dev/scene11/Scene11Demo'));
-const Scene14Demo = lazy(() => import('../g4-experiment/dev/scene14/Scene14Demo'));
+// 3D 地图与尾声保持惰性加载：封面与轻量场景不下载对应 chunk。
+const Scene5 = lazy(() => import('./scenes/scene05/Scene5'));
+const Scene7 = lazy(() => import('./scenes/scene07/Scene7'));
+const Scene8 = lazy(() => import('./scenes/scene08/Scene8'));
+const Scene9 = lazy(() => import('./scenes/scene09/Scene9'));
+const Scene10 = lazy(() => import('./scenes/scene10/Scene10'));
+const Scene11 = lazy(() => import('./scenes/scene11/Scene11'));
+const Scene14 = lazy(() => import('./scenes/scene14/Scene14'));
 
 const loadingFallback = <div className={scene02Styles.sceneLoading}>正在准备校园寻踪场景…</div>;
 
@@ -43,7 +41,6 @@ function useSceneCallbacks(onAnswerPatch) {
     [campus, onAnswerPatch],
   );
   return {
-    embedded: true,
     onNext: campus.submitAndAdvance,
     onAnswerChange,
     onOperation: campus.logOperation,
@@ -88,52 +85,45 @@ function Scene01Page() {
     [campus],
   );
   const sceneProps = useSceneCallbacks(handleAnswerPatch);
-  return <Scene1Demo {...sceneProps} />;
+  return <Scene1 {...sceneProps} />;
 }
 
 /** 逻辑页 3：场景2（两张资料卡）。直接从对白视图启动，首句承接场景1 选中的回应。 */
 function Scene02Page() {
   const campus = useCampusContext();
   const sceneProps = useSceneCallbacks();
-  return (
-    <Scene02Demo
-      {...sceneProps}
-      initialView="dialogue"
-      scene1ResponseIdProp={campus.scene1ResponseId}
-      onNextPage={campus.submitAndAdvance}
-    />
-  );
+  return <Scene02 {...sceneProps} scene1ResponseId={campus.scene1ResponseId} />;
 }
 
 function Scene03Page() {
   const sceneProps = useSceneCallbacks();
-  return <Scene3Demo {...sceneProps} />;
+  return <Scene3 {...sceneProps} />;
 }
 
 function Scene04Page() {
   const sceneProps = useSceneCallbacks();
-  return <Scene4Demo {...sceneProps} />;
+  return <Scene4 {...sceneProps} />;
 }
 
 function Scene05Page() {
   const sceneProps = useSceneCallbacks();
   return (
     <Suspense fallback={loadingFallback}>
-      <Scene5Demo {...sceneProps} />
+      <Scene5 {...sceneProps} />
     </Suspense>
   );
 }
 
 function Scene06Page() {
   const sceneProps = useSceneCallbacks();
-  return <Scene6Demo {...sceneProps} />;
+  return <Scene6 {...sceneProps} />;
 }
 
 function Scene07Page() {
   const sceneProps = useSceneCallbacks();
   return (
     <Suspense fallback={loadingFallback}>
-      <Scene7Demo {...sceneProps} />
+      <Scene7 {...sceneProps} />
     </Suspense>
   );
 }
@@ -142,7 +132,7 @@ function Scene08Page() {
   const sceneProps = useSceneCallbacks();
   return (
     <Suspense fallback={loadingFallback}>
-      <Scene8Demo {...sceneProps} />
+      <Scene8 {...sceneProps} />
     </Suspense>
   );
 }
@@ -151,7 +141,7 @@ function Scene09Page() {
   const sceneProps = useSceneCallbacks();
   return (
     <Suspense fallback={loadingFallback}>
-      <Scene9Demo {...sceneProps} />
+      <Scene9 {...sceneProps} />
     </Suspense>
   );
 }
@@ -160,7 +150,7 @@ function Scene10Page() {
   const sceneProps = useSceneCallbacks();
   return (
     <Suspense fallback={loadingFallback}>
-      <Scene10Demo {...sceneProps} />
+      <Scene10 {...sceneProps} />
     </Suspense>
   );
 }
@@ -169,20 +159,20 @@ function Scene11Page() {
   const sceneProps = useSceneCallbacks();
   return (
     <Suspense fallback={loadingFallback}>
-      <Scene11Demo {...sceneProps} />
+      <Scene11 {...sceneProps} />
     </Suspense>
   );
 }
 
 function Scene12Page() {
   const sceneProps = useSceneCallbacks();
-  return <Scene12Demo {...sceneProps} />;
+  return <Scene12 {...sceneProps} />;
 }
 
 /**
  * 逻辑页 14：尾声。closing 对白点击「完成任务」触发本页提交；提交成功后
  * submitAndAdvance 调用 flowContext.onComplete()；无 Flow 上下文时场景进入
- * 完成卡（hideRestart 隐藏「重新体验」）。
+ * 完成卡。
  */
 function Scene14EndingPage() {
   const campus = useCampusContext();
@@ -192,7 +182,7 @@ function Scene14EndingPage() {
   }, [campus]);
   return (
     <Suspense fallback={loadingFallback}>
-      <Scene14Demo embedded hideRestart onNext={handleNext} />
+      <Scene14 onNext={handleNext} />
     </Suspense>
   );
 }

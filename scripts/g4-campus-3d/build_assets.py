@@ -2,7 +2,7 @@
 
 Run from the repository root:
   blender --background --python scripts/g4-campus-3d/build_assets.py -- \
-    --output src/submodules/g4-experiment/dev/campus/assets/campus-kit.glb
+    --output src/submodules/g4-campus-experiment/scenes/campus/assets/campus-kit.glb
 
 Reference images are visual guides only; every model is procedural geometry.
 """
