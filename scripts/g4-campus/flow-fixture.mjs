@@ -13,6 +13,7 @@ function installFixture({ origin, flowId, route, pageNumber, scene1Response }) {
   localStorage.setItem('core.batchCode', user.batchCode);
   localStorage.setItem('core.examNo', user.examNo);
   localStorage.setItem('core.module/url', route);
+  localStorage.setItem('lastSessionEndTime', String(Date.now()));
   if (scene1Response) sessionStorage.setItem('g4-campus-experiment:scene1ResponseId', scene1Response);
   else if (pageNumber === 1) sessionStorage.removeItem('g4-campus-experiment:scene1ResponseId');
 

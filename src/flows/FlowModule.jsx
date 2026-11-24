@@ -13,7 +13,8 @@ import { submoduleRegistry } from '@/submodules/registry';
 import { useAppContext } from '@/context/AppContext';
 import { createFlowContextOperation } from '@/shared/types/flow';
 import { TimerService } from '@shared/services/timers';
-import { endpoints, SessionExpiredError, isSessionExpiredError } from '@shared/services/api';
+import { isSessionExpiredError } from '@shared/services/api';
+import { COMPLETION_PROGRESS_PAGE_NUM, flowProgressWriter } from './flowProgressWriter';
 import styles from './FlowModule.module.css';
 import { createModuleUserContext } from '@/modules/utils/createModuleUserContext.js';
 import { useRenderCounter } from '@shared/utils/RenderCounter.jsx';
@@ -28,111 +29,17 @@ const isDevEnv =
   Boolean(import.meta.env?.DEV) ||
   import.meta.env?.MODE === 'development' ||
   (typeof process !== 'undefined' && process.env.NODE_ENV === 'development');
-const COMPLETION_PROGRESS_PAGE_NUM = '999'; // 前端完成标识，不占用真实子模块页码
 const DEFAULT_COMPLETION_CONTENT = completionDefaultContent;
 // 显式开关：仅当设置 VITE_FLOW_DEV_MOCK_AUTH 时才启用 Flow 的 Mock 账号
 const flowDevMockAuthEnabled = Boolean(import.meta.env?.VITE_FLOW_DEV_MOCK_AUTH);
 // Flow 心跳开关：默认开启，VITE_FLOW_HEARTBEAT_ENABLED=0 时可全局关闭
 const flowHeartbeatEnabled = String(import.meta.env?.VITE_FLOW_HEARTBEAT_ENABLED ?? '1') !== '0';
-const PROGRESS_QUEUE_LIMIT = 50;
-const flushingProgressFlows = new Set();
 
 // Simple flag parser (true/1/yes/on => true)
 const parseFlag = (val, def) => {
   if (val === undefined || val === null) return !!def;
   const s = String(val).toLowerCase();
   return s === '1' || s === 'true' || s === 'yes' || s === 'on';
-};
-
-const getProgressQueueKey = flowId => `flow.${flowId}.progressQueue`;
-
-const loadProgressQueue = flowId => {
-  try {
-    const raw = localStorage.getItem(getProgressQueueKey(flowId));
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-};
-
-const saveProgressQueue = (flowId, queue) => {
-  try {
-    localStorage.setItem(
-      getProgressQueueKey(flowId),
-      JSON.stringify(queue.slice(-PROGRESS_QUEUE_LIMIT))
-    );
-  } catch {
-    // ignore storage errors
-  }
-};
-
-const sameProgressStudent = (first, second) =>
-  String(first.examNo) === String(second.examNo) &&
-  String(first.batchCode) === String(second.batchCode);
-
-const postFlowProgress = async (flowId, payload) => {
-  const url = (import.meta.env.VITE_API_BASE_URL || '') + endpoints.flow.updateProgress(flowId);
-  const res = await fetch(url, {
-    method: 'POST',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-  if (res.status === 401) throw new SessionExpiredError();
-  if (!res.ok) {
-    const text = await res.text().catch(() => '');
-    throw new Error(`HTTP ${res.status}: ${text || 'Request failed'}`);
-  }
-};
-
-const flushProgressQueue = async (payload, onError) => {
-  const { flowId } = payload;
-  if (flushingProgressFlows.has(flowId)) return true;
-  const queue = loadProgressQueue(flowId);
-  if (!queue.length) return true;
-
-  flushingProgressFlows.add(flowId);
-  try {
-    const remain = [];
-    for (const item of queue) {
-      if (!sameProgressStudent(item, payload)) {
-        remain.push(item);
-        continue;
-      }
-      try {
-        await postFlowProgress(flowId, item);
-      } catch (err) {
-        if (isSessionExpiredError(err)) {
-          saveProgressQueue(flowId, queue.filter(entry => !sameProgressStudent(entry, payload)));
-          onError(err);
-          return false;
-        }
-        remain.push(item);
-        onError(err);
-      }
-    }
-    saveProgressQueue(flowId, remain);
-    return true;
-  } finally {
-    flushingProgressFlows.delete(flowId);
-  }
-};
-
-const sendProgressNow = async (payload, onError) => {
-  const { flowId } = payload;
-  if (!flowId) return;
-  try {
-    await postFlowProgress(flowId, payload);
-  } catch (err) {
-    const queue = loadProgressQueue(flowId);
-    if (isSessionExpiredError(err)) {
-      saveProgressQueue(flowId, queue.filter(entry => !sameProgressStudent(entry, payload)));
-    } else {
-      queue.push(payload);
-      saveProgressQueue(flowId, queue);
-    }
-    onError(err);
-  }
 };
 
 // Wrapper to optionally render FlowProvider
@@ -934,11 +841,7 @@ function FlowModuleInner({ userContext, initialPageId, flowId: flowIdProp }) {
     });
   }, [contextFlowId, effectiveUserContext, initialPageId, navigate, redirectingToRoute]);
 
-  const lastProgressSentRef = useRef({
-    flowId: null,
-    stepIndex: null,
-    modulePageNum: null,
-  });
+  const lastProgressSentRef = useRef(null);
 
   const handleProgressError = useCallback(error => {
     if (isSessionExpiredError(error)) {
@@ -949,16 +852,27 @@ function FlowModuleInner({ userContext, initialPageId, flowId: flowIdProp }) {
   }, [appContext.handleSessionExpired]);
 
   const sendProgressUpdate = useCallback(
-    async payload => {
-      if (!flowHeartbeatEnabled || !payload?.flowId) {
-        return;
-      }
-      if (await flushProgressQueue(payload, handleProgressError)) {
-        await sendProgressNow(payload, handleProgressError);
+    payload => {
+      if (flowHeartbeatEnabled && payload?.flowId) {
+        void flowProgressWriter.enqueue(payload, handleProgressError);
       }
     },
     [handleProgressError]
   );
+
+  const progressFlowId = flowId || contextFlowId;
+  const progressExamNo = effectiveUserContext?.examNo || flowContextSnapshot?.examNo;
+  const progressBatchCode = effectiveUserContext?.batchCode || flowContextSnapshot?.batchCode;
+
+  useEffect(() => {
+    if (!flowHeartbeatEnabled || !progressFlowId || !progressExamNo || !progressBatchCode) return;
+    const identity = { flowId: progressFlowId, examNo: progressExamNo, batchCode: progressBatchCode };
+    const retry = () => { void flowProgressWriter.retry(identity, handleProgressError); };
+    // A restored completion screen emits no new page progress, so replay its pending completion here.
+    if (state.showCompletion) retry();
+    window.addEventListener('online', retry);
+    return () => window.removeEventListener('online', retry);
+  }, [progressFlowId, progressExamNo, progressBatchCode, handleProgressError, state.showCompletion]);
 
   useEffect(() => {
     const effectiveFlowId = flowId || contextFlowId;
@@ -967,13 +881,8 @@ function FlowModuleInner({ userContext, initialPageId, flowId: flowIdProp }) {
     const examNo = effectiveUserContext?.examNo || flowContextSnapshot?.examNo || null;
     const batchCode = effectiveUserContext?.batchCode || flowContextSnapshot?.batchCode || null;
 
-    if (state.showCompletion) {
-      // 完成态后不再发送页面级进度：999 完成哨兵由 pushCompletionProgress
-      // 专属通道发送。upsert 最新胜出语义下，迟到的页面级进度（如登出清理
-      // 触发的 currentPageId 变化）会覆盖 999，使跨会话恢复落回模块内页
-      // （HCI-CP-12 真实浏览器流程 g4 收口实证的缺陷形态）。
-      return;
-    }
+    // 完成页只重试队列中的进度，离场时由 pushCompletionProgress 排入 999。
+    if (state.showCompletion) return;
     if (
       !effectiveFlowId ||
       stepIndex === null ||
@@ -988,7 +897,9 @@ function FlowModuleInner({ userContext, initialPageId, flowId: flowIdProp }) {
 
     const last = lastProgressSentRef.current;
     if (
-      last.flowId === effectiveFlowId &&
+      last?.flowId === effectiveFlowId &&
+      last.examNo === examNo &&
+      last.batchCode === batchCode &&
       last.stepIndex === stepIndex &&
       String(last.modulePageNum) === String(modulePageNum)
     ) {
@@ -1004,11 +915,7 @@ function FlowModuleInner({ userContext, initialPageId, flowId: flowIdProp }) {
       ts: Date.now(),
     };
 
-    lastProgressSentRef.current = {
-      flowId: effectiveFlowId,
-      stepIndex,
-      modulePageNum: String(modulePageNum),
-    };
+    lastProgressSentRef.current = payload;
 
     sendProgressUpdate(payload);
   }, [
@@ -1052,11 +959,7 @@ function FlowModuleInner({ userContext, initialPageId, flowId: flowIdProp }) {
       ts: Date.now(),
     };
 
-    lastProgressSentRef.current = {
-      flowId: effectiveFlowId,
-      stepIndex,
-      modulePageNum: String(modulePageNum),
-    };
+    lastProgressSentRef.current = payload;
 
     sendProgressUpdate(payload);
   }, [

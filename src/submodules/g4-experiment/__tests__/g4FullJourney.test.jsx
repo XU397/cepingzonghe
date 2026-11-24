@@ -99,7 +99,7 @@ beforeAll(() => {
       } catch {
         // 非 JSON 请求体不参与断言
       }
-      return { ok: true, status: 200, text: async () => '', json: async () => ({}) };
+      return { ok: true, status: 200, text: async () => '', json: async () => ({ code: 200 }) };
     })
   );
   // 只注册 g4 子模块（真实定义），短路 registry 的全模块动态导入
