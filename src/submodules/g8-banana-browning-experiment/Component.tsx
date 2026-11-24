@@ -1,3 +1,4 @@
+import { buildManualL2Mark, logBlockedManualSubmission, submitManualPage } from '@shared/services/submission/trace/manualSubmission';
 import React, { Suspense, lazy, useCallback, useEffect, useMemo } from 'react';
 import { AssessmentPageFrame } from '@shared/ui/PageFrame';
 import { formatTimestamp } from '@shared/services/dataLogger.js';
@@ -130,9 +131,6 @@ const INTRO_COUNTDOWN_REASON = 'countdown_not_finished';
 
 type OperationWithOptionalCode = Omit<OperationLog, 'code'> & { code?: number };
 
-const createSubmitAttemptId = () =>
-  `submit_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-
 const isRecordValue = (value: unknown): value is Record<string, unknown> =>
   Boolean(value && typeof value === 'object' && !Array.isArray(value));
 
@@ -207,14 +205,6 @@ const mapBlockedMissingFieldsForL2 = (
 
   return mappedFields;
 };
-
-const withSequentialOperationCodes = (
-  operations: OperationWithOptionalCode[]
-): OperationLog[] =>
-  operations.map((operation, index) => ({
-    ...operation,
-    code: index + 1,
-  }));
 
 const withStartPageFlowContext = (
   operation: OperationLog,
@@ -584,109 +574,59 @@ function G8BananaBrowningFrame(
         markOverride?: ReturnType<typeof buildSubmissionMark>;
       }) => Promise<boolean>;
     }) => {
-      flushTraceCollectors();
-      const currentOperationsForSubmission = getOperationsForSubmission();
-      const validation = validatePage(currentPageId as PageId, answers, {
-        operations: currentOperationsForSubmission,
+      return submitManualPage({
+        flushCollectors: flushTraceCollectors,
+        validate: () => {
+          const validation = validatePage(currentPageId as PageId, answers, {
+            operations: getOperationsForSubmission(),
+          });
+          if (validation.ok) return validation;
+
+          const message = validation.message || '请完成当前页面必填项';
+          const timestamp = formatTimestamp(new Date());
+          return {
+            ok: false,
+            message,
+            logBlocked: () => {
+              if (isL2TracePage) {
+                logBlockedManualSubmission(frameTraceLogger, mapBlockedMissingFieldsForL2(tracePageConfig, validation.missing || []));
+              } else {
+                logOperation({
+                  targetElement: `P${pageNumber}_下一页按钮`,
+                  eventType: EventTypes.CLICK_BLOCKED,
+                  value: {
+                    reason: validation.reason,
+                    missing: validation.missing,
+                    timestamp,
+                    message,
+                  },
+                  time: timestamp,
+                  pageId: currentPageId,
+                });
+              }
+            },
+          };
+        },
+        setValidationError,
+        submit: async () => {
+          if (isL2TracePage && tracePageConfig && frameTraceLogger && typeof submit === 'function') {
+            const markOverride = buildManualL2Mark({
+              logger: frameTraceLogger,
+              flowContext: traceFlowContext,
+              createAttemptId: traceCaptureHarness?.idFactory?.submitAttemptId,
+              successMetadata: { actor: 'student', missing_fields: [], submit_trigger: 'next_button' },
+              buildMark: buildSubmissionMark,
+              selectOperations: operations => operations
+                .filter(operation => isCurrentPageL2TraceOperation(operation, tracePageConfig))
+                .filter(operation => !isL2SuccessSubmitAttempt(operation, tracePageConfig)),
+            });
+            return submit({ markOverride });
+          }
+          return typeof defaultSubmit === 'function' ? defaultSubmit() : true;
+        },
+        clearOperations,
+        advance: goToNextPage,
       });
-
-      if (!validation.ok) {
-        const message = validation.message || '请完成当前页面必填项';
-        const timestamp = formatTimestamp(new Date());
-        setValidationError(message);
-        if (isL2TracePage) {
-          frameTraceLogger?.submitAttempt({
-            validationStatus: 'blocked',
-            missingFields: mapBlockedMissingFieldsForL2(
-              tracePageConfig,
-              validation.missing || []
-            ),
-            targetId: 'next_button',
-            submitTrigger: 'next_button',
-            metadata: { actor: 'student' },
-          });
-        } else {
-          logOperation({
-            targetElement: `P${pageNumber}_下一页按钮`,
-            eventType: EventTypes.CLICK_BLOCKED,
-            value: {
-              reason: validation.reason,
-              missing: validation.missing,
-              timestamp,
-              message,
-            },
-            time: timestamp,
-            pageId: currentPageId,
-          });
-        }
-        return false;
-      }
-
-      setValidationError('');
-      if (isL2TracePage && tracePageConfig && frameTraceLogger && typeof submit === 'function') {
-        const startPageOperation = frameTraceLogger.emit(
-          'START_PAGE',
-          {},
-          {
-            targetId: 'page',
-            targetType: 'page',
-            metadata: {
-              // 任务级校验器（合同 actor_convention）：START_PAGE 为系统事件
-              actor: 'system',
-              flow_context: traceFlowContext,
-            },
-            emit: false,
-          }
-        );
-        const submitAttemptOperation = frameTraceLogger.emit(
-          'SUBMIT_ATTEMPT',
-          {
-            submit_attempt_id:
-              traceCaptureHarness?.idFactory?.submitAttemptId?.() ?? createSubmitAttemptId(),
-            validation_status: 'success',
-          },
-          {
-            targetId: 'next_button',
-            targetType: 'button',
-            metadata: {
-              actor: 'student',
-              missing_fields: [],
-              submit_trigger: 'next_button',
-            },
-            emit: false,
-          }
-        );
-        const baseMark = buildSubmissionMark();
-        const l2Operations = baseMark.operationList
-          .filter(operation => isCurrentPageL2TraceOperation(operation, tracePageConfig))
-          .filter(operation => !isL2SuccessSubmitAttempt(operation, tracePageConfig));
-        const hasStartPage = l2Operations.some(operation =>
-          isCurrentPageStartPage(operation, tracePageConfig)
-        );
-        const operationList = withSequentialOperationCodes([
-          ...(!hasStartPage ? [startPageOperation] : []),
-          ...l2Operations,
-          submitAttemptOperation,
-        ]);
-        const ok = await submit({
-          markOverride: {
-            ...baseMark,
-            operationList,
-          },
-        });
-        if (!ok) {
-          return false;
-        }
-      } else if (typeof defaultSubmit === 'function') {
-        const ok = await defaultSubmit();
-        if (!ok) {
-          return false;
-        }
-      }
-
-      clearOperations();
-      goToNextPage();
-      return true;
     },
     [
       answers,
@@ -701,6 +641,7 @@ function G8BananaBrowningFrame(
       logOperation,
       pageNumber,
       setValidationError,
+      traceCaptureHarness,
       traceFlowContext,
       tracePageConfig,
     ]

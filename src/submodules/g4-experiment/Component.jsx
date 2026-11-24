@@ -1,3 +1,4 @@
+import { buildManualL2Mark, logBlockedManualSubmission, submitManualPage } from '@shared/services/submission/trace/manualSubmission';
 /**
  * 4年级火车购票实验子模块主组件
  *
@@ -58,9 +59,6 @@ const g4TaskTraceValidator = createTaskTraceValidator({
   contentRegistry: g4ContentRegistry,
   schemaVersionLiteral: G4_SCHEMA_VERSION_LITERAL,
 });
-
-const createSubmitAttemptId = () =>
-  `submit_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 
 const isRecordValue = value => Boolean(value && typeof value === 'object' && !Array.isArray(value));
 
@@ -436,84 +434,34 @@ function G4ExperimentFrame({ userContext, flowContext, traceCaptureHarness }) {
   const handleFrameNext = useCallback(
     async ({ defaultSubmit, submit }) => {
       if (isL2TracePage && tracePageConfig && frameTraceLogger) {
-        // L2 页（逻辑页 2-12）：Frame 层统一校验/提交（蜂蜜先例管线）
-        flushTraceCollectors();
-
-        if (!canProceed) {
-          const missing = getCurrentMissingFields();
-          setValidationError(buildL2BlockedMessage(currentPageId, state));
-          frameTraceLogger.submitAttempt({
-            validationStatus: 'blocked',
-            missingFields: mapMissingFieldsForL2(currentPageId, missing),
-            targetId: 'next_button',
-            submitTrigger: 'next_button',
-            // 合同 actor_convention：用户发起的提交尝试 actor=student
-            metadata: { actor: 'student' },
-          });
-          return false;
-        }
-
-        setValidationError('');
-        const startPageOperation = frameTraceLogger.emit(
-          'START_PAGE',
-          {},
-          {
-            targetId: 'page',
-            targetType: 'page',
-            metadata: {
-              actor: 'system',
-              flow_context: traceFlowContext,
-            },
-            emit: false,
-          }
-        );
-        const submitAttemptOperation = frameTraceLogger.emit(
-          'SUBMIT_ATTEMPT',
-          {
-            submit_attempt_id:
-              traceCaptureHarness?.idFactory?.submitAttemptId?.() ?? createSubmitAttemptId(),
-            validation_status: 'success',
+        return submitManualPage({
+          flushCollectors: flushTraceCollectors,
+          validate: () => canProceed ? { ok: true } : {
+            ok: false,
+            message: buildL2BlockedMessage(currentPageId, state),
+            logBlocked: () => logBlockedManualSubmission(
+              frameTraceLogger,
+              mapMissingFieldsForL2(currentPageId, getCurrentMissingFields())
+            ),
           },
-          {
-            targetId: 'next_button',
-            targetType: 'button',
-            metadata: {
-              missing_fields: [],
-              submit_trigger: 'next_button',
-              actor: 'student',
-            },
-            emit: false,
-          }
-        );
-        const baseMark = buildL2SubmissionMark();
-        // 保留此前的 blocked SUBMIT_ATTEMPT（操作链完整保留是设计行为）；
-        // 仅排除不应存在的 success 形态（由下方显式追加，防重复）
-        const l2Operations = baseMark.operationList.filter(
-          operation =>
-            !(
-              operation.eventType === 'SUBMIT_ATTEMPT' &&
-              operation.value?.validation_status === 'success' &&
-              operation.value?.target_id === 'next_button'
-            )
-        );
-        const hasStartPage = l2Operations.some(operation => operation.eventType === 'START_PAGE');
-        const operationList = withSequentialOperationCodes([
-          ...(!hasStartPage ? [startPageOperation] : []),
-          ...l2Operations,
-          submitAttemptOperation,
-        ]);
-        const ok = await submit({
-          markOverride: {
-            ...baseMark,
-            operationList,
-          },
+          setValidationError,
+          submit: () => submit({
+            markOverride: buildManualL2Mark({
+              logger: frameTraceLogger,
+              flowContext: traceFlowContext,
+              createAttemptId: traceCaptureHarness?.idFactory?.submitAttemptId,
+              buildMark: buildL2SubmissionMark,
+              // The base mark has already selected the current page for manual and timeout submits.
+              selectOperations: operations => operations.filter(operation => !(
+                operation.eventType === 'SUBMIT_ATTEMPT' &&
+                operation.value?.validation_status === 'success' &&
+                operation.value?.target_id === 'next_button'
+              )),
+            }),
+          }),
+          clearOperations,
+          advance: goToNextPage,
         });
-        if (!ok) {
-          return false;
-        }
-        clearOperations();
-        goToNextPage();
-        return true;
       }
 
       // legacy 页（仅注意事项）：原管线
