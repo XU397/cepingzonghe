@@ -5,19 +5,10 @@ import React, {
   useMemo,
   useReducer,
   useRef,
-  useState,
   type ReactNode,
 } from 'react';
-import {
-  createOperationSequence,
-  createPageStateResetter,
-  injectFlowContext,
-  shouldInjectFlowContext,
-} from '@shared/services/submission/submoduleAdapter';
-import type { Operation as AdapterOperation } from '@shared/services/submission/submoduleAdapter';
+import { useStandardOperationLogger } from '@shared/services/submission/submoduleAdapter/useStandardOperationLogger';
 import { encodeCompositePageNum } from '@shared/utils/pageMapping';
-import { formatTimestamp } from '@shared/services/submission/createMarkObject.js';
-import EventTypes from '@shared/services/submission/eventTypes.js';
 import type { SubmoduleProps } from '../types';
 import type { AnswerDraft, AnswerEntry, FlowContextData, OperationLog } from '../types';
 import { getSubPageNumByPageId, type PageId } from '../mapping';
@@ -38,7 +29,6 @@ const BUN_MODULE_NAME = '7年级蒸馒头科学探究';
 interface G7BunContextState {
   currentPageId: string;
   answerDraft: AnswerDraft;
-  operationLogs: OperationLog[];
   answerList: AnswerEntry[];
   pageStartTime: Date | null;
   answerSequence: number;
@@ -48,30 +38,20 @@ interface G7BunContextState {
 
 type G7BunAction =
   | { type: 'SET_CURRENT_PAGE'; payload: string }
-  | { type: 'ADD_OPERATION'; payload: OperationLog }
   | { type: 'ADD_ANSWER'; payload: Omit<AnswerEntry, 'code'> }
-  | { type: 'CLEAR_OPERATIONS' }
   | { type: 'SET_PAGE_START_TIME'; payload: Date }
   | { type: 'RESET_SEQUENCES' }
   | { type: 'SET_FLOW_CONTEXT'; payload: FlowContextData | null }
   | { type: 'SET_VALIDATION_ERROR'; payload: string };
 
-type TraceOperationBoundary = Omit<OperationLog, 'code'> & Partial<Pick<OperationLog, 'code'>>;
-type TraceOperationObserver = (_operation: TraceOperationBoundary) => void;
+type OperationLogger = ReturnType<typeof useStandardOperationLogger<OperationLog['value']>>;
 
-interface G7BunContextValue extends G7BunContextState {
-  flowContextInjected: boolean;
-  logOperation: (operation: Omit<OperationLog, 'code'>) => void;
+interface G7BunContextValue extends G7BunContextState, OperationLogger {
   collectAnswer: (answer: Omit<AnswerEntry, 'code'> & { pageId?: string }) => void;
-  clearOperations: () => void;
   navigateToPage: (pageId: string) => void;
   setPageStartTime: (time: Date) => void;
   setFlowContext: (flowContext: FlowContextData | null) => void;
   setValidationError: (error: string) => void;
-  registerTraceCollectorFlush: (_flush: () => void) => () => void;
-  registerTraceOperationObserver: (_observer: TraceOperationObserver) => () => void;
-  flushTraceCollectors: () => void;
-  getOperationsSnapshot: () => OperationLog[];
   getPagePrefix: () => string;
   operations: OperationLog[];
   answers: Record<string, string | number | boolean | null>;
@@ -93,7 +73,6 @@ const initialAnswerDraft: AnswerDraft = {
 const initialState: G7BunContextState = {
   currentPageId: 'Page_01_Precautions',
   answerDraft: initialAnswerDraft,
-  operationLogs: [],
   answerList: [],
   pageStartTime: null,
   answerSequence: 1,
@@ -101,62 +80,10 @@ const initialState: G7BunContextState = {
   validationError: '',
 };
 
-function isInjectableFlowContext(
-  flowContext: FlowContextData | null
-): flowContext is Required<Pick<FlowContextData, 'flowId' | 'submoduleId' | 'stepIndex'>> {
-  return Boolean(
-    flowContext &&
-    typeof flowContext.flowId === 'string' &&
-    typeof flowContext.submoduleId === 'string' &&
-    typeof flowContext.stepIndex === 'number'
-  );
-}
-
-function normalizeOperationValueForAdapter(value: OperationLog['value']): string {
-  if (typeof value === 'string') {
-    return value;
-  }
-
-  return JSON.stringify(value);
-}
-
-function isL2TraceOperation(operation: Omit<OperationLog, 'code'>): boolean {
-  const { value } = operation;
-  return Boolean(
-    value &&
-    typeof value === 'object' &&
-    !Array.isArray(value) &&
-    typeof value.trace_id === 'string'
-  );
-}
-
-function normalizeOperationsForAdapter(operations: OperationLog[]): AdapterOperation[] {
-  return operations.map(({ code, targetElement, eventType, value, time }) => ({
-    code,
-    targetElement,
-    eventType,
-    value: normalizeOperationValueForAdapter(value),
-    time,
-  }));
-}
-
-function toLocalOperationLog(operation: AdapterOperation, pageId?: string): OperationLog {
-  return {
-    ...operation,
-    pageId,
-  };
-}
-
 function reducer(state: G7BunContextState, action: G7BunAction): G7BunContextState {
   switch (action.type) {
     case 'SET_CURRENT_PAGE': {
       return { ...state, currentPageId: action.payload };
-    }
-    case 'ADD_OPERATION': {
-      return {
-        ...state,
-        operationLogs: [...state.operationLogs, action.payload],
-      };
     }
     case 'ADD_ANSWER': {
       const pageId = action.payload.pageId || state.currentPageId;
@@ -192,9 +119,6 @@ function reducer(state: G7BunContextState, action: G7BunAction): G7BunContextSta
           },
         },
       };
-    }
-    case 'CLEAR_OPERATIONS': {
-      return { ...state, operationLogs: [] };
     }
     case 'SET_PAGE_START_TIME': {
       return { ...state, pageStartTime: action.payload };
@@ -234,107 +158,15 @@ export const G7BunProvider: React.FC<G7BunProviderProps> = ({
     currentPageId: initialPageId,
     flowContext: initialFlowContext,
   });
-  const sequenceRef = useRef(createOperationSequence());
   const flowContextRef = useRef<FlowContextData | null>(initialFlowContext);
-  const flowContextInjectedRef = useRef(false);
-  const [flowContextInjected, setFlowContextInjected] = useState(false);
-
-  const pageResetter = useMemo(
-    () =>
-      createPageStateResetter(sequenceRef.current, (value: boolean) => {
-        flowContextInjectedRef.current = value;
-        setFlowContextInjected(value);
-      }),
-    []
-  );
-
   const currentPageRef = useRef(initialPageId);
   currentPageRef.current = state.currentPageId;
-
-  const operationsRef = useRef<OperationLog[]>([]);
-  operationsRef.current = state.operationLogs;
-  const traceCollectorFlushersRef = useRef(new Set<() => void>());
-  const traceOperationObserversRef = useRef(new Set<TraceOperationObserver>());
-
-  const logOperation = useCallback((operation: Omit<OperationLog, 'code'>) => {
-    const pageId = operation.pageId || currentPageRef.current;
-    const normalizedTime =
-      isL2TraceOperation(operation) && operation.time
-        ? operation.time
-        : formatTimestamp(operation.time ? new Date(operation.time) : new Date());
-    const operationBoundary: TraceOperationBoundary = {
-      ...operation,
-      pageId,
-      time: normalizedTime,
-    };
-
-    if (operationBoundary.eventType !== 'PAGE_IDLE') {
-      traceOperationObserversRef.current.forEach(observer => observer(operationBoundary));
-    }
-
-    const code = sequenceRef.current.next();
-    const previousOperations = operationsRef.current;
-    const operationWithCode: OperationLog = {
-      ...operationBoundary,
-      code,
-    };
-    const nextOperations = [...previousOperations, operationWithCode];
-    operationsRef.current = nextOperations;
-
-    dispatch({
-      type: 'ADD_OPERATION',
-      payload: operationWithCode,
-    });
-
-    const isPageEnter = operation.eventType === EventTypes.PAGE_ENTER;
-    const currentFlowContext = flowContextRef.current;
-
-    if (
-      isPageEnter &&
-      isInjectableFlowContext(currentFlowContext) &&
-      !flowContextInjectedRef.current
-    ) {
-      const flowContextPayload = {
-        flowId: currentFlowContext.flowId,
-        submoduleId: currentFlowContext.submoduleId,
-        stepIndex: currentFlowContext.stepIndex,
-        moduleName: BUN_MODULE_NAME,
-        pageId,
-      };
-
-      const normalizedCurrentOperations = normalizeOperationsForAdapter(previousOperations);
-
-      if (!shouldInjectFlowContext(normalizedCurrentOperations, flowContextPayload)) {
-        return;
-      }
-
-      const normalizedTempOperations = normalizeOperationsForAdapter(nextOperations);
-      const injectedOperations = injectFlowContext(
-        normalizedTempOperations,
-        flowContextPayload,
-        sequenceRef.current,
-        { allowMissingPageEnter: true }
-      );
-
-      const flowContextOp = injectedOperations.find(
-        op =>
-          op.eventType === EventTypes.FLOW_CONTEXT &&
-          !operationsRef.current.some(existing => existing.code === op.code)
-      );
-
-      if (flowContextOp) {
-        const localFlowContextOperation = toLocalOperationLog(flowContextOp, pageId);
-        operationsRef.current = [...operationsRef.current, localFlowContextOperation];
-        dispatch({
-          type: 'ADD_OPERATION',
-          payload: localFlowContextOperation,
-        });
-      }
-
-      flowContextInjectedRef.current = true;
-      setFlowContextInjected(true);
-    }
-  }, []);
+  const operationLogger = useStandardOperationLogger<OperationLog['value']>({
+    currentPageRef,
+    flowContextRef,
+    moduleName: BUN_MODULE_NAME,
+  });
+  const { resetForNavigation } = operationLogger;
 
   const collectAnswer = useCallback((answer: Omit<AnswerEntry, 'code'> & { pageId?: string }) => {
     const pageId = answer.pageId || currentPageRef.current;
@@ -347,19 +179,12 @@ export const G7BunProvider: React.FC<G7BunProviderProps> = ({
     });
   }, []);
 
-  const clearOperations = useCallback(() => {
-    pageResetter();
-    operationsRef.current = [];
-    dispatch({ type: 'CLEAR_OPERATIONS' });
-  }, [pageResetter]);
-
   const navigateToPage = useCallback(
     (pageId: string) => {
-      pageResetter();
-      operationsRef.current = [];
+      resetForNavigation();
       dispatch({ type: 'SET_CURRENT_PAGE', payload: pageId });
     },
-    [pageResetter]
+    [resetForNavigation]
   );
 
   const setPageStartTime = useCallback((time: Date) => {
@@ -374,26 +199,6 @@ export const G7BunProvider: React.FC<G7BunProviderProps> = ({
   const setValidationError = useCallback((error: string) => {
     dispatch({ type: 'SET_VALIDATION_ERROR', payload: error });
   }, []);
-
-  const registerTraceCollectorFlush = useCallback((flush: () => void) => {
-    traceCollectorFlushersRef.current.add(flush);
-    return () => {
-      traceCollectorFlushersRef.current.delete(flush);
-    };
-  }, []);
-
-  const registerTraceOperationObserver = useCallback((observer: TraceOperationObserver) => {
-    traceOperationObserversRef.current.add(observer);
-    return () => {
-      traceOperationObserversRef.current.delete(observer);
-    };
-  }, []);
-
-  const flushTraceCollectors = useCallback(() => {
-    traceCollectorFlushersRef.current.forEach(flush => flush());
-  }, []);
-
-  const getOperationsSnapshot = useCallback(() => operationsRef.current, []);
 
   const getPagePrefix = useCallback(() => {
     const subPageNum = getSubPageNumByPageId(state.currentPageId as PageId);
@@ -423,37 +228,25 @@ export const G7BunProvider: React.FC<G7BunProviderProps> = ({
   const contextValue: G7BunContextValue = useMemo(
     () => ({
       ...state,
-      logOperation,
+      ...operationLogger,
       collectAnswer,
-      clearOperations,
       navigateToPage,
       setPageStartTime,
       setFlowContext,
       setValidationError,
-      registerTraceCollectorFlush,
-      registerTraceOperationObserver,
-      flushTraceCollectors,
-      getOperationsSnapshot,
-      flowContextInjected,
       getPagePrefix,
-      operations: state.operationLogs,
+      operations: operationLogger.operationLogs,
       answers,
       taskDurationMinutes,
     }),
     [
       state,
-      logOperation,
+      operationLogger,
       collectAnswer,
-      clearOperations,
       navigateToPage,
       setPageStartTime,
       setFlowContext,
       setValidationError,
-      registerTraceCollectorFlush,
-      registerTraceOperationObserver,
-      flushTraceCollectors,
-      getOperationsSnapshot,
-      flowContextInjected,
       getPagePrefix,
       answers,
       taskDurationMinutes,
