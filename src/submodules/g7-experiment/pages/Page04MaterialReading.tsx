@@ -1,75 +1,31 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useG7BunContext } from '../context/G7BunContext';
 import type { PageId } from '../mapping';
 import { useTracePageStart } from '../trace/useTracePageStart';
+import s from '../styles/Inquiry.module.css';
 import {
-  DeclarativeSlot,
-  DeclarationInstructionText,
   BunAssemblyProvider,
+  DeclarativeSlot,
+  useBunDeclarationInstance,
 } from '../declarative/BunAssemblyPage';
 import { getDeclarationPageByStandardPageId } from '../declaration';
-import processImage from '@/assets/images/P4.png';
-import principleImage from '@/assets/images/P4-2.png';
-import techniquesImage from '@/assets/images/P4-3.png';
-import discussionImage from '@/assets/images/P4-4.jpg';
-import yeastImage from '@/assets/images/P4-5.jpg';
-import styles from '../styles/SharedPage.module.css';
+import BunDialog from '../components/BunDialog';
+import { FileIcon, Material } from '../components/Materials';
 
-/**
- * HCI-CP-07 迁移：资料阅读与因素选择（page_03_factor_selection，C1）。
- * 六因素多选由声明组装渲染共享多选组件（factor_selection，6 选项）；
- * 五条资料弹层为蒸馒头专有部件，OPEN_MODAL/CLOSE_MODAL 采集（旧
- * material 弹层语义；content_id 与声明 resource_card_* 同源）。
- * 说明正文唯一源自声明 reading_instruction_bun。
- */
-interface ResourceItem {
-  id: string;
-  text: string;
-  title: string;
-  image?: string;
-  traceContentId: string;
-  /** 弹层含正文分节（原理/酵母用量为文字型素材：正文同源自声明） */
-  bodySections?: string[];
-  formula?: string;
-}
-
-const RESOURCE_ITEMS: ResourceItem[] = [
-  {
-    id: 'process',
-    text: '📖 蒸馒头全流程',
-    title: '蒸馒头全流程',
-    image: processImage,
-    traceContentId: 'resource_card_process',
-  },
-  {
-    id: 'principle',
-    text: '🧪 发酵原理趣话',
-    title: '面团发酵原理',
-    image: principleImage,
-    traceContentId: 'resource_card_principle',
-  },
-  {
-    id: 'techniques',
-    text: '💡 发酵技巧讲堂',
-    title: '发酵技巧讲堂',
-    image: techniquesImage,
-    traceContentId: 'resource_card_techniques',
-  },
-  {
-    id: 'discussion',
-    text: '💬 发酵问题讨论',
-    title: '发酵问题讨论',
-    image: discussionImage,
-    traceContentId: 'resource_card_discussion',
-  },
-  {
-    id: 'yeastDosage',
-    text: '⚖️ 酵母用量秘籍',
-    title: '酵母粉用量说明',
-    image: yeastImage,
-    traceContentId: 'resource_card_yeast_dosage',
-  },
-];
+const pageId = 'page_03_factor_selection';
+// 资料在声明和行为记录中分别使用内容 ID 和原入口 ID。
+const instances = getDeclarationPageByStandardPageId(pageId)?.instances;
+const resources = ['process', 'principle', 'techniques', 'discussion', 'yeastDosage'].map(
+  (id, index) => {
+    const fieldId = 'resource_card_' + (id === 'yeastDosage' ? 'yeast_dosage' : id);
+    const file = instances?.find(item => item.fieldId === fieldId)?.content;
+    if (!file?.title) throw new Error('缺少资料 ' + fieldId);
+    const traceTitle =
+      id === 'principle' ? '面团发酵原理' : id === 'yeastDosage' ? '酵母粉用量说明' : file.title;
+    return { id, index, fieldId, file, title: file.title, traceTitle };
+  }
+);
+type Resource = (typeof resources)[number];
 
 const Page04MaterialReading: React.FC = () => {
   const { getPagePrefix, collectAnswer, answers } = useG7BunContext();
@@ -80,137 +36,89 @@ const Page04MaterialReading: React.FC = () => {
     flowContext: undefined,
     metadata: { initial_state: {} },
   });
+  const [opened, setOpened] = useState<Resource | null>(null);
+  const [seen, setSeen] = useState<Set<string>>(() => new Set());
+  const openedAt = useRef(0);
+  const instruction =
+    useBunDeclarationInstance(pageId, 'inst_reading_instruction')?.content?.body ?? '';
+  const [guide, selection] = instruction.split('单击');
+  const field = useBunDeclarationInstance(pageId, 'inst_factor_selection');
 
-  const [openModalId, setOpenModalId] = useState<string | null>(null);
-  const modalOpenedAtRef = useRef(0);
-
-  // 文字型素材正文从声明 content.body（'|' 分节）解析——页面不维护副本
-  const declarationBody = useCallback((contentId: string): string[] => {
-    const body = getDeclarationPageByStandardPageId('page_03_factor_selection')
-      ?.instances.find(inst => inst.fieldId === contentId)
-      ?.content?.body || '';
-    return body.split('|');
-  }, []);
-
-  const handleOpenModal = useCallback(
-    (item: ResourceItem) => {
-      setOpenModalId(item.id);
-      modalOpenedAtRef.current = Date.now();
-      traceLogger?.openModal(item.traceContentId, {
-        source: 'material_card',
-        source_ui_id: item.id,
-        title: item.title,
-      });
-    },
-    [traceLogger]
-  );
-
-  const handleCloseModal = useCallback(() => {
-    if (!openModalId) {
-      return;
-    }
-    const openItem = RESOURCE_ITEMS.find(item => item.id === openModalId);
-    if (openItem) {
-      traceLogger?.closeModal(
-        openItem.traceContentId,
-        Date.now() - modalOpenedAtRef.current,
-        {
-          source: 'material_card',
-          source_ui_id: openItem.id,
-        }
-      );
-    }
-    setOpenModalId(null);
-  }, [openModalId, traceLogger]);
-
-  const currentModal = openModalId
-    ? RESOURCE_ITEMS.find(item => item.id === openModalId)
-    : undefined;
-
+  function open(item: Resource) {
+    setOpened(item);
+    setSeen(previous => new Set(previous).add(item.id));
+    openedAt.current = Date.now();
+    traceLogger?.openModal(item.fieldId, {
+      source: 'material_card',
+      source_ui_id: item.id,
+      title: item.traceTitle,
+    });
+  }
+  function close() {
+    if (!opened) return;
+    traceLogger?.closeModal(opened.fieldId, Date.now() - openedAt.current, {
+      source: 'material_card',
+      source_ui_id: opened.id,
+    });
+    setOpened(null);
+  }
   return (
     <BunAssemblyProvider
-      standardPageId="page_03_factor_selection"
+      standardPageId={pageId}
       pageNumber={pageNumber}
       traceLogger={traceLogger}
       answers={answers}
       onCollectAnswer={(answerKey, value) => collectAnswer({ targetElement: answerKey, value })}
     >
-      <div className={styles.pageContainer}>
-        <h1 className={styles.pageTitle}>蒸馒头: 资料阅读</h1>
-
-        <div className={styles.twoColumnLayout}>
-          <div className={styles.leftPanel} style={{ background: '#e9f5ff', borderRadius: 12, padding: 18 }}>
-            <h2 style={{ marginTop: 0, color: '#0056b3', borderBottom: '2px solid #0056b3', paddingBottom: 10 }}>
-              信息中心
-            </h2>
-            <ul className={styles.materialLinks}>
-              {RESOURCE_ITEMS.map(item => (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    className={styles.materialLinkButton}
-                    onClick={() => handleOpenModal(item)}
-                  >
-                    {item.text}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className={styles.rightPanel} style={{ background: '#fff8e1', borderRadius: 12, padding: 18, flex: 2 }}>
-            <p style={{ marginTop: 0, fontSize: '1.05em', lineHeight: 1.6, textIndent: '2em', marginBottom: 16 }}>
-              <DeclarationInstructionText
-                standardPageId="page_03_factor_selection"
-                fieldId="reading_instruction_bun"
-                highlightTerms={['请点击并查看资料']}
-                highlightClassName={styles.highlight}
-              />
+      <main className={[s.page, s.readingPage].join(' ')}>
+        <h1>蒸馒头 · 资料阅读</h1>
+        <div className={[s.split, s.research].join(' ')}>
+          <section className={[s.paper, s.library].join(' ')}>
+            <h2>资料中心</h2>
+            {resources.map(item => (
+              <button
+                className={s.file}
+                type="button"
+                aria-haspopup="dialog"
+                key={item.id}
+                onClick={() => open(item)}
+              >
+                <FileIcon kind={item.index} />
+                {item.title}
+                {seen.has(item.id) && <small>已读</small>}
+                <svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true">
+                  <path
+                    d="M6 4l6 6-6 6"
+                    stroke="currentColor"
+                    fill="none"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </button>
+            ))}
+          </section>
+          <section className={[s.paper, s.factors].join(' ')}>
+            <p className={s.readPrompt}>
+              {guide
+                .split(/(请点击并查看资料)/)
+                .map((part, i) => (i === 1 ? <strong key={i}>{part}</strong> : part))}
             </p>
-            <DeclarativeSlot
-              standardPageId="page_03_factor_selection"
-              instanceId="inst_factor_selection"
-            />
-          </div>
-        </div>
-      </div>
+            <h2 aria-hidden="true">
+              {field?.questionText}
+              {field?.required && <b aria-label="必答">*</b>}
+            </h2>
+            {selection && <p className={s.choiceTip}>单击{selection}</p>}
 
-      {currentModal && (
-        <div
-          className={styles.modalOverlay}
-          onClick={event => {
-            if (event.target === event.currentTarget) {
-              handleCloseModal();
-            }
-          }}
-        >
-          <div className={styles.modalContent} role="dialog" aria-label={currentModal.title}>
-            <button
-              type="button"
-              className={styles.modalCloseButton}
-              onClick={handleCloseModal}
-              aria-label="关闭资料"
-              data-testid="material-modal-close"
-            >
-              ×
-            </button>
-            {(currentModal.traceContentId === 'resource_card_principle' ||
-              currentModal.traceContentId === 'resource_card_yeast_dosage') &&
-              declarationBody(currentModal.traceContentId).map((section, index) =>
-                section.includes('×') && section.includes('=') ? (
-                  <p key={index} className={styles.modalFormula}>{section}</p>
-                ) : index === 0 ? (
-                  <h3 key={index} className={styles.modalTitle}>{section}</h3>
-                ) : (
-                  <p key={index} className={styles.modalParagraph}>{section}</p>
-                )
-              )}
-            {currentModal.image && (
-              <img src={currentModal.image} alt={currentModal.title} className={styles.modalImage} />
-            )}
-          </div>
+            <DeclarativeSlot standardPageId={pageId} instanceId="inst_factor_selection" />
+          </section>
+          {opened && (
+            <BunDialog reading title={opened.title} close={close}>
+              <Material file={opened.file} index={opened.index} />
+            </BunDialog>
+          )}
         </div>
-      )}
+      </main>
     </BunAssemblyProvider>
   );
 };

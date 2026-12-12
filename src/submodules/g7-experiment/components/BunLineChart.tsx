@@ -1,128 +1,153 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { TEMPERATURES, VOLUME_DATA } from '../models';
-import styles from '../styles/LineChart.module.css';
-
-/**
- * 蒸馒头温度-时间-体积折线图（HCI-CP-07，SVG 自研呈现）。
- *
- * 数据与旧 chart.js Line 完全同源（simulationTableData：五温度系列 ×
- * 1-8 小时，体积 65-130ml）；呈现从 chart.js canvas 换为轻量 SVG
- * （jsdom 无 canvas，呈现差异在报告披露）。悬停经 onFocus/onMouseOver
- * 回调记 CHART_HOVER（chart_id=solution_chart_bun 与声明同源）。
- */
-
-const WIDTH = 520;
-const HEIGHT = 350;
-const PADDING = { top: 20, right: 22, bottom: 56, left: 62 };
-const X_MIN = 1;
-const X_MAX = 8;
-const Y_MIN = 65;
-const Y_MAX = 130;
-
-const SERIES_COLORS: Record<number, string> = {
-  20: '#FF6384',
-  25: '#36A2EB',
-  30: '#FFCE56',
-  35: '#4BC0C0',
-  40: '#9966FF',
-};
+import { useBunDeclarationInstance } from '../declarative/BunAssemblyPage';
+import card from '../styles/Inquiry.module.css';
+import s from '../styles/LineChart.module.css';
 
 interface BunLineChartProps {
-  onFocusPoint?: (_pointId: string, _data: { temperature: number; time: number; volume: number }) => void;
+  onFocusPoint?: (
+    _pointId: string,
+    _data: { temperature: number; time: number; volume: number }
+  ) => void;
 }
 
-const xOf = (time: number) =>
-  PADDING.left + ((time - X_MIN) / (X_MAX - X_MIN)) * (WIDTH - PADDING.left - PADDING.right);
-const yOf = (volume: number) =>
-  HEIGHT - PADDING.bottom - ((volume - Y_MIN) / (Y_MAX - Y_MIN)) * (HEIGHT - PADDING.top - PADDING.bottom);
-
-const BunLineChart: React.FC<BunLineChartProps> = ({ onFocusPoint }) => {
-  const times = [1, 2, 3, 4, 5, 6, 7, 8];
-
+const hours = Array.from({ length: 8 }, (_, i) => i + 1);
+const ticks = [65, 70, 80, 90, 95, 105, 110, 120, 130];
+const color = ['#2d71cb', '#8057cb', '#0c899d', '#c37802', '#d64c38'];
+const markers = [
+  'M-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0',
+  'M-4 -4H4V4H-4Z',
+  'M0 -5L5 4H-5Z',
+  'M0 -5L5 0L0 5L-5 0Z',
+  'M0 -5V5M-5 0H5',
+];
+const x = (h: number) => 53 + 72 * (h - 1),
+  y = (v: number) => 328 - (v - 65) * 4.25;
+export default function BunLineChart({ onFocusPoint }: BunLineChartProps) {
+  const title = useBunDeclarationInstance('page_12_solution_selection', 'inst_solution_chart')
+    ?.content?.title;
+  const [pick, choose] = useState(-1),
+    [point, show] = useState<{ label: string; x: number; y: number } | null>(null);
   return (
-    <div className={styles.chart}>
-      <h2 className={styles.title}>温度、时间与面团体积关系图</h2>
-      <div className={styles.legend} aria-label="温度图例">
-        {TEMPERATURES.map(temp => <span key={temp} className={styles.legendItem}>
-          <span className={styles.swatch} style={{ background: SERIES_COLORS[temp] }} aria-hidden="true" />{temp}°C
-        </span>)}
-      </div>
-    <svg
-      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-      className={styles.plot}
-      role="img"
-      aria-label="温度、时间与面团体积关系图"
-      data-testid="bun-solution-chart"
-    >
-      {/* 网格与坐标 */}
-      {[65, 80, 95, 105, 120, 130].map(volume => (
-        <g key={volume}>
-          <line
-            x1={PADDING.left}
-            y1={yOf(volume)}
-            x2={WIDTH - PADDING.right}
-            y2={yOf(volume)}
-            stroke={volume === 105 ? '#81c784' : '#e0e0e0'}
-            strokeWidth={volume === 105 ? 1.5 : 1}
-          />
-          <text
-            x={PADDING.left - 6}
-            y={yOf(volume) + 3}
-            textAnchor="end"
-            fontSize="18"
-            fill={volume === 105 ? '#2e7d32' : '#666'}
-            fontWeight={volume === 105 ? 'bold' : 'normal'}
+    <div className={[card.paper, card.plot].join(' ')}>
+      <h2>{title}</h2>
+      <div className={s.legend} aria-label="温度图例">
+        {TEMPERATURES.map((t, i) => (
+          <button
+            type="button"
+            key={t}
+            onClick={() => {
+              show(null);
+              choose(pick === i ? -1 : i);
+            }}
+            aria-pressed={pick === i}
+            aria-label={`${t}°C`}
+            style={{ '--series': color[i] } as React.CSSProperties}
           >
-            {volume}
-          </text>
-        </g>
-      ))}
-      {times.map(time => (
-        <text key={time} x={xOf(time)} y={HEIGHT - PADDING.bottom + 24} textAnchor="middle" fontSize="18" fill="#526273">
-          {time}
+            <svg width="20" height="20" viewBox="0 0 20 20">
+              <path
+                d={markers[i]}
+                transform="translate(10 10)"
+                stroke={color[i]}
+                fill={color[i]}
+                strokeWidth="2"
+              />
+            </svg>
+            {t}°C
+          </button>
+        ))}
+      </div>
+      <svg
+        viewBox="0 0 590 384"
+        aria-label="各温度下的发酵时间与面团体积折线图"
+        className={s.graph}
+        role="group"
+        data-testid="bun-solution-chart"
+        onPointerLeave={() => show(null)}
+      >
+        <text x="9" y="23">
+          面团体积（mL）
         </text>
-      ))}
-      <text x={WIDTH / 2} y={HEIGHT - 5} textAnchor="middle" fontSize="18" fill="#333">
-        时间 (h)
-      </text>
-      <text x={18} y={HEIGHT / 2} textAnchor="middle" fontSize="18" fill="#333" transform={`rotate(-90 18 ${HEIGHT / 2})`}>
-        面团体积 (ml)
-      </text>
-      {/* 五温度系列 */}
-      {TEMPERATURES.map(temp => {
-        const points = times.map(time => `${xOf(time)},${yOf(VOLUME_DATA[time]?.[temp] ?? 70)}`).join(' ');
-        return (
-          <g key={temp}>
-            <polyline points={points} fill="none" stroke={SERIES_COLORS[temp]} strokeWidth="2" />
-            {times.map(time => {
-              const volume = VOLUME_DATA[time]?.[temp] ?? 70;
-              const reading = `${temp}°C ${time}h: ${volume} ml`;
-              return (
-                <circle
-                  key={time}
-                  cx={xOf(time)}
-                  cy={yOf(volume)}
-                  r="3.5"
-                  fill={SERIES_COLORS[temp]}
-                  tabIndex={0}
-                  data-testid={`chart-point-${temp}-${time}`}
-                  role="img"
-                  aria-label={reading}
-                  onFocus={() => onFocusPoint?.(`temp_${temp}_time_${time}`, { temperature: temp, time, volume })}
-                  onMouseOver={() => onFocusPoint?.(`temp_${temp}_time_${time}`, { temperature: temp, time, volume })}
-                >
-                  {/* C7R7：SVG 原生 tooltip——hover/键盘 focus 显示精确读数
-                      （70×1.5=105ml 是解题条件，读数必须可达） */}
-                  <title>{reading}</title>
-                </circle>
-              );
-            })}
+        {ticks.map(v => (
+          <g key={v} transform={'translate(0 ' + y(v) + ')'}>
+            <line
+              x1="53"
+              x2="560"
+              stroke={v === 105 ? '#44786f' : '#dce9ee'}
+              strokeWidth={v === 105 ? 1.6 : 1}
+              strokeDasharray={v === 105 ? '5 4' : undefined}
+            />
+            <text x="42" y="5" textAnchor="end" fontWeight={v === 105 ? 700 : 400}>
+              {v}
+            </text>
           </g>
-        );
-      })}
-    </svg>
+        ))}
+        <path d="M53 44V328H563" stroke="#7f99a6" strokeWidth="1.6" fill="none" />
+        {hours.map(h => (
+          <text x={x(h)} y="350" textAnchor="middle" key={h}>
+            {h}
+          </text>
+        ))}
+        <text x="310" y="379" textAnchor="middle">
+          发酵时间（小时）
+        </text>
+        {TEMPERATURES.map((t, i) => {
+          const dim = pick >= 0 && pick !== i;
+          return (
+            <g
+              key={t}
+              stroke={color[i]}
+              strokeWidth="2.5"
+              fill="none"
+              opacity={dim ? 0.12 : 1}
+              pointerEvents={dim ? 'none' : 'auto'}
+            >
+              <polyline points={hours.map(h => x(h) + ',' + y(VOLUME_DATA[h][t])).join(' ')} />
+              {hours.map(h => {
+                const v = VOLUME_DATA[h][t],
+                  label = t + '°C · ' + h + ' 小时 · ' + v + ' mL';
+                const reading = `${t}°C ${h}h: ${v} ml`;
+                const inspect = () => {
+                  show({ label, x: x(h), y: y(v) });
+                  onFocusPoint?.(`temp_${t}_time_${h}`, { temperature: t, time: h, volume: v });
+                };
+                return (
+                  <g
+                    key={h}
+                    transform={'translate(' + x(h) + ' ' + y(v) + ')'}
+                    tabIndex={dim ? -1 : 0}
+                    aria-label={reading}
+                    data-testid={`chart-point-${t}-${h}`}
+                    role="img"
+                    onMouseEnter={inspect}
+                    onFocus={inspect}
+                    onBlur={() => show(null)}
+                    onClick={e => e.currentTarget.focus()}
+                  >
+                    <title>{reading}</title>
+                    <path d={markers[i]} fill="white" />
+                    <circle r="9" fill="transparent" stroke="none" />
+                  </g>
+                );
+              })}
+            </g>
+          );
+        })}
+        {point && (
+          <g
+            pointerEvents="none"
+            transform={
+              'translate(' + Math.min(368, Math.max(20, point.x - 102)) + ' ' + (point.y - 47) + ')'
+            }
+          >
+            <rect width="208" height="33" rx="8" fill="#143c51" />
+            <text x="104" y="22" fill="white" textAnchor="middle">
+              {point.label}
+            </text>
+          </g>
+        )}
+      </svg>
+      <p className={s.note}>点温度可突出一条曲线，再点一次显示全部。</p>
     </div>
   );
-};
-
-export default BunLineChart;
+}

@@ -2,9 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import EventTypes from '@shared/services/submission/eventTypes.js';
 import { usePageSubmissionContext } from '@shared/ui/PageFrame/AssessmentPageFrame.jsx';
 import { useG7BunContext } from '../context/G7BunContext';
-import { useBunDeclarationInstance, DeclarationInstructionText } from '../declarative/BunAssemblyPage';
-import styles from '../styles/SharedPage.module.css';
-import layout from '../styles/PageLayouts.module.css';
+import { DeclarationInstructionText } from '../declarative/BunAssemblyPage';
+import s from '../styles/Inquiry.module.css';
+import { Steamer } from '../components/Artwork';
 
 /**
  * HCI-CP-07 迁移：注意事项四条正文唯一源自任务声明（intro_notice 的
@@ -19,10 +19,10 @@ const NOTICE_TIMEOUT_SECONDS = 30;
 const READING_TIME_SECONDS = 10;
 
 const NOTICE_FIELDS: Array<{ fieldId: string; highlightTerms: string[] }> = [
-  { fieldId: 'notice_item_1', highlightTerms: ['{taskDurationMinutes}分钟', '30分钟'] },
-  { fieldId: 'notice_item_2', highlightTerms: ['上一页题目未完成作答，将无法点击进入下一页'] },
-  { fieldId: 'notice_item_3', highlightTerms: ['不要提前点击', '否则将无法返回上一页'] },
-  { fieldId: 'notice_item_4', highlightTerms: ['请举手示意老师'] },
+  { fieldId: 'notice_item_1', highlightTerms: ['{taskDurationMinutes} 分钟', '30 分钟'] },
+  { fieldId: 'notice_item_2', highlightTerms: ['完成当前页的作答后'] },
+  { fieldId: 'notice_item_3', highlightTerms: ['不能返回'] },
+  { fieldId: 'notice_item_4', highlightTerms: ['请举手告诉老师'] },
 ];
 
 const Page01Notice: React.FC = () => {
@@ -36,9 +36,13 @@ const Page01Notice: React.FC = () => {
     getPagePrefix,
     getOperationsSnapshot,
   } = useG7BunContext();
-  const { submitOnTimeout } = usePageSubmissionContext();
+  // 共享 JS 上下文的默认空实现不声明参数，正式 Frame 接受超时提交选项。
+  const {
+    submitOnTimeout,
+  }: {
+    submitOnTimeout: (_options: Record<string, unknown>) => Promise<boolean>;
+  } = usePageSubmissionContext();
   const targetPrefix = getPagePrefix();
-  void useBunDeclarationInstance('intro_notice', 'inst_notice_item_1');
 
   const [countdown, setCountdown] = useState(NOTICE_COUNTDOWN_SECONDS);
   const [canCheck, setCanCheck] = useState(false);
@@ -181,47 +185,52 @@ const Page01Notice: React.FC = () => {
   };
 
   return (
-    <div className={`${styles.pageContainer} ${layout.noticePage}`}>
-      <h1 className={styles.pageTitle} style={{ fontSize: '28px' }}>注意事项</h1>
-
-      <div className={styles.noticeBox}>
-        <div className={styles.noticeBadge}>请仔细阅读</div>
-        {NOTICE_FIELDS.map(({ fieldId, highlightTerms }) => (
-          <p key={fieldId} className={styles.noticeItem}>
-            <span className={styles.noticeBullet}>•</span>
-            <span>
-              <DeclarationInstructionText
-                standardPageId="intro_notice"
-                fieldId={fieldId}
-                interpolations={{ taskDurationMinutes }}
-                highlightTerms={highlightTerms.map(term => ({
-                  term: term.replace('{taskDurationMinutes}', String(taskDurationMinutes)),
-                }))}
-                highlightClassName={styles.highlight}
-              />
-            </span>
-          </p>
-        ))}
-      </div>
-
-      <div className={styles.checkboxWrapper} style={{ justifyContent: 'center' }}>
-        <input
-          type="checkbox"
-          id="acknowledge-checkbox"
-          checked={isAcknowledged}
-          onChange={handleCheckboxChange}
-          disabled={!canCheck}
-          data-testid="notice-acknowledge-checkbox"
-        />
-        <label htmlFor="acknowledge-checkbox">我已阅读并理解上述注意事项</label>
-      </div>
-
-      <p className={styles.countdownText} data-testid="notice-countdown-text">
-        {countdown > 0
-          ? `请仔细阅读注意事项，${countdown} 秒后可勾选确认……`
-          : '倒计时已完成，请勾选确认后进入任务'}
-      </p>
-    </div>
+    <main className={[s.page, s.centered, s.notice].join(' ')}>
+      <section className={[s.paper, s.welcome].join(' ')}>
+        <div className={s.cover}>
+          <span className={s.eyebrow}>科学探究 · 任务二</span>
+          <h1>蒸馒头</h1>
+          <Steamer />
+        </div>
+        <article>
+          <h2>注意事项</h2>
+          <ol>
+            {NOTICE_FIELDS.map(({ fieldId, highlightTerms }, i) => (
+              <li key={fieldId}>
+                <b>{i + 1}</b>
+                <span>
+                  <DeclarationInstructionText
+                    standardPageId="intro_notice"
+                    fieldId={fieldId}
+                    interpolations={{ taskDurationMinutes }}
+                    highlightTerms={highlightTerms.map(term => ({
+                      term: term.replace('{taskDurationMinutes}', String(taskDurationMinutes)),
+                    }))}
+                    highlightClassName={s.emphasis}
+                  />
+                </span>
+              </li>
+            ))}
+          </ol>
+          <label className={s.confirm}>
+            <input
+              type="checkbox"
+              id="acknowledge-checkbox"
+              checked={isAcknowledged}
+              onChange={handleCheckboxChange}
+              disabled={!canCheck}
+              data-testid="notice-acknowledge-checkbox"
+            />
+            我已阅读并理解上述注意事项
+          </label>
+          {countdown > 0 && (
+            <div className={s.wait} data-testid="notice-countdown-text">
+              {countdown} 秒后可以勾选
+            </div>
+          )}
+        </article>
+      </section>
+    </main>
   );
 };
 

@@ -1,0 +1,154 @@
+.phone {
+  height: clamp(530px, 100vh - 174px, 612px);
+  max-width: 474px;
+  width: 100%;
+  justify-self: center;
+  background: #eef1f5;
+  border: 9px solid #202e42;
+  border-radius: 32px;
+  box-shadow:
+    0 12px 22px #152d5021,
+    inset 0 0 0 1px #fff;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #1f3045;
+}
+.phoneTop,
+.phoneTitle,
+.phoneBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.phoneTop {
+  padding: 6px 22px 0;
+  background: #f9fbfd;
+  height: 28px;
+  font: bold 14px Arial;
+  position: relative;
+}
+.phoneTop i {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 16px;
+  width: 78px;
+  background: #202e42;
+  border-radius: 20px;
+}
+.phoneTitle {
+  padding: 8px 18px 11px;
+  background: #f9fbfd;
+  border-bottom: 1px solid #d7dde6;
+}
+.phone .phoneTitle h2 {
+  font-size: 20px;
+  color: #1a304c;
+}
+.phoneTitle span {
+  letter-spacing: 2px;
+  font-size: 16px;
+  width: 22px;
+}
+.chatLog {
+  overflow-y: auto;
+  flex: 1;
+  padding: 14px 16px 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #bbc9d8 transparent;
+  overscroll-behavior: contain;
+}
+.bubbleRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 15px;
+  animation: arrive 0.22s ease-out;
+}
+.bubbleRow > div {
+  max-width: 77%;
+}
+.bubbleRow img {
+  width: 42px;
+  height: 42px;
+  object-fit: cover;
+  border-radius: 10px;
+  background: white;
+  margin-top: 4px;
+}
+.bubbleRow span {
+  display: block;
+  color: #546882;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 3px;
+}
+.bubbleRow p {
+  background: #fff;
+  padding: 9px 13px;
+  border-radius: 10px;
+  position: relative;
+  box-shadow: 0 1px 3px #1734590b;
+  font-size: 18px;
+  line-height: 1.55;
+  color: #162f48;
+}
+.bubbleRow p::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 11px;
+  background: inherit;
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+  border-radius: 2px;
+}
+.self {
+  flex-direction: row-reverse;
+}
+.self span {
+  text-align: right;
+}
+.self p {
+  background: #c1e4ff;
+}
+.self p::before {
+  right: -6px;
+  left: auto;
+}
+.phoneBottom {
+  font-size: 15px;
+  padding: 6px 18px;
+  color: var(--muted);
+  background: #f9fbfd;
+  border-top: 1px solid #d7dde6;
+  min-height: 48px;
+}
+.phoneBottom button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--blue);
+  font-weight: 600;
+  min-height: 34px;
+}
+.phoneBottom button:disabled {
+  visibility: hidden;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bubbleRow {
+    animation: none;
+  }
+}

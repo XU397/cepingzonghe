@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>面团发酵实验 · 2D 观察原型</title>
+<!-- 七年级蒸馒头实验的独立原型。只在本机演示实验台，不保存作答。 -->
+
+<style>*{box-sizing:border-box}
+:root{font-family:"Microsoft YaHei UI","PingFang SC","Microsoft YaHei",sans-serif;color:#14344c;font-variant-numeric:tabular-nums;--ink:#14344c;--muted:#486576;--turq:#087f79;--blue:#106fcf;--step:#ffcf57;--red:#c0373d;--line:#d3e3e9;--cols:5;--inset:3.3%}
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;background-color:#edf6f8;background-image:radial-gradient(ellipse at 10% 0%,#e0faf5 0,transparent 60%),radial-gradient(ellipse at 85% 98%,#ddecf7 0,transparent 60%),radial-gradient(#cbdfe58a 1px,transparent 1px);background-size:auto,auto,20px 20px}
+h1,h2,h3,p{margin:0}
+button{font:inherit;display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:44px;min-width:44px;cursor:pointer;color:inherit;background:none;border:0;outline-offset:4px;border-radius:12px;padding:0 14px;transition:background-color .16s,box-shadow .16s,transform .16s;color:inherit;white-space:nowrap;touch-action:manipulation}
+button:hover:not(:disabled){background-color:#e7f4f5}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible{outline:3px solid #1678db}button:disabled{cursor:default;opacity:.54;box-shadow:none!important}
+[hidden]{display:none!important}
+.ico{width:1.25em;height:1.25em;flex-shrink:0;display:block;stroke-width:1.9}
+.lab{width:min(93.5%,1320px);padding:20px 0 12px}
+header,.brand,.tools,.when,.toolbar,.controls,.parameter,.label,.stepper,.hours,.dialogHead,.note,.footright,nav{display:flex;align-items:center}
+header,.toolbar,.dialogHead{justify-content:space-between}
+header{margin:0 3px 22px;gap:18px}
+.brand{gap:17px}.brand>svg{flex-shrink:0;filter:drop-shadow(0 4px 6px #008f8520)}
+h1{font-size:clamp(26px,2vw,33px);line-height:1.22;letter-spacing:1px;font-weight:750}
+.brand p{margin-top:5px;font-size:18px;line-height:1.42;color:#415e71}
+.tools{gap:12px;flex:none}
+header button,.dialogHead button,.zoomNav button{background:#ffffffeb;box-shadow:0 2px 3px #22465a08;border:1px solid #c5dbe1;font-weight:600;font-size:17px;min-height:46px}
+#fullscreen,.dialogHead button,.zoomNav button{width:46px;padding:0}
+header button .ico{color:#137d81}
+.instrument{border-radius:24px;box-shadow:0 1px 0 1px #bfd7df,0 14px 36px -15px #1b55622e;background:white;overflow:hidden;position:relative}
+.toolbar{min-height:64px;gap:8px;padding:8px 2.5%;border-bottom:1px solid var(--line)}
+.when{gap:10px;min-width:0;line-height:1.4}
+#phaseIcon{color:#008477;display:flex;align-items:center;justify-content:center;width:30px;height:30px;background:#dcf6ed;border-radius:50%}
+#phase{font-size:19px;white-space:nowrap}
+#tip,#straight,#guide{color:var(--muted);font-size:16px}
+#tip{display:flex;gap:6px;align-items:center}
+.sep{height:17px;width:1px;margin:0 8px;background:var(--line)}
+#guide{padding:0 3px 0 9px;gap:6px;color:#294c5e;font-weight:550}
+#guide .dash{width:26px;border-top:2px dashed #087a77;margin-right:3px}
+.switch{background:#b0c1cb;width:40px;border-radius:18px;height:23px;position:relative;margin-left:5px;transition:background-color .24s}
+.switch:before{content:"";width:17px;height:17px;position:absolute;top:3px;left:3px;border-radius:50%;background:white;box-shadow:0 1px 3px #1235;transition:transform .18s}
+[aria-checked=true] .switch{background:#088b80}
+[aria-checked=true] .switch:before{transform:translateX(17px)}
+#straight{border:1px solid var(--line);font-weight:600}
+.space{position:relative;isolation:isolate;overflow:hidden;height:clamp(360px,min(100vh - 367px,46vw),604px);--top:68px;--bottom:75px}
+.room,.deck{position:absolute;inset:0;pointer-events:none}
+.room{background:linear-gradient(180deg,#f5fcfc 0,#eaf7f9 48%,#dfedf1 88%);overflow:hidden}
+.room:before,.room:after{position:absolute;content:"";inset:0}
+.room:before{background:linear-gradient(90deg,#a4cdd032 1px,transparent 1px),linear-gradient(#a4cdd024 1px,transparent 1px);background-size:44px 44px;background-position:center bottom;mask-image:linear-gradient(#0003 0,#0009 60%,#0002)}
+.room:after{background:linear-gradient(120deg,transparent 0 17%,#ffffff75 17.1% 27%,transparent 27.1% 29%,#ffffff66 29.1% 32%,transparent 32.1% 77%,#ffffff6b 77.1% 85%,transparent 85.1%);opacity:.63}
+.deck{top:auto;height:calc(var(--bottom) + 40px);border-top:2px solid #c6e1e8;box-shadow:0 -10px 18px #9bbac62b;background:linear-gradient(to bottom,#d2e7ed,#e9f3f6 25%,#f6fafb 52%,#f1f6f9 94%,#e0eaf0)}
+.deck:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#fff1,#fffb,#fff1,#fff8,#fff1)}
+.drawing,#canvasMount,.hits,.plates,.volumes{position:absolute;left:var(--inset);right:var(--inset);display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));justify-items:center;align-items:center}
+.plates{top:17px;z-index:3}
+.temperature{display:flex;align-items:center;justify-content:center;gap:5px;min-width:108px;padding:6px 14px 6px 10px;line-height:1.1;font-weight:700;font-size:24px;border:1.5px solid var(--edge);background:var(--badge);border-radius:13px;box-shadow:0 2px 2px #2a5d6e08;color:#19394b}
+.temperature>svg{width:21px;height:26px}
+.temperature span{white-space:nowrap}.temperature small{font-size:.78em;font-weight:600}
+.drawing,#canvasMount,.hits{top:var(--top);bottom:var(--bottom)}
+.drawing{z-index:1;grid-template-rows:minmax(0,1fr)}
+body.zoom .drawing,body.zoom #canvasMount{mask-image:linear-gradient(to bottom,transparent,#000 5%);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 5%)}
+body.zoom .plates:after{content:"局部放大";display:block;font-size:16px;font-weight:600;color:#37596a;position:absolute;left:calc(50% + 78px)}
+body.zoom .zoomNav{left:max(5%,50% - 325px);right:max(5%,50% - 325px)}
+body.zoom .reading{width:auto;padding-left:16px;padding-right:16px}
+body.zoom .deck{height:calc(var(--bottom) + 75px)}
+.drawing svg{width:100%;height:100%;display:block;min-height:0}
+#canvasMount{display:block;pointer-events:none;z-index:2}
+#canvasMount canvas{width:100%;height:100%;display:block}
+.hits{z-index:5;touch-action:pan-y}
+.hits button{position:relative;background:none!important;touch-action:inherit;width:91%;height:98%;cursor:zoom-in}
+.hits button:focus-visible{outline-offset:-3px}
+.hits .mag{position:absolute;right:2%;top:9%;width:36px;height:36px;display:grid;place-items:center;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;border-radius:50%;background:#fff;box-shadow:0 3px 12px #38576825;border:1px solid #c7dce1;color:#17698c}
+.hits button:hover .mag,.hits button:focus-visible .mag{opacity:1;transform:none}
+.reference{position:absolute;z-index:4;left:4%;right:4%;border-top:2px dashed #087874;pointer-events:none;filter:drop-shadow(0 1px 1px white)}
+.volumes{height:var(--bottom);bottom:0;z-index:3;padding-bottom:5px}
+.reading{min-width:138px;height:51px;display:flex;align-items:baseline;justify-content:center;gap:6px;color:#18354a;background:linear-gradient(180deg,#fffbe0,#fff4bd);border:1.5px solid #ebd385;border-bottom-width:3px;border-radius:13px;padding:7px 13px;box-shadow:inset 0 1px 1px #fff,0 2px 3px #8164300a;font:700 29px/1.15 Arial,sans-serif}
+.reading small{font:600 17px/1.1 Arial,sans-serif;color:#596043}
+.controls{justify-content:center;gap:clamp(26px,5.3vw,88px);border-top:1px solid #d7e5ea;padding:22px 14px 24px}
+.controls button,.primary{font-size:20px;font-weight:650;height:54px;padding:0 24px;border-radius:14px}
+#reset{color:var(--red);border:1.5px solid #e2a19d;background:#fff6f5;box-shadow:0 3px #f3d9d7}
+.parameter,.label{gap:10px}.label{font-size:18px;font-weight:600;gap:6px}.label .ico{color:#50718a}
+.stepper{border-radius:14px;background:#fffcef;box-shadow:inset 0 0 0 1.5px #efdcaa;height:54px;gap:5px;padding:4px}
+.stepper button{height:46px;width:49px;background:linear-gradient(#ffdc73,#ffca48);color:#60400c;padding:0;border-radius:11px;box-shadow:0 2px #e4ac36}
+.stepper button .ico{stroke-width:2.6}
+#less:disabled,#more:disabled{opacity:.7;color:#715120}
+@media(min-width:900px) and (max-height:740px){.space{--top:62px;--bottom:64px}.temperature{font-size:22px}.reading{height:47px;padding:5px 10px}}
+.hours{justify-content:center;gap:6px;width:106px;font-size:19px;font-weight:550}
+.hours strong{font-size:28px;font-family:Arial,sans-serif}
+#start,.primary{min-width:185px;background:linear-gradient(180deg,#1789e4,#096bc9);box-shadow:0 3px #0657ac,0 6px 12px #1676de24;color:white}
+.controls button:not(:disabled):hover,.primary:hover{filter:brightness(.96);transform:translateY(-1px)}
+#progress{width:100%;height:4px;background:#149990;position:absolute;bottom:0;left:0;transform-origin:left;transform:scaleX(0)}
+footer{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin-top:18px;min-height:54px}
+.note,.footright{color:#476374;font-size:15px;line-height:1.4;gap:6px}.note .ico{color:#087e80}.footright{justify-content:flex-end}
+nav{border-radius:16px;padding:4px;background:#d9e8ed;box-shadow:inset 0 0 0 1px #c6dce4}
+nav button{font-size:16px;color:#416173;font-weight:600;min-width:118px}
+nav button[aria-pressed=true]{background:#163c51;color:white;box-shadow:0 2px 5px #1b384333}
+nav button[aria-pressed=true]:hover:not(:disabled){background:#21556a}
+body.solid .room{background:linear-gradient(180deg,#e2f0f5,#c5deea 56%,#a3c4d2 98%)}
+body.solid .room:before{background:repeating-linear-gradient(90deg,#7fabb424 0,#f6ffff55 3px,transparent 4px,transparent 145px),linear-gradient(180deg,#ffffff38,#ffffff61 12%,#fff1 71%,#c4e4f0);mask-image:none}
+body.solid .room:after{background:linear-gradient(112deg,transparent 5%,#fffe 8% 15%,transparent 19% 21%,#fff9 23% 27%,transparent 30% 59%,#fffa 65% 75%,transparent 81%);filter:blur(15px)}
+body.solid:not(.zoom) .deck{height:calc(var(--bottom) + 55px);border-top:3px solid #f0fafa;box-shadow:0 -5px 12px #567b905c;background:linear-gradient(#c9dce1,#e5f0f3 56%,#fff 63%,#d0e0e8 64%,#f3f7fa)}
+body.solid .hits{touch-action:none}
+body.solid .hits button{cursor:grab}
+body.solid.dragging .hits button{cursor:grabbing}
+body.zoom{--cols:1}
+body.zoom .space{--top:75px;--bottom:72px;height:clamp(395px,100vh - 198px,845px)}
+body.zoom .controls, body.zoom footer{display:none}
+body.zoom .hits button{cursor:zoom-out;width:40%}
+body.zoom .hits button .mag{display:none}
+body.zoom .reference{left:max(12%,50% - 229px);right:max(12%,50% - 229px)}
+.zoomNav{position:absolute;inset:0 8%;display:flex;align-items:center;justify-content:space-between;pointer-events:none;z-index:7}
+.zoomNav button{pointer-events:all;height:56px;width:56px;border-radius:50%;font-size:23px}
+#tip button{color:#066c79;border:1px solid #9bc8ce}
+dialog{border:none;background:white;border-radius:23px;width:min(580px,96%);box-shadow:0 30px 120px #10364160;color:inherit;padding:0}
+dialog:not([open]){display:none}dialog[open]{position:fixed;inset:0;z-index:15;margin:auto;max-height:92vh;overflow:auto}dialog::backdrop{background:#0c283f73;backdrop-filter:blur(3px)}
+dialog section{padding:25px 32px 30px}dialog h2{font-size:25px}
+dialog h3{font-size:19px;margin:18px 0 6px;color:#087873}
+dialog p,dialog ol{font-size:18px;line-height:1.73;color:#335062}dialog ol{padding-left:1.4em;margin:0}
+dialog li{margin-bottom:9px}dialog li::marker{font-weight:bold;color:#087873}
+.purpose{margin-top:10px}.sample{display:inline-block;font-weight:600;font-style:normal;padding:1px 7px;border-radius:6px;font-size:16px;line-height:1.45}
+.yellow{background:var(--step);color:#52370e}.red{background:#ffedeb;color:#b7333b}.blue{background:var(--blue);color:white}.primary{display:flex;margin:20px auto 0;min-width:160px;font-size:18px;height:47px}
+@media(max-height:820px) and (min-width:901px){.lab{padding:12px 0}header{margin-bottom:15px}.toolbar{min-height:58px;padding-top:6px;padding-bottom:6px}.controls{padding:16px 10px 19px}footer{margin-top:12px}.space{height:clamp(315px,min(100vh - 322px,47vw),541px)}}
+@media(max-width:1050px){.lab{width:96%}.when{gap:6px}#tip,#straight,#guide,.note{font-size:15px}.tools{gap:6px}#straight{padding:0 8px}.sep{margin:0 4px}.space{--top:62px;--bottom:68px}.reading{font-size:25px;min-width:116px;height:46px}.temperature{min-width:92px;font-size:21px}.label{font-size:17px}.controls{gap:3vw}.brand p{font-size:17px}.footright{font-size:14px}.note{font-size:14px}}
+@media(max-width:840px){.lab{width:97%}header{padding:0 8px}.brand{gap:10px}.brand>svg{width:48px}.brand p{font-size:16px}h1{font-size:23px}#fullscreen,.label .ico,#guide .dash,.footright{display:none}.temperature{padding:5px 7px;font-size:20px;min-width:81px}.reading{min-width:0;width:90%;padding:8px 3px;font-size:23px;gap:3px}.reading small{font-size:15px}#start{min-width:150px}.hours{width:80px}.controls button{font-size:18px}.controls{gap:3vw}.controls>button{padding:0 18px}.parameter{gap:7px}#tip,.sep{display:none}.zoom #tip{display:block}footer{grid-template-columns:1fr auto}.space{height:clamp(334px,50vw,435px)}.note{font-size:15px}.hits .mag{display:none}.zoom .reading{max-width:150px}}
+@media(max-width:650px){:root{--inset:1%}body{align-items:flex-start}.lab{width:100%;padding:14px 8px}header{margin:0 0 12px;padding:0;gap:2px;position:relative}.brand{align-items:flex-start;padding-bottom:38px}.brand>svg{width:44px;height:44px}h1{font-size:22px;line-height:44px}.brand p{position:absolute;left:3px;top:47px;font-size:15px;line-height:1.45;margin:0}header .tools{align-self:flex-start}header button{padding:0 10px;font-size:15px;gap:4px;min-height:44px}.instrument{border-radius:17px}.toolbar{padding:4px 7px;min-height:56px;flex-wrap:wrap}.when{gap:4px}#phase{font-size:15px}#phaseIcon{display:none}#straight,#guide{font-size:14px;border:0;gap:3px;padding:0 3px}#straight .ico,#guide span{display:none}.switch{width:32px;height:20px;margin-left:3px}.switch:before{height:14px;width:14px}[aria-checked=true] .switch:before{transform:translateX(12px)}.space{height:clamp(264px,38svh,340px);--top:48px;--bottom:63px}.temperature{padding:5px 3px;font-size:17px;min-width:0;width:90%;gap:2px;border-radius:10px}.temperature>svg{width:13px;height:19px}.temperature small{font-size:13px}.temperature{padding:4px 0;gap:1px;font-family:Arial,sans-serif;width:93%}body.zoom .temperature{width:auto;padding:6px 12px}
+body.zoom .plates:after{left:calc(50% + 60px);font-size:14px}.temperature small{margin-left:-2px}
+body:not(.zoom) .drawing text{display:none}body:not(.zoom) .room{background-size:auto}
+body:not(.zoom) .deck,body.solid:not(.zoom) .deck{height:calc(var(--bottom) + 26px)}
+body:not(.zoom) .hits{bottom:var(--bottom)}.zoom .hits button{min-width:60%}.plates{top:12px}.reading{width:94%;height:48px;flex-direction:column;align-items:center;padding:1px 0;font-size:clamp(16px,4.8vw,22px);gap:1px;border-width:1px;border-bottom-width:2px;border-radius:9px}.reading small{font-size:13px}.controls{display:grid;grid-template-columns:1fr 1.28fr;gap:14px 10px;padding:13px 14px 17px}.parameter{grid-column:1/3;grid-row:1;justify-content:space-between;gap:10px}.hours{font-size:17px}.stepper{height:50px}.stepper button{width:46px;height:44px}.controls>button{height:47px;padding:0 6px}#start{min-width:0}footer{display:flex;flex-direction:column;margin-top:14px;gap:12px}.note{font-size:15px;padding:0 5px}body.zoom .space{height:clamp(360px,100svh - 244px,640px)}.zoom .temperature{width:auto;padding:6px 12px;font-size:21px}.zoom .reading{font-size:24px;flex-direction:row;gap:4px}.zoomNav{inset:0 3%}.zoomNav button{height:44px;width:44px;font-size:18px}.zoom .toolbar{justify-content:center}.zoom .tools{gap:1px}.zoom #straight{padding:0 4px}body.zoom .space{--top:62px}body.zoom .zoomNav{inset:0 2%}.zoom #phase{display:none}.zoom #tip button{font-size:14px;padding:0 6px}dialog section{padding:16px}dialog p,dialog ol{font-size:16px}}
+@media(max-width:426px){.brand{padding-bottom:48px}}
+@media(max-width:370px){.temperature>svg{display:none}#guide{font-size:13px}.brand p{font-size:14px}#phase{font-size:14px}.toolbar{gap:2px}.tools{gap:3px}.reading{font-size:16px}.parameter{gap:4px}.hours{width:64px}header button{font-size:14px}header .ico{display:none}}
+@media(min-width:651px) and (max-width:900px) and (max-height:745px){.lab{padding:10px 0}header,footer{margin:8px auto}.controls{padding:14px}body:not(.zoom) .space{height:min(47vw,100vh - 302px);min-height:300px}}
+@media(max-width:740px){
+  body.zoom .zoomNav{inset:auto max(3%,50% - 170px) 0;height:var(--bottom)}
+  body.zoom .zoomNav button{width:44px;height:44px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<main class="lab">
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 66 66" width="59" height="59" aria-hidden="true">
+      <defs>
+        <linearGradient id="mint" x2="0.7" y2="1"><stop stop-color="#19bca9"/><stop offset="1" stop-color="#087e82"/></linearGradient>
+        <linearGradient id="bun" x2="0.3" y2="1"><stop stop-color="white"/><stop offset=".65" stop-color="#fff5d8"/><stop offset="1" stop-color="#ffcb7c"/></linearGradient>
+      </defs>
+      <rect x="2" y="2" width="62" height="62" rx="19" fill="url(#mint)"/>
+      <g stroke-linejoin="round" stroke-linecap="round">
+        <path d="M22 22q-3-3 0-6t0-5M33 19q-3-3 0-6t0-5M44 22q-3-3 0-6t0-5" stroke="#edfffb" opacity=".91" fill="none" stroke-width="2.5"/>
+        <path d="M12 44C11 34 18 24 32 24S55 34 54 44Q51 51 33 51T12 44Z" fill="url(#bun)" stroke="#0b6264" stroke-width="1.5"/>
+        <path d="M24 33Q26 28 32 27" fill="none" stroke="#fff" stroke-width="3.5"/>
+        <path d="M9 44q24 7 48 0l-3 7q-21 10-42 0z" fill="#bdf8ed" stroke="#0b6264" stroke-width="1.6"/>
+        <path d="M11 45q22 6 44 0" fill="none" stroke="white" stroke-width="2.5"/>
+      </g>
+    </svg>
+    <div><h1>面团发酵实验</h1><p>发酵时间相同，温度不同，面团的体积会怎样变化？</p></div>
+  </div>
+  <div class="tools">
+    <button id="help" data-ico="book">实验说明</button>
+    <button id="fullscreen" data-ico="expand" title="全屏观察" aria-label="全屏观察"></button>
+  </div>
+</header>
+<section class="instrument" aria-label="五组恒温发酵实验">
+  <div class="toolbar">
+    <div class="when"><span id="phaseIcon"></span><strong id="phase" aria-live="polite"></strong><span class="sep"></span><span id="tip"></span></div>
+    <div class="tools">
+      <button id="straight" data-ico="front" hidden>回到正面</button>
+      <button id="guide" role="switch" aria-checked="false" aria-label="显示 70 mL 初始线"><i class="dash"></i>初始线 <span>70 mL</span><i class="switch"></i></button>
+    </div>
+  </div>
+  <div class="space" id="space">
+    <div class="room"></div>
+    <div class="deck"></div>
+    <div id="plates" class="plates"></div>
+    <div class="drawing" id="drawing" aria-hidden="true"></div>
+    <div id="canvasMount" aria-hidden="true"></div>
+    <div id="hits" class="hits"></div>
+    <div class="reference" hidden></div>
+    <div id="volumes" class="volumes" aria-live="polite"></div>
+    <div class="zoomNav" hidden><button data-ico="left" aria-label="上一个量筒" id="prev"></button>
+      <button data-ico="right" aria-label="下一个量筒" id="next"></button></div>
+  </div>
+  <div class="controls">
+    <button id="reset" data-ico="reset">重置</button>
+    <div class="parameter" role="group" aria-label="发酵时长">
+      <span data-ico="clock" class="label">发酵时长</span>
+      <div class="stepper">
+        <button id="less" aria-label="减少一小时" data-ico="minus"></button>
+        <span class="hours"><strong id="value">1</strong> 小时</span>
+        <button id="more" aria-label="增加一小时" data-ico="plus"></button>
+      </div>
+    </div>
+    <button id="start" data-ico="play">计时开始</button>
+  </div>
+  <div id="progress"></div>
+</section>
+<footer>
+  <div class="note" id="hint" role="status"></div>
+  <nav aria-label="切换观察原型">
+    <button id="flat" data-ico="flat">2D 平面</button><button id="solid" data-ico="box">3D 立体</button>
+  </nav>
+  <div class="footright"><span id="modeHelp">观察原型</span></div>
+</footer>
+</main>
+<dialog id="instructions" aria-labelledby="guideTitle">
+  <section>
+    <div class="dialogHead"><h2 id="guideTitle">实验说明</h2><button data-ico="close" id="close" aria-label="关闭实验说明"></button></div>
+    <p class="purpose">我们要观察温度和发酵时间对面团体积的影响。</p>
+    <h3>实验准备</h3>
+    <p>取 5 份同样重的面团，每份的初始体积都是 <b>70 mL</b>。把它们分别放入 5 个容量为 250 mL 的量筒，再放进温度不同的恒温箱。</p>
+    <h3>怎样做实验？</h3>
+    <ol>
+      <li>用 <i class="sample yellow">−</i> 和 <i class="sample yellow">+</i> 选择发酵时长，范围是 1 到 8 小时。</li>
+      <li>点 <i class="sample blue">计时开始</i>，观察面团的变化。量筒下方显示本次发酵结束时的体积。<span id="angleNote" hidden>拖动量筒可以看面团顶部。看刻度时，先点“回到正面”。</span></li>
+      <li>从 1 小时开始，每次增加 1 小时，比较 5 组读数。点量筒放大观察，每一小格是 10 mL。打开“初始线”，就能和发酵前比较。</li>
+      <li>点 <i class="sample red">重置</i>，让面团恢复到初始体积，时长回到 1 小时。</li>
+    </ol>
+    <button class="primary" id="understand">我知道了</button>
+  </section>
+</dialog>
+<script>"use strict";
+(() => {
+  // <define:TEMPS>
+  var define_TEMPS_default = [20, 25, 30, 35, 40];
+
+  // <define:VOLUMES>
+  var define_VOLUMES_default = { "0": [70, 70, 70, 70, 70], "1": [70, 70, 70, 70, 70], "2": [70, 82, 80, 75, 70], "3": [75, 105, 98, 95, 70], "4": [85, 110, 112, 105, 72], "5": [92, 115, 118, 112, 74], "6": [105, 120, 122, 115, 74], "7": [110, 120, 123, 120, 74], "8": [115, 123, 125, 122, 74] };
+
+  // docs/g7-bun-prototype/src/glass.js
+  var gradient = (id, colors, vertical = false) => '<linearGradient id="' + id + '" ' + (vertical ? 'x2="0%" y2="100%"' : "") + ">" + colors.split(" ").map((s) => {
+    const [at, c, o] = s.split(":");
+    return '<stop offset="' + at + '%" stop-color="#' + c + '" stop-opacity="' + (o || 1) + '"/>';
+  }).join("") + "</linearGradient>";
+  function glass(i) {
+    const key = "unit" + i + "-";
+    const g = (id, colors, y) => gradient(key + id, colors, y);
+    const p = (t) => "url(#" + key + t + ")";
+    const oval = (y, rx, ry, fill, more = "") => '<ellipse cx="104" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="' + fill + '" ' + more + "/>";
+    const defs = g("tube", "0:6dabbf:.62 4:93c9d9:.5 9:ffffff:.94 14:effbff:.56 32:ffffff:.62 62:eefbff:.28 84:b1dce6:.3 92:ffffff:.95 97:8fc0d0:.5 100:6394ab:.7") + g("edge", "0:6e9caf 8:e3f6ff 21:ffffff 56:daeff6 85:a7cedf 92:f4ffff 100:85b7c9") + g("bread", "0:c4b8a7 9:e0d6c6 23:eee6d8 50:faf5eb 73:f5eee1 91:e2d8c9 100:c4b9ab") + g("surface", "0:fffdf8 42:fbf6ed 80:f2ebdf 100:e8dfd0", true) + g("tint", "0:fffdf6:0 63:c5b7a3:.06 88:9c8e80:.12 100:897c6d:.3", true) + g("foot", "0:0c6773 6:19838a 14:2b9b9b 31:2cb4ac 66:1b999b 90:127381 100:105f70") + g("base", "0:87adb9 8:c5e2eb 22:f6ffff 59:e7f7fa 91:b3d4dc 100:7a9eb0") + g("shine", "0:ffffff:.8 100:ffffff:0", true);
+    let graduations = "";
+    for (let v = 0; v <= 250; v += 10) {
+      const y = 284 - v;
+      const big = v % 50 === 0;
+      graduations += '<path d="M49 ' + y + "h" + (big ? 24 : 12) + '" stroke="' + (big ? "#30576c" : "#53758a") + '" stroke-width="' + (big ? 2.1 : 1.3) + '" stroke-linecap="round"/>';
+      if (big)
+        graduations += '<text x="40" y="' + (y + 5.4) + '" text-anchor="end" font-size="16" font-weight="600" fill="#3b6173">' + v + "</text>";
+    }
+    let seed = 1973 + i * 3;
+    const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    let texture = "";
+    for (let j = 0; j < 92; j++) {
+      const x = 53 + rnd() * 102, y = 157 + rnd() * 130, r = 0.52 + Math.pow(rnd(), 2) * 2.65;
+      texture += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="#fffdf7" opacity=".68"/><circle cx="' + x.toFixed(1) + '" cy="' + (y - 0.65).toFixed(1) + '" r="' + r.toFixed(1) + '" fill="#91816b" opacity="' + (rnd() * 0.16 + 0.16).toFixed(2) + '"/>';
+    }
+    return `<svg viewBox="0 0 208 340" preserveAspectRatio="xMidYMid meet" font-family="Arial,sans-serif">
+  <defs>${defs}<clipPath id="${key}cut"><path data-top="${i}"/></clipPath>
+    <radialGradient id="${key}shadow"><stop stop-color="#284e64" stop-opacity=".33"/><stop offset="1" stop-color="#315165" stop-opacity="0"/></radialGradient>
+  </defs>
+  ${oval(324, 103, 15, p("shadow"))}
+  <path d="M28 310L28 318C28 333 180 333 180 318L180 310Z" fill="${p("foot")}" stroke="#136576" stroke-width="1.4"/>
+  ${oval(310, 76, 11, "#76d5cb", 'stroke="#338d95" stroke-width="1.5"')}
+  <path d="M35 301V310C35 324 173 324 173 310V301Z" fill="${p("base")}" stroke="#6399aa" stroke-width="1.3"/>
+  ${oval(301, 69, 10, "#e6f6f8", 'stroke="#6da4b2" stroke-width="1.3"')}
+  ${oval(299, 59, 8, "#91bec9")}
+  <path d="M46 18V286Q46 301 58 302Q104 309 150 302Q162 301 162 286V18Z" fill="${p("tube")}" stroke="#548da6" stroke-width="1.7"/>
+  ${oval(285, 54, 6, "#d3eaf2", 'stroke="#99becb" stroke-width="1.2"')}
+  <g clip-path="url(#${key}cut)">
+    <rect x="51" y="147" width="106" height="148" fill="${p("bread")}"/>
+    <rect x="51" y="147" width="106" height="148" fill="${p("tint")}"/>
+    ${texture}
+    <g data-surface="${i}">
+      <path d="M50 11Q55 2 78 1.2Q113 -1.5 140 1.8Q155 4 158 11Q151 18 104 17Q56 18 50 11" fill="${p("surface")}"/>
+      <path d="M61 6Q97 -.4 137 4.4" stroke="#fffefa" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+      <ellipse cx="89" cy="8" rx="2.8" ry="1.2" fill="#cdbfac"/><ellipse cx="112" cy="6" rx="2.4" ry="1" fill="#d9cdbd"/><ellipse cx="121" cy="9" rx="1.6" ry=".7" fill="#c9bba8"/>
+    </g>
+  </g>
+  <path data-outline="${i}" fill="none" stroke="#9b8d7a" stroke-width="1.25"/>
+  <path d="M49 24V285Q49 292 55 294Q104 301 153 294Q159 292 159 285V24" fill="none" stroke="#85b6c7" stroke-width="1.9"/>
+  <path d="M61 24V280M150 29V277" stroke="white" stroke-width="5.3" stroke-linecap="round" opacity=".46"/>
+  <rect x="131" y="29" width="8" height="199" fill="${p("shine")}" rx="4"/>
+  <path d="M47 25C50 29 140 30 162 23L169 16L169 11Q100 21 40 12V17L47 25Z" fill="${p("edge")}" stroke="#568fa6" stroke-width="1.4"/>
+  ${oval(12, 64.5, 8.5, "#edfafd", 'stroke="#508ba5" stroke-width="1.7"')}
+  ${oval(12, 56, 5.1, "#c4e2ed", 'stroke="#83b4c7" stroke-width="1.1"')}
+  <path d="M59 15Q112 20 151 14" stroke="#fff" stroke-width="2.5" fill="none"/>
+  ${graduations}
+  <text x="105" y="50" font-size="14" font-weight="600" fill="#53788b" text-anchor="middle">mL</text>
+  <path d="M45 322Q76 328 130 326" stroke="#8af3e0" fill="none" stroke-width="1" opacity=".45"/>
+  </svg>`;
+  }
+  function updateGlass(svg, vol) {
+    const y = 284 - vol;
+    const bread = "M51 " + (y + 11) + " C53 " + (y + 4) + " 68 " + (y + 1.8) + " 80 " + (y + 1) + " Q106 " + (y - 1) + " 131 " + (y + 1.8) + " Q155 " + (y + 4) + " 157 " + (y + 11) + " V283 Q157 292 104 292 Q51 292 51 283Z";
+    svg.querySelector("[data-top]").setAttribute("d", bread);
+    svg.querySelector("[data-outline]").setAttribute("d", bread);
+    svg.querySelector("[data-surface]").setAttribute("transform", "translate(0 " + y + ")");
+  }
+
+  // docs/g7-bun-prototype/src/experiment.js
+  var paths = {
+    book: "M12 5Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 0v15",
+    expand: "M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5",
+    exit: "M4 9h5V4M15 4v5h5M4 15h5v5M15 20v-5h5",
+    close: "M6 6l12 12M18 6 6 18",
+    minus: "M5 12h14",
+    plus: "M5 12h14M12 5v14",
+    reset: "M3 4v6h6M3 10a9 9 0 1 1 1 7",
+    play: "M6 4Q6 2 8 3L20 11Q21 12 20 13L8 21Q6 22 6 20Z",
+    clock: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2",
+    time: "M9 2h6M12 2v3M19 5l-2 2M20 13a8 8 0 1 1-16 0 8 8 0 1 1 16 0M12 9v5",
+    check: "M5 12l4.5 4.5L19 7",
+    left: "M15 5l-7 7 7 7",
+    right: "M9 5l7 7-7 7",
+    mag: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10h6m-3-3v6",
+    flat: "M3 4h18v16H3zM8 15V9m4 6v-3m4 3V7",
+    box: "M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10",
+    front: "M4 9V5h4m8 0h4v4m0 6v4h-4M8 19H4v-4M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
+    info: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5m0-9v.5",
+    move: "M3 12h18m-3-3 3 3-3 3M6 9l-3 3 3 3M12 3v18M9 6l3-3 3 3M9 18l3 3 3-3",
+    return: "M4 4v7h7M4 11a8 8 0 1 1 2 7"
+  };
+  var $ = (id) => document.getElementById(id);
+  var icon = (k) => '<svg class="ico" viewBox="0 0 24 24" fill="' + (k === "play" ? "currentColor" : "none") + '" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + paths[k] + '"/></svg>';
+  document.querySelectorAll("[data-ico]").forEach((b) => b.insertAdjacentHTML("afterbegin", icon(b.dataset.ico)));
+  var palette = [
+    ["#1477c8", "#e8f5ff", "#a8ceee"],
+    ["#0198b2", "#e0f8fb", "#92d5dd"],
+    ["#149d75", "#e4f8ed", "#9cd9c0"],
+    ["#e88a1c", "#fff4da", "#efce89"],
+    ["#e85f42", "#ffede7", "#ecb5a6"]
+  ];
+  var plate = (i) => {
+    const [tone, fill, edge] = palette[i];
+    return `<div class="temperature" style="--edge:${edge};--badge:${fill};color:inherit">
+    <svg viewBox="0 0 22 30" aria-hidden="true"><g stroke="${tone}" stroke-width="2" stroke-linecap="round" fill="#fff">
+    <path d="M6 17V6a4 4 0 0 1 8 0v11a6.5 6.5 0 1 1-8 0z"/><path d="M10 22V${14 - i * 2}M17.5 6h2M17.5 11h2M17.5 16h2"/>
+    <circle cx="10" cy="22" r="2.4" fill="${tone}"/></g></svg><span>${define_TEMPS_default[i]}<small> °C</small></span></div>`;
+  };
+  var params = new URLSearchParams(location.search);
+  var _a;
+  var variant = (_a = params.get("variant")) == null ? void 0 : _a.toUpperCase();
+  if ((variant === "3D" || variant === "2D") && variant !== (false ? "3D" : "2D")) {
+    const target = new URL(variant + ".html", location.href);
+    target.search = location.search;
+    location.replace(target.href);
+  }
+  var limit = (v, a, b) => Math.max(a, Math.min(b, v));
+  var hours = limit(parseInt(params.get("hours"), 10) || 1, 1, 8);
+  var run = limit(parseInt(params.get("run"), 10) || 0, 0, 8);
+  var baseline = params.get("line") === "1";
+  var focus = -1;
+  var running = false;
+  var solid = null;
+  var failed = false;
+  var lastFocus = null;
+  var drag = null;
+  var yaw = 0;
+  var tilt = 0;
+  var volumes = define_VOLUMES_default[run].slice();
+  function frontView() {
+    yaw = 0;
+    tilt = 0;
+  }
+  var _a2;
+  var reduced = (_a2 = window.matchMedia) == null ? void 0 : _a2.call(window, "(prefers-reduced-motion: reduce)");
+  var show = () => focus < 0 ? [0, 1, 2, 3, 4] : [focus];
+  var compact = () => window.innerWidth <= 650 && focus < 0;
+  var lastWidth = innerWidth;
+  var prefix = () => run ? "发酵 " + run + " 小时后" : "发酵前";
+  var buttonLabel = (id, key, label) => {
+    $(id).innerHTML = icon(key) + label;
+  };
+  var guide = document.querySelector(".reference");
+  function viewTip() {
+    if (focus >= 0)
+      return;
+    const label = running ? "下方读数显示本次实验的最终体积" : !solid ? "点量筒可放大观察" : tilt > 0 ? "比较高度时，请点“回到正面”" : "拖动改变视角，点量筒放大";
+    if ($("tip").textContent !== label)
+      $("tip").textContent = label;
+  }
+  var status = () => {
+    document.body.classList.toggle("solid", !!solid);
+    document.body.classList.toggle("zoom", focus >= 0);
+    $("phase").textContent = running ? "发酵演示中" : prefix();
+    $("phaseIcon").innerHTML = icon(running ? "time" : run ? "check" : "clock");
+    $("straight").hidden = !solid;
+    $("guide").setAttribute("aria-checked", String(baseline));
+    if (focus >= 0)
+      $("tip").innerHTML = '<button id="back">' + icon("return") + "查看全部</button>";
+    else
+      viewTip();
+    $("angleNote").hidden = !solid;
+    if (focus >= 0)
+      $("back").onclick = () => zoom(-1);
+    $("value").textContent = hours;
+    $("less").disabled = running || hours === 1;
+    $("more").disabled = running || hours === 8;
+    $("reset").disabled = running;
+    $("start").disabled = running;
+    buttonLabel("start", running ? "time" : "play", running ? "发酵中…" : "计时开始");
+    for (const id of ["flat", "solid"]) {
+      $(id).setAttribute("aria-pressed", String(id === (solid ? "solid" : "flat")));
+      $(id).disabled = running || failed && id === "solid";
+    }
+    $("modeHelp").textContent = failed ? "2D 兼容模式" : "观察原型";
+    let message = run ? hours !== run ? "已选 " + hours + " 小时，点“计时开始”更新结果。" : "调整时长，可以再做一次实验。" : "每份面团的初始体积都是 70 mL。";
+    if (innerWidth <= 840 && !running)
+      message = solid ? "拖动改变视角，点量筒可以放大。" : "点量筒可以放大，查看面团和刻度。";
+    if (running)
+      message = "发酵演示中，下方已显示最终体积。";
+    $("hint").innerHTML = icon("info") + (failed ? "已自动切换到 2D，可以继续实验。" : message);
+  };
+  function readings() {
+    $("volumes").innerHTML = show().map((i) => '<div class="reading" aria-label="' + define_TEMPS_default[i] + " 摄氏度，" + define_VOLUMES_default[run][i] + ' 毫升"><span>' + define_VOLUMES_default[run][i].toFixed(1) + "</span><small>mL</small></div>").join("");
+  }
+  function draw() {
+    const indices = show();
+    if (solid) {
+      try {
+        solid.draw(indices, volumes, yaw, tilt, baseline);
+      } catch {
+        fallback();
+        return;
+      }
+    } else {
+      const box = $("drawing");
+      Array.from(box.children).forEach((s, k) => {
+        const close = focus >= 0;
+        const view = close ? "0 112 208 228" : "0 0 208 340";
+        if (s.getAttribute("viewBox") !== view)
+          s.setAttribute("viewBox", view);
+        s.setAttribute("preserveAspectRatio", compact() ? "none" : "xMidYMid meet");
+        updateGlass(s, volumes[indices[k]]);
+      });
+      guide.hidden = !baseline;
+      if (baseline) {
+        const extent = focus >= 0 ? 228 : 340;
+        const scale = compact() ? box.clientHeight / 340 : Math.min(box.clientHeight / extent, box.clientWidth / indices.length / 208);
+        guide.style.top = box.offsetTop + box.clientHeight / 2 + (extent / 2 - 126) * scale - 1 + "px";
+      }
+    }
+  }
+  function layout() {
+    document.querySelector(".zoomNav").hidden = focus < 0;
+    $("plates").innerHTML = show().map(plate).join("");
+    $("hits").innerHTML = show().map((i) => '<button data-i="' + i + '" aria-label="' + (focus < 0 ? "放大观察 " + define_TEMPS_default[i] + " 摄氏度量筒" : "返回五个量筒") + '"><span class="mag">' + icon("mag") + "</span></button>").join("");
+    $("drawing").innerHTML = show().map(glass).join("");
+    $("drawing").hidden = !!solid;
+    guide.hidden = !!solid || !baseline;
+    status();
+    readings();
+    draw();
+  }
+  function zoom(i) {
+    var _a3;
+    const prev = focus;
+    if (i >= 0 && prev < 0)
+      lastFocus = document.activeElement;
+    focus = i;
+    layout();
+    if (focus < 0) {
+      const hit = $("hits").querySelector('[data-i="' + prev + '"]');
+      (_a3 = hit || lastFocus) == null ? void 0 : _a3.focus({ preventScroll: true });
+    } else if (prev < 0)
+      $("back").focus({ preventScroll: true });
+  }
+  function fallback() {
+    const scene = solid;
+    solid = null;
+    failed = true;
+    if (scene)
+      scene.dispose();
+    $("canvasMount").replaceChildren();
+    layout();
+  }
+  function to(mode) {
+    if (running || mode === (solid ? "3D" : "2D") || failed)
+      return;
+    const url = new URL(mode + ".html", location.href);
+    url.searchParams.set("variant", mode.toLowerCase());
+    url.searchParams.set("hours", hours);
+    url.searchParams.set("run", run);
+    if (baseline)
+      url.searchParams.set("line", "1");
+    location.href = url.href;
+  }
+  function runExperiment() {
+    if (running)
+      return;
+    const from = volumes.slice();
+    run = hours;
+    const to2 = define_VOLUMES_default[run];
+    running = true;
+    readings();
+    status();
+    const t0 = performance.now();
+    function tick(t) {
+      const t1 = limit((t - t0) / 1500, 0, 1);
+      const f = (reduced == null ? void 0 : reduced.matches) ? 1 : t1 * t1 * (3 - 2 * t1);
+      volumes = to2.map((v, i) => from[i] + (v - from[i]) * f);
+      draw();
+      $("progress").style.transform = "scaleX(" + (t1 === 1 ? 0 : t1) + ")";
+      if (t1 < 1)
+        requestAnimationFrame(tick);
+      else {
+        running = false;
+        status();
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  $("reset").onclick = () => {
+    if (running)
+      return;
+    hours = 1;
+    run = 0;
+    volumes = define_VOLUMES_default[0].slice();
+    frontView();
+    status();
+    readings();
+    draw();
+  };
+  $("less").onclick = () => {
+    hours = limit(hours - 1, 1, 8);
+    status();
+  };
+  $("more").onclick = () => {
+    hours = limit(hours + 1, 1, 8);
+    status();
+  };
+  $("start").onclick = runExperiment;
+  $("guide").onclick = () => {
+    baseline = !baseline;
+    $("guide").setAttribute("aria-checked", String(baseline));
+    draw();
+  };
+  $("straight").onclick = () => {
+    frontView();
+    viewTip();
+    draw();
+  };
+  $("prev").onclick = () => zoom((focus + 4) % 5);
+  $("next").onclick = () => zoom((focus + 1) % 5);
+  $("flat").onclick = () => to("2D");
+  $("solid").onclick = () => to("3D");
+  var help = $("instructions");
+  $("help").onclick = () => typeof help.showModal === "function" ? help.showModal() : help.setAttribute("open", "");
+  $("close").onclick = $("understand").onclick = () => typeof help.close === "function" ? help.close() : help.removeAttribute("open");
+  $("instructions").onclick = (e) => {
+    if (e.target === $("instructions"))
+      $("close").click();
+  };
+  $("fullscreen").hidden = !document.fullscreenEnabled;
+  $("fullscreen").onclick = async () => {
+    try {
+      if (document.fullscreenElement)
+        await document.exitFullscreen();
+      else
+        await document.documentElement.requestFullscreen();
+    } catch {
+      $("fullscreen").hidden = true;
+    }
+  };
+  document.addEventListener("fullscreenchange", () => {
+    $("fullscreen").title = document.fullscreenElement ? "退出全屏" : "全屏观察";
+    $("fullscreen").setAttribute("aria-label", $("fullscreen").title);
+    $("fullscreen").innerHTML = icon(document.fullscreenElement ? "exit" : "expand");
+  });
+  window.addEventListener("keydown", (e) => {
+    if (help.hasAttribute("open") && e.key === "Escape") {
+      $("close").click();
+      return;
+    }
+    if (help.hasAttribute("open") || e.altKey || e.ctrlKey || e.metaKey)
+      return;
+    if (e.key === "Escape" && focus >= 0) {
+      zoom(-1);
+      return;
+    }
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight")
+      return;
+    if (e.target.closest(".stepper")) {
+      $(e.key === "ArrowLeft" ? "less" : "more").click();
+      return;
+    }
+    if (focus >= 0)
+      zoom((focus + (e.key === "ArrowLeft" ? 4 : 1)) % 5);
+    else
+      to(solid ? "2D" : "3D");
+  });
+  var suppress = false;
+  $("hits").onpointerdown = (e) => {
+    var _a3;
+    suppress = false;
+    if (!solid || e.button !== 0)
+      return;
+    drag = { x: e.clientX, y: e.clientY, yaw, tilt, id: e.pointerId };
+    (_a3 = e.target.closest("button")) == null ? void 0 : _a3.setPointerCapture(e.pointerId);
+  };
+  $("hits").onpointermove = (e) => {
+    if (!solid || !drag || drag.id !== e.pointerId)
+      return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) < 5 && !suppress)
+      return;
+    suppress = true;
+    document.body.classList.add("dragging");
+    yaw = limit(drag.yaw + dx * 0.28, -48, 48);
+    tilt = limit(drag.tilt - dy * 0.18, 0, 32);
+    viewTip();
+    draw();
+  };
+  var endDrag = () => {
+    drag = null;
+    document.body.classList.remove("dragging");
+  };
+  window.addEventListener("pointerup", endDrag);
+  window.addEventListener("pointercancel", endDrag);
+  $("hits").onclick = (e) => {
+    if (suppress && e.detail) {
+      suppress = false;
+      return;
+    }
+    const b = e.target.closest("[data-i]");
+    if (b)
+      zoom(focus < 0 ? Number(b.dataset.i) : -1);
+  };
+  layout();
+  if (false) {
+    try {
+      if (typeof WebGL2RenderingContext === "undefined")
+        throw Error();
+      const { makeLab } = null;
+      solid = makeLab($("canvasMount"), fallback);
+      layout();
+    } catch {
+      fallback();
+    }
+  }
+  function resized() {
+    if (lastWidth <= 840 !== innerWidth <= 840)
+      status();
+    lastWidth = innerWidth;
+    draw();
+  }
+  if (typeof ResizeObserver === "function")
+    new ResizeObserver(resized).observe($("space"));
+  else
+    window.addEventListener("resize", resized);
+})();
+</script>
+</body></html>

@@ -4,7 +4,9 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import type { MarkObject } from '@shared/services/submission/schema.ts';
 import G7BunExperiment from '../Component';
-import { G7BunProvider, useG7BunContext } from '../context/G7BunContext';
+import { G7BunProvider } from '../context/G7BunContext';
+import fs from 'node:fs';
+import path from 'node:path';
 import Page03DialogueQuestion from '../pages/Page03DialogueQuestion';
 import Page06DesignIdeas from '../pages/Page06DesignIdeas';
 import Page13SolutionSelection from '../pages/Page13SolutionSelection';
@@ -17,7 +19,7 @@ import { bunFermentationModel } from '../models';
  * HCI-CP-07 修复轮回归（C7R1-C7R7，审查序列逐项落测）。
  */
 
-const submitSpy = vi.fn(async (options?: { markOverride?: MarkObject }) => true);
+const submitSpy = vi.fn(async (_options?: { markOverride?: MarkObject }) => true);
 /** legacy 页（无 L2）走 defaultSubmit：经 buildMark 采集提交 mark */
 const defaultSubmitMarks: MarkObject[] = [];
 
@@ -186,10 +188,6 @@ describe('C7R2 题干/理由 label 唯一源=声明（双向）', () => {
   });
 
   it('页面源码不含题干/理由副本特征字面量', () => {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const fs = require('node:fs');
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const path = require('node:path');
     const page03 = fs.readFileSync(
       path.join(process.cwd(), 'src/submodules/g7-experiment/pages/Page03DialogueQuestion.tsx'),
       'utf8'
@@ -200,6 +198,7 @@ describe('C7R2 题干/理由 label 唯一源=声明（双向）', () => {
       'utf8'
     );
     expect(page13).not.toContain('请说明理由:');
+    expect(page13).not.toContain('推荐理由');
   });
 });
 
@@ -223,7 +222,7 @@ describe('C7R3 恢复键 14 → 末尾内容页（旧实际行为）', () => {
       },
       { timeout: 5000 }
     );
-    expect(screen.getByText('蒸馒头: 方案选择')).toBeInTheDocument();
+    expect(screen.getByText('选择发酵方案')).toBeInTheDocument();
     expect(screen.queryByTestId('notice-acknowledge-checkbox')).not.toBeInTheDocument();
   });
 });
@@ -302,16 +301,17 @@ describe('C7R4 无 Flow 提交页码与事件前缀同源一致（旧行为 1.xx
 });
 
 describe('C7R6 方案设计素材图与分节渲染', () => {
-  it('渲染两张真实素材图（发酵前/发酵后）且分节符不外显', () => {
+  it('只展示一张发酵后面团图，保留三个想法，分节符不外显', () => {
     render(
       <G7BunProvider initialPageId="Page_11_Solution_Design_Measurement_Ideas" initialFlowContext={{ flowId: 'f', submoduleId: 'g7-experiment', stepIndex: 0 }}>
         <Page06DesignIdeas />
       </G7BunProvider>
     );
-    const before = screen.getByTestId('design-material-before') as HTMLImageElement;
+    expect(screen.queryByTestId('design-material-before')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('img')).toHaveLength(1);
+    expect(screen.getAllByRole('textbox')).toHaveLength(3);
     const after = screen.getByTestId('design-material-after') as HTMLImageElement;
-    expect(before.getAttribute('src')).toContain('05-1');
-    expect(after.getAttribute('src')).toContain('05-2');
+    expect(after.getAttribute('src')).toContain('risen-dough.webp');
     // 分节符不外显（正文按 '|' 分节渲染）
     expect(document.body.textContent).not.toContain('|');
   });
@@ -319,7 +319,7 @@ describe('C7R6 方案设计素材图与分节渲染', () => {
   it('素材图进声明 materials（任务身份覆盖）', () => {
     const materials = getDeclarationPageByStandardPageId('page_05_plan_generation')
       ?.instances.find(inst => inst.fieldId === 'design_instruction_bun')?.content?.materials;
-    expect(materials).toEqual(['assets/images/05-1.png', 'assets/images/05-2.png']);
+    expect(materials).toEqual(['assets/risen-dough.webp']);
   });
 });
 
@@ -331,6 +331,20 @@ describe('C7R7 图表精确读数可达', () => {
     expect(title?.textContent).toBe('25°C 3h: 105 ml');
     expect(point.getAttribute('aria-label')).toBe('25°C 3h: 105 ml');
     expect(point.getAttribute('role')).toBe('img');
+  });
+
+  it('点温度后可聚焦该曲线上的八个读数，再点恢复四十个点', () => {
+    render(<BunLineChart />);
+    const series = screen.getByRole('button', { name: '25°C' });
+    const chart = screen.getByTestId('bun-solution-chart');
+    fireEvent.click(series);
+    expect(series).toHaveAttribute('aria-pressed', 'true');
+    expect(chart.querySelectorAll('[tabindex="0"]')).toHaveLength(8);
+    fireEvent.focus(screen.getByTestId('chart-point-25-3'));
+    expect(screen.getByText('25°C · 3 小时 · 105 mL')).toBeInTheDocument();
+    fireEvent.click(series);
+    expect(chart.querySelectorAll('[tabindex="0"]')).toHaveLength(40);
+    expect(screen.queryByText('25°C · 3 小时 · 105 mL')).not.toBeInTheDocument();
   });
 
   it('纵轴含 105 关键刻度（70×1.5 最佳膨胀目标）', () => {
@@ -347,6 +361,7 @@ describe('C7R8 膨胀动画起始态（首帧起始高度；浏览器级渐变�
       params: {},
       current: {
         expRunId: 'bun_fermentation_exp_run_2',
+        runIndex: 2,
         params: {},
         result: {
           fermentation_time: 3,
@@ -356,6 +371,7 @@ describe('C7R8 膨胀动画起始态（首帧起始高度；浏览器级渐变�
       },
       previous: {
         expRunId: 'bun_fermentation_exp_run_1',
+        runIndex: 1,
         params: {},
         result: {
           fermentation_time: 1,

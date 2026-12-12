@@ -1,27 +1,65 @@
-/* eslint-disable react-refresh/only-export-components --
-   异步 chunk 入口按设计混出：default 为 3D Canvas，命名导出为同一动态
-   单元内的几何/体积工具（three 生态与几何 API 单次 import 同时就绪），
-   不参与 fast-refresh 的"组件模块"约定。 */
-/**
- * bun 3D 呈现异步 chunk 入口：Canvas 与几何/体积工具在同一动态
- * import 单元内（three/@react-three/fiber/@react-three/drei 与 GLB
- * 资产仅经本模块进入生产 chunk，不进主包）。
- *
- * 该模块只被 components/BunFermentation3DResult.tsx 的手动动态 import
- * 与 dev Harness 静态引用；生产路径失败（chunk reject/GLB reject/
- * Canvas throw/渲染异常/context lost）由调用方统一回退原 DOM 结果。
- */
-export { default } from './BunFermentation3DCanvas.jsx';
-export {
-  BENCH_LAYOUT,
-  BUN_ORBIT_POLAR,
-  BUN_VIEW,
-  DISPLAY_MAX_VOLUME_ML,
-  clampHours,
-  createRunSnapshot,
-  easeInOutCubic,
-  interpolateVolumes,
-  stationPositions,
-  volumeToHeight,
-  volumesForHours,
-} from './bun3dGeometry.js';
+import React, { useLayoutEffect, useRef } from 'react';
+import { makeLab } from './studio';
+
+// 只有通过 WebGL2 检测后才加载 Three。闲置时不保留逐帧渲染循环。
+export default function BunFermentation3DChunk({
+  animation,
+  running,
+  onFallback,
+  runDurationMs,
+  initialVolumeMl,
+  view,
+}) {
+  const mount = useRef(null);
+  const lab = useRef(null);
+
+  useLayoutEffect(() => {
+    let disposed = false;
+    const fail = error => {
+      if (!disposed) onFallback(error);
+    };
+    try {
+      lab.current = makeLab(mount.current, fail, initialVolumeMl);
+    } catch (error) {
+      fail(error);
+    }
+    return () => {
+      disposed = true;
+      lab.current?.dispose();
+      lab.current = null;
+    };
+  }, [initialVolumeMl, onFallback]);
+
+  useLayoutEffect(() => {
+    if (!lab.current) return;
+    const { indices, temperatures, yaw, tilt, baseline } = view;
+    let frame;
+    const draw = () => {
+      cancelAnimationFrame(frame);
+      const fraction = running
+        ? Math.min(1, Math.max(0, (performance.now() - animation.startedAt) / runDurationMs))
+        : 1;
+      const t = fraction * fraction * (3 - 2 * fraction);
+      const values = temperatures.map(
+        temp => animation.from[temp] + (animation.to[temp] - animation.from[temp]) * t
+      );
+      try {
+        lab.current.draw(indices, values, yaw, tilt, baseline);
+        if (fraction < 1) frame = requestAnimationFrame(draw);
+      } catch (error) {
+        onFallback(error);
+      }
+    };
+    draw();
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(draw) : null;
+    observer?.observe(mount.current);
+    window.addEventListener('resize', draw);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', draw);
+      cancelAnimationFrame(frame);
+    };
+  }, [animation, running, view, runDurationMs, onFallback]);
+
+  return <div ref={mount} aria-hidden="true" data-bun-view-control="" />;
+}

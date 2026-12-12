@@ -46,7 +46,7 @@ const SimulationQuestionPage: React.FC<SimulationQuestionPageProps> = ({
       onCollectAnswer={(answerKey, value) => collectAnswer({ targetElement: answerKey, value })}
     >
       <div className={styles.pageContainer}>
-        <h1 className={styles.pageTitle}>蒸馒头: 模拟实验</h1>
+        <h1 className={styles.pageTitle}>面团发酵实验</h1>
 
         <div className={layout.analysisColumns}>
           <div className={styles.leftPanel}>
@@ -59,7 +59,7 @@ const SimulationQuestionPage: React.FC<SimulationQuestionPageProps> = ({
           </div>
 
           <div className={styles.rightPanel}>
-            <div className={layout.analysisQuestion}>
+            <div className={layout.analysisQuestion} data-question={questionInstanceId}>
               <DeclarativeSlot
                 standardPageId={standardPageId}
                 instanceId={questionInstanceId}

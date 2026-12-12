@@ -18,7 +18,7 @@ import type { SubmoduleProps } from '../types';
  *   （有必答答案与 blocked 路径）。
  */
 
-const submitSpy = vi.fn(async (options?: { markOverride?: MarkObject }) => true);
+const submitSpy = vi.fn(async (_options?: { markOverride?: MarkObject }) => true);
 const onCompleteSpy = vi.fn();
 
 vi.mock('@shared/ui/PageFrame', async () => {
@@ -190,7 +190,7 @@ describe('蒸馒头末页任务出口（Page_18 → onComplete，AC04）', () =>
     });
     await waitFor(
       () => {
-        expect(readFrameState().validationError).toContain('必填项');
+        expect(readFrameState().validationError).toBe('请先添加一个方案。');
       },
       { timeout: 5000 }
     );
@@ -202,8 +202,19 @@ describe('蒸馒头末页任务出口（Page_18 → onComplete，AC04）', () =>
       fireEvent.click(screen.getByTestId('plan-add-row'));
     });
     await act(async () => {
+      fireEvent.click(screen.getByTestId('frame-next-button'));
+    });
+    expect(readFrameState().validationError).toBe('请点亮你最推荐的方案。');
+    expect(submitSpy).not.toHaveBeenCalled();
+    await act(async () => {
       fireEvent.click(screen.getByTestId('plan-best-1'));
     });
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('frame-next-button'));
+    });
+    expect(readFrameState().validationError).toBe('请写下推荐理由。');
+    expect(submitSpy).not.toHaveBeenCalled();
+    expect(onCompleteSpy).not.toHaveBeenCalled();
     const textarea = screen.getByRole('textbox');
     await act(async () => {
       fireEvent.change(textarea, { target: { value: '温度时间组合最合适' } });

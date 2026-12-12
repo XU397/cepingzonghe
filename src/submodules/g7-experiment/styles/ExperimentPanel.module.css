@@ -1,84 +1,300 @@
-/* 蒸馒头实验面板呈现（HCI-CP-07，迁移自 legacy MeasuringCylinder/SimulationControls 的视觉） */
-
-.cylindersArea {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  align-items: end;
-  gap: 10px;
-  padding: 18px 8px;
-  background: #f1f8e9;
-  border-radius: 10px;
+.stage {
+  color: #15374f;
+  font-size: 17px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
 }
-
-.cylinderContainer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.temperatureLabel {
-  font-size: 20px;
+.stage button {
+  font: inherit;
+  font-size: 16px;
   font-weight: 600;
-  color: #33691e;
+  color: #146479;
+  background: white;
+  border: 1px solid #bbd7df;
+  border-radius: 9px;
+  padding: 5px 10px;
+  cursor: pointer;
+  white-space: nowrap;
 }
-
-.cylinderVisual {
+.stage button:hover {
+  color: #075669;
+  background: #ebf8fa;
+}
+.stage button:focus-visible {
+  outline: 3px solid #067ab7;
+  outline-offset: -2px;
+}
+.toolbar,
+.toggle,
+.row,
+.temperature,
+.reading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.toolbar {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  padding: 8px 16px;
+  gap: 10px;
+  min-height: 53px;
+}
+.toolbar strong {
+  font-size: 19px;
+}
+.hint {
+  color: #526e7e;
+  font-size: 15px;
+  padding-left: 12px;
+  border-left: 1px solid #ccdee6;
+}
+.toolbar .toggle {
+  border: 0;
+  margin-left: auto;
+  gap: 7px;
+  padding: 7px 0;
+  color: #2c505e;
+}
+.toggle::before {
+  content: '';
+  width: 22px;
+  border-top: 2px dashed #007976;
+}
+.toggle i {
+  display: block;
+  border-radius: 14px;
+  background: #859aaa;
+  width: 36px;
+  padding: 3px;
+}
+.toggle i::after {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: white;
+  border-radius: 50%;
+}
+.toggle[aria-checked='true'] i {
+  background: #00867d;
+}
+.toggle[aria-checked='true'] i::after {
+  margin-left: auto;
+}
+.bench {
   position: relative;
-  width: 56px;
-  height: 240px;
-  border: 2px solid #aed581;
-  border-top: none;
-  border-radius: 0 0 12px 12px;
-  background: linear-gradient(to bottom, #ffffff 0%, #f9fbe7 100%);
-  overflow: hidden;
+  isolation: isolate;
+  padding: 13px 0;
+  border-block: 1px solid #d2e6ea;
+  background: linear-gradient(
+    #eaf5f8,
+    #d6e9f0 68%,
+    #b0cdd8 73%,
+    #f6ffff 73.5%,
+    #d5e7ec 74%,
+    #f5fafb 91%,
+    #e1ebef 92%,
+    #f4f9fb
+  );
 }
-
-.cylinderMarkings {
+.bench::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 26.5%;
+  z-index: -1;
+  background: linear-gradient(90deg, #ffffff80, transparent 50%, #ffffff28 98.5%, #cde2e980 99%);
+  background-size: 20% 100%;
+}
+.stage[data-zoom='true'] .bench::before {
+  background-size: 100% 100%;
+}
+.row {
+  justify-content: space-around;
+}
+.temperature,
+.reading {
+  padding: 1px 10px;
+  gap: 4px;
+  white-space: nowrap;
+  border: 1px solid;
+  border-radius: 10px;
+  font-size: clamp(19px, 3.2cqi, 25px);
+  font-weight: 700;
+  box-shadow: 0 2px 2px #234c6010;
+}
+.temperature svg {
+  height: 1.07em;
+  width: 0.83em;
+}
+.temperature small,
+.reading small {
+  font-size: 0.73em;
+  margin-top: 0.2em;
+}
+.reading,
+.volumeReading {
+  color: #18384f;
+  border: 1px solid #ecc863;
+  border-radius: 9px;
+  background: linear-gradient(white, #fff8cb);
+  box-shadow:
+    inset 0 1px white,
+    0 2px #eac55f94;
+}
+.reading {
+  width: min(16.8%, 126px);
+  padding: 3px 0;
+  font-size: clamp(18px, 3.4cqi, 26px);
+}
+.reading small {
+  font-size: clamp(13px, 2.15cqi, 17px);
+}
+.reading small span {
+  text-transform: uppercase;
+}
+.volumeReading {
+  display: inline-block;
+  padding: 0 6px;
+  font-weight: 700;
+  font-size: 16px;
+  white-space: nowrap;
+}
+.scene {
+  position: relative;
+  margin: 12px 0 6px;
+  height: clamp(200px, min(41cqi, 36vh), 355px);
+}
+.drawing,
+.hits {
   position: absolute;
   inset: 0;
-  pointer-events: none;
+  display: flex;
+  justify-content: space-around;
 }
-
-.markingLine {
-  position: absolute;
-  left: 0;
-  width: 8px;
-  height: 1px;
-  background: #c5e1a5;
+.drawing > div,
+.hits > button {
+  flex: 1;
+  min-width: 0;
 }
-
-.doughVisual {
-  position: absolute;
-  bottom: 0;
-  left: 0;
+.glass,
+.glass svg,
+.drawing canvas {
+  display: block;
   width: 100%;
-  background: linear-gradient(to top, #f5e6c8 0%, #efd9ac 100%);
-  border-radius: 6px 6px 0 0;
+  height: 100%;
 }
-
-/* 运行后 1.5s 平滑膨胀（原 doughVisual transition height 1.5s） */
-.doughRising {
-  transition: height 1.5s ease-in-out;
+.glass {
+  max-width: 201px;
+  margin: auto;
 }
-
-/* 零态直接呈现初始高度（不动画） */
-.doughIdle {
-  transition: none;
+.stage[data-zoom='true'] .glass {
+  max-width: none;
 }
-
-.volumeReading {
-  min-width: 56px;
-  padding: 4px 6px;
-  background: #fffacd;
-  border: 1px solid #e0d8a0;
-  border-radius: 4px;
-  color: #2e7d32;
-  font-weight: 700;
-  font-size: 20px;
-  text-align: center;
+.glass [data-top],
+.glass [data-outline] {
+  transition: d var(--duration) ease-in-out;
 }
-
-.volumeReading[data-guide-control] { display: inline-block; min-width: 0; margin: 0 3px; padding: 2px 8px; font-size: 18px; vertical-align: middle; }
-@media (max-height: 800px) { .cylinderVisual { height: 220px; } }
+.glass [data-surface] {
+  transition: transform var(--duration) ease-in-out;
+}
+.stage[data-line='false'] [data-guide] {
+  display: none;
+}
+.stage .hits button {
+  background: none;
+  border: none;
+  cursor: zoom-in;
+  padding: 0;
+}
+.stage[data-solid='true'] .hits button {
+  touch-action: none;
+  cursor: grab;
+}
+.stage[data-solid='true'] .hits button:active {
+  cursor: grabbing;
+}
+.stage[data-zoom='true'] .hits button {
+  cursor: zoom-out;
+}
+.stage[data-zoom='true'] .reading {
+  width: 136px;
+}
+.stage .prev,
+.stage .next {
+  position: absolute;
+  top: 43%;
+  width: 46px;
+  height: 48px;
+  padding: 0;
+  font: 32px/1 Arial;
+  box-shadow: 0 3px 10px #15374f1c;
+  border-radius: 50%;
+}
+.prev {
+  left: 10%;
+}
+.next {
+  right: 10%;
+}
+@container (max-width:560px) {
+  .toolbar {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  .toolbar strong,
+  .toolbar button {
+    font-size: 15px;
+  }
+  .toggle::before,
+  .hint {
+    display: none;
+  }
+  .temperature {
+    font-size: 17px;
+    padding: 1px 5px;
+    gap: 1px;
+  }
+  .reading {
+    font-size: 16px;
+    gap: 2px;
+    width: 19%;
+  }
+  .reading small {
+    font-size: 12px;
+  }
+}
+@container (max-width:420px) {
+  .bench {
+    padding-block: 8px;
+  }
+  .toolbar {
+    min-height: 46px;
+  }
+  .toolbar button {
+    padding: 5px;
+  }
+  .temperature svg {
+    display: none;
+  }
+  .reading {
+    font-size: 14px;
+    gap: 1px;
+  }
+  .reading small {
+    font-size: 10px;
+  }
+  .scene {
+    height: 158px;
+  }
+  .stage[data-zoom='true'] .scene {
+    height: 235px;
+  }
+  .glass text {
+    display: none;
+  }
+  .stage[data-zoom='true'] .glass text {
+    display: block;
+  }
+}

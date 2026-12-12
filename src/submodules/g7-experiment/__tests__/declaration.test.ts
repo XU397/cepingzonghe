@@ -138,10 +138,10 @@ describe('g7-experiment declaration content fidelity (AC02)', () => {
 
   it('模型体积表与 simulationTableData 逐格一致（40 格）', () => {
     let checked = 0;
-    Object.keys(simulationTableData.volumeData).forEach(timeKey => {
-      const time = Number(timeKey);
+    const original: Record<number, Record<number, number>> = simulationTableData.volumeData;
+    Object.entries(original).forEach(([time, volumes]) => {
       TEMPERATURES.forEach(temp => {
-        expect(VOLUME_DATA[time]?.[temp]).toBe(simulationTableData.volumeData[timeKey][temp]);
+        expect(VOLUME_DATA[Number(time)]?.[temp]).toBe(volumes[temp]);
         checked += 1;
       });
     });
@@ -161,12 +161,12 @@ describe('g7-experiment declaration content fidelity (AC02)', () => {
 });
 
 describe('g7-experiment generated artifacts identity', () => {
-  it('generated 身份与声明版本一致（HCI-CP-14 起为 1.3.1，registry 补 plan_table；此前 1.3.0 页型改名 / 1.2.0 canonical 对齐 Jackson 非 BMP 转义）', () => {
-    expect(G7_BUN_TASK_DECLARATION.declarationVersion).toBe('1.3.1');
-    expect(runtimeArtifacts.declarationVersion).toBe('1.3.1');
+  it('新图文素材与生成的声明、字段、内容版本一致', () => {
+    expect(G7_BUN_TASK_DECLARATION.declarationVersion).toBe('1.4.0');
+    expect(runtimeArtifacts.declarationVersion).toBe('1.4.0');
     expect(runtimeArtifacts.moduleId).toBe('g7-experiment');
-    expect(runtimeArtifacts.fieldRegistryVersion).toBe('g7-experiment-field-registry-1.3.1');
-    expect(runtimeArtifacts.contentRegistryVersion).toBe('g7-experiment-content-registry-1.3.1');
+    expect(runtimeArtifacts.fieldRegistryVersion).toBe('g7-experiment-field-registry-1.4.0');
+    expect(runtimeArtifacts.contentRegistryVersion).toBe('g7-experiment-content-registry-1.4.0');
   });
 });
 

@@ -60,7 +60,8 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
   // ADD_ROW/SET_PLAN_PARAM/SELECT_BEST/DELETE_ROW 发射 field_id=
   // plan_table，registry 漏收致 backend Stage1 HCI_UNKNOWN_REGISTRY_IDENTIFIER
   // fail-closed；对齐 banana/honey 同位页）。页面结构/题干/素材零变化。
-  declarationVersion: '1.3.1',
+  // 1.4.0：同步桌面版说明、图文资料与测量插图。答题字段、选项、校验规则不变。
+  declarationVersion: '1.4.0',
   taskFamily: 'science_inquiry_13page',
   pages: [
     // 逻辑页 1：注意事项（legacy 计时器/复选框页，无 L2 trace 配置）
@@ -75,7 +76,7 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           componentId: 'hci.content.block',
           fieldId: 'notice_item_1',
           content: {
-            body: '本次测试一共两个任务，作答时间共{taskDurationMinutes}分钟，当前是第二个任务，大约需要30分钟完成，请注意时间分配。',
+            body: '本次测试有两个任务，共 {taskDurationMinutes} 分钟。蒸馒头是第二个任务，建议用时约 30 分钟。',
           },
         },
         {
@@ -83,7 +84,7 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           componentId: 'hci.content.block',
           fieldId: 'notice_item_2',
           content: {
-            body: '请按顺序回答每页问题，上一页题目未完成作答，将无法点击进入下一页。',
+            body: '按顺序答题。完成当前页的作答后，再点“下一步”。',
           },
         },
         {
@@ -91,7 +92,7 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           componentId: 'hci.content.block',
           fieldId: 'notice_item_3',
           content: {
-            body: '答题时，不要提前点击“下一页”查看后面的内容，否则将无法返回上一页。',
+            body: '进入下一页后就不能返回，请先检查自己的回答。',
           },
         },
         {
@@ -99,7 +100,7 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           componentId: 'hci.content.block',
           fieldId: 'notice_item_4',
           content: {
-            body: '遇到系统故障、死机、死循环等特殊情况时，请举手示意老师。',
+            body: '如果电脑卡住或页面出错，请举手告诉老师。',
           },
         },
       ],
@@ -128,9 +129,8 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           componentId: 'hci.content.block',
           fieldId: 'intro_content_bun',
           content: {
-            title: '蒸馒头',
-            body: '馒头是我国传统的主食之一，其松软的质地和淡淡的香味让人难以抗拒。周末时，热爱烹饪的小明第一次尝试在家蒸馒头，却遇到了一些小问题，请你和他一起探索解决吧！',
-            materials: ['assets/images/P1.jpg'],
+            title: '第一次蒸馒头',
+            body: '馒头是我国传统的主食之一，其松软的质地和淡淡的香味让人难以抗拒。|周末时，热爱烹饪的小明第一次尝试在家蒸馒头，却遇到了一些小问题，请你和他一起探索解决吧！',
           },
         },
       ],
@@ -164,7 +164,7 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           componentId: 'hci.text.input',
           fieldId: 'input_question_1',
           questionText: '根据左侧对话，请写出接下来小明要探究的科学问题？',
-          placeholder: '请在此处输入你的回答...',
+          placeholder: '写下你的科学问题',
           required: true,
           presentation: { multiline: true, rows: 4, maxLength: 200 },
         },
@@ -205,8 +205,8 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           fieldId: 'resource_card_process',
           content: {
             title: '蒸馒头全流程',
-            body: '蒸馒头全流程资料（全流程图）。',
-            materials: ['assets/images/P4.png'],
+            body: '准备材料：面粉、水和酵母粉。|和面、揉面：揉成有弹性的面团，内部呈网状结构。|发酵：面筋网络包裹住发酵产生的二氧化碳气体，面团膨胀。|蒸制：蒸好的馒头内部有许多气孔。',
+            materials: ['assets/ingredients.webp'],
           },
         },
         {
@@ -216,7 +216,6 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           content: {
             title: '发酵原理趣话',
             body: '面团发酵原理|面团发酵主要是酵母菌将面粉中的糖类物质转化为二氧化碳气体和酒精的过程。产生的二氧化碳气体在面团中被面筋网络包裹，使面团膨胀，形成松软的结构。酒精则在后续的蒸制过程中挥发掉，不会对馒头口感产生显著影响。',
-            materials: ['assets/images/P4-2.png'],
           },
         },
         {
@@ -235,8 +234,7 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           fieldId: 'resource_card_discussion',
           content: {
             title: '发酵问题讨论',
-            body: '发酵问题讨论资料（讨论区截图）。',
-            materials: ['assets/images/P4-4.jpg'],
+            body: '我做馒头时，面团膨胀得特别大，还软塌塌的，这是怎么回事呢？|光明烘焙中心李师傅|2023-10-22|这可能和多种因素有关，比如你的发酵时间。发酵时间越长，酵母菌产生的气体就越多，面筋就越容易断裂，导致面团塌陷。|当然，也要看其它条件，如温度、湿度等是否合适。',
           },
         },
         {
@@ -246,7 +244,7 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           content: {
             title: '酵母用量秘籍',
             body: '酵母粉建议用量说明：发酵过程受酵母菌多少影响。在一定范围内，酵母菌越多，发酵速度越快，产生的二氧化碳越多。但当酵母菌过多时，产生的二氧化碳会使面团体积过度膨胀，甚至破坏面团的形状和结构。日常普通酵母粉(主要成分为酵母菌)的建议用量如下:|酵母粉用量 = 面粉量×1%|酵母粉用量示例',
-            materials: ['assets/images/P4-5.jpg'],
+            materials: ['assets/ingredients.webp'],
           },
         },
         {
@@ -292,7 +290,8 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           componentId: 'hci.content.block',
           fieldId: 'hypothesis_narrative_bun',
           content: {
-            body: '过度发酵和许多因素有关。通过对比自己和妈妈做馒头的流程，小明发现他们在面粉配比、酵母用量和环境湿度等因素上保持一致，唯独在面团的发酵温度和时间上存在差异（如下所示）。据此，小明推测发酵温度和时间控制不当可能是导致自己蒸馒头失败的原因。',
+            title: '妈妈和小明的做法，哪里不同？',
+            body: '他们用的面粉配比、酵母用量和环境湿度都一样。小明把两人的发酵条件记了下来。|发酵温度和时间控制不当，可能是这次蒸馒头失败的原因。',
           },
         },
         {
@@ -302,7 +301,7 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           content: {
             title: '妈妈',
             body: '发酵温度：35°C|发酵时间：4小时',
-            materials: ['assets/images/04-1.png'],
+            materials: ['assets/images/mamaT.png'],
           },
         },
         {
@@ -312,7 +311,7 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           content: {
             title: '小明',
             body: '发酵温度：30°C|发酵时间：6小时',
-            materials: ['assets/images/04-2.png'],
+            materials: ['assets/images/xiaomingT.png'],
           },
         },
         {
@@ -345,8 +344,9 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           componentId: 'hci.content.block',
           fieldId: 'design_instruction_bun',
           content: {
-            body: '为验证小明的猜想，首先要确定评估面团发酵程度的方法。通过查阅资料，小明发现可以通过测量发酵后的面团体积来进行评估。|请你帮小明想一想，有哪些可以测量面团发酵后体积的方法。请提出三个可能的想法，将其简要陈述在下方方框内。',
-            materials: ['assets/images/05-1.png', 'assets/images/05-2.png'],
+            title: '怎样测量面团发酵后的体积？',
+            body: '小明想用面团的体积来判断发酵程度。|请帮他想出三种测量方法，简要写下每种想法。',
+            materials: ['assets/risen-dough.webp'],
           },
         },
         {
@@ -354,7 +354,7 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           componentId: 'hci.text.input',
           fieldId: 'input_idea_1',
           questionText: '测量面团发酵后体积的方法构思1',
-          placeholder: '请在此处输入你的第一个想法',
+          placeholder: '写下你的方法',
           required: true,
           presentation: { multiline: true, maxLength: 300 },
         },
@@ -363,7 +363,7 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           componentId: 'hci.text.input',
           fieldId: 'input_idea_2',
           questionText: '测量面团发酵后体积的方法构思2',
-          placeholder: '请在此处输入你的第二个想法',
+          placeholder: '写下你的方法',
           required: true,
           presentation: { multiline: true, maxLength: 300 },
         },
@@ -372,7 +372,7 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           componentId: 'hci.text.input',
           fieldId: 'input_idea_3',
           questionText: '测量面团发酵后体积的方法构思3',
-          placeholder: '请在此处输入你的第三个想法',
+          placeholder: '写下你的方法',
           required: true,
           presentation: { multiline: true, maxLength: 300 },
         },
@@ -407,6 +407,7 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           fieldId: 'method_card_marking',
           content: {
             title: '方法一：标记法',
+            materials: ['assets/method-marking.webp'],
             body: '将面团近似看成长方体，测量发酵前、后面团的长度、宽度和高度。运用长方体体积公式，算出面团体积。',
           },
         },
@@ -416,6 +417,7 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           fieldId: 'method_card_water_displacement',
           content: {
             title: '方法二：排水法',
+            materials: ['assets/method-displacement.webp'],
             body: '将一杯盛满水的水杯事先放在水盆中，将面团放入水杯，通过测量水盆中收集的溢出水体积，算出面团体积。',
           },
         },
@@ -425,6 +427,7 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           fieldId: 'method_card_beaker',
           content: {
             title: '方法三：烧杯法',
+            materials: ['assets/method-beaker.webp'],
             body: '将面团放入带有刻度的烧杯中发酵，直接读取发酵前、后面团的体积。',
           },
         },
@@ -433,7 +436,7 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           componentId: 'hci.text.input',
           fieldId: 'method_1_advantage',
           questionText: '方法一（标记法）的优点',
-          placeholder: '请填写此方法的优点...',
+          placeholder: '填写优点',
           required: true,
           presentation: { multiline: true },
         },
@@ -442,7 +445,7 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           componentId: 'hci.text.input',
           fieldId: 'method_1_disadvantage',
           questionText: '方法一（标记法）的缺点',
-          placeholder: '请填写此方法的缺点...',
+          placeholder: '填写缺点',
           required: true,
           presentation: { multiline: true },
         },
@@ -451,7 +454,7 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           componentId: 'hci.text.input',
           fieldId: 'method_2_advantage',
           questionText: '方法二（排水法）的优点',
-          placeholder: '请填写此方法的优点...',
+          placeholder: '填写优点',
           required: true,
           presentation: { multiline: true },
         },
@@ -460,7 +463,7 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           componentId: 'hci.text.input',
           fieldId: 'method_2_disadvantage',
           questionText: '方法二（排水法）的缺点',
-          placeholder: '请填写此方法的缺点...',
+          placeholder: '填写缺点',
           required: true,
           presentation: { multiline: true },
         },
@@ -469,7 +472,7 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           componentId: 'hci.text.input',
           fieldId: 'method_3_advantage',
           questionText: '方法三（烧杯法）的优点',
-          placeholder: '请填写此方法的优点...',
+          placeholder: '填写优点',
           required: true,
           presentation: { multiline: true },
         },
@@ -478,7 +481,7 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           componentId: 'hci.text.input',
           fieldId: 'method_3_disadvantage',
           questionText: '方法三（烧杯法）的缺点',
-          placeholder: '请填写此方法的缺点...',
+          placeholder: '填写缺点',
           required: true,
           presentation: { multiline: true },
         },
@@ -512,7 +515,8 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           componentId: 'hci.content.block',
           fieldId: 'experiment_intro_narrative_bun',
           content: {
-            body: '小明最终选择借助量筒测量面团发酵前、后的体积。接下来，请你和小明一起通过模拟实验，探究温度和时间对面团发酵程度的影响吧!',
+            title: '用量筒观察面团',
+            body: '接下来，请你和小明一起通过模拟实验，探究温度和时间对面团发酵程度的影响吧！',
           },
         },
       ],
@@ -708,7 +712,8 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           componentId: 'hci.content.block',
           fieldId: 'solution_instruction_bun',
           content: {
-            body: '经实验,小明绘制出了温度、时间与发酵后面团体积的关系图(见左侧图表)。妈妈告诉小明:当面团膨胀到初始体积的1.5倍时，可停止发酵开始蒸制，蒸出的馒头口感最佳。已知面团初始体积为70ml，请根据折线图，找到面团膨胀到最佳状态时所有可能的温度和时间组合，选入右侧表格中。选择完成后，在你认为最合适的方案前点亮 💡，并在下方方框内，简要说明选择该组合的理由。',
+            title: '选择发酵方案',
+            body: '面团从 70 mL 发到原来的 1.5 倍时，蒸出的馒头口感最佳。找出所有符合条件的温度和时间组合，点亮你推荐的方案并说明理由。',
           },
         },
         {
@@ -725,8 +730,8 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           componentId: 'hci.content.block',
           fieldId: 'plan_table_instruction_bun',
           content: {
-            title: '方案选择表',
-            body: '温度可选 20-40°C（5 档），时间可选 1-8 小时（0.5 小时步进）；每行选择一个温度与时间组合，💡 标记最佳方案（可切换），可新增/删除行。',
+            title: '我的方案',
+            body: '每行记录一组温度和时间。',
           },
         },
         {
@@ -749,8 +754,8 @@ export const G7_BUN_TASK_DECLARATION: TaskDeclaration = {
           instanceId: 'inst_reason_text',
           componentId: 'hci.text.input',
           fieldId: 'solution_reason',
-          questionText: '请说明理由:',
-          placeholder: '请在此处输入选择最佳方案的理由...',
+          questionText: '推荐理由',
+          placeholder: '为什么推荐这个方案？',
           required: true,
           presentation: { multiline: true, rows: 3 },
         },

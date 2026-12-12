@@ -26,7 +26,7 @@ const stubWebGLAvailable = () => {
 };
 
 const CaptureOperations: React.FC<{
-  onOperation: (op: unknown) => void;
+  onOperation: (_op: unknown) => void;
   children: React.ReactNode;
 }> = ({ onOperation, children }) => {
   const { registerTraceOperationObserver } = useG7BunContext();
@@ -152,6 +152,18 @@ describe('experiment run lock：固定正面 3D 回归', () => {
 
     const increase = screen.getByRole('button', { name: '增加发酵时长' });
     const run = screen.getByRole('button', { name: '计时开始' });
+    const guide = screen.getByLabelText('实验操作说明');
+    const examples = Array.from(guide.querySelectorAll('[data-guide-control]'));
+    expect(examples.map(el => el.textContent)).toEqual(['−', '+', '计时开始', '— mL', '重置']);
+    expect(examples[1].className).toBe(increase.className);
+    expect(examples[2].className).toBe(run.className);
+    expect(examples[4].className).toBe(screen.getByRole('button', { name: '重置' }).className);
+    expect(guide.querySelector('button')).toBeNull();
+    const beforeView = readOperations.length;
+    fireEvent.click(screen.getByRole('switch'));
+    fireEvent.click(screen.getByRole('button', { name: '放大观察 25 摄氏度量筒' }));
+    fireEvent.click(screen.getByRole('button', { name: '查看全部' }));
+    expect(readOperations).toHaveLength(beforeView);
     act(() => {
       fireEvent.click(increase);
     });
@@ -172,6 +184,8 @@ describe('experiment run lock：固定正面 3D 回归', () => {
     act(() => {
       fireEvent.click(increase);
     });
+    expect(screen.getByText('发酵 2 小时后')).toBeInTheDocument();
+    expect(screen.getByTestId('bun-cylinder-volume-25')).toHaveTextContent('82.0 ml');
     expect(readOperations.filter(op => op.eventType === 'SET_EXP_PARAM')).toHaveLength(2);
   });
 });

@@ -1,6 +1,7 @@
 import { buildManualL2Mark, logBlockedManualSubmission, submitManualPage } from '@shared/services/submission/trace/manualSubmission';
 import React, { Suspense, lazy, useCallback, useEffect, useMemo } from 'react';
 import { AssessmentPageFrame } from '@shared/ui/PageFrame';
+import inquiry from './styles/Inquiry.module.css';
 import frameStyles from './styles/Frame.module.css';
 import { formatTimestamp } from '@shared/services/submission/createMarkObject.js';
 import EventTypes from '@shared/services/submission/eventTypes.js';
@@ -79,13 +80,13 @@ const PageRouter: React.FC = () => {
     case 'Page_13_Transition_To_Simulation':
       return <Page08TransitionSimulation />;
     case 'Page_14_Simulation_Intro_Exploration':
-      return <Page09SimulationExplore />;
+      return <div className={inquiry.lab}><Page09SimulationExplore /></div>;
     case 'Page_15_Simulation_Question_1':
-      return <Page10SimulationQ1 />;
+      return <div className={inquiry.lab}><Page10SimulationQ1 /></div>;
     case 'Page_16_Simulation_Question_2':
-      return <Page11SimulationQ2 />;
+      return <div className={inquiry.lab}><Page11SimulationQ2 /></div>;
     case 'Page_17_Simulation_Question_3':
-      return <Page12SimulationQ3 />;
+      return <div className={inquiry.lab}><Page12SimulationQ3 /></div>;
     case 'Page_18_Solution_Selection':
       return <Page13SolutionSelection />;
     default:
@@ -112,14 +113,6 @@ const isCurrentPageL2TraceOperation = (
     value.page_id === tracePageConfig.standardPageId
   );
 };
-
-const isCurrentPageStartPage = (
-  operation: OperationLog,
-  tracePageConfig: { standardPageId: string }
-) =>
-  isRecordValue(operation.value) &&
-  operation.eventType === 'START_PAGE' &&
-  operation.value.page_id === tracePageConfig.standardPageId;
 
 const isL2SuccessSubmitAttempt = (
   operation: OperationLog,
@@ -257,7 +250,7 @@ const validatePage = (
         }
       });
       if (missing.length > 0) {
-        return buildValidationFailure('请至少输入一种测量方法构思（每个至少 2 字）', 'required_fields_missing', missing);
+        return buildValidationFailure('请写出三个想法，每个至少 2 个字。', 'required_fields_missing', missing);
       }
       return buildValidationSuccess();
     }
@@ -272,7 +265,7 @@ const validatePage = (
           .replace(/_(\d)/g, '_$1')
       );
       if (missing.length > 0) {
-        return buildValidationFailure('请完成三种方法优缺点的全部 6 个字段', 'required_fields_missing', missing);
+        return buildValidationFailure('请分别写出每种方法的优点和缺点。', 'required_fields_missing', missing);
       }
       return buildValidationSuccess();
     }
@@ -287,7 +280,7 @@ const validatePage = (
         ).length;
         if (executeCount < requiredCount) {
           return buildValidationFailure(
-            '请至少进行一次"计时开始"操作以熟悉界面',
+            '请先点一次“计时开始”，观察面团。',
             'required_experiment_count',
             ['simulation_timing_started']
           );
@@ -344,7 +337,7 @@ const validatePage = (
 
       if (missing.length > 0) {
         return buildValidationFailure(
-          '请完成所有必填项：至少添加一个方案、选择一个最佳方案并填写理由。',
+          !hasRow ? '请先添加一个方案。' : !hasBest ? '请点亮你最推荐的方案。' : '请写下推荐理由。',
           'required_fields_missing',
           missing
         );
@@ -685,40 +678,40 @@ function G7BunFrame(
 
   // Keep the blocked attempt in the trace, and display its prompt only
   // while the original page requirements are still unmet.
-  const showValidationError = validationError && currentPageId !== 'Page_03_Dialogue_Question' &&
-    !validatePage(currentPageId as PageId, answers, {
-      operations: getOperationsForSubmission(),
-    }).ok;
+  const validation = validationError
+    ? validatePage(currentPageId as PageId, answers, { operations: getOperationsForSubmission() })
+    : null;
+  const showValidationError = validation && !validation.ok && validation.message === validationError;
 
   return (
-    <AssessmentPageFrame
-      className={frameStyles.frame}
-      pageId={pageMeta.pageId}
-      navigationMode={navigationMode}
-      currentStep={currentStep}
-      totalSteps={totalSteps}
-      navTitle="进度"
-      showNavigation={navigationMode !== 'hidden'}
-      showTimer={showTimer}
-      timerVariant="task"
-      timerLabel="剩余时间"
-      timerScope="module.g7-experiment.task"
-      nextLabel="下一步"
-      submission={submissionConfig}
-      onNext={handleFrameNext}
-      timerOnTimeout={handleTimerTimeout}
-      pageMeta={pageMeta}
-      nextButtonProps={{ 'data-testid': 'frame-next-button' }}
-      footerSlot={
-        showValidationError ? (
-          <div style={{ color: '#d32f2f' }}>{validationError}</div>
-        ) : null
-      }
-    >
-      <div style={{ width: '100%', height: '100%', overflowY: 'auto' }}>
+    <div className={inquiry.host}>
+      <AssessmentPageFrame
+        className={frameStyles.frame}
+        pageId={pageMeta.pageId}
+        navigationMode={navigationMode}
+        currentStep={currentStep}
+        totalSteps={totalSteps}
+        navTitle="进度"
+        showNavigation={navigationMode !== 'hidden'}
+        showTimer={showTimer}
+        timerVariant="task"
+        timerLabel="剩余时间"
+        timerScope="module.g7-experiment.task"
+        nextLabel="下一步"
+        submission={submissionConfig}
+        onNext={handleFrameNext}
+        timerOnTimeout={handleTimerTimeout}
+        pageMeta={pageMeta}
+        nextButtonProps={{ 'data-testid': 'frame-next-button' }}
+        footerSlot={
+          showValidationError ? (
+            <div role="alert" className={inquiry.formError}>{validationError}</div>
+          ) : null
+        }
+      >
         <PageRouter />
-      </div>
-    </AssessmentPageFrame>
+      </AssessmentPageFrame>
+    </div>
   );
 }
 

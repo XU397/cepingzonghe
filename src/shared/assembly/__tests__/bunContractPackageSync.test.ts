@@ -78,9 +78,9 @@ describe('bun declaration validity and mapping fidelity (HCI-CP-07)', () => {
       expect(findInstance(pageId, instanceId).questionText).toBe(QUESTION_TEXT_MAP[questionId]);
     });
 
-    // 理由实例题干=旧页面呈现 label（'请说明理由:'，与旧 Page_18 一致）；
-    // answerList targetElement 另取 QUESTION_TEXT_MAP['Q10_solution_reason']
-    expect(findInstance('page_12_solution_selection', 'inst_reason_text').questionText).toBe('请说明理由:');
+    // 末页展示新标签，answerList 的 targetElement 仍沿用原有映射。
+    expect(findInstance('page_12_solution_selection', 'inst_reason_text').questionText).toBe('推荐理由');
+    expect(QUESTION_TEXT_MAP['Q10_solution_reason']).toBe('选择最佳组合的理由');
 
     // D2 题干=旧页面呈现文本逐字（与 QUESTION_TEXT_MAP 的 targetElement
     // 文本分属两个既有来源，各自保真——含原文空格）

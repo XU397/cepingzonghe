@@ -1,107 +1,313 @@
-import React, { useEffect, useState } from 'react';
-import panelStyles from '../styles/ExperimentPanel.module.css';
-
-/**
- * 蒸馒头五量筒结果 DOM（自 models/bunFermentationModel.tsx 原样提取，
- * 2026-11 馒头 3D 呈现集成）。
- *
- * DOM 结构、testid（bun-fermentation-result / bun-cylinder-dough-* /
- * bun-cylinder-volume-*）、样式类与结果语义与迁移前完全一致：
- * 一次运行 = 五量筒面团高度按各自目标体积以 CSS 过渡（1.5s）膨胀，
- * 体积读数即时显示目标值；未运行/重置后呈现零态（全部 70ml 初始高度）。
- *
- * C7R8：key 重挂（runKey=expRunId）后组件是全新实例——首渲染
- * height=startHeightPercent（上一运行或初始 70ml 的高度），下一帧
- * （rAF）切换到目标高度，CSS transition 从起始态播放，面团"膨胀"
- * 可观察。
- *
- * 在本任务中的角色：3D 呈现（BunFermentation3DResult）的加载占位与
- * 全部失败（无 WebGL / chunk / 资产 / 渲染异常）回退画面。
- */
+import React, { useContext, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ViewReset } from './viewReset';
+import { glass, updateGlass } from './glass';
+import styles from '../styles/ExperimentPanel.module.css';
 
 export interface BunCylinderVisual {
   temperature: number;
   volume: number;
 }
 
-/** 量筒可用高度内面团高度百分比（70/250=28，取整消除浮点尾差） */
-export const bunHeightPercent = (volume: number, maxVolumeMl: number): number =>
+export interface LabView {
+  indices: number[];
+  temperatures: number[];
+  yaw: number;
+  tilt: number;
+  baseline: boolean;
+}
+
+const bunHeightPercent = (volume: number, maxVolumeMl: number) =>
   Math.round(Math.min(100, (Math.max(0, volume) / maxVolumeMl) * 100));
 
-/**
- * 单量筒（C7R8：动画从起始高度真实过渡到目标高度）。
- */
-const MeasuringCylinder: React.FC<
-  BunCylinderVisual & { animating: boolean; startHeightPercent: number; maxVolumeMl: number }
-> = ({ temperature, volume, animating, startHeightPercent, maxVolumeMl }) => {
-  const targetHeightPercent = bunHeightPercent(volume, maxVolumeMl);
-  const [heightPercent, setHeightPercent] = useState(startHeightPercent);
+interface StageProps {
+  cylinders: BunCylinderVisual[];
+  startVolumes: Record<string, number>;
+  runKey: string;
+  hours?: number;
+  initialVolumeMl: number;
+  maxVolumeMl: number;
+  duration: number;
+  renderCanvas?: (_view: LabView) => React.ReactNode;
+}
 
-  useEffect(() => {
-    if (!animating) {
-      setHeightPercent(targetHeightPercent);
-      return;
-    }
-    // 起始态先上屏，下一帧切目标高度触发 transition（渐变动画）
-    setHeightPercent(startHeightPercent);
-    const raf = requestAnimationFrame(() => {
-      setHeightPercent(targetHeightPercent);
-    });
+function Glass({
+  index,
+  cylinder,
+  start,
+  max,
+  initial,
+  duration,
+  zoom,
+}: {
+  index: number;
+  cylinder: BunCylinderVisual;
+  start: number;
+  max: number;
+  initial: number;
+  duration: number;
+  zoom: boolean;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const uid = useId();
+  // 仅用本组件的数字索引和 React ID 构建静态 SVG，不拼接任何题目或作答内容。
+  const markup = useMemo(() => ({ __html: glass(index, uid.replace(/:/g, '')) }), [index, uid]);
+  const { temperature, volume } = cylinder;
+  useLayoutEffect(() => {
+    const svg = ref.current!.querySelector('svg')!;
+    const outline = svg.querySelector<SVGPathElement>('[data-outline]')!;
+    outline.dataset.testid = 'bun-cylinder-dough-' + temperature;
+    svg
+      .querySelector('[data-guide]')!
+      .setAttribute('transform', 'translate(0 ' + (284 - initial) + ')');
+    const setVolume = (ml: number) => {
+      outline.style.height = bunHeightPercent(ml, max) + '%';
+      updateGlass(svg, ml);
+    };
+    setVolume(duration ? start : volume);
+    if (!duration || start === volume) return;
+    // 先提交上一轮的轮廓，下一帧由浏览器同时过渡剪裁路径、表面和轮廓。
+    svg.getBoundingClientRect();
+    const raf = requestAnimationFrame(() => setVolume(volume));
     return () => cancelAnimationFrame(raf);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [targetHeightPercent, startHeightPercent]);
+  }, [duration, initial, max, start, temperature, volume]);
+  useLayoutEffect(() => {
+    const svg = ref.current!.querySelector('svg')!;
+    svg.setAttribute('viewBox', zoom ? '0 112 208 228' : '0 0 208 340');
+    svg.setAttribute('preserveAspectRatio', zoom ? 'xMidYMid meet' : 'none');
+  }, [zoom]);
+  return <div ref={ref} className={styles.glass} dangerouslySetInnerHTML={markup} />;
+}
+
+const palette = [
+  ['#1477c8', '#e8f5ff', '#a8ceee'],
+  ['#008da7', '#e0f8fb', '#92d5dd'],
+  ['#10875f', '#e4f8ed', '#9cd9c0'],
+  ['#db7406', '#fff4da', '#efce89'],
+  ['#d44b31', '#ffede7', '#ecb5a6'],
+];
+
+function Temperature({ index, temperature }: { index: number; temperature: number }) {
+  const [color, background, borderColor] = palette[index];
+  return (
+    <span className={styles.temperature} style={{ background, borderColor }}>
+      <svg
+        viewBox="0 0 22 30"
+        aria-hidden="true"
+        stroke={color}
+        strokeWidth="2"
+        strokeLinecap="round"
+        fill="white"
+      >
+        <path d="M6 17V6a4 4 0 0 1 8 0v11a6.5 6.5 0 1 1-8 0z" />
+        <path d={`M10 22V${14 - index * 2}M17.5 6h2M17.5 11h2M17.5 16h2`} />
+        <circle cx="10" cy="22" r="2.4" fill={color} />
+      </svg>
+      {temperature}
+      <small>°C</small>
+    </span>
+  );
+}
+
+const front = { yaw: 0, tilt: 0 };
+const limit = (n: number, max: number) => Math.min(Math.max(n, 0), max);
+
+// 两种绘制方式共享标签、读数和观察操作，切换画面不改变实验结果。
+export default function BunCylindersResult({
+  cylinders,
+  startVolumes,
+  initialVolumeMl,
+  maxVolumeMl,
+  duration,
+  runKey,
+  hours,
+  renderCanvas,
+}: StageProps) {
+  const [focus, setFocus] = useState(-1);
+  const [angles, setAngles] = useState(front);
+  const [baseline, setBaseline] = useState(false);
+  const drag = useRef<{ id: number; x: number; y: number; yaw: number; tilt: number } | null>(null);
+  const moved = useRef(false);
+  const controls = useRef<HTMLDivElement>(null);
+  const reset = useContext(ViewReset);
+  const solid = Boolean(renderCanvas);
+  const zoom = focus >= 0;
+  const turned = solid && (angles.yaw !== 0 || angles.tilt !== 0);
+  const view = useMemo(
+    () => ({
+      indices: zoom ? [focus] : cylinders.map((_, i) => i),
+      temperatures: cylinders.map(item => item.temperature),
+      ...angles,
+      baseline,
+    }),
+    [zoom, focus, cylinders, angles, baseline]
+  );
+
+  useLayoutEffect(() => {
+    setFocus(-1);
+    setAngles(front);
+    setBaseline(false);
+    drag.current = null;
+  }, [reset]);
+
+  function select(i: number) {
+    const target = controls.current?.querySelectorAll('button')[i === -1 ? focus : i];
+    setFocus(i);
+    setAngles(front);
+    target?.focus({ preventScroll: true });
+  }
+
+  function begin(e: React.PointerEvent<HTMLButtonElement>) {
+    moved.current = false;
+    if (!solid || e.button !== 0) return;
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, ...angles };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+  function move(e: React.PointerEvent<HTMLButtonElement>) {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    const dx = e.clientX - d.x,
+      dy = e.clientY - d.y;
+    if (!moved.current && Math.hypot(dx, dy) < 5) return;
+    moved.current = true;
+    setAngles({
+      yaw: limit(d.yaw + dx * 0.38 + 65, 130) - 65,
+      tilt: limit(d.tilt - dy * 0.23, 32),
+    });
+  }
+  function step(delta: number) {
+    setFocus(i => (i + delta + cylinders.length) % cylinders.length);
+  }
 
   return (
-    <div className={panelStyles.cylinderContainer}>
-      <div className={panelStyles.temperatureLabel}>{temperature}°C</div>
-      <div className={panelStyles.cylinderVisual}>
-        <div className={panelStyles.cylinderMarkings}>
-          {[0, 1, 2, 3, 4].map(i => (
-            <div
-              key={i}
-              className={panelStyles.markingLine}
-              style={{ bottom: `${(i + 1) * (100 / 5)}%` }}
-            />
+    <div
+      data-bun-view-control=""
+      className={styles.stage}
+      data-testid={solid ? 'bun-3d-accessible-volumes' : 'bun-fermentation-result'}
+      data-bun-dom-fallback={!solid ? '' : undefined}
+      data-zoom={zoom}
+      data-line={baseline}
+      data-solid={solid}
+      onKeyDown={e => {
+        if (!zoom) return;
+        if (e.key === 'Escape') select(-1);
+        if (e.key === 'ArrowRight') step(1);
+        if (e.key === 'ArrowLeft') step(-1);
+      }}
+    >
+      <div className={styles.toolbar}>
+        <strong aria-live="polite">{hours ? '发酵 ' + hours + ' 小时后' : '发酵前'}</strong>
+        {zoom && (
+          <button type="button" onClick={() => select(-1)}>
+            查看全部
+          </button>
+        )}
+        {turned && (
+          <button type="button" onClick={() => setAngles(front)}>
+            回到正面
+          </button>
+        )}
+        {!zoom && !turned && <span className={styles.hint}>{solid && '拖动旋转，'}点量筒放大</span>}
+        <button
+          type="button"
+          role="switch"
+          aria-checked={baseline}
+          className={styles.toggle}
+          onClick={() => setBaseline(!baseline)}
+        >
+          初始线 {initialVolumeMl} mL
+          <i />
+        </button>
+      </div>
+      <div
+        className={styles.bench}
+        style={{ '--duration': duration + 'ms' } as React.CSSProperties}
+      >
+        <div className={styles.row}>
+          {view.indices.map(i => (
+            <Temperature key={i} index={i} temperature={cylinders[i].temperature} />
           ))}
         </div>
-        {/* 面团高度=体积占比；运行时 CSS 过渡 1.5s（原 doughVisual 行为） */}
-        <div
-          className={`${panelStyles.doughVisual} ${animating ? panelStyles.doughRising : panelStyles.doughIdle}`}
-          style={{ height: `${heightPercent}%` }}
-          data-testid={`bun-cylinder-dough-${temperature}`}
-        />
-      </div>
-      <div className={panelStyles.volumeReading} data-testid={`bun-cylinder-volume-${temperature}`}>
-        {volume.toFixed(1)} ml
+        <div className={styles.scene}>
+          <div className={styles.drawing} aria-hidden="true">
+            {renderCanvas
+              ? renderCanvas(view)
+              : cylinders.map((c, i) => (
+                  <div key={i} hidden={zoom && focus !== i}>
+                    <Glass
+                      key={runKey}
+                      index={i}
+                      cylinder={c}
+                      start={startVolumes[c.temperature] ?? initialVolumeMl}
+                      max={maxVolumeMl}
+                      initial={initialVolumeMl}
+                      duration={duration}
+                      zoom={zoom}
+                    />
+                  </div>
+                ))}
+          </div>
+          <div className={styles.hits} ref={controls}>
+            {cylinders.map(({ temperature }, i) => (
+              <button
+                key={i}
+                hidden={zoom && i !== focus}
+                type="button"
+                onPointerCancel={() => {
+                  drag.current = null;
+                }}
+                aria-label={zoom ? '返回五个量筒' : '放大观察 ' + temperature + ' 摄氏度量筒'}
+                onPointerDown={begin}
+                onPointerMove={move}
+                onLostPointerCapture={() => {
+                  drag.current = null;
+                }}
+                onClick={e => {
+                  if (e.detail === 0 || !moved.current) select(zoom ? -1 : i);
+                }}
+              />
+            ))}
+          </div>
+          {zoom && (
+            <>
+              <button
+                className={styles.prev}
+                type="button"
+                aria-label="上一个温度"
+                onClick={() => step(-1)}
+              >
+                ‹
+              </button>
+              <button
+                className={styles.next}
+                type="button"
+                aria-label="下一个温度"
+                onClick={() => step(1)}
+              >
+                ›
+              </button>
+            </>
+          )}
+        </div>
+        <div className={styles.row}>
+          {view.indices.map(i => {
+            const { temperature, volume } = cylinders[i];
+            return (
+              <div
+                key={i}
+                className={styles.reading}
+                aria-label={temperature + '°C，' + volume.toFixed(1) + ' 毫升'}
+                data-testid={!solid ? 'bun-cylinder-volume-' + temperature : undefined}
+                data-accessible-volume={temperature}
+              >
+                {volume.toFixed(1)}{' '}
+                <small>
+                  m<span>l</span>
+                </small>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
-};
-
-const BunCylindersResult: React.FC<{
-  cylinders: BunCylinderVisual[];
-  animating: boolean;
-  /** 运行身份（expRunId；零态 idle）：变化即呈现子树重挂（动画重播） */
-  runKey: string;
-  /** 动画起始高度（上一运行的各温度体积；无上一运行=初始 70ml） */
-  startVolumes: Record<string, number>;
-  maxVolumeMl: number;
-}> = ({ cylinders, animating, runKey, startVolumes, maxVolumeMl }) => (
-  <div key={runKey} className={panelStyles.cylindersArea} data-testid="bun-fermentation-result">
-    {cylinders.map(cylinder => (
-      <MeasuringCylinder
-        key={cylinder.temperature}
-        temperature={cylinder.temperature}
-        volume={cylinder.volume}
-        animating={animating}
-        startHeightPercent={bunHeightPercent(
-          startVolumes[String(cylinder.temperature)] ?? 70,
-          maxVolumeMl
-        )}
-        maxVolumeMl={maxVolumeMl}
-      />
-    ))}
-  </div>
-);
-
-export default BunCylindersResult;
+}

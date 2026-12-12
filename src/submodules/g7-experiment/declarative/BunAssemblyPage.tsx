@@ -16,6 +16,7 @@ import { BUILTIN_COMPONENT_DECLARATIONS } from '@shared/assembly/builtinComponen
 import { getDeclarationPageByStandardPageId } from '../declaration';
 import { resolveExperimentModel, RUN_ANIMATION_MS } from '../models';
 import { useG7BunContext } from '../context/G7BunContext';
+import { ViewReset } from '../components/viewReset';
 import fieldStyles from '../styles/InteractiveFields.module.css';
 import experimentStyles from '../styles/ExperimentPresentation.module.css';
 import {
@@ -98,12 +99,22 @@ export function DeclarativeSlot({
     const presentation = instance.presentation;
     const isIdea = /^input_idea_\d$/.test(instance.fieldId);
     const isEvaluation = /^method_\d_(advantage|disadvantage)$/.test(instance.fieldId);
+    const isQuestion = instance.fieldId === 'input_question_1';
+    const isReason = instance.fieldId === 'solution_reason';
+    const root = isIdea ? fieldStyles.ideaField
+      : isEvaluation ? fieldStyles.evaluationField
+      : isQuestion ? fieldStyles.questionField
+      : isReason ? fieldStyles.reasonField
+      : fieldStyles.field;
     return (
       <DeclarativeTextInput
         instance={runtimeInstance}
+        showCharacterCount={isIdea || isQuestion}
         classNames={{
-          root: isIdea ? fieldStyles.ideaField : isEvaluation ? fieldStyles.evaluationField : instance.fieldId === 'input_question_1' ? fieldStyles.questionField : instance.fieldId === 'solution_reason' ? fieldStyles.reasonField : fieldStyles.field,
-          label: isIdea || isEvaluation || instance.fieldId === 'input_question_1' || instance.fieldId === 'solution_reason' ? fieldStyles.visuallyHidden : fieldStyles.label,
+          root,
+          label: isIdea || isEvaluation || isQuestion || isReason
+            ? fieldStyles.visuallyHidden
+            : fieldStyles.label,
           requiredMark: fieldStyles.required,
           control: isIdea ? fieldStyles.ideaInput : fieldStyles.input,
           counter: fieldStyles.counter,
@@ -115,10 +126,17 @@ export function DeclarativeSlot({
     );
   }
   if (kind === 'single_choice') {
-    return <DeclarativeSingleChoice instance={instance} classNames={choiceClasses} />;
+    return <DeclarativeSingleChoice instance={instance} classNames={choiceClasses}
+      showOptionPrefix={!/^page_\d+_experiment_question_/.test(standardPageId)} />;
   }
   if (kind === 'multi_choice') {
-    return <DeclarativeMultiChoice instance={instance} classNames={{ ...choiceClasses, root: fieldStyles.multiChoice }} showOptionPrefix={false} />;
+    return (
+      <DeclarativeMultiChoice
+        instance={instance}
+        classNames={{ ...choiceClasses, root: fieldStyles.multiChoice, label: fieldStyles.visuallyHidden }}
+        showOptionPrefix={false}
+      />
+    );
   }
   if (kind === 'experiment') {
     if (!instance.experimentModel) {
@@ -153,7 +171,7 @@ function ExperimentSlotWithRunLock({
 }) {
   const { getInstanceValue } = useAssemblyPage();
   const snapshot = getInstanceValue(instance.instanceId) as
-    | { runs?: unknown[] }
+    | { runs?: unknown[]; resetCount?: number }
     | undefined;
   const runs = Array.isArray(snapshot?.runs) ? snapshot!.runs : [];
   const runsTotal = runs.length;
@@ -228,6 +246,7 @@ function ExperimentSlotWithRunLock({
         : {})}
     >
       <fieldset disabled={locked} className={experimentStyles.lock}>
+      <ViewReset.Provider value={snapshot?.resetCount ?? 0}>
       <DeclarativeExperimentPanel
         instance={instance}
         experiment={resolveExperimentModel(modelId)}
@@ -239,6 +258,7 @@ function ExperimentSlotWithRunLock({
         // 蒸馒头原面板重置语义=时间回 1 小时+体积回初始（回初始参数=
         // 共享默认行为，无需 preserveParamsOnReset）
       />
+      </ViewReset.Provider>
       </fieldset>
       <p className={experimentStyles.status} role="status" aria-live="polite">
         {locked ? '发酵演示中，体积框显示本次实验结果。' : '\u00a0'}

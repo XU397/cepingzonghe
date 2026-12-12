@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>面团发酵实验 · DIMENSION 观察原型</title>
+<!-- 七年级蒸馒头实验的独立原型。只在本机演示实验台，不保存作答。 -->
+<!--LICENSE-->
+<style>/*STYLE*/</style></head><body>
+<main class="lab">
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 66 66" width="59" height="59" aria-hidden="true">
+      <defs>
+        <linearGradient id="mint" x2="0.7" y2="1"><stop stop-color="#19bca9"/><stop offset="1" stop-color="#087e82"/></linearGradient>
+        <linearGradient id="bun" x2="0.3" y2="1"><stop stop-color="white"/><stop offset=".65" stop-color="#fff5d8"/><stop offset="1" stop-color="#ffcb7c"/></linearGradient>
+      </defs>
+      <rect x="2" y="2" width="62" height="62" rx="19" fill="url(#mint)"/>
+      <g stroke-linejoin="round" stroke-linecap="round">
+        <path d="M22 22q-3-3 0-6t0-5M33 19q-3-3 0-6t0-5M44 22q-3-3 0-6t0-5" stroke="#edfffb" opacity=".91" fill="none" stroke-width="2.5"/>
+        <path d="M12 44C11 34 18 24 32 24S55 34 54 44Q51 51 33 51T12 44Z" fill="url(#bun)" stroke="#0b6264" stroke-width="1.5"/>
+        <path d="M24 33Q26 28 32 27" fill="none" stroke="#fff" stroke-width="3.5"/>
+        <path d="M9 44q24 7 48 0l-3 7q-21 10-42 0z" fill="#bdf8ed" stroke="#0b6264" stroke-width="1.6"/>
+        <path d="M11 45q22 6 44 0" fill="none" stroke="white" stroke-width="2.5"/>
+      </g>
+    </svg>
+    <div><h1>面团发酵实验</h1><p>发酵时间相同，温度不同，面团的体积会怎样变化？</p></div>
+  </div>
+  <div class="tools">
+    <button id="help" data-ico="book">实验说明</button>
+    <button id="fullscreen" data-ico="expand" title="全屏观察" aria-label="全屏观察"></button>
+  </div>
+</header>
+<section class="instrument" aria-label="五组恒温发酵实验">
+  <div class="toolbar">
+    <div class="when"><span id="phaseIcon"></span><strong id="phase" aria-live="polite"></strong><span class="sep"></span><span id="tip"></span></div>
+    <div class="tools">
+      <button id="straight" data-ico="front" hidden>回到正面</button>
+      <button id="guide" role="switch" aria-checked="false" aria-label="显示 70 mL 初始线"><i class="dash"></i>初始线 <span>70 mL</span><i class="switch"></i></button>
+    </div>
+  </div>
+  <div class="space" id="space">
+    <div class="room"></div>
+    <div class="deck"></div>
+    <div id="plates" class="plates"></div>
+    <div class="drawing" id="drawing" aria-hidden="true"></div>
+    <div id="canvasMount" aria-hidden="true"></div>
+    <div id="hits" class="hits"></div>
+    <div class="reference" hidden></div>
+    <div id="volumes" class="volumes" aria-live="polite"></div>
+    <div class="zoomNav" hidden><button data-ico="left" aria-label="上一个量筒" id="prev"></button>
+      <button data-ico="right" aria-label="下一个量筒" id="next"></button></div>
+  </div>
+  <div class="controls">
+    <button id="reset" data-ico="reset">重置</button>
+    <div class="parameter" role="group" aria-label="发酵时长">
+      <span data-ico="clock" class="label">发酵时长</span>
+      <div class="stepper">
+        <button id="less" aria-label="减少一小时" data-ico="minus"></button>
+        <span class="hours"><strong id="value">1</strong> 小时</span>
+        <button id="more" aria-label="增加一小时" data-ico="plus"></button>
+      </div>
+    </div>
+    <button id="start" data-ico="play">计时开始</button>
+  </div>
+  <div id="progress"></div>
+</section>
+<footer>
+  <div class="note" id="hint" role="status"></div>
+  <nav aria-label="切换观察原型">
+    <button id="flat" data-ico="flat">2D 平面</button><button id="solid" data-ico="box">3D 立体</button>
+  </nav>
+  <div class="footright"><span id="modeHelp">观察原型</span></div>
+</footer>
+</main>
+<dialog id="instructions" aria-labelledby="guideTitle">
+  <section>
+    <div class="dialogHead"><h2 id="guideTitle">实验说明</h2><button data-ico="close" id="close" aria-label="关闭实验说明"></button></div>
+    <p class="purpose">我们要观察温度和发酵时间对面团体积的影响。</p>
+    <h3>实验准备</h3>
+    <p>取 5 份同样重的面团，每份的初始体积都是 <b>70 mL</b>。把它们分别放入 5 个容量为 250 mL 的量筒，再放进温度不同的恒温箱。</p>
+    <h3>怎样做实验？</h3>
+    <ol>
+      <li>用 <i class="sample yellow">−</i> 和 <i class="sample yellow">+</i> 选择发酵时长，范围是 1 到 8 小时。</li>
+      <li>点 <i class="sample blue">计时开始</i>，观察面团的变化。量筒下方显示本次发酵结束时的体积。<span id="angleNote" hidden>拖动量筒可以看面团顶部。看刻度时，先点“回到正面”。</span></li>
+      <li>从 1 小时开始，每次增加 1 小时，比较 5 组读数。点量筒放大观察，每一小格是 10 mL。打开“初始线”，就能和发酵前比较。</li>
+      <li>点 <i class="sample red">重置</i>，让面团恢复到初始体积，时长回到 1 小时。</li>
+    </ol>
+    <button class="primary" id="understand">我知道了</button>
+  </section>
+</dialog>
+<script>/*RUNTIME*/</script>
+</body></html>

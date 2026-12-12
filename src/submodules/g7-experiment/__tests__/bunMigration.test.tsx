@@ -24,7 +24,7 @@ import { SUBMODULE_MAPPING_CONFIG } from '../mapping';
 
 /** 经 context 观察通道捕获 operation（事件流单一来源） */
 const CaptureOperations: React.FC<{
-  onOperation: (op: unknown) => void;
+  onOperation: (_op: unknown) => void;
   children: React.ReactNode;
 }> = ({ onOperation, children }) => {
   const { registerTraceOperationObserver } = useG7BunContext();
@@ -603,5 +603,88 @@ describe('HCI-CP-07 注意事项页（legacy 计时器/复选框/超时）', () 
     expect(journey.readAnswers().reading_duration).toBe('10');
 
     vi.useRealTimers();
+  });
+});
+
+describe('蒸馒头内容区交互', () => {
+  it('十条家庭群聊逐条出现，重播时保留科学问题和字数', () => {
+    vi.useFakeTimers();
+    try {
+      renderJourney({
+        initialPageId: 'Page_03_Dialogue_Question',
+        pages: { Page_03_Dialogue_Question: <Page03DialogueQuestion /> },
+      });
+      const log = screen.getByRole('log');
+      expect(log.childElementCount).toBe(0);
+      act(() => vi.advanceTimersByTime(2800));
+      expect(log.childElementCount).toBe(1);
+      expect(log).toHaveTextContent('小明');
+      fireEvent.change(screen.getByRole('textbox'), { target: { value: '为何发酵' } });
+      for (let n = 2; n <= 10; n++) {
+        act(() => vi.advanceTimersByTime(2500));
+        expect(log.childElementCount).toBe(n);
+      }
+      fireEvent.click(screen.getByRole('button', { name: '重播' }));
+      expect(log.childElementCount).toBe(0);
+      expect(screen.getByRole('textbox')).toHaveValue('为何发酵');
+      expect(screen.getByText('4/200')).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('五份资料打开和关闭各记录一次，已读标记不影响因素勾选', async () => {
+    const journey = renderJourney({
+      initialPageId: 'Page_04_Material_Reading_Factor_Selection',
+      pages: { Page_04_Material_Reading_Factor_Selection: <Page04MaterialReading /> },
+    });
+    await act(async () => {});
+    fireEvent.click(screen.getByRole('checkbox', { name: /发酵温度/ }));
+    const resources = [
+      ['蒸馒头全流程', 'process'],
+      ['发酵原理趣话', 'principle'],
+      ['发酵技巧讲堂', 'techniques'],
+      ['发酵问题讨论', 'discussion'],
+      ['酵母用量秘籍', 'yeast_dosage'],
+    ];
+    for (const [name, id] of resources) {
+      const button = screen.getByRole('button', { name });
+      button.focus();
+      fireEvent.click(button);
+      const dialog = screen.getByRole('dialog', { name });
+      if (id === 'techniques') expect(dialog.querySelector('img')?.src).toContain('P4-3.png');
+      fireEvent.click(screen.getByTestId('material-modal-close'));
+      expect(button).toHaveFocus();
+      expect(button).toHaveTextContent('已读');
+      expect(screen.queryByRole('dialog')).toBeNull();
+    }
+    expect(screen.getByRole('checkbox', { name: /发酵温度/ })).toBeChecked();
+    for (const event of ['OPEN_MODAL', 'CLOSE_MODAL']) {
+      const values = findByEventType(journey.readOperations(), event).map(op => op.value);
+      expect(values).toEqual(resources.map(([, id]) =>
+        expect.objectContaining({ content_id: 'resource_card_' + id })
+      ));
+    }
+  });
+
+  it('三种方法都能放大，关闭后仍显示六个字段和已输入的内容', () => {
+    renderJourney({
+      initialPageId: 'Page_12_Solution_Evaluation_Measurement_Critique',
+      pages: { Page_12_Solution_Evaluation_Measurement_Critique: <Page07Evaluation /> },
+    });
+    const inputs = screen.getAllByRole('textbox');
+    expect(inputs).toHaveLength(6);
+    fireEvent.change(inputs[0], { target: { value: '操作方便' } });
+    const files = ['marking', 'displacement', 'beaker'];
+    const buttons = screen.getAllByRole('button', { name: /放大方法/ });
+    expect(buttons).toHaveLength(3);
+    buttons.forEach((button, index) => {
+      fireEvent.click(button);
+      const dialog = screen.getByRole('dialog');
+      expect(dialog.querySelector('img')?.src).toContain('method-' + files[index] + '.webp');
+      expect(dialog.querySelector('svg')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: '关闭' }));
+    });
+    expect(screen.getAllByRole('textbox')[0]).toHaveValue('操作方便');
   });
 });

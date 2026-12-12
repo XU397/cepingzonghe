@@ -81,6 +81,33 @@ const flushLoader = async () => {
 };
 
 describe('BunFermentation3DResult — WebGL 探测与回退矩阵', () => {
+  it('只有 WebGL1 且媒体查询仅有旧版监听接口时，直接呈现真实 SVG 并可放大', async () => {
+    vi.stubGlobal('WebGL2RenderingContext', class {});
+    const legacy = { matches: false, addListener: vi.fn(), removeListener: vi.fn() };
+    vi.stubGlobal('matchMedia', () => legacy);
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(type => type === 'webgl' ? {} : null);
+    const loader = vi.fn();
+    __setBun3DLoaderForTests(loader);
+    const { unmount } = render(
+      <BunFermentation3DResult
+        {...baseProps({ current: null, cylinders: cylindersFor(1), startVolumes: startVolumesFor(1) })}
+      />
+    );
+    expect(loader).not.toHaveBeenCalled();
+    expect(document.querySelectorAll('svg [data-outline]')).toHaveLength(5);
+    expect(document.querySelector('svg [data-guide]')).toHaveAttribute('transform','translate(0 214)');
+    const toggle = screen.getByRole('switch');
+    act(() => toggle.click());
+    expect(toggle).toHaveAttribute('aria-checked','true');
+    act(() => screen.getByRole('button', { name: '放大观察 25 摄氏度量筒' }).click());
+    expect(screen.getByTestId('bun-cylinder-volume-25')).toHaveTextContent('70.0 ml');
+    act(() => screen.getByRole('button', { name: '下一个温度' }).click());
+    expect(screen.getByTestId('bun-cylinder-volume-30')).toBeInTheDocument();
+    act(() => screen.getByRole('button', { name: '查看全部' }).click());
+    expect(document.querySelectorAll('[data-accessible-volume]')).toHaveLength(5);
+    unmount();
+    expect(legacy.removeListener).toHaveBeenCalledWith(legacy.addListener.mock.calls[0][0]);
+  });
   beforeEach(() => {
     __resetBun3DForTests();
   });

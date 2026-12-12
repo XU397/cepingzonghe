@@ -21,8 +21,7 @@ import type { BunCylinderVisual } from '../components/BunCylindersResult';
  *   `run_Page_14_...` 形态，两真实页各含自身 PageId、跨页不重复【复审负对照证实；主控订正原「可重复」误述】，迁移后统一为实例前缀+运行序号）。
  *
  * 呈现说明：结果画面由 BunFermentation3DResult 承担（3D 恒温发酵
- * 实验室呈现；原 DOM 五量筒结果为加载占位与全部失败回退——自本模型
- * 原样提取到 components/BunCylindersResult.tsx，不维护第二份）。
+ * 实验室呈现；加载中和不支持 WebGL2 时由 SVG 绘制同一组量筒）。
  * 时间轴由 current.expRunId 驱动（上一运行→当前运行的连续高度）；
  * 旋转/俯仰为本地视图状态，不进入采集。未运行/重置后呈现零态（全部
  * 70ml 初始高度）；锁窗与重置语义仍由馒头接入层的
@@ -49,11 +48,11 @@ export const TIME_MAX_HOURS = 8;
 /** 迁移前 ANIMATION_DURATION（MeasuringCylinder transition 1.5s） */
 export const RUN_ANIMATION_MS = 1500;
 
-interface BunRunResult {
+type BunRunResult = {
   fermentation_time: number;
   temperatures: number[];
   volumes: Record<string, number>;
-}
+};
 
 const buildRunResult = (hours: number): BunRunResult => {
   const timeKey = Math.min(TIME_MAX_HOURS, Math.max(TIME_MIN_HOURS, Math.round(hours)));
@@ -85,7 +84,7 @@ const bunFermentationModel: ExperimentModel = {
   renderResult: ({ params, current, previous }) => {
     // 未运行（含重置后）只呈现零态：五量筒均为初始 70ml；
     // 运行后呈现该次运行快照（不按当前参数即时推算——CP-05 F2 纪律）。
-    // 结果画面（3D/原 DOM 回退、连续膨胀时间轴、视角）由
+    // 结果画面（3D/SVG 回退、连续膨胀时间轴、视角）由
     // BunFermentation3DResult 承担，本模型只做呈现数据接线。
     void params;
     const result = current?.result as BunRunResult | undefined;

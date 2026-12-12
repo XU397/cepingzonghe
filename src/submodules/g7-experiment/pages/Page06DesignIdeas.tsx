@@ -2,47 +2,15 @@ import React from 'react';
 import { useG7BunContext } from '../context/G7BunContext';
 import type { PageId } from '../mapping';
 import { useTracePageStart } from '../trace/useTracePageStart';
+import s from '../styles/Inquiry.module.css';
+import risenDough from '../assets/risen-dough.webp';
 import {
-  DeclarativeSlot,
   BunAssemblyProvider,
+  DeclarativeSlot,
+  useBunDeclarationInstance,
 } from '../declarative/BunAssemblyPage';
-import { getDeclarationPageByStandardPageId } from '../declaration';
-import doughBeforeImage from '@/assets/images/05-1.png';
-import doughAfterImage from '@/assets/images/05-2.png';
-import styles from '../styles/SharedPage.module.css';
-import layout from '../styles/PageLayouts.module.css';
-
-/**
- * HCI-CP-07 迁移：方案设计（page_05_plan_generation，B2）。三个测量
- * 想法由声明组装渲染共享文本组件（多行 300 字上限，至少 2 字=
- * 蒸馒头原 MIN_CHAR_COUNT 规则）；说明正文（两段）唯一源自声明
- * design_instruction_bun（'|' 分节）。
- */
-const IDEA_INSTANCE_IDS = ['inst_input_idea_1', 'inst_input_idea_2', 'inst_input_idea_3'] as const;
-const IDEA_LABELS = ['想法 1', '想法 2', '想法 3'] as const;
-
-/** 指令正文按 '|' 分节渲染（分节符不外显；素材图沿用原 05-1/05-2） */
-const DESIGN_INSTRUCTION_SECTIONS = (() => {
-  const body = getDeclarationPageByStandardPageId('page_05_plan_generation')
-    ?.instances.find(inst => inst.fieldId === 'design_instruction_bun')
-    ?.content?.body || '';
-  return body.split('|');
-})();
-
-/** 第二段高亮渲染（正文唯一源=声明分节；高亮词为呈现标记） */
-const DESIGN_HIGHLIGHT_TERMS = ['测量面团发酵后体积', '三个'];
-const escapeRegExp = (term: string) =>
-  term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const renderDesignSectionHighlighted = (text: string) => {
-  const pattern = new RegExp(`(${DESIGN_HIGHLIGHT_TERMS.map(escapeRegExp).join('|')})`);
-  return text.split(pattern).map((part, index) =>
-    DESIGN_HIGHLIGHT_TERMS.includes(part) ? (
-      <span key={index} className={styles.highlight}>{part}</span>
-    ) : (
-      part
-    )
-  );
-};
+const pageId = 'page_05_plan_generation';
+const ideaIds = ['inst_input_idea_1', 'inst_input_idea_2', 'inst_input_idea_3'];
 
 const Page06DesignIdeas: React.FC = () => {
   const { getPagePrefix, collectAnswer, answers } = useG7BunContext();
@@ -53,58 +21,53 @@ const Page06DesignIdeas: React.FC = () => {
     flowContext: undefined,
     metadata: { initial_state: {} },
   });
-
+  const prompt = useBunDeclarationInstance(pageId, 'inst_design_instruction')?.content;
+  const [intro, instruction] = prompt?.body.split('|') ?? [];
   return (
     <BunAssemblyProvider
-      standardPageId="page_05_plan_generation"
+      standardPageId={pageId}
       pageNumber={pageNumber}
       traceLogger={traceLogger}
       answers={answers}
       onCollectAnswer={(answerKey, value) => collectAnswer({ targetElement: answerKey, value })}
     >
-      <div className={`${styles.pageContainer} ${layout.designPage}`}>
-        <h1 className={styles.pageTitle}>蒸馒头：方案设计</h1>
-
-        <div className={layout.designContext}>
-        <div className={styles.instructionCard}>
-          <p style={{ margin: 0 }}>{DESIGN_INSTRUCTION_SECTIONS[0]}</p>
-        </div>
-        <div className={layout.designMaterials}>
+      <main className={[s.page, s.centered].join(' ')}>
+        <div className={[s.paper, s.prompt].join(' ')}>
+          <div>
+            <h1>{prompt?.title}</h1>
+            <p>{intro}</p>
+            <p>
+              {instruction?.split(/(三种测量方法)/).map((part, i) =>
+                i % 2 ? (
+                  <strong key={i} className={s.emphasis}>
+                    {part}
+                  </strong>
+                ) : (
+                  part
+                )
+              )}
+            </p>
+          </div>
           <figure>
             <img
-              src={doughBeforeImage}
-              alt="发酵前面团"
-              data-testid="design-material-before"
-            />
-            <figcaption>发酵前</figcaption>
-          </figure>
-          <span className={layout.designArrow}>→</span>
-          <figure>
-            <img
-              src={doughAfterImage}
-              alt="发酵后面团"
               data-testid="design-material-after"
+              src={risenDough}
+              alt="面团在碗中膨起，表面略高于碗沿"
             />
-            <figcaption>发酵后</figcaption>
+            <figcaption>发酵后的面团</figcaption>
           </figure>
         </div>
-        </div>
-        <div className={styles.instructionCard}>
-          <p style={{ margin: 0 }}>{renderDesignSectionHighlighted(DESIGN_INSTRUCTION_SECTIONS[1] || '')}</p>
-        </div>
-
-        <div className={layout.ideas}>
-          {IDEA_INSTANCE_IDS.map((instanceId, index) => (
-            <div key={instanceId} className={layout.ideaCard}>
-              <span className={styles.fieldLabel}>{IDEA_LABELS[index]}</span>
-              <DeclarativeSlot standardPageId="page_05_plan_generation" instanceId={instanceId} />
-              <p className={styles.charCount}>
-                {(answers[`测量想法_${index + 1}`] as string)?.length ?? 0}/300
-              </p>
-            </div>
+        <div className={s.three}>
+          {ideaIds.map((id, i) => (
+            <section className={[s.paper, s.idea, s.field].join(' ')} key={id}>
+              <strong>
+                <label htmlFor={id}>想法 {i + 1}</label>
+              </strong>
+              <DeclarativeSlot standardPageId={pageId} instanceId={id} />
+            </section>
           ))}
         </div>
-      </div>
+      </main>
     </BunAssemblyProvider>
   );
 };

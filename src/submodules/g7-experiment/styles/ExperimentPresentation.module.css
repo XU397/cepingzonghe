@@ -1,56 +1,214 @@
 .root {
+  container-type: inline-size;
   min-width: 0;
   margin: 0;
-  padding: 12px;
-  border: 0;
-  border-radius: 12px;
-  background: #fff;
-  color: #344154;
+  overflow: hidden;
+  border: 1px solid #bed7e1;
+  border-radius: 18px;
+  color: #17374e;
+  background: white;
+  box-shadow:
+    0 3px 0 #d4e6eb,
+    0 9px 24px #1647640c;
 }
-.lock { min-width: 0; margin: 0; padding: 0; border: 0; }
-.heading, .parameterLabel {
-  position: absolute; width: 1px; height: 1px; overflow: hidden;
-  clip-path: inset(50%); white-space: nowrap;
+.lock {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.heading,
+.status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  margin: 0;
+}
+.result {
+  min-width: 0;
+}
+.controls,
+.parameter,
+.parameterGroup,
+.parameterButton,
+.resetButton,
+.runButton,
+.parameterValue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .controls {
-  display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
-  gap: 12px; margin-top: 18px; padding: 14px 8px 6px;
+  padding: 16px 10px 18px;
+  flex-wrap: wrap;
+  gap: clamp(10px, 4cqi, 54px);
 }
-.parameter { display: flex; align-items: center; gap: 8px; }
-.parameterGroup { display: flex; align-items: center; gap: 8px; }
+.parameter {
+  gap: 10px;
+  font-weight: 650;
+}
+.parameterGroup {
+  background: #fffaf0;
+  border: 1px solid #f3cc76;
+  border-radius: 12px;
+  padding: 2px;
+}
 .parameterValue {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-width: 98px; min-height: 44px; padding: 6px 10px;
-  color: #9a3c00; background: #fffacd;
-  border: 1px solid #e8bd44; border-radius: 8px;
-  font: inherit; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums;
+  font-size: 20px;
+  min-width: 84px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
-.parameterButton, .runButton, .resetButton {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-height: 44px; padding: 8px 16px;
-  border: 1px solid transparent; border-radius: 8px;
-  font: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
-  cursor: pointer; box-shadow: 0 2px 4px rgb(0 0 0 / 10%);
-  transition: filter 150ms ease, box-shadow 150ms ease;
+.parameterButton,
+.runButton,
+.resetButton {
+  display: inline-flex;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 20px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  font: inherit;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
 }
 .parameterButton {
-  min-width: 44px; padding: 6px 10px; color: #693c14;
-  background: linear-gradient(#ffcc80, #ffa726); border-color: #edab46; font-size: 24px;
+  color: #643907;
+  background: linear-gradient(#ffdd7e, #ffcb49);
+  border-color: #ffcd52;
+  box-shadow: 0 1px #dc9d24;
+  width: 44px;
+  min-height: 42px;
+  font-size: 23px;
+  padding: 0;
 }
-.runButton { color: #fff; background: linear-gradient(#0e78ad, #0879b9); border-color: #0879b9; }
-.resetButton { color: #fff; background: linear-gradient(#ca3c35, #c73530); border-color: #ba302c; }
-.parameterButton:hover, .runButton:hover, .resetButton:hover { filter: brightness(.95); }
-.parameterButton:focus-visible, .runButton:focus-visible, .resetButton:focus-visible { outline: 3px solid #287bb0; outline-offset: 3px; }
-.parameterButton:disabled, .runButton:disabled, .resetButton:disabled {
-  cursor: not-allowed; opacity: .48; filter: saturate(.4); box-shadow: none;
+.runButton {
+  background: linear-gradient(#158be8, #0868c1);
+  color: white;
+  min-width: 140px;
+  box-shadow:
+    0 3px #075ca4,
+    0 5px 12px #0c73bf22;
 }
-.result { min-width: 0; }
-.status { min-height: 24px; margin: 6px 0 0; text-align: center; color: #526273; font-size: 16px; line-height: 1.5; }
-.parameterButton[data-guide-control], .runButton[data-guide-control], .resetButton[data-guide-control] {
-  min-width: 0; min-height: 28px; margin: 0 3px; padding: 3px 7px;
-  font-size: 18px; vertical-align: middle; cursor: default; box-shadow: none;
+.runButton::before {
+  content: '';
+  border: 8px solid transparent;
+  border-left: 12px solid currentColor;
+  border-right: 0;
 }
-.parameterButton[data-guide-control] { width: 28px; }
-@media (prefers-reduced-motion: reduce) {
-  .parameterButton, .runButton, .resetButton { transition: none; }
+.resetButton {
+  background: #fff6f5;
+  border-color: #f3968f;
+  color: #c62d30;
+  box-shadow: 0 2px #f1c7c2;
+}
+.resetButton::before {
+  content: '';
+  width: 1.1em;
+  height: 1.1em;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.2'%3E%3Cpath d='M3 4v6h6M3 10a9 9 0 1 1 1 7'/%3E%3C/svg%3E")
+    center/contain no-repeat;
+}
+.controls button:enabled:hover {
+  filter: brightness(0.95);
+}
+.controls button:enabled:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+.controls button:focus-visible {
+  outline: 3px solid #17689f;
+  outline-offset: 3px;
+}
+.controls button:disabled {
+  cursor: default;
+  opacity: 0.56;
+  filter: saturate(0.5);
+  box-shadow: none;
+}
+.parameterButton[data-guide-control],
+.resetButton[data-guide-control],
+.runButton[data-guide-control] {
+  min-width: 0;
+  min-height: 30px;
+  padding: 2px 8px;
+  gap: 5px;
+  margin: 0 3px 2px;
+  vertical-align: middle;
+  font-size: 16px;
+  cursor: default;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+.parameterButton[data-guide-control] {
+  width: 30px;
+  font-size: 21px;
+}
+.runButton[data-guide-control]::before {
+  border-width: 6px 0 6px 9px;
+}
+@container (max-width:625px) {
+  .controls {
+    gap: 12px;
+  }
+  .controls > button {
+    min-width: 0;
+    padding-inline: 12px;
+    font-size: 17px;
+  }
+  .parameter {
+    gap: 6px;
+    font-size: 16px;
+  }
+  .parameterValue {
+    min-width: 72px;
+  }
+}
+@container (max-width:510px) {
+  .parameterLabel {
+    display: none;
+  }
+  .controls {
+    gap: 8px;
+    padding: 12px 4px 14px;
+  }
+  .controls > button {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+}
+@container (max-width:395px) {
+  .controls {
+    gap: 6px;
+    padding: 10px 3px 12px;
+  }
+  .controls > button {
+    padding-inline: 6px;
+    font-size: 16px;
+  }
+  .parameterValue {
+    min-width: 62px;
+    font-size: 17px;
+  }
+  .parameterButton {
+    width: 37px;
+  }
+}
+@container (max-width:332px) {
+  .controls > button {
+    flex: 1;
+  }
+  .parameter {
+    order: -1;
+    width: 100%;
+  }
+  .parameterLabel {
+    display: inline;
+  }
 }

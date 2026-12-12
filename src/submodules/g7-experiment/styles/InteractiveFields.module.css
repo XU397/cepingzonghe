@@ -1,4 +1,10 @@
-.field, .ideaField, .evaluationField, .questionField, .choice, .multiChoice {
+.field,
+.ideaField,
+.evaluationField,
+.questionField,
+.reasonField,
+.choice,
+.multiChoice {
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -6,50 +12,194 @@
   color: #344154;
   font: inherit;
 }
-.field, .ideaField, .evaluationField, .questionField { display: flex; flex-direction: column; gap: 8px; }
-.reasonField { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.reasonField .input { min-height: 100px; height: 100px; }
-.questionField .input { border-color: #edcf9e; background: #fffaf0; }
-.questionField .input:focus { border-color: #b85e00; box-shadow: 0 0 0 3px rgb(184 94 0 / 15%); background: #fff; }
-.ideaField { flex: 1; min-height: 0; }
-.label, .question { font-size: 18px; font-weight: 600; line-height: 1.6; }
-.required { color: #a74715; margin-left: 4px; }
-.input, .ideaInput {
+
+.field,
+.ideaField,
+.evaluationField,
+.questionField,
+.reasonField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.input,
+.ideaInput {
   box-sizing: border-box;
-  width: 100%; min-width: 0; min-height: 120px;
-  padding: 12px 14px;
-  border: 1.5px solid #c5d8e7; border-radius: 10px;
-  background: #fafcfe; color: #303b49;
-  font: inherit; font-size: 20px; line-height: 1.6;
-  resize: vertical;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  width: 100%;
+  min-width: 0;
+  min-height: 72px;
+  padding: 12px 15px;
+  border: 1.5px solid #b8cfd8;
+  border-radius: 11px;
+  background: #fbfdff;
+  color: #233f5b;
+  font: inherit;
+  font-size: 20px;
+  line-height: 1.65;
+  resize: none;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
-.input::placeholder, .ideaInput::placeholder { color: #647386; font-size: 18px; }
-.input:hover, .ideaInput:hover { border-color: #7fb5d9; }
-.input:focus, .ideaInput:focus {
-  outline: none; border-color: #287bb0;
-  box-shadow: 0 0 0 3px rgb(40 123 176 / 15%); background: #fff;
+.input::placeholder,
+.ideaInput::placeholder {
+  color: #647386;
 }
-.ideaInput { flex: 1; min-height: 140px; resize: none; }
-.evaluationField .input { min-height: 76px; height: 76px; padding: 6px 12px; line-height: 1.5; resize: none; }
-.counter { align-self: flex-end; font-size: 14px; line-height: 1.4; color: #637287; font-variant-numeric: tabular-nums; }
-.choice { width: 100%; }
-.question { width: 100%; margin: 0 0 14px; padding: 0 0 12px; border-bottom: 1px solid #e3eaf3; }
-.options { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.input:hover,
+.ideaInput:hover {
+  border-color: #7fb5d9;
+}
+.input:focus,
+.ideaInput:focus {
+  border-color: #287bb0;
+  box-shadow: 0 0 0 3px rgb(40 123 176 / 15%);
+  background: #fff;
+}
+.questionField .input {
+  height: 193px;
+}
+.reasonField .input {
+  height: 94px;
+  padding: 8px 12px;
+}
+.evaluationField .input {
+  min-height: 64px;
+  height: 71px;
+  padding: 7px 11px;
+  line-height: 1.35;
+}
+.ideaInput {
+  height: clamp(180px, 100vh - 582px, 259px);
+}
+.counter {
+  align-self: flex-end;
+  color: #526b85;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.label,
+.question {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.required {
+  color: #a74715;
+  margin-left: 4px;
+}
+.choice {
+  width: 100%;
+}
+.question {
+  width: 100%;
+  margin: 0 0 14px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid #e3eaf3;
+}
+.options {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 .option {
-  position: relative; display: flex; align-items: center; gap: 10px;
-  min-width: 0; min-height: 48px; padding: 0 12px;
-  border: 1.5px solid #d6e2ec; border-radius: 9px; background: #f7fafc;
-  transition: border-color 150ms ease, background 150ms ease;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1.5px solid #d6e2ec;
+  border-radius: 9px;
+  background: #f7fafc;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease;
 }
-.option input { position: relative; z-index: 1; flex: 0 0 auto; width: 18px; height: 18px; margin: 0; accent-color: #287bb0; cursor: pointer; }
-.optionLabel { flex: 1; align-self: stretch; display: flex; align-items: center; padding: 10px 0; font-size: 20px; line-height: 1.5; cursor: pointer; }
-.optionLabel::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
-.option:hover { border-color: #72b5dc; }
-.selected { border-color: #287bb0; background: #eaf5ff; }
-.option:focus-within { box-shadow: 0 0 0 3px rgb(40 123 176 / 15%); }
-.option input:focus-visible { outline: 2px solid #287bb0; outline-offset: 3px; }
-.multiChoice .option { background: #f3fcf8; border-color: #c9e9dc; }
-.multiChoice .selected { background: #e4f5ff; border-color: #287bb0; }
-.visuallyHidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-@media (prefers-reduced-motion: reduce) { .input, .ideaInput, .option { transition: none; } }
+.option input {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #287bb0;
+  cursor: pointer;
+}
+.optionLabel {
+  flex: 1;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding: 10px 0;
+  font-size: 20px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.optionLabel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.option:hover {
+  border-color: #72b5dc;
+}
+.selected {
+  border-color: #287bb0;
+  background: #eaf5ff;
+}
+.option:focus-within {
+  box-shadow: 0 0 0 3px rgb(40 123 176 / 15%);
+}
+.option input:focus-visible {
+  outline: 2px solid #287bb0;
+  outline-offset: 3px;
+}
+
+.multiChoice .options {
+  margin-top: 10px;
+}
+.multiChoice .option {
+  padding: 0 16px;
+  gap: 12px;
+  background: #fbfdff;
+  border-color: #d5e2ee;
+}
+.multiChoice .optionLabel {
+  padding: 8px 0;
+}
+.multiChoice .option:hover {
+  border-color: #85b8ec;
+}
+.multiChoice .selected {
+  border-color: #569ce2;
+  background: #e8f4ff;
+  color: #20578e;
+  font-weight: 600;
+}
+@media (max-height: 790px) {
+  .multiChoice .options {
+    gap: 7px;
+  }
+}
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .input,
+  .ideaInput,
+  .option {
+    transition: none;
+  }
+}

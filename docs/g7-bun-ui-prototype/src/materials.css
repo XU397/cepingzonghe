@@ -1,0 +1,272 @@
+/* 资料采用可选中文字和单独的示意图，按桌面窗口高度留出关闭入口。 */
+dialog {
+  --ink: #233e5d;
+  color: var(--ink);
+  width: min(920px, 88vw);
+  max-height: calc(100vh - 80px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  box-shadow: 0 22px 70px #13396545;
+  background: #fff;
+  overscroll-behavior: contain;
+}
+dialog.reading:has(.process) {
+  width: min(1060px, 91vw);
+}
+dialog.reading:has(.forum) {
+  width: min(800px, 82vw);
+}
+dialog::backdrop {
+  background: #0c203e70;
+}
+.dialogHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 26px 16px 32px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #edf6ff;
+  border-bottom: 1px solid #d5e7fa;
+}
+.page .dialogHead h2 {
+  font-size: 25px;
+  margin: 0;
+  color: #285787;
+}
+.dialogHead button {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  width: 40px;
+  border-radius: 50%;
+  background: white;
+  color: #2d5b8e;
+  font: 32px/1 Arial;
+  border: 1px solid #c4dcf5;
+}
+.dialogHead button:hover {
+  background: #dbeeff;
+}
+.dialogBody {
+  padding: 28px 34px 32px;
+  font-size: 19px;
+  line-height: 1.85;
+}
+.dialogBody h3 {
+  font-size: 21px;
+  color: #25588e;
+  line-height: 1.5;
+  margin: 0 0 6px;
+}
+.dialogBody > img {
+  display: block;
+  width: 100%;
+  max-height: 65vh;
+  object-fit: contain;
+}
+.food {
+  display: block;
+  background: url('./ingredients.png') no-repeat;
+  background-size: 300% 300%;
+  aspect-ratio: 1;
+  width: 100%;
+  mix-blend-mode: multiply;
+}
+.process {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  list-style: none;
+  gap: 28px;
+  padding: 6px 0;
+}
+.process li {
+  position: relative;
+}
+.process li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  right: -20px;
+  top: 11px;
+  width: 11px;
+  height: 11px;
+  border-top: 3px solid #73a2d8;
+  border-right: 3px solid #73a2d8;
+  transform: rotate(45deg);
+}
+.process h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+}
+.process h3 span {
+  border-radius: 50%;
+  background: #ffda86;
+  color: #654117;
+  font: 700 18px/32px Arial;
+  width: 32px;
+  text-align: center;
+}
+.stepImage {
+  position: relative;
+  height: 196px;
+  margin: 16px 0;
+  display: grid;
+  place-items: center;
+}
+.stepImage > .food {
+  width: 172px;
+}
+.detail {
+  position: absolute;
+  bottom: -4px;
+  right: -4px;
+  width: 80px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 2px 4px #33445522;
+}
+.ingredients {
+  width: 208px;
+  height: 190px;
+  position: relative;
+}
+.ingredients .food {
+  width: 110px;
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.ingredients .food2 {
+  left: auto;
+  right: 0;
+  width: 94px;
+}
+.ingredients .food1 {
+  left: 37px;
+  top: 76px;
+  width: 124px;
+}
+.process p {
+  font-size: 18px;
+  line-height: 1.7;
+  text-wrap: balance;
+}
+
+.reaction,
+.equation {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 14px;
+  text-align: center;
+}
+.reaction {
+  padding: 22px;
+  background: #f5faff;
+  border-radius: 14px;
+  margin-bottom: 22px;
+}
+.reactant,
+.via,
+.equation figure {
+  font-weight: 600;
+  font-size: 20px;
+}
+.reactant svg {
+  width: 116px;
+  display: block;
+  margin: 0 auto 4px;
+}
+.via {
+  align-self: center;
+  color: #2764a2;
+  transform: translateY(-16px);
+}
+.via svg {
+  width: 130px;
+  display: block;
+}
+.reaction b,
+.equation b {
+  font-size: 32px;
+  color: #4676ae;
+}
+/* 保留原图比例，给标题和关闭按钮留出空间。 */
+dialog.reading:has(.tipsPoster) {
+  width: fit-content;
+  max-width: 94vw;
+}
+.dialogBody:has(.tipsPoster) {
+  padding: 12px 16px 16px;
+}
+.dialogBody > .tipsPoster {
+  width: auto;
+  max-width: calc(94vw - 32px);
+  max-height: calc(100vh - 184px);
+}
+.ask,
+.reply {
+  display: flex;
+  gap: 18px;
+  padding: 20px;
+  align-items: flex-start;
+}
+.ask {
+  background: #fff6e3;
+  border-radius: 14px;
+  font-weight: 600;
+  font-size: 21px;
+}
+.reply {
+  margin-top: 12px;
+  padding-bottom: 0;
+}
+.reply h3 {
+  margin-bottom: 12px;
+  line-height: 36px;
+}
+.reply p + p {
+  margin-top: 10px;
+}
+.reply time {
+  margin-left: 12px;
+  font-size: 16px;
+  font-weight: 400;
+  color: #586e86;
+}
+.forum b {
+  flex: none;
+  width: 36px;
+  line-height: 36px;
+  text-align: center;
+  border-radius: 10px;
+  background: #ffce6b;
+  color: #674009;
+  font-size: 20px;
+}
+.reply b {
+  background: #dceefe;
+  color: #285c97;
+}
+.formula {
+  text-align: center;
+  background: #fff5de;
+  font-size: 23px;
+  font-weight: 700;
+  color: #86510e;
+  padding: 12px 20px;
+  margin: 18px 0 24px;
+  border-radius: 12px;
+}
+.equation .food {
+  width: 136px;
+  margin: 0 auto 8px;
+}
+.equation b {
+  padding-bottom: 40px;
+}
