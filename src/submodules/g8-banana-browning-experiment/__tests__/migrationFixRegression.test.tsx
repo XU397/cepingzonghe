@@ -25,7 +25,7 @@ import Page13SolutionSelection from '../pages/Page13SolutionSelection';
 
 /** 经 context 观察通道捕获 operation（事件流单一来源） */
 const CaptureOperations: React.FC<{
-  onOperation: (op: unknown) => void;
+  onOperation: (_op: unknown) => void;
   children: React.ReactNode;
 }> = ({ onOperation, children }) => {
   const { registerTraceOperationObserver } = useG8BananaBrowningContext();
@@ -59,7 +59,7 @@ const NavButton: React.FC<{ to: string; testId: string; label: string }> = ({
 const renderJourney = (options: {
   initialPageId: string;
   pages: Record<string, React.ReactNode>;
-  onOperation?: (op: unknown) => void;
+  onOperation?: (_op: unknown) => void;
   timers?: { task: number };
 }) => {
   const readOperations: Array<Record<string, unknown>> = [];
@@ -206,10 +206,19 @@ describe('C2R1-F2 experiment result only after run; zero before run and after re
     expect(screen.queryByLabelText('海南2℃香蕉黑变比例35%')).toBeNull();
     expect(screen.getAllByLabelText(/香蕉黑变比例0%/)).toHaveLength(6);
 
-    // 运行：展示该次运行快照
-    act(() => {
-      fireEvent.click(screen.getByRole('button', { name: '开始实验' }));
-    });
+    // SVG 与 3D 同步播放；先验证初态，再验证第六天已采集的快照。
+    vi.useFakeTimers();
+    try {
+      act(() => {
+        fireEvent.click(screen.getByRole('button', { name: '开始实验' }));
+      });
+      expect(screen.getAllByLabelText(/香蕉黑变比例0%/)).toHaveLength(6);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(6000);
+      });
+    } finally {
+      vi.useRealTimers();
+    }
     expect(screen.getByLabelText('海南2℃香蕉黑变比例35%')).toBeInTheDocument();
     expect(screen.getByLabelText('菲律宾2℃香蕉黑变比例65%')).toBeInTheDocument();
 

@@ -93,7 +93,7 @@
   overflow: hidden;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 999px) {
   .contentLayout {
     grid-template-columns: 1fr;
   }
@@ -558,4 +558,10 @@
 .leftPanel, .rightPanel { min-width: 0; }
 .questionCard { padding: 16px; }
 .questionBody { padding: 0; }
-@media (max-width: 1024px) { .contentLayout { grid-template-columns: 1fr; } }
+@media (max-width: 999px) { .contentLayout { grid-template-columns: 1fr; } }
+@media (min-width: 1000px) and (max-width: 1199px) {
+  .contentLayout { grid-template-columns: minmax(0, 2fr) minmax(250px, 1fr); }
+}
+@media (max-width: 999px) {
+  .contentLayout { grid-auto-rows: max-content; }
+}

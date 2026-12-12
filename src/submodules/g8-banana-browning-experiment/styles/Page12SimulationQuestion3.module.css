@@ -263,7 +263,7 @@
   }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 999px) {
   .contentLayout {
     grid-template-columns: 1fr;
   }
@@ -296,8 +296,11 @@
 }
 
 /* Keep the fixed timer clear of the top row at the assessment's smaller desktop viewport. */
-@media (min-width: 1025px) and (max-height: 850px) {
+@media (min-width: 1000px) and (max-height: 850px) {
   .header {
     margin-bottom: 36px;
   }
+}
+@media (max-width: 999px) {
+  .contentLayout { grid-auto-rows: max-content; }
 }

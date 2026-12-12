@@ -16,7 +16,7 @@ import { createFakeHoney3DChunk } from '../components/__tests__/fakeHoney3DChunk
 /**
  * 蜂蜜正式 3D 的落球锁回归（形态承接 banana 3D 集成票）：
  * - 锁窗时长=该次运行最长下落时间（不延长）；重置不豁免（蜂蜜原语义）；
- * - 正式结果区无视角按钮栏，初始为正面视角，画布拖拽不采集；
+ * - 初始为正面视角，画布拖拽和视图切换不采集；
  * - 锁窗内实验控件（温度/计时/重置）依旧被拦截，动画结束恢复操作。
  */
 
@@ -29,7 +29,7 @@ const stubWebGLAvailable = () => {
 };
 
 const CaptureOperations: React.FC<{
-  onOperation: (op: unknown) => void;
+  onOperation: (_op: unknown) => void;
   children: React.ReactNode;
 }> = ({ onOperation, children }) => {
   const { registerTraceOperationObserver } = useG7HoneyViscosityContext();
@@ -40,7 +40,7 @@ const CaptureOperations: React.FC<{
   return <>{children}</>;
 };
 
-describe('experiment fall lock：固定正面 3D 回归', () => {
+describe('experiment fall lock：正面起始的 3D 回归', () => {
   beforeEach(() => {
     __resetHoney3DForTests();
     stubWebGLAvailable();
@@ -59,7 +59,7 @@ describe('experiment fall lock：固定正面 3D 回归', () => {
     vi.useRealTimers();
   });
 
-  it('正式 3D 无视角控件；锁窗内画布可拖拽且不采集，实验控件仍被拦，动画结束恢复', async () => {
+  it('3D 初始正面，无俯视滑杆；锁窗内画布可拖拽且不采集，实验控件仍被拦，动画结束恢复', async () => {
     vi.useFakeTimers();
     const readOperations: Array<Record<string, unknown>> = [];
     render(
@@ -176,5 +176,70 @@ describe('experiment fall lock：固定正面 3D 回归', () => {
       fireEvent.click(increase);
     });
     expect(readOperations.filter(op => op.eventType === 'SET_EXP_PARAM')).toHaveLength(2);
+  });
+
+  it('切换视图、回到正面和慢放不产生额外轨迹，保留本次实验快照', async () => {
+    vi.useFakeTimers();
+    const readOperations: Array<Record<string, unknown>> = [];
+    render(
+      <G7HoneyViscosityProvider
+        initialPageId="honey_simulation_explore"
+        initialFlowContext={{
+          flowId: 'flow_view_lock',
+          submoduleId: 'g7-honey-viscosity-experiment',
+          stepIndex: 0,
+        }}
+      >
+        <CaptureOperations onOperation={op => readOperations.push(op as never)}>
+          <Page09HoneySimulationExplore />
+        </CaptureOperations>
+      </G7HoneyViscosityProvider>
+    );
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(500);
+    });
+
+    const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+    click('增加温度');
+    click('计时开始');
+    const before = readOperations.length;
+    const region = document.querySelector('[data-rotate="true"]')!;
+    fireEvent.keyDown(region, { key: 'ArrowRight' });
+    click('回到正面');
+    click('2D 平面');
+    expect(document.querySelectorAll('[data-sample] svg')).toHaveLength(4);
+    fireEvent.click(document.querySelector('[data-sample]')!);
+    expect(document.querySelectorAll('[data-sample]')).toHaveLength(4);
+    expect(screen.queryByRole('button', { name: '查看全部' })).not.toBeInTheDocument();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(8600);
+    });
+    click('3D 立体');
+    click('慢放回看');
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(500);
+    });
+    click('结束回看');
+    expect(screen.getByTestId('fake-honey-3d-canvas')).toHaveAttribute(
+      'data-readout-revealed',
+      'true'
+    );
+    expect(readOperations).toHaveLength(before);
+    const runs = readOperations.filter(op => op.eventType === 'EXECUTE_EXP');
+    expect(runs).toHaveLength(1);
+    expect(runs[0].value).toMatchObject({
+      exp_run_id: 'honey_viscosity_exp_run_1',
+      metadata: {
+        actor: 'student',
+        source_instance_id: 'honey_viscosity',
+        run_seq: 1,
+        param_snapshot: { 温度: 30 },
+        result_snapshot: { temperature: 30, fall_times: [8.6, 3.1, 1.6, 1.1] },
+      },
+    });
+    click('重置');
+    expect(readOperations.filter(op => op.eventType === 'RESET_EXP')).toHaveLength(1);
+    expect(readOperations.filter(op => op.eventType === 'SET_EXP_PARAM')).toHaveLength(1);
   });
 });

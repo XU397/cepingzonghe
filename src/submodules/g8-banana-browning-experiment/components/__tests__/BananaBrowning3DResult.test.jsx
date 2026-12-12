@@ -300,7 +300,7 @@ describe('BananaBrowning3DResult — current.expRunId 驱动的时间轴', () =>
     expect(document.querySelector('[data-time-lapse]')).toHaveAttribute('data-phase', 'day');
   });
 
-  it('回退 SVG 时清理动画 interval 与终止 timeout', async () => {
+  it('3D 失败时 SVG 接续同一时钟，再次运行及结束均不残留后台时钟', async () => {
     let reportFallback;
     const FallbackCanvas = props => {
       reportFallback = props.onFallback;
@@ -313,14 +313,22 @@ describe('BananaBrowning3DResult — current.expRunId 驱动的时间轴', () =>
     });
     await act(async () => {
       view.rerender(<BananaBrowning3DResult current={runRecord('banana_browning_exp_run_1', 15)} snapshot={snapshotFor(15)} />);
+    });
+    await act(async () => {
       await vi.advanceTimersByTimeAsync(1000);
     });
-    expect(vi.getTimerCount()).toBeGreaterThan(0);
+    const activeTimers = vi.getTimerCount();
+    expect(activeTimers).toBeGreaterThan(0);
 
     await act(async () => {
       reportFallback(new Error('webglcontextlost'));
     });
     expect(screen.getByTestId('banana-browning-3d-result')).toHaveAttribute('data-banana-3d-state', 'svg');
+    expect(vi.getTimerCount()).toBe(activeTimers);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(14000);
+    });
+    expect(screen.getByLabelText('海南2℃香蕉黑变比例100%')).toBeInTheDocument();
     expect(vi.getTimerCount()).toBe(0);
     expect(document.querySelector('[data-banana-svg-fallback]')).not.toHaveAttribute('aria-hidden');
 
@@ -328,6 +336,10 @@ describe('BananaBrowning3DResult — current.expRunId 驱动的时间轴', () =>
       view.rerender(<BananaBrowning3DResult current={runRecord('banana_browning_exp_run_2', 15)} snapshot={snapshotFor(15)} />);
     });
     expect(screen.getByTestId('banana-browning-3d-result')).toHaveAttribute('data-banana-3d-state', 'svg');
+    expect(vi.getTimerCount()).toBe(activeTimers);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(15000);
+    });
     expect(vi.getTimerCount()).toBe(0);
   });
 

@@ -1,11 +1,5 @@
-/**
- * banana 3D 呈现的几何/时间轴工具（自 g8 dev 小样提升为任务私有正式实现）。
- *
- * 只读复用正式模型 `bananaBrowningModel` 的参数域与 compute 结果
- * （不复制 RESULT_TABLE）；本模块仅被 dev Harness 与 3D 异步 chunk
- * 引用，不进入生产主包。
- */
-import bananaBrowningModel from '../../models/bananaBrowningModel';
+// 逐日观察使用模型的纯数据部分，避免同步加载 3D 绘制依赖。
+import bananaBrowningModel from '../../models/bananaData';
 
 const dayParameter = bananaBrowningModel.params.find(param => param.paramName === 'days');
 const dayDomain = dayParameter.domain;

@@ -17,7 +17,7 @@ import { getDeclarationPageByStandardPageId } from '../declaration';
 import { resolveExperimentModel } from '../models';
 import { useG8BananaBrowningContext } from '../context/G8BananaBrowningContext';
 import fieldStyles from '../styles/InteractiveFields.module.css';
-import experimentStyles from '../components/SimulationPanel.module.css';
+import experimentStyles from '@shared/experiment/observation/Observation.module.css';
 import {
   ANSWER_KEY_BY_INSTANCE_ID,
   adaptAssemblyTraceLogger,
@@ -67,18 +67,6 @@ const choiceClasses = {
   optionLabel: fieldStyles.optionLabel,
 };
 
-const experimentClasses = {
-  root: experimentStyles.container,
-  heading: fieldStyles.visuallyHidden,
-  controls: experimentStyles.controlsRow,
-  parameter: experimentStyles.daySelector,
-  parameterLabel: fieldStyles.visuallyHidden,
-  parameterGroup: experimentStyles.daySelector,
-  parameterValue: experimentStyles.dayDisplay,
-  parameterButton: experimentStyles.dayAdjustButton,
-  runButton: experimentStyles.btnStart,
-  resetButton: experimentStyles.btnReset,
-};
 
 const renderExperimentControls = ({
   parameters,
@@ -300,7 +288,7 @@ function ExperimentSlotWithRunLock({
       <DeclarativeExperimentPanel
         instance={instance}
         experiment={resolveExperimentModel(modelId)}
-        classNames={experimentClasses}
+        classNames={experimentStyles}
         controlsPosition="after-result"
         renderControls={renderExperimentControls}
         busy={locked}

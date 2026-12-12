@@ -17,7 +17,7 @@ import { createFakeBanana3DChunk } from '../components/__tests__/fakeBanana3DChu
 /**
  * C2R1-F5 正式 3D 的运行锁回归：
  * - 1200ms 运行锁机制不变（时长不延长；重置豁免保留）；
- * - 正式结果区无视角按钮栏，初始为正面视角，画布拖拽不采集；
+ * - 初始为正面视角，画布拖拽和视图切换不采集；
  * - 锁窗内实验控件（参数/运行）依旧被拦截，解锁后参数交互恢复。
  */
 
@@ -30,7 +30,7 @@ const stubWebGLAvailable = () => {
 };
 
 const CaptureOperations: React.FC<{
-  onOperation: (op: unknown) => void;
+  onOperation: (_op: unknown) => void;
   children: React.ReactNode;
 }> = ({ onOperation, children }) => {
   const { registerTraceOperationObserver } = useG8BananaBrowningContext();
@@ -41,7 +41,7 @@ const CaptureOperations: React.FC<{
   return <>{children}</>;
 };
 
-describe('experiment run lock：固定正面 3D 回归', () => {
+describe('experiment run lock：正面起始的 3D 回归', () => {
   beforeEach(() => {
     __resetBanana3DForTests();
     stubWebGLAvailable();
@@ -60,7 +60,7 @@ describe('experiment run lock：固定正面 3D 回归', () => {
     vi.useRealTimers();
   });
 
-  it('正式 3D 无视角控件；锁窗内再次运行被拦截，解锁后参数恢复', async () => {
+  it('3D 初始正面，无俯视滑杆；锁窗内再次运行被拦截，解锁后参数恢复', async () => {
     vi.useFakeTimers();
     const readOperations: Array<Record<string, unknown>> = [];
     render(
@@ -170,5 +170,65 @@ describe('experiment run lock：固定正面 3D 回归', () => {
       fireEvent.click(increment);
     });
     expect(readOperations.filter(op => op.eventType === 'SET_EXP_PARAM')).toHaveLength(2);
+  });
+
+  it('切换视图、回到正面和回看照片不产生额外轨迹，保留本次实验快照', async () => {
+    vi.useFakeTimers();
+    const readOperations: Array<Record<string, unknown>> = [];
+    render(
+      <G8BananaBrowningProvider
+        initialPageId="simulation_question_1"
+        initialFlowContext={{
+          flowId: 'flow_view_lock',
+          submoduleId: 'g8-banana-browning-experiment',
+          stepIndex: 0,
+        }}
+      >
+        <CaptureOperations onOperation={op => readOperations.push(op as never)}>
+          <Page10SimulationQuestion1 />
+        </CaptureOperations>
+      </G8BananaBrowningProvider>
+    );
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(500);
+    });
+
+    const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+    click('增加储存天数');
+    click('开始实验');
+    const before = readOperations.length;
+    const region = document.querySelector('[data-rotate="true"]')!;
+    fireEvent.keyDown(region, { key: 'ArrowRight' });
+    click('回到正面');
+    click('2D 平面');
+    expect(document.querySelectorAll('[data-sample] svg')).toHaveLength(6);
+    fireEvent.click(document.querySelector('[data-sample]')!);
+    expect(document.querySelectorAll('[data-sample]')).toHaveLength(6);
+    expect(screen.queryByRole('button', { name: '查看全部' })).not.toBeInTheDocument();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3000);
+    });
+    click('3D 立体');
+    click('回看第 0 天');
+    expect(screen.getByTestId('fake-banana-3d-canvas')).toHaveAttribute('data-scene-day', '0');
+    click('回看第 3 天');
+    expect(screen.getByTestId('fake-banana-3d-canvas')).toHaveAttribute('data-scene-day', '3');
+    expect(readOperations).toHaveLength(before);
+    const runs = readOperations.filter(op => op.eventType === 'EXECUTE_EXP');
+    expect(runs).toHaveLength(1);
+    expect(runs[0].value).toMatchObject({
+      exp_run_id: 'banana_browning_exp_run_1',
+      metadata: {
+        actor: 'student',
+        source_instance_id: 'banana_browning',
+        run_seq: 1,
+        param_snapshot: { days: 3 },
+        result_snapshot: { day: 3 },
+      },
+    });
+    click('重置');
+    expect(readOperations.filter(op => op.eventType === 'RESET_EXP')).toHaveLength(1);
+    expect(readOperations.filter(op => op.eventType === 'SET_EXP_PARAM')).toHaveLength(1);
   });
 });

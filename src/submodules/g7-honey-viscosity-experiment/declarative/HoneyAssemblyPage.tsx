@@ -17,7 +17,7 @@ import { getDeclarationPageByStandardPageId } from '../declaration';
 import { resolveExperimentModel } from '../models';
 import { useG7HoneyViscosityContext } from '../context/G7HoneyViscosityContext';
 import fieldStyles from '../styles/InteractiveFields.module.css';
-import experimentStyles from '../styles/ExperimentPresentation.module.css';
+import experimentStyles from '@shared/experiment/observation/Observation.module.css';
 import {
   ANSWER_KEY_BY_INSTANCE_ID,
   collectAnswerValueFromInstanceValue,
@@ -236,7 +236,6 @@ function ExperimentSlotWithFallLock({
           }
         : {})}
     >
-      <fieldset disabled={locked} className={experimentStyles.lock} aria-label="蜂蜜实验操作区">
       <DeclarativeExperimentPanel
         instance={instance}
         experiment={resolveExperimentModel(modelId)}
@@ -245,18 +244,14 @@ function ExperimentSlotWithFallLock({
         //（Base 行为；共享默认 reset 回初始参数，故显式 opt-out）
         preserveParamsOnReset
         busy={locked}
-        classNames={{
-          root: experimentStyles.panel, heading: experimentStyles.heading,
-          controls: experimentStyles.controls, parameter: experimentStyles.parameter,
-          parameterLabel: experimentStyles.parameterLabel,
-          parameterGroup: experimentStyles.parameterGroup, parameterValue: experimentStyles.parameterValue,
-          parameterButton: experimentStyles.adjust, runButton: experimentStyles.start,
-          resetButton: experimentStyles.reset,
-        }}
+        classNames={experimentStyles}
         controlsPosition="after-result"
-        renderControls={({ parameters, runButton, resetButton }) => <>{resetButton}{parameters}{runButton}</>}
+        renderControls={({ parameters, runButton, resetButton }) => (
+          <fieldset disabled={locked} className={experimentStyles.lock} aria-label="蜂蜜实验操作区">
+            {resetButton}{parameters}{runButton}
+          </fieldset>
+        )}
       />
-      </fieldset>
     </div>
   );
 }

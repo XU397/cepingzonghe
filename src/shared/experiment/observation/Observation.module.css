@@ -1,0 +1,671 @@
+.root {
+  --ink: #173b61;
+  --edge: #c8ddee;
+  --blue: #165fae;
+  min-width: 0;
+  container-type: inline-size;
+  color: var(--ink);
+  background: white;
+  border-radius: 12px;
+  font-size: 18px;
+  line-height: 1.35;
+}
+.root * {
+  box-sizing: border-box;
+}
+.root :where(button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+  background: white;
+  white-space: nowrap;
+}
+.root button:focus-visible,
+.gallery:focus-visible {
+  outline: 3px solid #2080d2;
+  outline-offset: -3px;
+}
+.root button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.root .toolbar button {
+  font-size: 16px;
+}
+.toolbar,
+.toolbar strong,
+.tools,
+.controls,
+.parameter,
+.parameterGroup,
+.reading,
+.topLabel,
+.fall,
+.origin,
+.corner,
+.temp,
+.temp span,
+.station,
+.modes {
+  display: flex;
+  align-items: center;
+}
+.lock {
+  display: contents;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.gallery[data-rotate='true'] {
+  cursor: grab;
+}
+.gallery[data-rotate='true']:active {
+  cursor: grabbing;
+}
+.modes {
+  gap: 3px;
+  padding: 3px;
+  background: #e5effa;
+  border-radius: 10px;
+}
+.modes button {
+  height: 32px;
+  min-width: 44px;
+}
+.modes button[aria-pressed='false'] {
+  background: transparent;
+  color: #4d698c;
+  border-color: transparent;
+}
+.modes button[aria-pressed='true'] {
+  box-shadow: 0 1px 3px #33578217;
+}
+.parameterLabel {
+  white-space: nowrap;
+}
+.toolbar {
+  padding: 0 12px;
+  gap: 12px;
+  min-height: 54px;
+}
+.toolbar strong {
+  gap: 8px;
+  font-size: 21px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.toolbar strong svg {
+  color: #256cb7;
+}
+.hint,
+.progress {
+  border-left: 1px solid #cedeed;
+  padding-left: 16px;
+  color: #526f8b;
+  font-size: 16px;
+  white-space: nowrap;
+}
+.tools {
+  margin-left: auto;
+  gap: 7px;
+}
+.replay,
+.tools button {
+  border: 1px solid var(--edge);
+  min-width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  color: var(--blue);
+  font-size: 16px;
+  font-weight: 600;
+  padding: 0 10px;
+}
+.tools button[aria-label] {
+  padding: 0 5px;
+}
+.replay:hover,
+.tools button:hover {
+  background: #e9f3ff;
+  border-color: #7fb2e2;
+}
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.progress i {
+  width: clamp(50px, 8vw, 126px);
+  height: 6px;
+  border-radius: 6px;
+  background: #deeaf6;
+  overflow: hidden;
+}
+.progress b {
+  height: 100%;
+  display: block;
+  background: #3b91e3;
+}
+.gallery {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  height: clamp(278px, 100vh - 380px, 520px);
+  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 14px;
+  background: linear-gradient(#eaf5ff, #f6faff);
+  border-block: 1px solid #d6e5f4;
+}
+.fruitGrid {
+  grid-template-columns: 78px repeat(3, minmax(0, 1fr));
+  grid-template-rows: 43px repeat(2, minmax(0, 1fr));
+  padding: 13px 18px 17px 10px;
+  row-gap: 10px;
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.temp,
+.origin,
+.corner {
+  justify-content: center;
+  align-self: stretch;
+}
+.temp span,
+.topLabel {
+  gap: 6px;
+  font-size: 21px;
+  font-weight: 700;
+  border-radius: 11px;
+  min-width: 106px;
+  height: 39px;
+  padding: 0 14px;
+}
+.temp span[data-temp='0'] {
+  color: #125eb0;
+  background: #d7eaff;
+  box-shadow: inset 0 0 0 1px #b3d6fa;
+}
+.temp span[data-temp='1'] {
+  color: #136d86;
+  background: #d8f3fa;
+  box-shadow: inset 0 0 0 1px #acdeeb;
+}
+.temp span[data-temp='2'] {
+  color: #9a520d;
+  background: #ffedcb;
+  box-shadow: inset 0 0 0 1px #ffdb9d;
+}
+.corner {
+  font-size: 17px;
+  color: #526f8b;
+}
+.origin {
+  font-size: 20px;
+  font-weight: 650;
+  color: #2b5279;
+}
+.station {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0;
+  border: 1px solid #bdd5eb;
+  background: #fff;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 3px 5px #143e6910;
+
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.model {
+  flex: 1;
+  width: 100%;
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+.banana .model {
+  background: radial-gradient(ellipse at 50% 28%, #fff 10%, #f0f8ff 57%, #d9e9f6 92%);
+  box-shadow: inset 0 2px 11px #5284ac1a;
+}
+.banana .model:before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 24%;
+  background: linear-gradient(#d8e6f2, #f9fdff 11%, #e2edf7 92%, #c4d9ed);
+  border-top: 1px solid #c6d9e8;
+}
+.model svg,
+.ballFalling,
+.ballIdle {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.shadow {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 4%;
+  height: 13%;
+  background: radial-gradient(ellipse closest-side, #70471d59, #b1935529 54%, transparent);
+  filter: blur(2px);
+}
+.reading {
+  height: 47px;
+  width: 100%;
+  justify-content: center;
+  gap: 14px;
+  font-size: 17px;
+  font-weight: 550;
+  color: #3d5d80;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.reading b {
+  color: #173b61;
+  font-weight: 700;
+  font-size: 25px;
+}
+.bar {
+  height: 8px;
+  background: #e4edf6;
+  border-radius: 6px;
+  width: 43%;
+  max-width: 135px;
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  background: #815130;
+  border-radius: 6px;
+}
+.banana .reading b {
+  min-width: 62px;
+  text-align: right;
+}
+.topLabel {
+  color: #1e538e;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: 500;
+  height: 50px;
+}
+.topLabel b {
+  font-size: 22px;
+  font-weight: 700;
+}
+.topLabel svg {
+  color: #257ec7;
+}
+.glassGrid {
+  background: linear-gradient(#e3f1fd, #f5faff 75%, #d5e6f5 75.4%, #e3f1fb);
+  gap: 13px;
+}
+.honey .model {
+  background: linear-gradient(90deg, #ebf5ff, #f9fcff 48%, #e8f3fb);
+  box-shadow: inset 0 0 0 1px #dceafa;
+}
+.honey .model:before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 13%;
+  background: linear-gradient(#cee1f1, #eef7ff 7%, #e8f0f7);
+  border-top: 1px solid #c3d9ec;
+}
+.honey .shadow {
+  background: radial-gradient(ellipse closest-side, #4d463f66, transparent);
+  left: 6%;
+  right: 6%;
+  bottom: 0;
+  height: 9%;
+}
+.honey .reading {
+  height: 55px;
+  gap: 7px;
+}
+.fall {
+  gap: 4px;
+  color: #386697;
+  font-size: 17px;
+}
+.landed {
+  color: #1c649d;
+}
+.controls {
+  min-height: 78px;
+  justify-content: space-evenly;
+  gap: 14px;
+  padding: 12px 10px;
+}
+.controls button,
+.parameterGroup {
+  border-radius: 12px;
+  font-weight: 650;
+}
+.controls .runButton,
+.controls .resetButton {
+  height: 52px;
+  font-size: 20px;
+  padding: 0 20px;
+}
+.resetButton {
+  color: #b04039;
+  border: 1.5px solid #f1aba6;
+  background: #fff7f6;
+}
+button.resetButton:enabled:hover {
+  background: #ffeae7;
+  border-color: #d65f5a;
+}
+.runButton {
+  background: linear-gradient(#2693ed, #0967c3);
+  color: white;
+  border: 1px solid #0c76cf;
+  box-shadow:
+    0 3px #0a56a0,
+    0 5px 10px #1978c12e;
+}
+.controls .runButton {
+  min-width: 162px;
+}
+button.runButton:enabled:hover {
+  background: linear-gradient(#299fff, #0857b3);
+}
+.parameterButton {
+  color: #6e4406;
+  background: linear-gradient(#ffe68d, #ffcc52);
+  box-shadow:
+    inset 0 0 0 1px #efb636,
+    0 2px #e5a52d;
+}
+button.parameterButton:enabled:hover {
+  background: #ffd052;
+}
+.parameter {
+  gap: 13px;
+  font-weight: 600;
+  font-size: 19px;
+  color: var(--ink);
+}
+.parameterGroup {
+  padding: 3px 3px 5px;
+  border: 1px solid #ecd091;
+  gap: 3px;
+  background: #fffaf0;
+}
+.parameterGroup button {
+  width: 42px;
+  height: 42px;
+  border-radius: 9px;
+}
+.parameterValue {
+  min-width: 82px;
+  text-align: center;
+  font-size: 23px;
+  font-variant-numeric: tabular-nums;
+}
+.heading,
+.hidden {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  white-space: nowrap;
+}
+
+.photos {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  border-left: 1px solid var(--edge);
+  padding-left: 16px;
+}
+.photos span {
+  font-size: 16px;
+  color: #526f8b;
+  margin-right: 4px;
+  white-space: nowrap;
+}
+.photos button {
+  height: 34px;
+  min-width: 53px;
+  border-radius: 9px;
+  font-size: 16px;
+  background: #f1f6fc;
+  border: 1px solid #d4e3f3;
+  color: #3e6693;
+}
+.photos button[aria-pressed='true'] {
+  color: #145fa9;
+  border-color: #74ade2;
+  background: #dfeeff;
+  font-weight: 650;
+}
+.photos button:hover {
+  border-color: #4b94dc;
+}
+
+.root .controls .parameterButton {
+  font-size: 25px;
+}
+.root .controls .resetButton,
+.root .controls .runButton {
+  font-size: 20px;
+  font-weight: 650;
+}
+.controls .runButton:before {
+  content: '';
+  width: 0;
+  height: 0;
+  border-left: 11px solid currentColor;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+}
+.controls .resetButton:before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4v6h6M3 10a9 9 0 1 1 2 8'/%3E%3C/svg%3E")
+    center/contain no-repeat;
+}
+@media (max-height: 840px) {
+  .toolbar {
+    min-height: 48px;
+  }
+  .controls {
+    padding: 9px 8px 5px;
+    min-height: 64px;
+  }
+  .controls .runButton,
+  .controls .resetButton {
+    height: 44px;
+  }
+  .parameterGroup button {
+    height: 36px;
+    width: 38px;
+  }
+  .gallery {
+    padding: 9px;
+    gap: 8px;
+  }
+  .fruitGrid {
+    grid-template-rows: 34px repeat(2, minmax(0, 1fr));
+    padding: 7px 10px 9px 4px;
+  }
+  .temp span {
+    font-size: 18px;
+    height: 32px;
+    min-width: 90px;
+  }
+  .reading,
+  .honey .reading {
+    height: 38px;
+  }
+  .reading b {
+    font-size: 22px;
+  }
+  .topLabel {
+    height: 37px;
+  }
+}
+@container (max-width:760px) {
+  .toolbar {
+    padding: 0 5px;
+    gap: 8px;
+  }
+  .toolbar strong {
+    font-size: 18px;
+    gap: 3px;
+  }
+  .hint,
+  .progress {
+    padding-left: 8px;
+    font-size: 15px;
+  }
+  .progress i,
+  .photos span {
+    display: none;
+  }
+  .photos {
+    padding-left: 6px;
+    gap: 3px;
+  }
+  .photos button {
+    min-width: 42px;
+    padding: 0 3px;
+  }
+  .station .topLabel {
+    font-size: 15px;
+    gap: 4px;
+    padding: 0;
+    min-width: 0;
+  }
+  .topLabel b {
+    font-size: 19px;
+  }
+  .fruitGrid {
+    grid-template-columns: 61px repeat(3, minmax(0, 1fr));
+    column-gap: 8px;
+    padding-inline: 4px 8px;
+  }
+  .origin {
+    font-size: 17px;
+  }
+  .controls {
+    gap: 8px;
+    padding-inline: 4px;
+  }
+  .controls .runButton,
+  .controls .resetButton {
+    min-width: 0;
+    padding: 0 13px;
+  }
+  .parameter {
+    font-size: 17px;
+    gap: 7px;
+  }
+  .parameterValue {
+    min-width: 60px;
+    font-size: 20px;
+  }
+  .reading {
+    gap: 6px;
+  }
+}
+@container (max-width:645px) {
+  .toolbar .hint,
+  .toolbar .progress i,
+  .topLabel svg,
+  .front svg,
+  .replay svg,
+  .toolbar strong svg {
+    display: none;
+  }
+  .root .toolbar button {
+    font-size: 14px;
+  }
+  .tools button,
+  .photos button {
+    min-width: 34px;
+    padding: 0 3px;
+  }
+  .root .controls .runButton,
+  .root .controls .resetButton {
+    font-size: 17px;
+  }
+  .parameterLabel {
+    font-size: 15px;
+  }
+  .glassGrid {
+    gap: 6px;
+    padding: 7px;
+  }
+  .tools {
+    gap: 3px;
+  }
+  .toolbar {
+    gap: 5px;
+  }
+}
+@container (max-width:500px) {
+  .origin {
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  .parameterLabel,
+  .toolbar .hint,
+  .bar,
+  .toolbar strong:has(+ .photos) {
+    display: none;
+  }
+  .topLabel {
+    flex-direction: column;
+    line-height: 1.1;
+    height: 49px;
+  }
+  .fruitGrid {
+    grid-template-columns: 50px repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .temp span {
+    min-width: 0;
+    font-size: 16px;
+    padding: 0 4px;
+  }
+  .toolbar,
+  .controls {
+    flex-wrap: wrap;
+  }
+  .banana .reading b {
+    min-width: 0;
+    text-align: center;
+  }
+}

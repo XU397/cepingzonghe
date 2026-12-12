@@ -112,6 +112,23 @@ export const mockFlowDefinitions = new Map([
     }),
   ],
   [
+    'g7-honey-flow-001',
+    defineFlow({
+      flowId: 'g7-honey-flow-001',
+      name: '7年级蜂蜜黏度科学探究',
+      displayName: '7年级蜂蜜黏度科学探究',
+      description: '7年级蜂蜜黏度科学探究年度追踪测评（P01-P14）',
+      url: '/flow/g7-honey-flow-001',
+      steps: [
+        {
+          submoduleId: 'g7-honey-viscosity-experiment',
+          displayName: '7年级蜂蜜黏度科学探究',
+          transitionPage: null,
+        },
+      ],
+    }),
+  ],
+  [
     'test-flow-1',
     defineFlow({
       flowId: 'test-flow-1',

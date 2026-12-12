@@ -7,6 +7,8 @@ import {
   __resetHoney3DForTests,
   __setHoney3DLoaderForTests,
 } from '../HoneyViscosity3DResult';
+import { fallProgress, jawTravel, ballY, ballRadius } from '../honey3d/drop';
+import { calculateFallTime } from '../physicsModel';
 import { createRunSnapshot } from '../honey3d/honey3dGeometry';
 import { createFakeHoney3DChunk } from './fakeHoney3DChunk';
 
@@ -20,7 +22,7 @@ import { createFakeHoney3DChunk } from './fakeHoney3DChunk';
  * - 时间轴由 current.expRunId 驱动、beakers（该次运行快照）创建动画：
  *   读数只在最长下落时间后统一显示（原 hasCompleted 语义）；连续 run
  *   自然重启；current=null（重置）回零并取消时钟；
- * - 失败/重置后不残留不可见 timer（回退后再运行 timer=0）；
+ * - 失败后 SVG 接续同一时钟，结束或重置后清理时钟；
  * - reduced-motion 直出终态（小球到底+读数就位）；
  * - 正式实验初始 0° 正面视角，不渲染视角按钮栏，画布支持拖拽。
  */
@@ -288,7 +290,7 @@ describe('HoneyViscosity3DResult — current.expRunId 驱动的落球时间轴',
     expect(readingValues()).toEqual(['0.0 s', '0.0 s', '0.0 s', '0.0 s']);
   });
 
-  it('回退时清理 reveal 时钟；回退后再运行不得启动不可见 timer', async () => {
+  it('3D 失败时 SVG 接续同一时钟，再次运行及结束均不残留后台时钟', async () => {
     let reportFallback;
     const FallbackCanvas = props => {
       reportFallback = props.onFallback;
@@ -303,18 +305,26 @@ describe('HoneyViscosity3DResult — current.expRunId 驱动的落球时间轴',
       view.rerender(
         <HoneyViscosity3DResult current={runRecord('honey_viscosity_exp_run_1', 25)} beakers={beakersFor(25)} temperature={25} />
       );
+    });
+    await act(async () => {
       await vi.advanceTimersByTimeAsync(1000);
     });
-    expect(vi.getTimerCount()).toBeGreaterThan(0);
+    const activeTimers = vi.getTimerCount();
+    expect(activeTimers).toBeGreaterThan(0);
 
     await act(async () => {
       reportFallback(new Error('webglcontextlost'));
     });
     expect(screen.getByTestId('honey-viscosity-3d-result')).toHaveAttribute('data-honey-3d-state', 'svg');
+    expect(vi.getTimerCount()).toBe(activeTimers);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(15500);
+    });
+    expect(screen.getByTestId('honey-beaker-time-15')).toBeVisible();
     expect(vi.getTimerCount()).toBe(0);
     expect(document.querySelector('[data-honey-dom-fallback]')).not.toHaveAttribute('aria-hidden');
 
-    // 回退后的新运行：固定 DOM 呈现（CSS 动画），不再启动任何 JS timer
+    // 回退后的新运行由可见 SVG 驱动
     await act(async () => {
       view.rerender(
         <HoneyViscosity3DResult current={runRecord('honey_viscosity_exp_run_2', 30)} beakers={beakersFor(30)} temperature={30} />
@@ -322,6 +332,10 @@ describe('HoneyViscosity3DResult — current.expRunId 驱动的落球时间轴',
     });
     expect(screen.getByTestId('honey-viscosity-3d-result')).toHaveAttribute('data-honey-3d-state', 'svg');
     expect(screen.getByTestId('honey-beaker-ball-15').className).toContain('ballFalling');
+    expect(vi.getTimerCount()).toBe(activeTimers);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(8600);
+    });
     expect(vi.getTimerCount()).toBe(0);
   });
 
@@ -504,4 +518,24 @@ describe('HoneyViscosity3DResult — 冷加载接续（运行先于 chunk 就绪
     expect(readingValues()).toEqual(['0.0 s', '0.0 s', '0.0 s', '0.0 s']);
     expect(vi.getTimerCount()).toBe(0);
   });
+});
+
+it('四组夹具同时松开，钢球同步入液，按各组原有总时长到达筒底', () => {
+  expect(jawTravel(0)).toBe(0);
+  for (const temperature of [25, 30, 35, 40, 45]) {
+    for (const waterContent of [15, 17, 19, 21]) {
+      const duration = calculateFallTime(waterContent, temperature);
+      expect(fallProgress(0, duration)).toBe(0);
+      const release = fallProgress(0.05, duration);
+      const contact = fallProgress(0.1, duration);
+      expect(release).toBeCloseTo(contact / 4);
+      expect(jawTravel(release)).toBeGreaterThan(0);
+      expect(jawTravel(release)).toBeLessThan(jawTravel(contact));
+      expect(ballY(contact) + ballRadius).toBeCloseTo(106);
+      expect(jawTravel(contact)).toBe(jawTravel(1));
+      expect(fallProgress(duration - 0.01, duration)).toBeLessThan(1);
+      expect(fallProgress(duration, duration)).toBe(1);
+      expect(fallProgress(duration + 1, duration)).toBe(1);
+    }
+  }
 });
