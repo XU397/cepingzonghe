@@ -97,6 +97,24 @@ describe('experiment collector eventMetadata (HCI-CP-02)', () => {
     metadataKeySets.forEach(keys => expect(keys).not.toContain('actor'));
   });
 
+  it('restores instance counters without logging a replay or resetting the run index', () => {
+    const logger = buildLogger();
+    const collector = createExperimentEventCollector({
+      ...buildOptions(logger),
+      initialRunSeq: 4,
+      initialResetCount: 2,
+    });
+    expect(logger.executeExp).not.toHaveBeenCalled();
+    expect(logger.resetExp).not.toHaveBeenCalled();
+    collector.reset();
+    collector.execute({ temperature: 20 }, { boiled: false });
+    expect(logger.resetExp.mock.calls[0][0]).toMatchObject({ reset_count: 3 });
+    expect(logger.executeExp).toHaveBeenCalledWith(
+      'hci_exp_page_exp_run_5',
+      expect.objectContaining({ run_seq: 5 })
+    );
+  });
+
   it('lets collector-owned metadata keys win over eventMetadata overrides', () => {
     const logger = buildLogger();
     const collector = createExperimentEventCollector(

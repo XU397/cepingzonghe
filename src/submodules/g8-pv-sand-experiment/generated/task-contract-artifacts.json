@@ -1,0 +1,63 @@
+{
+  "generatedBy": {
+    "repo": "cp",
+    "generator": "export-hci-contract-package",
+    "generatorVersion": "1.0.0",
+    "regeneratedByCommand": "npm run export:hci-contract-package"
+  },
+  "moduleId": "g8-pv-sand-experiment",
+  "declarationVersion": "1.0.0",
+  "schemaVersionLiteral": "hci-common-l2-contract-1.1.0",
+  "fieldRegistryVersion": "g8-pv-sand-experiment-field-registry-1.0.0",
+  "fieldRegistryHash": "6b95aeee469534e26453a43b49ad9d7952a35bfc26912c78e8180596734e3077",
+  "contentRegistryVersion": "g8-pv-sand-experiment-content-registry-1.0.0",
+  "contentRegistryHash": "e7b9b0215f7566d48fc463d6453f0b9bebce11012f8d6af5c6d972c13c089746",
+  "bundleHash": "023ad6482bc1c602fe7f48bc560da409c677c088490138aee28529aa8edce5a4",
+  "contractCopies": {
+    "hci_common_l2_contract.v1.1.0.json": "e70b13bb7bb49ca7ebba6ad537b141f76118eb2619c85a6b3aa7b78d15b5ff75"
+  },
+  "pageNumberBindings": [
+    {
+      "pageId": "instructions_cover",
+      "subPageNum": 1,
+      "stepIndex": 0,
+      "pageNumber": "1.01"
+    },
+    {
+      "pageId": "background_notice",
+      "subPageNum": 2,
+      "stepIndex": 0,
+      "pageNumber": "1.02"
+    },
+    {
+      "pageId": "experiment_design",
+      "subPageNum": 3,
+      "stepIndex": 0,
+      "pageNumber": "1.03"
+    },
+    {
+      "pageId": "tutorial_simulation",
+      "subPageNum": 4,
+      "stepIndex": 0,
+      "pageNumber": "1.04"
+    },
+    {
+      "pageId": "experiment_task1",
+      "subPageNum": 5,
+      "stepIndex": 0,
+      "pageNumber": "1.05"
+    },
+    {
+      "pageId": "experiment_task2",
+      "subPageNum": 6,
+      "stepIndex": 0,
+      "pageNumber": "1.06"
+    },
+    {
+      "pageId": "conclusion_analysis",
+      "subPageNum": 7,
+      "stepIndex": 0,
+      "pageNumber": "1.07"
+    }
+  ]
+}

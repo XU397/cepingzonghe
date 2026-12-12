@@ -18,6 +18,7 @@ import {
 } from '@shared/services/submission/submoduleAdapter';
 import { encodeCompositePageNum } from '@shared/utils/pageMapping';
 import {
+  resolveOptionId,
   getSubPageNumByPageId,
   getPageConfig,
   PAGE_CONFIGS,
@@ -107,24 +108,9 @@ const validatePage = (
     }
     case 'experiment_task2': {
       const analysis = answers['experiment2Analysis'];
-      let hasSelection = false;
-
-      if (analysis) {
-        if (typeof analysis === 'string') {
-          try {
-            const parsed = JSON.parse(analysis);
-            hasSelection = Array.isArray(parsed) && parsed.length > 0;
-          } catch {
-            hasSelection = analysis.trim().length > 0;
-          }
-        } else if (Array.isArray(analysis)) {
-          hasSelection = analysis.length > 0;
-        }
-      }
-
-      return hasSelection
+      return typeof analysis === 'string' && resolveOptionId('Q3', analysis)
         ? { ok: true }
-        : { ok: false, message: '请至少选择一个选项' };
+        : { ok: false, message: '请选择一个选项' };
     }
     case 'conclusion_analysis': {
       const option = (answers['selectedOption'] || '').toString().trim();

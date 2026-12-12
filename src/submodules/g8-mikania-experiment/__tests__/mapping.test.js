@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import mikania from '../index.jsx';
 import { validateMappingConfig } from '@shared/services/submission/submoduleAdapter';
 import {
   PAGE_CONFIGS,
@@ -21,6 +22,19 @@ import {
   SUBMODULE_MAPPING_CONFIG,
   TASK_DURATION,
 } from '../mapping';
+
+describe('g8-mikania Flow progress', () => {
+  it('persists only a known local page ID, as the decimal subpage string', () => {
+    for (const { pageId, subPageNum } of PAGE_CONFIGS) {
+      const persisted = mikania.resolvePageNum(pageId);
+      expect(persisted).toBe(String(subPageNum));
+      expect(mikania.getInitialPage(persisted)).toBe(pageId);
+    }
+    for (const other of [null, undefined, '', 'page_unknown', 'background', '1.04', '4', '999']) {
+      expect(mikania.resolvePageNum(other)).toBeNull();
+    }
+  });
+});
 
 describe('g8-mikania mapping utilities', () => {
   const defaultPage = PAGE_CONFIGS[0].pageId;

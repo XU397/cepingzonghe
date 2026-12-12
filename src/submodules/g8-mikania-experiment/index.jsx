@@ -4,14 +4,14 @@
  * SubmoduleDefinition for g8-mikania-experiment
  */
 
-import Component from './Component';
-import { clearModuleStorage } from './Component';
+import Component from './Assessment';
+import { clearModuleStorage } from './legacy';
 import {
   getNavigationMode,
   getTotalSteps,
   getDefaultTimers,
   getInitialPage,
-  resolvePageNum,
+  getPageConfig,
 } from './mapping';
 
 /**
@@ -40,7 +40,11 @@ export const g8MikaniaExperimentSubmodule = {
 
   // CMI接口
   getInitialPage: getInitialPageFromNum,
-  resolvePageNum, // For Flow persistence/recovery
+  // Flow sends the current logical page ID. Never persist the fallback cover for an unrelated page.
+  resolvePageNum(pageId) {
+    const page = getPageConfig(pageId);
+    return page ? String(page.subPageNum) : null;
+  },
   getTotalSteps,
   getNavigationMode,
 

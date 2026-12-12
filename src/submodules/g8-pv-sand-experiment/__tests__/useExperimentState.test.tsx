@@ -1,740 +1,304 @@
-/**
- * @file useExperimentState.test.tsx
- * @description useExperimentState Hook状态机测试
- * @author Claude (Test Infrastructure)
- * @created 2025-11-19
- * 
- * 测试覆盖:
- * - 实验状态机流转(idle → running → completed)
- * - 高度调节和验证逻辑
- * - 动画进度计算
- * - 数据收集和持久化
- * - 错误处理和边界情况
- * - sessionStorage状态恢复
- */
-
-import { renderHook, act, waitFor } from '@testing-library/react';
-import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { act, renderHook } from '@testing-library/react';
+import { beforeEach, expect, it, vi } from 'vitest';
+import { PvSandProvider, usePvSandContext } from '../context/PvSandContext';
 import { useExperimentState } from '../hooks/useExperimentState';
-import { 
-  createMockPvSandProvider,
-  createMockContextValue,
-  createMockExperimentState,
-  setupFakeTimers,
-  waitForAsyncOperations,
-  expectOperationLogged,
-  setupTestLocalStorage
-} from './testUtils.jsx';
-import { ANIMATION_DURATION } from '../constants/windSpeedData';
+import { draftFor, tick } from './testUtils.jsx';
 
-// Mock usePvSandContext hook
-vi.mock('../context/PvSandContext', () => ({
-  usePvSandContext: vi.fn()
-}));
-
-import { usePvSandContext } from '../context/PvSandContext';
-
-// Mock constants
-vi.mock('../constants/windSpeedData', async () => {
-  const actual = await vi.importActual('../constants/windSpeedData');
-  return {
-    ...actual,
-    ANIMATION_DURATION: 2000, // 缩短动画时间用于测试
-    getWindSpeedData: vi.fn((height) => ({
-      withPanel: height * 0.8, // 简化的计算
-      noPanel: height * 1.2
-    })),
-    validateHeightLevel: vi.fn((height) => [30, 50, 70, 100].includes(height))
-  };
+const key = 'g8-pv-sand-experiment.experimentState';
+beforeEach(() => {
+  vi.useFakeTimers();
 });
+function mount(initial?: Record<string, unknown>) {
+  if (initial) sessionStorage.setItem(key, JSON.stringify(initial));
+  const { result } = renderHook(
+    () => ({
+      ...useExperimentState(),
+      logs: usePvSandContext().operationLogs,
+    }),
+    { wrapper: PvSandProvider }
+  );
+  return {
+    get api() {
+      return result.current;
+    },
+    get state() {
+      return result.current.experimentState;
+    },
+    change: (h: 20 | 50 | 100) => act(() => result.current.changeHeight(h)),
+    start: () => act(() => result.current.startExperiment()),
+    reset: () => act(() => result.current.resetExperiment()),
+  };
+}
 
-const mockContextValue = createMockContextValue();
-const TestWrapper = createMockPvSandProvider(mockContextValue);
-
-describe('useExperimentState Hook 测试', () => {
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-    setupFakeTimers();
-    sessionStorage.clear();
-    
-    // 重置mock context
-    Object.assign(mockContextValue, createMockContextValue({
-      experimentState: {
-        currentHeight: 50,
-        isRunning: false,
-        isCompleted: false,
-        animationState: 'idle',
-        animationStartTime: null,
-        collectedData: null,
-        operationHistory: []
-      }
-    }));
-    
-    // 设置mock hook返回值
-    vi.mocked(usePvSandContext).mockReturnValue(mockContextValue);
+it('旧钩子默认高度50且未采样，状态为空闲', () => {
+  expect(mount().state).toMatchObject({
+    currentHeight: 50,
+    isRunning: false,
+    isCompleted: false,
+    animationState: 'idle',
+    animationStartTime: null,
+    collectedData: null,
+    operationHistory: [],
   });
-
-  afterEach(() => {
-    vi.useRealTimers();
+});
+it('从原会话键恢复高度和已完成数据', () => {
+  const data = { heightLevel: 20, withPanelSpeed: 2.09, noPanelSpeed: 2.37, timestamp: '2026-12-10' };
+  expect(mount({ currentHeight: 20, collectedData: data, isCompleted: true }).state).toMatchObject({
+    currentHeight: 20,
+    collectedData: data,
+    isCompleted: true,
   });
-
-  describe('初始状态和sessionStorage恢复', () => {
-    it('应该使用默认的实验状态', () => {
-      const { result } = renderHook(() => useExperimentState(), { wrapper: TestWrapper });
-
-      expect(result.current.experimentState).toEqual(
-        expect.objectContaining({
-          currentHeight: 50,
-          isRunning: false,
-          isCompleted: false,
-          animationState: 'idle',
-          animationStartTime: null,
-          collectedData: null
-        })
-      );
-
-      expect(result.current.isExperimentReady()).toBe(true);
-      expect(result.current.canChangeHeight()).toBe(true);
-    });
-
-    it('应该从sessionStorage恢复状态', () => {
-      const savedState = {
-        currentHeight: 70,
-        isCompleted: true,
-        animationState: 'completed',
-        collectedData: {
-          heightLevel: 70,
-          withPanelSpeed: 56,
-          noPanelSpeed: 84,
-          timestamp: '2025-11-19T10:00:00.000Z'
-        }
-      };
-
-      sessionStorage.setItem(
-        'g8-pv-sand-experiment.experimentState',
-        JSON.stringify(savedState)
-      );
-
-      const { result } = renderHook(() => useExperimentState(), { wrapper: TestWrapper });
-
-      expect(mockContextValue.updateExperimentState).toHaveBeenCalledWith(savedState);
-    });
-
-    it('应该处理sessionStorage读取失败', () => {
-      sessionStorage.setItem(
-        'g8-pv-sand-experiment.experimentState', 
-        'invalid json'
-      );
-
-      const { result } = renderHook(() => useExperimentState(), { wrapper: TestWrapper });
-
-      // 应该不抛出异常，使用默认状态
-      expect(result.current.experimentState.currentHeight).toBe(50);
-    });
-
-    it('应该自动保存状态到sessionStorage', () => {
-      const { result } = renderHook(() => useExperimentState(), { wrapper: TestWrapper });
-
-      // 触发状态更新
-      act(() => {
-        result.current.changeHeight(70);
-      });
-
-      // 验证sessionStorage被调用
-      expect(sessionStorage.setItem).toHaveBeenCalledWith(
-        'g8-pv-sand-experiment.experimentState',
-        expect.stringContaining('"currentHeight":70')
-      );
-    });
+});
+it('无效会话记录不会覆盖默认值，正式草稿读取故障时也能重新操作', () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  sessionStorage.setItem(key, '{');
+  expect(mount().state.currentHeight).toBe(50);
+  vi.mocked(sessionStorage.getItem).mockImplementationOnce(() => {
+    throw new Error('denied');
   });
-
-  describe('实验启动和状态机流转', () => {
-    it('应该正确启动实验', async () => {
-      const { result } = renderHook(() => useExperimentState(), { wrapper: TestWrapper });
-
-      expect(result.current.isExperimentReady()).toBe(true);
-
-      act(() => {
-        result.current.startExperiment();
-      });
-
-      // 验证立即状态更新
-      expect(mockContextValue.updateExperimentState).toHaveBeenCalledWith({
-        isRunning: true,
-        isCompleted: false,
-        animationState: 'starting',
-        animationStartTime: expect.any(Number),
-        collectedData: null
-      });
-
-      expectOperationLogged(mockContextValue.logOperation, {
-        targetElement: '开始按钮',
-        eventType: 'click',
-        value: '开始实验_高度50cm'
-      });
-
-      // 模拟100ms后转为running状态
-      act(() => {
-        vi.advanceTimersByTime(100);
-      });
-
-      expect(mockContextValue.updateExperimentState).toHaveBeenCalledWith({
-        animationState: 'running'
-      });
-    });
-
-    it('应该在动画完成后自动完成实验', async () => {
-      const { result } = renderHook(() => useExperimentState(), { wrapper: TestWrapper });
-
-      act(() => {
-        result.current.startExperiment();
-      });
-
-      // 模拟完整动画时间
-      act(() => {
-        vi.advanceTimersByTime(ANIMATION_DURATION);
-      });
-
-      // 验证实验完成
-      expect(mockContextValue.updateExperimentState).toHaveBeenCalledWith({
-        isRunning: false,
-        isCompleted: true,
-        animationState: 'completed',
-        collectedData: {
-          heightLevel: 50,
-          withPanelSpeed: 40, // 50 * 0.8
-          noPanelSpeed: 60,   // 50 * 1.2
-          timestamp: expect.any(String)
-        },
-        operationHistory: expect.arrayContaining([
-          expect.objectContaining({
-            action: 'start_experiment',
-            toValue: 'height_50cm',
-            timestamp: expect.any(String)
-          })
-        ])
-      });
-
-      expectOperationLogged(mockContextValue.logOperation, {
-        targetElement: '实验数据',
-        eventType: 'change'
-      });
-    });
-
-    it('正在运行时不应该允许重复启动', () => {
-      // 设置运行中的状态
-      const runningContextValue = createMockContextValue({
-        experimentState: {
-          currentHeight: 50,
-          isRunning: true,
-          isCompleted: false,
-          animationState: 'running',
-          animationStartTime: Date.now(),
-          collectedData: null,
-          operationHistory: []
-        }
-      });
-
-      const RunningTestWrapper = createMockPvSandProvider(runningContextValue);
-      const { result } = renderHook(() => useExperimentState(), { wrapper: RunningTestWrapper });
-
-      const initialUpdateCallCount = runningContextValue.updateExperimentState.mock.calls.length;
-
-      act(() => {
-        result.current.startExperiment();
-      });
-
-      // 不应该有新的状态更新
-      expect(runningContextValue.updateExperimentState).toHaveBeenCalledTimes(initialUpdateCallCount);
-      expect(result.current.isExperimentReady()).toBe(false);
-    });
+  expect(draftFor(4).initial.values).toEqual({});
+  expect(warn).toHaveBeenCalledTimes(2);
+});
+it('调节高度后自动暂存状态和变更历史', () => {
+  const h = mount();
+  h.change(20);
+  expect(JSON.parse(sessionStorage.getItem(key)!)).toMatchObject({
+    currentHeight: 20,
+    operationHistory: [{ action: 'height_change', toValue: '20cm' }],
   });
-
-  describe('实验重置功能', () => {
-    it('应该正确重置实验状态', () => {
-      const { result } = renderHook(() => useExperimentState(), { wrapper: TestWrapper });
-
-      act(() => {
-        result.current.resetExperiment();
-      });
-
-      expect(mockContextValue.updateExperimentState).toHaveBeenCalledWith({
-        isRunning: false,
-        isCompleted: false,
-        animationState: 'idle',
-        animationStartTime: null,
-        collectedData: null,
-        operationHistory: expect.arrayContaining([
-          expect.objectContaining({
-            action: 'reset_experiment',
-            timestamp: expect.any(String)
-          })
-        ])
-      });
-
-      expectOperationLogged(mockContextValue.logOperation, {
-        targetElement: '重置按钮',
-        eventType: 'click',
-        value: '重置实验'
-      });
-    });
-
-    it('重置后应该允许重新启动', () => {
-      const { result } = renderHook(() => useExperimentState(), { wrapper: TestWrapper });
-
-      // 重置
-      act(() => {
-        result.current.resetExperiment();
-      });
-
-      // 应该能够重新启动
-      expect(result.current.isExperimentReady()).toBe(true);
-      expect(result.current.canChangeHeight()).toBe(true);
-    });
+});
+it('启动时记录时钟，100毫秒后进入运行阶段', () => {
+  const h = mount();
+  h.start();
+  expect(h.state).toMatchObject({
+    animationState: 'starting',
+    animationStartTime: Date.now(),
+    isRunning: true,
+    isCompleted: false,
   });
-
-  describe('高度调节功能', () => {
-    it('应该正确调节实验高度', () => {
-      const { result } = renderHook(() => useExperimentState(), { wrapper: TestWrapper });
-
-      act(() => {
-        result.current.changeHeight(70);
-      });
-
-      expect(mockContextValue.updateExperimentState).toHaveBeenCalledWith({
-        currentHeight: 70,
-        isCompleted: false,
-        collectedData: null,
-        operationHistory: expect.arrayContaining([
-          expect.objectContaining({
-            action: 'height_change',
-            fromValue: '50cm',
-            toValue: '70cm',
-            timestamp: expect.any(String)
-          })
-        ])
-      });
-
-      expectOperationLogged(mockContextValue.logOperation, {
-        targetElement: '高度调节器',
-        eventType: 'click',
-        value: '调节高度_从50到70cm'
-      });
-    });
-
-    it('应该验证高度值的有效性', () => {
-      const { result } = renderHook(() => useExperimentState(), { wrapper: TestWrapper });
-
-      const initialUpdateCallCount = mockContextValue.updateExperimentState.mock.calls.length;
-
-      // 尝试设置无效高度
-      act(() => {
-        result.current.changeHeight(999 as any);
-      });
-
-      // 不应该更新状态（validateHeightLevel返回false）
-      expect(mockContextValue.updateExperimentState).toHaveBeenCalledTimes(initialUpdateCallCount);
-    });
-
-    it('实验运行时不应该允许调节高度', () => {
-      const runningContextValue = createMockContextValue({
-        experimentState: {
-          currentHeight: 50,
-          isRunning: true,
-          isCompleted: false,
-          animationState: 'running',
-          animationStartTime: Date.now(),
-          collectedData: null,
-          operationHistory: []
-        }
-      });
-
-      const RunningTestWrapper = createMockPvSandProvider(runningContextValue);
-      const { result } = renderHook(() => useExperimentState(), { wrapper: RunningTestWrapper });
-
-      const initialUpdateCallCount = runningContextValue.updateExperimentState.mock.calls.length;
-
-      act(() => {
-        result.current.changeHeight(70);
-      });
-
-      // 不应该更新状态
-      expect(runningContextValue.updateExperimentState).toHaveBeenCalledTimes(initialUpdateCallCount);
-      expect(result.current.canChangeHeight()).toBe(false);
-    });
+  tick(100);
+  expect(h.state.animationState).toBe('running');
+});
+it('两秒到期才发布完整双区结果和采样时间', () => {
+  const h = mount();
+  h.start();
+  tick(1999);
+  expect(h.state.collectedData).toBeNull();
+  tick(1);
+  expect(h.state).toMatchObject({
+    animationState: 'completed',
+    isRunning: false,
+    isCompleted: true,
+    collectedData: {
+      heightLevel: 50,
+      withPanelSpeed: 2.25,
+      noPanelSpeed: 2.62,
+      timestamp: new Date().toISOString(),
+    },
   });
-
-  describe('动画进度计算', () => {
-    it('idle状态应该返回0进度', () => {
-      const { result } = renderHook(() => useExperimentState(), { wrapper: TestWrapper });
-
-      expect(result.current.getAnimationProgress()).toBe(0);
-    });
-
-    it('completed状态应该返回1进度', () => {
-      const completedContextValue = createMockContextValue({
-        experimentState: {
-          currentHeight: 50,
-          isRunning: false,
-          isCompleted: true,
-          animationState: 'completed',
-          animationStartTime: null,
-          collectedData: null,
-          operationHistory: []
-        }
-      });
-
-      const CompletedTestWrapper = createMockPvSandProvider(completedContextValue);
-      const { result } = renderHook(() => useExperimentState(), { wrapper: CompletedTestWrapper });
-
-      expect(result.current.getAnimationProgress()).toBe(1);
-    });
-
-    it('running状态应该根据时间计算进度', () => {
-      const startTime = Date.now();
-      const runningContextValue = createMockContextValue({
-        experimentState: {
-          currentHeight: 50,
-          isRunning: true,
-          isCompleted: false,
-          animationState: 'running',
-          animationStartTime: startTime,
-          collectedData: null,
-          operationHistory: []
-        }
-      });
-
-      const RunningTestWrapper = createMockPvSandProvider(runningContextValue);
-      const { result } = renderHook(() => useExperimentState(), { wrapper: RunningTestWrapper });
-
-      // 模拟过去一半时间
-      act(() => {
-        vi.advanceTimersByTime(ANIMATION_DURATION / 2);
-      });
-
-      expect(result.current.getAnimationProgress()).toBeCloseTo(0.5, 1);
-
-      // 模拟完整时间
-      act(() => {
-        vi.advanceTimersByTime(ANIMATION_DURATION / 2);
-      });
-
-      expect(result.current.getAnimationProgress()).toBeCloseTo(1, 1);
-    });
-
-    it('超过动画时间应该限制为1', () => {
-      const startTime = Date.now() - ANIMATION_DURATION * 2; // 2倍时间前开始
-      const overtimeContextValue = createMockContextValue({
-        experimentState: {
-          currentHeight: 50,
-          isRunning: true,
-          isCompleted: false,
-          animationState: 'running',
-          animationStartTime: startTime,
-          collectedData: null,
-          operationHistory: []
-        }
-      });
-
-      const OvertimeTestWrapper = createMockPvSandProvider(overtimeContextValue);
-      const { result } = renderHook(() => useExperimentState(), { wrapper: OvertimeTestWrapper });
-
-      expect(result.current.getAnimationProgress()).toBe(1);
-    });
+  expect(JSON.parse(String(h.api.logs.at(-1)?.value))).toEqual(h.state.collectedData);
+});
+it('启动和运行期间重复点击只完成一次', () => {
+  const h = mount();
+  h.start();
+  h.start();
+  tick(500);
+  h.start();
+  tick(2500);
+  expect(h.state.operationHistory).toHaveLength(1);
+  expect(h.api.logs.map((op) => op.targetElement)).toEqual(['开始按钮', '实验数据']);
+});
+it('测完重置清空结果、时钟和完成状态', () => {
+  const h = mount();
+  h.start();
+  tick(2000);
+  h.reset();
+  expect(h.state).toMatchObject({
+    animationState: 'idle',
+    collectedData: null,
+    animationStartTime: null,
+    isCompleted: false,
+    isRunning: false,
   });
-
-  describe('风速数据获取', () => {
-    it('应该根据当前高度获取风速数据', () => {
-      const { result } = renderHook(() => useExperimentState(), { wrapper: TestWrapper });
-
-      const windData = result.current.getCurrentWindData();
-
-      expect(windData).toEqual({
-        withPanel: 40, // 50 * 0.8
-        noPanel: 60    // 50 * 1.2
-      });
-    });
-
-    it('高度变更后应该获取新的风速数据', () => {
-      const { result } = renderHook(() => useExperimentState(), { wrapper: TestWrapper });
-
-      act(() => {
-        result.current.changeHeight(100);
-      });
-
-      const windData = result.current.getCurrentWindData();
-
-      expect(windData).toEqual({
-        withPanel: 80,  // 100 * 0.8
-        noPanel: 120    // 100 * 1.2
-      });
-    });
+});
+it('重置后允许重新启动并完成', () => {
+  const h = mount();
+  h.start();
+  tick(2000);
+  h.reset();
+  h.start();
+  expect(h.state.isRunning).toBe(true);
+  tick(2000);
+  expect(h.state.isCompleted).toBe(true);
+});
+it('调节到100厘米后旧读数失效', () => {
+  const h = mount();
+  h.start();
+  tick(2000);
+  h.change(100);
+  expect(h.state).toMatchObject({ currentHeight: 100, collectedData: null, isCompleted: false });
+});
+it('拒绝0和不存在的30、70厘米档位且不记录操作', () => {
+  const h = mount();
+  for (const height of [0, 30, 70, 200]) h.change(height as 20);
+  expect(h.state.currentHeight).toBe(50);
+  expect(h.api.logs).toEqual([]);
+});
+it('采样中拒绝切换高度，仍按启动时高度取数', () => {
+  const h = mount();
+  h.start();
+  tick(500);
+  h.change(100);
+  tick(1500);
+  expect(h.state.collectedData?.heightLevel).toBe(50);
+  expect(h.api.logs.some((op) => op.targetElement === '高度调节器')).toBe(false);
+});
+it('空闲进度为零', () => {
+  expect(mount().api.getAnimationProgress()).toBe(0);
+});
+it('完成进度为一', () => {
+  const h = mount();
+  h.start();
+  tick(2000);
+  expect(h.api.getAnimationProgress()).toBe(1);
+});
+it('进度使用采样时钟，在中点为一半', () => {
+  const h = mount();
+  h.start();
+  tick(1000);
+  expect(h.api.getAnimationProgress()).toBeCloseTo(0.5);
+  tick(1000);
+  expect(h.api.getAnimationProgress()).toBe(1);
+});
+it('恢复超时的动画时进度不超过一', () => {
+  expect(
+    mount({
+      animationState: 'running',
+      animationStartTime: Date.now() - 4000,
+    }).api.getAnimationProgress()
+  ).toBe(1);
+});
+it('50厘米读取原风速表', () => {
+  expect(mount().api.getCurrentWindData()).toEqual({ withPanel: 2.25, noPanel: 2.62 });
+});
+it('调参后读取对应高度两区数据', () => {
+  const h = mount();
+  h.change(100);
+  expect(h.api.getCurrentWindData()).toEqual({ withPanel: 1.66, noPanel: 2.77 });
+  h.change(20);
+  expect(h.api.getCurrentWindData()).toEqual({ withPanel: 2.09, noPanel: 2.37 });
+});
+it('空闲准备就绪，运行和完成后不处于空闲', () => {
+  const h = mount();
+  expect(h.api.isExperimentReady()).toBe(true);
+  h.start();
+  expect(h.api.isExperimentReady()).toBe(false);
+  tick(2000);
+  expect(h.api.isExperimentReady()).toBe(false);
+  h.reset();
+  expect(h.api.isExperimentReady()).toBe(true);
+});
+it('高度可调状态随实验切换', () => {
+  const h = mount();
+  expect(h.api.canChangeHeight()).toBe(true);
+  h.start();
+  expect(h.api.canChangeHeight()).toBe(false);
+  tick(2000);
+  expect(h.api.canChangeHeight()).toBe(true);
+});
+it('启动日志和完成历史使用同一高度', () => {
+  const h = mount();
+  h.start();
+  tick(2000);
+  expect(h.api.logs[0]).toMatchObject({
+    eventType: 'click',
+    targetElement: '开始按钮',
+    value: '开始实验_高度50cm',
   });
-
-  describe('状态查询函数', () => {
-    it('isExperimentReady应该正确反映准备状态', () => {
-      // idle状态应该ready
-      const { result } = renderHook(() => useExperimentState(), { wrapper: TestWrapper });
-      expect(result.current.isExperimentReady()).toBe(true);
-
-      // running状态不应该ready
-      const runningContextValue = createMockContextValue({
-        experimentState: {
-          currentHeight: 50,
-          isRunning: true,
-          isCompleted: false,
-          animationState: 'running',
-          animationStartTime: Date.now(),
-          collectedData: null,
-          operationHistory: []
-        }
-      });
-
-      const RunningTestWrapper = createMockPvSandProvider(runningContextValue);
-      const { result: runningResult } = renderHook(() => useExperimentState(), { wrapper: RunningTestWrapper });
-      expect(runningResult.current.isExperimentReady()).toBe(false);
-
-      // completed状态应该ready（但animationState不是idle）
-      const completedContextValue = createMockContextValue({
-        experimentState: {
-          currentHeight: 50,
-          isRunning: false,
-          isCompleted: true,
-          animationState: 'completed',
-          animationStartTime: null,
-          collectedData: null,
-          operationHistory: []
-        }
-      });
-
-      const CompletedTestWrapper = createMockPvSandProvider(completedContextValue);
-      const { result: completedResult } = renderHook(() => useExperimentState(), { wrapper: CompletedTestWrapper });
-      expect(completedResult.current.isExperimentReady()).toBe(false); // animationState不是idle
-    });
-
-    it('canChangeHeight应该正确反映高度调节能力', () => {
-      // 非running状态应该可以调节
-      const { result } = renderHook(() => useExperimentState(), { wrapper: TestWrapper });
-      expect(result.current.canChangeHeight()).toBe(true);
-
-      // running状态不应该可以调节
-      const runningContextValue = createMockContextValue({
-        experimentState: {
-          currentHeight: 50,
-          isRunning: true,
-          isCompleted: false,
-          animationState: 'running',
-          animationStartTime: Date.now(),
-          collectedData: null,
-          operationHistory: []
-        }
-      });
-
-      const RunningTestWrapper = createMockPvSandProvider(runningContextValue);
-      const { result: runningResult } = renderHook(() => useExperimentState(), { wrapper: RunningTestWrapper });
-      expect(runningResult.current.canChangeHeight()).toBe(false);
-    });
+  expect(h.state.operationHistory[0]).toEqual({
+    action: 'start_experiment',
+    toValue: 'height_50cm',
+    timestamp: new Date().toISOString(),
   });
-
-  describe('操作历史记录', () => {
-    it('应该记录实验启动操作', () => {
-      const { result } = renderHook(() => useExperimentState(), { wrapper: TestWrapper });
-
-      act(() => {
-        result.current.startExperiment();
-      });
-
-      // 等待完成
-      act(() => {
-        vi.advanceTimersByTime(ANIMATION_DURATION);
-      });
-
-      expect(mockContextValue.updateExperimentState).toHaveBeenCalledWith(
-        expect.objectContaining({
-          operationHistory: expect.arrayContaining([
-            expect.objectContaining({
-              action: 'start_experiment',
-              toValue: 'height_50cm'
-            })
-          ])
-        })
-      );
-    });
-
-    it('应该记录高度调节操作', () => {
-      const { result } = renderHook(() => useExperimentState(), { wrapper: TestWrapper });
-
-      act(() => {
-        result.current.changeHeight(70);
-      });
-
-      expect(mockContextValue.updateExperimentState).toHaveBeenCalledWith(
-        expect.objectContaining({
-          operationHistory: expect.arrayContaining([
-            expect.objectContaining({
-              action: 'height_change',
-              fromValue: '50cm',
-              toValue: '70cm'
-            })
-          ])
-        })
-      );
-    });
-
-    it('应该记录重置操作', () => {
-      const { result } = renderHook(() => useExperimentState(), { wrapper: TestWrapper });
-
-      act(() => {
-        result.current.resetExperiment();
-      });
-
-      expect(mockContextValue.updateExperimentState).toHaveBeenCalledWith(
-        expect.objectContaining({
-          operationHistory: expect.arrayContaining([
-            expect.objectContaining({
-              action: 'reset_experiment'
-            })
-          ])
-        })
-      );
-    });
+});
+it('调高日志保留前后值', () => {
+  const h = mount();
+  h.change(100);
+  expect(h.state.operationHistory[0]).toMatchObject({
+    action: 'height_change',
+    fromValue: '50cm',
+    toValue: '100cm',
   });
-
-  describe('边界情况和错误处理', () => {
-    it('应该处理动画开始时间为null的情况', () => {
-      const nullTimeContextValue = createMockContextValue({
-        experimentState: {
-          currentHeight: 50,
-          isRunning: true,
-          isCompleted: false,
-          animationState: 'running',
-          animationStartTime: null, // 异常情况
-          collectedData: null,
-          operationHistory: []
-        }
-      });
-
-      const NullTimeTestWrapper = createMockPvSandProvider(nullTimeContextValue);
-      const { result } = renderHook(() => useExperimentState(), { wrapper: NullTimeTestWrapper });
-
-      expect(result.current.getAnimationProgress()).toBe(0);
-    });
-
-    it('应该处理实验状态不一致的情况', () => {
-      const inconsistentContextValue = createMockContextValue({
-        experimentState: {
-          currentHeight: 50,
-          isRunning: false, // 不运行
-          isCompleted: false,
-          animationState: 'running', // 但动画在运行
-          animationStartTime: Date.now(),
-          collectedData: null,
-          operationHistory: []
-        }
-      });
-
-      const InconsistentTestWrapper = createMockPvSandProvider(inconsistentContextValue);
-      const { result } = renderHook(() => useExperimentState(), { wrapper: InconsistentTestWrapper });
-
-      // 应该按照animationState判断
-      expect(result.current.getAnimationProgress()).toBeGreaterThan(0);
-      expect(result.current.isExperimentReady()).toBe(false);
-    });
-
-    it('应该处理sessionStorage写入失败', () => {
-      const originalSetItem = sessionStorage.setItem;
-      sessionStorage.setItem = vi.fn().mockImplementation(() => {
-        throw new Error('Storage quota exceeded');
-      });
-
-      const { result } = renderHook(() => useExperimentState(), { wrapper: TestWrapper });
-
-      // 不应该抛出异常
-      expect(() => {
-        act(() => {
-          result.current.changeHeight(70);
-        });
-      }).not.toThrow();
-
-      // 恢复原方法
-      sessionStorage.setItem = originalSetItem;
-    });
+  expect(h.api.logs[0]).toMatchObject({
+    targetElement: '高度调节器',
+    eventType: 'click',
+    value: '调节高度_从50到100cm',
   });
-
-  describe('集成场景测试', () => {
-    it('完整实验流程', async () => {
-      const { result } = renderHook(() => useExperimentState(), { wrapper: TestWrapper });
-
-      // 1. 初始状态验证
-      expect(result.current.isExperimentReady()).toBe(true);
-      expect(result.current.canChangeHeight()).toBe(true);
-      expect(result.current.getAnimationProgress()).toBe(0);
-
-      // 2. 调节高度
-      act(() => {
-        result.current.changeHeight(70);
-      });
-
-      // 3. 启动实验
-      act(() => {
-        result.current.startExperiment();
-      });
-
-      expect(result.current.isExperimentReady()).toBe(false);
-      expect(result.current.canChangeHeight()).toBe(false);
-
-      // 4. 等待实验完成
-      act(() => {
-        vi.advanceTimersByTime(ANIMATION_DURATION);
-      });
-
-      // 5. 验证最终状态
-      const finalWindData = result.current.getCurrentWindData();
-      expect(finalWindData).toEqual({
-        withPanel: 56, // 70 * 0.8
-        noPanel: 84    // 70 * 1.2
-      });
-
-      // 6. 重置实验
-      act(() => {
-        result.current.resetExperiment();
-      });
-
-      expect(result.current.isExperimentReady()).toBe(true);
-    });
-
-    it('多次实验数据应该累积记录', () => {
-      const { result } = renderHook(() => useExperimentState(), { wrapper: TestWrapper });
-
-      // 第一次实验
-      act(() => {
-        result.current.startExperiment();
-        vi.advanceTimersByTime(ANIMATION_DURATION);
-      });
-
-      // 重置
-      act(() => {
-        result.current.resetExperiment();
-      });
-
-      // 改变高度
-      act(() => {
-        result.current.changeHeight(100);
-      });
-
-      // 第二次实验
-      act(() => {
-        result.current.startExperiment();
-        vi.advanceTimersByTime(ANIMATION_DURATION);
-      });
-
-      // 操作历史应该包含所有操作
-      const lastCall = mockContextValue.updateExperimentState.mock.calls[
-        mockContextValue.updateExperimentState.mock.calls.length - 1
-      ];
-      
-      expect(lastCall[0].operationHistory).toHaveLength(4); // start -> reset -> change -> start
-    });
+});
+it('重置动作记录操作和时间', () => {
+  const h = mount();
+  h.reset();
+  expect(h.state.operationHistory[0]).toEqual({
+    action: 'reset_experiment',
+    timestamp: new Date().toISOString(),
   });
+  expect(h.api.logs[0]).toMatchObject({
+    eventType: 'click',
+    targetElement: '重置按钮',
+    value: '重置实验',
+  });
+});
+it('起始时间缺失不产生虚假进度', () => {
+  expect(
+    mount({ animationState: 'running', animationStartTime: null }).api.getAnimationProgress()
+  ).toBe(0);
+});
+it('状态不一致时运行锁优先，不允许修改高度或再次启动', () => {
+  const h = mount({ isRunning: true, animationState: 'idle' });
+  h.change(20);
+  h.start();
+  expect(h.api.isExperimentReady()).toBe(false);
+  expect(h.api.logs).toEqual([]);
+});
+it('正式实验草稿写入失败可继续操作并在恢复后重新保存', () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  const draft = draftFor(4);
+  vi.mocked(sessionStorage.setItem).mockImplementationOnce(() => {
+    throw new Error('quota');
+  });
+  draft.save({}, []);
+  expect(warn).toHaveBeenCalledTimes(1);
+  draft.save({ tutorialWind: { params: { height: 20 }, runs: [] } }, []);
+  expect(draftFor(4).initial.values.tutorialWind).toMatchObject({
+    params: { height: 20 },
+    busy: false,
+  });
+});
+it('调节、采样、读数、重置全过程按序记录', () => {
+  const h = mount();
+  h.change(20);
+  h.start();
+  tick(2000);
+  expect(h.state.collectedData?.withPanelSpeed).toBe(2.09);
+  h.reset();
+  expect(h.state.operationHistory.map((op) => op.action)).toEqual([
+    'height_change',
+    'start_experiment',
+    'reset_experiment',
+  ]);
+  expect(h.api.logs.map((op) => op.code)).toEqual([1, 2, 3, 4]);
+});
+it('多次实验保留所有历史和最终结果', () => {
+  const h = mount();
+  for (const height of [20, 50, 100] as const) {
+    h.change(height);
+    h.start();
+    tick(2000);
+  }
+  expect(
+    h.state.operationHistory
+      .filter((item) => item.action === 'start_experiment')
+      .map((item) => item.toValue)
+  ).toEqual(['height_20cm', 'height_50cm', 'height_100cm']);
+  expect(h.state.collectedData?.noPanelSpeed).toBe(2.77);
 });

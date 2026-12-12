@@ -1,3 +1,4 @@
+import { HEIGHT_LEVELS, WIND_SPEED_DATA, ANIMATION_DURATION } from '../constants/windSpeedData';
 import React, { useState, useEffect, useRef } from 'react';
 import { usePvSandContext } from '../context/PvSandContext';
 import EventTypes from '@shared/services/submission/eventTypes.js';
@@ -27,12 +28,10 @@ const Page06Experiment1: React.FC = () => {
   const [showError, setShowError] = useState(false);
   const pageInitializedRef = useRef(false);
 
-  // 实验数据: [0cm, 20cm, 50cm, 100cm]
-  const heightOptions = [0, 20, 50, 100];
-  const withPanelData = [0, 2.09, 2.25, 1.66];
-  const withoutPanelData = [0, 2.37, 2.62, 2.77];
-
+  const heightOptions = [0, ...HEIGHT_LEVELS];
   const currentHeight = heightOptions[heightIndex];
+  const sample = useRef<ReturnType<typeof setTimeout> | undefined>();
+  useEffect(() => () => clearTimeout(sample.current), []);
 
   // Initialize choice from answers
   useEffect(() => {
@@ -78,6 +77,9 @@ const Page06Experiment1: React.FC = () => {
 
   // 处理高度调节
   const handleHeightChange = (delta: number) => {
+    if (isRunning) return;
+    setWithPanelSpeed(0);
+    setWithoutPanelSpeed(0);
     const newIndex = Math.max(0, Math.min(3, heightIndex + delta));
     setHeightIndex(newIndex);
 
@@ -94,8 +96,9 @@ const Page06Experiment1: React.FC = () => {
 
   // 处理实验开始
   const handleStart = () => {
-    if (isRunning) return;
-
+    if (sample.current !== undefined || !currentHeight) return;
+    setWithPanelSpeed(0);
+    setWithoutPanelSpeed(0);
     setIsRunning(true);
     logOperation({
       targetElement: `${targetPrefix}开始按钮`,
@@ -107,9 +110,10 @@ const Page06Experiment1: React.FC = () => {
       time: new Date().toISOString()
     });
 
-    setTimeout(() => {
-      const wpSpeed = withPanelData[heightIndex];
-      const npSpeed = withoutPanelData[heightIndex];
+    sample.current = setTimeout(() => {
+      sample.current = undefined;
+      const wpSpeed = WIND_SPEED_DATA[currentHeight].withPanel;
+      const npSpeed = WIND_SPEED_DATA[currentHeight].noPanel;
 
       setWithPanelSpeed(wpSpeed);
       setWithoutPanelSpeed(npSpeed);
@@ -136,11 +140,14 @@ const Page06Experiment1: React.FC = () => {
         time: new Date().toISOString(),
       });
 
-    }, 2000);
+    }, ANIMATION_DURATION);
   };
 
   // 处理实验重置
   const handleReset = () => {
+    clearTimeout(sample.current);
+    sample.current = undefined;
+    setIsRunning(false);
     setWithPanelSpeed(0);
     setWithoutPanelSpeed(0);
     setHeightIndex(0); // 重置为0cm
@@ -262,7 +269,7 @@ const Page06Experiment1: React.FC = () => {
                 {/* 风速仪 (左侧有板) */}
                 <WindSpeedometer
                   x={150}
-                  speed={(isRunning && currentHeight > 0) ? withPanelData[heightIndex] : 0}
+                  speed={(isRunning && currentHeight > 0) ? WIND_SPEED_DATA[currentHeight].withPanel : 0}
                   isSpinning={isRunning && currentHeight > 0}
                   heightPercent={currentHeight}
                   showPanel={true}
@@ -271,7 +278,7 @@ const Page06Experiment1: React.FC = () => {
                 {/* 风速仪 (右侧无板) */}
                 <WindSpeedometer
                   x={450}
-                  speed={(isRunning && currentHeight > 0) ? withoutPanelData[heightIndex] : 0}
+                  speed={(isRunning && currentHeight > 0) ? WIND_SPEED_DATA[currentHeight].noPanel : 0}
                   isSpinning={isRunning && currentHeight > 0}
                   heightPercent={currentHeight}
                   showPanel={false}
@@ -289,7 +296,7 @@ const Page06Experiment1: React.FC = () => {
                 <g transform="translate(150, 318)">
                   <rect x="-40" y="0" width="80" height="32" fill="#c8e6c9" stroke="#81c784" strokeWidth="2" rx="4" />
                   <text x="0" y="21" textAnchor="middle" fill="#333" fontSize="15" fontWeight="600">
-                    {withPanelSpeed > 0 ? `${withPanelSpeed}m/s` : '0'}
+                    {withPanelSpeed > 0 ? `${withPanelSpeed}m/s` : '未测量'}
                   </text>
                 </g>
 
@@ -297,7 +304,7 @@ const Page06Experiment1: React.FC = () => {
                 <g transform="translate(450, 318)">
                   <rect x="-40" y="0" width="80" height="32" fill="#c8e6c9" stroke="#81c784" strokeWidth="2" rx="4" />
                   <text x="0" y="21" textAnchor="middle" fill="#333" fontSize="15" fontWeight="600">
-                    {withoutPanelSpeed > 0 ? `${withoutPanelSpeed}m/s` : '0'}
+                    {withoutPanelSpeed > 0 ? `${withoutPanelSpeed}m/s` : '未测量'}
                   </text>
                 </g>
 
@@ -331,10 +338,10 @@ const Page06Experiment1: React.FC = () => {
 
                   {/* 开始按钮（右侧）*/}
                   <g onClick={handleStart}
-                     opacity={isRunning ? 0.6 : 1}
-                     style={{ cursor: isRunning ? 'not-allowed' : 'pointer', pointerEvents: isRunning ? 'none' : 'auto' }}>
+                     opacity={isRunning || !currentHeight ? 0.6 : 1}
+                     style={{ cursor: isRunning || !currentHeight ? 'not-allowed' : 'pointer', pointerEvents: isRunning || !currentHeight ? 'none' : 'auto' }}>
                     <rect x="90" y="-12" width="60" height="28"
-                          fill={isRunning ? '#999' : 'url(#startGradient)'} rx="5" />
+                          fill={isRunning || !currentHeight ? '#999' : 'url(#startGradient)'} rx="5" />
                     <text x="120" y="7" textAnchor="middle" fill="white" fontSize="13" fontWeight="500">开始</text>
                   </g>
                 </g>

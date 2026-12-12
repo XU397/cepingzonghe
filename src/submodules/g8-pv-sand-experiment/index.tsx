@@ -3,7 +3,7 @@ import type { SubmoduleDefinition } from '@shared/types/flow';
 import { getPageIdBySubPageNum, getPageConfig, PAGE_CONFIGS } from './mapping';
 import type { PageId } from './mapping';
 
-const Component = lazy(() => import('./Component'));
+const Component = lazy(() => import('./Assessment'));
 
 export const g8PvSandExperimentSubmodule: SubmoduleDefinition = {
   submoduleId: 'g8-pv-sand-experiment',

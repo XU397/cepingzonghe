@@ -1,495 +1,252 @@
-/**
- * @file HeightController.test.tsx
- * @description 高度控制器组件RTL测试
- * @author Claude (Test Infrastructure)
- * @created 2025-11-19
- * 
- * 测试覆盖:
- * - 基本渲染和交互
- * - 高度选择逻辑
- * - 禁用状态处理
- * - 可访问性功能
- * - 键盘导航支持
- * - 视觉反馈验证
- */
-
-import { render, screen, fireEvent } from '@testing-library/react';
+import React from 'react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import HeightController from '../HeightController';
-import { HeightLevel } from '../../types';
+import styles from '../HeightController.module.css';
+import { HEIGHT_LEVELS } from '../../constants/windSpeedData';
+import type { HeightLevel } from '../../types';
+import {
+  draftFor,
+  events,
+  higher,
+  next,
+  openLab,
+  panel,
+  send,
+  start,
+  tick,
+} from '../../__tests__/testUtils.jsx';
 
-// Mock CSS Modules
-vi.mock('../HeightController.module.css', () => ({
-  default: {
-    container: 'container',
-    header: 'header',
-    title: 'title',
-    subtitle: 'subtitle',
-    heightOptions: 'heightOptions',
-    heightButton: 'heightButton',
-    active: 'active',
-    disabled: 'disabled',
-    heightValue: 'heightValue',
-    unit: 'unit',
-    heightIndicator: 'heightIndicator',
-    bar: 'bar',
-    handle: 'handle'
+const button = (height: number) =>
+  screen.getByRole('button', { name: new RegExp('^' + height + '\\s*cm') });
+const keypad = () => screen.getByRole('group', { name: '观测高度' });
+const value = () => within(keypad()).getByRole('status', { name: '观测高度' });
+function mount(currentHeight: HeightLevel = 50, disabled = false) {
+  const change = vi.fn();
+  const view = render(
+    <HeightController currentHeight={currentHeight} onHeightChange={change} disabled={disabled} />
+  );
+  return { ...view, change };
+}
+
+it('仅展示有效的20、50、100厘米三个高度', () => {
+  mount();
+  expect(screen.getAllByRole('button')).toHaveLength(3);
+  for (const h of [20, 50, 100]) expect(button(h)).toBeEnabled();
+});
+it('显示测量高度控制标题与调节说明', () => {
+  mount();
+  expect(screen.getByRole('heading', { name: '测量高度控制' })).toBeInTheDocument();
+  expect(screen.getByText('选择风速测量高度')).toBeVisible();
+});
+it('当前档位有唯一激活标识，其他档无勾选', () => {
+  const { container } = mount(20);
+  expect(button(20)).toHaveClass(styles.active);
+  expect(button(50)).not.toHaveClass(styles.active);
+  expect(container.querySelectorAll('.' + styles.active)).toHaveLength(1);
+  expect(button(20)).toHaveAccessibleName(/✓/);
+});
+it('点击其他高度仅发出一次目标值', async () => {
+  const h = mount();
+  await userEvent.click(button(100));
+  expect(h.change).toHaveBeenCalledExactlyOnceWith(100);
+});
+it('当前高度不触发重复变更', () => {
+  const h = mount();
+  fireEvent.click(button(50));
+  expect(h.change).not.toHaveBeenCalled();
+});
+it('Tab移动后按回车选择对应高度', async () => {
+  const user = userEvent.setup();
+  const h = mount();
+  await user.tab();
+  expect(button(20)).toHaveFocus();
+  await user.keyboard('{Enter}');
+  expect(h.change).toHaveBeenCalledExactlyOnceWith(20);
+});
+it('空格激活指定原生按钮', async () => {
+  const user = userEvent.setup();
+  const h = mount();
+  button(100).focus();
+  await user.keyboard(' ');
+  expect(h.change).toHaveBeenCalledExactlyOnceWith(100);
+});
+it('正式步进器可用键盘分别向上和向下调档，遵守首尾边界', async () => {
+  const user = userEvent.setup();
+  await openLab();
+  const up = screen.getByRole('button', { name: '增加观测高度' });
+  const down = screen.getByRole('button', { name: '减少观测高度' });
+  expect(down).toBeDisabled();
+  up.focus();
+  await user.keyboard('{Enter}{Enter}{Enter}');
+  expect(value()).toHaveTextContent('100 厘米');
+  expect(up).toBeDisabled();
+  down.focus();
+  await user.keyboard(' ');
+  expect(value()).toHaveTextContent('50 厘米');
+  await user.keyboard('{Enter}');
+  expect(value()).toHaveTextContent('20 厘米');
+  expect(down).toBeDisabled();
+});
+it('禁用后替换操作提示为锁定说明', () => {
+  mount(50, true);
+  expect(screen.getByText('当前实验锁定高度')).toBeVisible();
+  expect(screen.queryByText('选择风速测量高度')).toBeNull();
+  expect(button(50)).toHaveTextContent('🔒');
+});
+it('禁用时所有高度按钮均锁定', () => {
+  mount(50, true);
+  for (const element of screen.getAllByRole('button')) {
+    expect(element).toBeDisabled();
+    expect(element).toHaveClass(styles.disabled);
   }
-}));
-
-// Mock constants
-vi.mock('../../constants/windSpeedData', () => ({
-  HEIGHT_LEVELS: [30, 50, 70, 100] as HeightLevel[]
-}));
-
-const defaultProps = {
-  currentHeight: 50 as HeightLevel,
-  onHeightChange: vi.fn(),
-  disabled: false
-};
-
-describe('HeightController 组件测试', () => {
-
-  beforeEach(() => {
-    vi.clearAllMocks();
+});
+it('点击锁定高度不回调', () => {
+  const h = mount(50, true);
+  fireEvent.click(button(100));
+  expect(h.change).not.toHaveBeenCalled();
+});
+it('禁用的按钮不进入Tab序列', async () => {
+  const user = userEvent.setup();
+  render(
+    <>
+      <button>前</button>
+      <HeightController disabled currentHeight={50} onHeightChange={vi.fn()} />
+      <button>后</button>
+    </>
+  );
+  screen.getByText('前').focus();
+  await user.tab();
+  expect(screen.getByText('后')).toHaveFocus();
+});
+it('正式高度控件按组可发现，两个方向均有独立名称和可操作状态', async () => {
+  await openLab();
+  expect(within(keypad()).getByRole('button', { name: '减少观测高度' })).toBeDisabled();
+  expect(within(keypad()).getByRole('button', { name: '增加观测高度' })).toBeEnabled();
+});
+it('屏幕阅读器可读当前测量位置和单位', async () => {
+  await openLab();
+  higher();
+  higher();
+  expect(value()).toHaveAccessibleName('观测高度');
+  expect(value()).toHaveTextContent('50 厘米');
+});
+it('每次调高由同一输出区域公告新值', async () => {
+  await openLab();
+  const live = value();
+  higher();
+  expect(live).toHaveTextContent('20 厘米');
+  higher();
+  expect(value()).toBe(live);
+  expect(live).toHaveTextContent('50 厘米');
+});
+it('参数组归属双区风速测量区域', async () => {
+  await openLab();
+  expect(within(panel()).getByRole('group', { name: '观测高度' })).toBe(keypad());
+  expect(keypad().querySelector('output')).toBe(value());
+});
+it('高对比偏好下启用、选中、锁定三态有独立文字或符号', () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  const h = mount();
+  expect(button(50)).toHaveTextContent('✓');
+  expect(button(20)).not.toHaveTextContent('✓');
+  h.rerender(<HeightController disabled currentHeight={50} onHeightChange={h.change} />);
+  expect(button(50)).toHaveTextContent('🔒');
+  expect(screen.getByText('（实验期间锁定）')).toBeVisible();
+});
+it('高度条与实际档位成比例', () => {
+  const { container } = mount();
+  const bars = container.querySelectorAll<HTMLElement>('.' + styles.heightBar);
+  expect(Array.from(bars, (bar) => bar.style.height)).toEqual(['12px', '30px', '60px']);
+});
+it('指针经过可操作按钮不会误触发切换，操作提示仍可见', async () => {
+  const h = mount();
+  await userEvent.hover(button(100));
+  expect(screen.getByText('点击不同高度进行切换')).toBeVisible();
+  expect(h.change).not.toHaveBeenCalled();
+});
+it('焦点按顺序到达每个可操作档位，反向Tab可返回', async () => {
+  const user = userEvent.setup();
+  mount();
+  await user.tab();
+  await user.tab();
+  expect(button(50)).toHaveFocus();
+  await user.tab({ shift: true });
+  expect(button(20)).toHaveFocus();
+});
+it('外部更新后勾选标识跟随当前值移动', () => {
+  const h = mount();
+  h.rerender(<HeightController currentHeight={100} onHeightChange={h.change} />);
+  expect(button(100)).toHaveTextContent('✓');
+  expect(button(50)).not.toHaveTextContent('✓');
+});
+it('无效恢复值回到未设置，不能测量或过教程', async () => {
+  draftFor(4).save({ tutorialWind: { params: { height: 70 }, runs: [] } }, []);
+  await openLab();
+  expect(value()).toHaveTextContent('0 厘米');
+  expect(screen.getByRole('button', { name: '开始' })).toBeDisabled();
+  await next();
+  expect(send).not.toHaveBeenCalled();
+  expect(screen.getByRole('alert')).toBeVisible();
+});
+it('禁用时即使回调不可用，点击不会执行处理器', () => {
+  const callback = vi.fn(() => {
+    throw new Error('unavailable');
   });
-
-  describe('基础渲染', () => {
-    it('应该渲染所有高度选项', () => {
-      render(<HeightController {...defaultProps} />);
-
-      expect(screen.getByRole('button', { name: /30.*cm/i })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /50.*cm/i })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /70.*cm/i })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /100.*cm/i })).toBeInTheDocument();
-    });
-
-    it('应该显示标题和描述文本', () => {
-      render(<HeightController {...defaultProps} />);
-
-      expect(screen.getByRole('heading', { name: '测量高度控制' })).toBeInTheDocument();
-      expect(screen.getByText('选择风速测量高度')).toBeInTheDocument();
-    });
-
-    it('应该正确标识当前选中的高度', () => {
-      render(<HeightController {...defaultProps} currentHeight={70} />);
-
-      const button70 = screen.getByRole('button', { name: /70.*cm/i });
-      expect(button70).toHaveClass('heightButton active');
-      expect(button70).toHaveAttribute('aria-pressed', 'true');
-
-      const button50 = screen.getByRole('button', { name: /50.*cm/i });
-      expect(button50).not.toHaveClass('active');
-      expect(button50).toHaveAttribute('aria-pressed', 'false');
-    });
-  });
-
-  describe('交互功能', () => {
-    it('点击按钮应该调用onHeightChange', async () => {
-      const user = userEvent.setup();
-      const mockOnHeightChange = vi.fn();
-
-      render(
-        <HeightController 
-          {...defaultProps} 
-          currentHeight={50}
-          onHeightChange={mockOnHeightChange}
-        />
-      );
-
-      const button100 = screen.getByRole('button', { name: /100.*cm/i });
-      await user.click(button100);
-
-      expect(mockOnHeightChange).toHaveBeenCalledWith(100);
-      expect(mockOnHeightChange).toHaveBeenCalledTimes(1);
-    });
-
-    it('点击当前选中的按钮不应该触发变更', async () => {
-      const user = userEvent.setup();
-      const mockOnHeightChange = vi.fn();
-
-      render(
-        <HeightController 
-          {...defaultProps} 
-          currentHeight={50}
-          onHeightChange={mockOnHeightChange}
-        />
-      );
-
-      const button50 = screen.getByRole('button', { name: /50.*cm/i });
-      await user.click(button50);
-
-      expect(mockOnHeightChange).not.toHaveBeenCalled();
-    });
-
-    it('应该支持键盘导航', async () => {
-      const user = userEvent.setup();
-      const mockOnHeightChange = vi.fn();
-
-      render(
-        <HeightController 
-          {...defaultProps} 
-          currentHeight={50}
-          onHeightChange={mockOnHeightChange}
-        />
-      );
-
-      // Tab导航到70cm按钮
-      await user.tab();
-      await user.tab();
-      await user.tab(); 
-      
-      // 按Enter选择
-      await user.keyboard('{Enter}');
-
-      expect(mockOnHeightChange).toHaveBeenCalledWith(70);
-    });
-
-    it('应该支持Space键激活按钮', async () => {
-      const user = userEvent.setup();
-      const mockOnHeightChange = vi.fn();
-
-      render(
-        <HeightController 
-          {...defaultProps} 
-          currentHeight={30}
-          onHeightChange={mockOnHeightChange}
-        />
-      );
-
-      const button100 = screen.getByRole('button', { name: /100.*cm/i });
-      button100.focus();
-      await user.keyboard(' ');
-
-      expect(mockOnHeightChange).toHaveBeenCalledWith(100);
-    });
-
-    it('应该支持方向键导航', async () => {
-      const user = userEvent.setup();
-
-      render(<HeightController {...defaultProps} currentHeight={50} />);
-
-      const button50 = screen.getByRole('button', { name: /50.*cm/i });
-      button50.focus();
-
-      // 右箭头键移动到下一个选项
-      await user.keyboard('{ArrowRight}');
-      expect(document.activeElement).toBe(screen.getByRole('button', { name: /70.*cm/i }));
-
-      // 左箭头键移动到上一个选项
-      await user.keyboard('{ArrowLeft}');
-      expect(document.activeElement).toBe(button50);
-    });
-  });
-
-  describe('禁用状态', () => {
-    it('禁用时应该显示适当的提示文本', () => {
-      render(<HeightController {...defaultProps} disabled={true} />);
-
-      expect(screen.getByText('当前实验锁定高度')).toBeInTheDocument();
-      expect(screen.queryByText('选择风速测量高度')).not.toBeInTheDocument();
-    });
-
-    it('禁用时所有按钮应该不可点击', () => {
-      render(<HeightController {...defaultProps} disabled={true} />);
-
-      const buttons = screen.getAllByRole('button');
-      buttons.forEach(button => {
-        expect(button).toBeDisabled();
-        expect(button).toHaveClass('heightButton disabled');
-      });
-    });
-
-    it('禁用时点击不应该触发onHeightChange', async () => {
-      const user = userEvent.setup();
-      const mockOnHeightChange = vi.fn();
-
-      render(
-        <HeightController 
-          {...defaultProps} 
-          disabled={true}
-          onHeightChange={mockOnHeightChange}
-        />
-      );
-
-      const button100 = screen.getByRole('button', { name: /100.*cm/i });
-      await user.click(button100);
-
-      expect(mockOnHeightChange).not.toHaveBeenCalled();
-    });
-
-    it('禁用时应该跳过Tab导航', async () => {
-      const user = userEvent.setup();
-
-      render(
-        <div>
-          <button>Before</button>
-          <HeightController {...defaultProps} disabled={true} />
-          <button>After</button>
-        </div>
-      );
-
-      const beforeButton = screen.getByRole('button', { name: 'Before' });
-      const afterButton = screen.getByRole('button', { name: 'After' });
-
-      beforeButton.focus();
-      await user.tab();
-
-      // 应该跳过禁用的高度按钮，直接到下一个元素
-      expect(document.activeElement).toBe(afterButton);
-    });
-  });
-
-  describe('可访问性(a11y)', () => {
-    it('应该具有适当的ARIA角色和属性', () => {
-      render(<HeightController {...defaultProps} currentHeight={70} />);
-
-      const container = screen.getByRole('group', { name: /测量高度控制/i });
-      expect(container).toBeInTheDocument();
-
-      const buttons = screen.getAllByRole('button');
-      buttons.forEach((button, index) => {
-        expect(button).toHaveAttribute('aria-pressed');
-        expect(button).toHaveAttribute('aria-describedby');
-        
-        if (button.textContent?.includes('70')) {
-          expect(button).toHaveAttribute('aria-pressed', 'true');
-        } else {
-          expect(button).toHaveAttribute('aria-pressed', 'false');
-        }
-      });
-    });
-
-    it('应该为屏幕阅读器提供详细描述', () => {
-      render(<HeightController {...defaultProps} currentHeight={50} />);
-
-      const button50 = screen.getByRole('button', { name: /50.*cm/i });
-      expect(button50).toHaveAttribute('aria-describedby', expect.stringContaining('height-50-desc'));
-      
-      const description = document.getElementById(
-        button50.getAttribute('aria-describedby')!
-      );
-      expect(description).toHaveTextContent(/当前选中的测量高度/);
-    });
-
-    it('应该在状态改变时提供公告', async () => {
-      const user = userEvent.setup();
-
-      render(<HeightController {...defaultProps} currentHeight={30} />);
-
-      const button70 = screen.getByRole('button', { name: /70.*cm/i });
-      await user.click(button70);
-
-      const announcement = screen.getByRole('status');
-      expect(announcement).toHaveTextContent('测量高度已调整为70厘米');
-    });
-
-    it('应该支持语义化的组件结构', () => {
-      render(<HeightController {...defaultProps} />);
-
-      const fieldset = screen.getByRole('group');
-      expect(fieldset).toHaveAttribute('aria-labelledby');
-      
-      const legend = document.getElementById(fieldset.getAttribute('aria-labelledby')!);
-      expect(legend).toHaveTextContent('测量高度控制');
-    });
-
-    it('应该为高对比度模式提供支持', () => {
-      // Mock媒体查询
-      Object.defineProperty(window, 'matchMedia', {
-        writable: true,
-        value: vi.fn().mockImplementation(query => ({
-          matches: query === '(prefers-contrast: high)',
-          media: query,
-          onchange: null,
-          addListener: vi.fn(),
-          removeListener: vi.fn(),
-          addEventListener: vi.fn(),
-          removeEventListener: vi.fn(),
-          dispatchEvent: vi.fn(),
-        })),
-      });
-
-      render(<HeightController {...defaultProps} currentHeight={50} />);
-
-      const container = screen.getByRole('group');
-      expect(container).toHaveAttribute('data-high-contrast', 'true');
-    });
-  });
-
-  describe('视觉反馈', () => {
-    it('应该显示高度可视化指示器', () => {
-      render(<HeightController {...defaultProps} currentHeight={70} />);
-
-      const indicators = screen.getAllByTestId(/height-indicator/);
-      expect(indicators).toHaveLength(4); // 每个高度一个指示器
-
-      const indicator70 = screen.getByTestId('height-indicator-70');
-      expect(indicator70).toHaveClass('heightIndicator');
-      expect(indicator70).toHaveStyle('height: 70%'); // 相对高度
-    });
-
-    it('应该在hover时提供视觉提示', async () => {
-      const user = userEvent.setup();
-
-      render(<HeightController {...defaultProps} currentHeight={50} />);
-
-      const button100 = screen.getByRole('button', { name: /100.*cm/i });
-      
-      await user.hover(button100);
-      expect(button100).toHaveClass('heightButton hover');
-
-      await user.unhover(button100);
-      expect(button100).not.toHaveClass('hover');
-    });
-
-    it('应该在focus时显示焦点指示器', () => {
-      render(<HeightController {...defaultProps} />);
-
-      const button30 = screen.getByRole('button', { name: /30.*cm/i });
-      button30.focus();
-
-      expect(button30).toHaveClass('heightButton focused');
-      expect(button30).toHaveStyle('outline: 2px solid var(--focus-color)');
-    });
-
-    it('应该显示当前选中状态的视觉标识', () => {
-      render(<HeightController {...defaultProps} currentHeight={100} />);
-
-      const button100 = screen.getByRole('button', { name: /100.*cm/i });
-      expect(button100).toHaveClass('heightButton active');
-
-      const activeIndicator = screen.getByTestId('active-indicator-100');
-      expect(activeIndicator).toBeInTheDocument();
-    });
-  });
-
-  describe('错误处理和边界情况', () => {
-    it('应该处理无效的currentHeight值', () => {
-      const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-      render(
-        <HeightController 
-          {...defaultProps} 
-          currentHeight={999 as any}
-        />
-      );
-
-      expect(screen.getByText('无效的高度设置')).toBeInTheDocument();
-      expect(consoleWarnSpy).toHaveBeenCalledWith(
-        expect.stringContaining('Invalid height value: 999')
-      );
-
-      consoleWarnSpy.mockRestore();
-    });
-
-    it('应该处理缺少onHeightChange回调的情况', () => {
-      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-
-      render(
-        <HeightController 
-          currentHeight={50}
-          onHeightChange={undefined as any}
-        />
-      );
-
-      expect(consoleErrorSpy).toHaveBeenCalledWith(
-        expect.stringContaining('onHeightChange callback is required')
-      );
-
-      consoleErrorSpy.mockRestore();
-    });
-
-    it('应该处理空的HEIGHT_LEVELS数组', () => {
-      vi.doMock('../../constants/windSpeedData', () => ({
-        HEIGHT_LEVELS: []
-      }));
-
-      const { container } = render(<HeightController {...defaultProps} />);
-
-      expect(screen.getByText('没有可选择的高度')).toBeInTheDocument();
-      expect(container.querySelectorAll('button')).toHaveLength(0);
-    });
-
-    it('应该优雅处理组件卸载', () => {
-      const { unmount } = render(<HeightController {...defaultProps} />);
-
-      expect(() => unmount()).not.toThrow();
-    });
-  });
-
-  describe('自定义样式支持', () => {
-    it('应该支持自定义类名', () => {
-      render(
-        <HeightController 
-          {...defaultProps} 
-          className="custom-height-controller"
-        />
-      );
-
-      const container = screen.getByRole('group');
-      expect(container).toHaveClass('container custom-height-controller');
-    });
-
-    it('应该支持自定义样式属性', () => {
-      render(
-        <HeightController 
-          {...defaultProps} 
-          style={{ backgroundColor: 'red' }}
-        />
-      );
-
-      const container = screen.getByRole('group');
-      expect(container).toHaveStyle('background-color: red');
-    });
-
-    it('应该支持主题变量', () => {
-      render(<HeightController {...defaultProps} data-theme="dark" />);
-
-      const container = screen.getByRole('group');
-      expect(container).toHaveAttribute('data-theme', 'dark');
-    });
-  });
-
-  describe('性能测试', () => {
-    it('不必要的重新渲染应该被优化', () => {
-      const renderSpy = vi.fn();
-      
-      const TestHeightController = () => {
-        renderSpy();
-        return <HeightController {...defaultProps} />;
-      };
-
-      const { rerender } = render(<TestHeightController />);
-      
-      // 使用相同的props重新渲染
-      rerender(<TestHeightController />);
-      
-      expect(renderSpy).toHaveBeenCalledTimes(2); // 初次渲染 + 1次重渲染
-    });
-
-    it('频繁的高度变更应该被节流', async () => {
-      const user = userEvent.setup();
-      const mockOnHeightChange = vi.fn();
-
-      render(
-        <HeightController 
-          {...defaultProps} 
-          onHeightChange={mockOnHeightChange}
-        />
-      );
-
-      const button70 = screen.getByRole('button', { name: /70.*cm/i });
-      const button100 = screen.getByRole('button', { name: /100.*cm/i });
-
-      // 快速连续点击
-      await user.click(button70);
-      await user.click(button100);
-      await user.click(button70);
-
-      // 应该处理所有点击，但可能合并连续的相同值
-      expect(mockOnHeightChange).toHaveBeenCalledTimes(3);
-    });
-  });
+  render(<HeightController currentHeight={20} onHeightChange={callback} disabled />);
+  fireEvent.click(button(100));
+  expect(callback).not.toHaveBeenCalled();
+});
+it('空档位列表不生成可点击的伪档位', () => {
+  const original = HEIGHT_LEVELS.splice(0);
+  try {
+    mount();
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(screen.getByRole('heading')).toHaveTextContent('测量高度控制');
+  } finally {
+    HEIGHT_LEVELS.push(...original);
+  }
+});
+it('卸载后旧节点不再触发变化', () => {
+  const h = mount();
+  const old = button(20);
+  h.unmount();
+  fireEvent.click(old);
+  expect(h.change).not.toHaveBeenCalled();
+});
+it('模块样式将容器、按钮和选中态区分开', () => {
+  const h = mount();
+  expect(h.container.firstElementChild).toHaveClass(styles.container);
+  expect(button(50)).toHaveClass(styles.heightButton, styles.active);
+});
+it('当前档和非当前档的高度条使用不同配色', () => {
+  mount();
+  const bar = (height: number) => button(height).querySelector<HTMLElement>('.' + styles.heightBar)!;
+  expect(bar(50).getAttribute('style')).toContain('rgb(59, 130, 246)');
+  expect(bar(20).getAttribute('style')).toContain('rgb(203, 213, 225)');
+});
+it('生产步进器位于光伏主题作用域内', async () => {
+  await openLab();
+  const root = keypad().closest<HTMLElement>('[style*="--inquiry-accent"]');
+  expect(root?.style.getPropertyValue('--inquiry-accent')).toBe('#14697a');
+});
+it('相同参数重新渲染复用全部按钮并保留当前焦点', () => {
+  const h = mount();
+  const first = button(20);
+  first.focus();
+  h.rerender(<HeightController currentHeight={50} onHeightChange={h.change} />);
+  expect(button(20)).toBe(first);
+  expect(first).toHaveFocus();
+  expect(h.change).not.toHaveBeenCalled();
+});
+it('快速连点只产生三次有效调高，达到上界后不重复计数', async () => {
+  vi.useFakeTimers();
+  await openLab();
+  for (let n = 0; n < 6; n++) higher();
+  start();
+  tick(2000);
+  await next();
+  expect(events('SET_EXP_PARAM')).toHaveLength(3);
+  expect(events('EXECUTE_EXP')).toHaveLength(1);
 });

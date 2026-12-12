@@ -19,6 +19,9 @@ export interface ExperimentEventCollectorOptions {
   expRunDebounceMs: number;
   expRunIdFactory: (_standardPageId: string, _runSeq: number) => string;
   initialParamSnapshot?: Record<string, unknown>;
+  /** 同一页、同一实例的恢复起点。跨页仅承接读数时不传计数。 */
+  initialRunSeq?: number;
+  initialResetCount?: number;
   /**
    * 可选附加事件元数据（HCI-CP-02 共享实验流程用）。
    * 合并进 SET_EXP_PARAM / EXECUTE_EXP / RESET_EXP 的 metadata，
@@ -30,8 +33,8 @@ export interface ExperimentEventCollectorOptions {
 }
 
 export function createExperimentEventCollector(options: ExperimentEventCollectorOptions) {
-  let runSeq = 0;
-  let resetCount = 0;
+  let runSeq = options.initialRunSeq ?? 0;
+  let resetCount = options.initialResetCount ?? 0;
   let lastRunAt = 0;
   let lastParamKey = '';
   const initialParamSnapshot: Record<string, unknown> = cloneJsonLike(

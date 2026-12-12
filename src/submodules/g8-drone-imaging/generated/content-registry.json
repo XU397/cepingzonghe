@@ -1,0 +1,96 @@
+{
+  "registry_type": "content_registry",
+  "registry_version": "g8-drone-imaging-content-registry-1.0.0",
+  "task_family": "science_inquiry_short",
+  "module_id": "g8-drone-imaging",
+  "declaration_version": "1.0.0",
+  "source": {
+    "repo": "cp",
+    "path": "src/submodules/g8-drone-imaging/declaration.ts"
+  },
+  "pages": {
+    "cover": {
+      "content_blocks": {
+        "notice": {
+          "instance_id": "notice",
+          "body": "本次测试作答时间共{{taskDurationMinutes}}分钟，当前是第{{taskNumber}}个任务，大约需要20分钟完成，请注意时间分配。",
+          "materials": []
+        },
+        "rules": {
+          "instance_id": "rules",
+          "body": "请按顺序回答每页问题，上一页题目未完成作答，将无法点击进入下一页。答题时，不要提前点击“下一页”查看后面的内容，否则将无法返回上一页。遇到系统故障、死机、死循环等特殊情况时，请举手示意老师。",
+          "materials": []
+        }
+      }
+    },
+    "background": {
+      "content_blocks": {
+        "imaging": {
+          "instance_id": "imaging",
+          "body": "无人机航拍技术是一种高效、灵活的遥感探测手段，已广泛应用于测绘、资源调查与应急救援等领域。在学校开展的无人机兴趣课上，同学们了解到，航拍成像的一个关键指标是“地面采样距离（GSD）”，它决定了照片的清晰程度。GSD数值越大，图像就越模糊。",
+          "materials": [
+            "assets/images/p01.jpg"
+          ]
+        },
+        "aim": {
+          "instance_id": "aim",
+          "body": "同学们推测，无人机的飞行高度和镜头焦距可能是影响GSD的两个关键因素，并为此展开了实验探究。让我们一起来验证这个假设，探索影响航拍清晰度的奥秘。",
+          "materials": []
+        }
+      }
+    },
+    "hypothesis": {
+      "content_blocks": {
+        "field": {
+          "instance_id": "field",
+          "body": "本实验旨在探究飞行高度与镜头焦距对无人机地面采样距离（GSD）的影响。选择平坦开阔的实验场地，设置三个不同飞行高度（100米、200米、300米）。",
+          "materials": []
+        },
+        "procedure": {
+          "instance_id": "procedure",
+          "body": "在同一高度下，分别调整无人机相机镜头焦距为8毫米、24毫米、50毫米，进行航拍。除高度和焦距外，确保其他参数完全一致（相机分辨率、天气条件等）。每次航拍后，通过影像处理软件计算对应的地面采样距离（GSD，单位为厘米/像素）。",
+          "materials": []
+        }
+      }
+    },
+    "experiment_free": {
+      "content_blocks": {
+        "instructions": {
+          "instance_id": "instructions",
+          "body": "接下来，我们将在计算机上通过模拟实验的方式开展探究。选择100米、200米或300米设置飞行高度，调整镜头焦距，单击“拍照”拍摄航拍照片。观察照片并查看对应的地面采样距离（GSD）。单击“重置”可重新开始。",
+          "materials": []
+        }
+      }
+    },
+    "focal_analysis": {
+      "content_blocks": {
+        "focalGuide": {
+          "instance_id": "focalGuide",
+          "body": "你可以继续调整飞行高度和镜头焦距，拍照并观察地面采样距离（GSD）。",
+          "materials": []
+        }
+      }
+    },
+    "height_analysis": {
+      "content_blocks": {
+        "heightGuide": {
+          "instance_id": "heightGuide",
+          "body": "你可以继续拍照，比较不同飞行高度下的地面采样距离（GSD）。",
+          "materials": []
+        }
+      }
+    },
+    "conclusion": {
+      "content_blocks": {
+        "referenceGraph": {
+          "instance_id": "referenceGraph",
+          "body": "图中给出了三种飞行高度下的实验数据。GSD数值越大，图像就越模糊。",
+          "materials": [
+            "飞行高度、镜头焦距与地面采样距离关系曲线（完整模型数据）"
+          ]
+        }
+      }
+    }
+  },
+  "registry_hash": "28a0de584d9b424e44df3ea7c413f82481a439468f7286b16f5bad801073b7c2"
+}

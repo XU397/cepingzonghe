@@ -7,8 +7,9 @@ const __dirname = path.dirname(__filename);
 
 const SNAPSHOT_DIR = path.join(__dirname, '__snapshots__');
 
-const PAGE_NUMBER_REGEX = /^\d+\.\d+$/;
-const PAGE_DESC_REGEX = /^\[[\w-]+\/[\w-]+\/\d+\] .+$/;
+// These frozen 2025 fixtures use the composite page number in the description.
+const PAGE_NUMBER_REGEX = /^[1-9]\d*\.\d{2}$/;
+const PAGE_DESC_REGEX = /^\[[\w-]+\/g8-drone-imaging\/([1-9]\d*\.\d{2})\] .+$/;
 const BUSINESS_TARGET_REGEX = /^P\d+\.\d+_.+$/;
 const TIME_REGEX = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 const QUESTION_TEXT_TARGETS = new Set([
@@ -334,10 +335,10 @@ function checkPageNumber(data, addError, findLineForKey) {
 }
 
 function checkPageDesc(data, addError, findLineForKey) {
-  if (typeof data.pageDesc !== 'string' || !PAGE_DESC_REGEX.test(data.pageDesc)) {
+  if (typeof data.pageDesc !== 'string' || PAGE_DESC_REGEX.exec(data.pageDesc)?.[1] !== data.pageNumber) {
     addError(
       'pageDesc',
-      `pageDesc must match ${PAGE_DESC_REGEX}, received ${String(data.pageDesc)}`,
+      `pageDesc must match ${PAGE_DESC_REGEX} with ${data.pageNumber}, received ${String(data.pageDesc)}`,
       findLineForKey('pageDesc')
     );
     return false;

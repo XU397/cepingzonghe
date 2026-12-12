@@ -1,3 +1,5 @@
+import { QUESTION_TEXT_MAP, QUESTION_OPTIONS_MAP } from '../mapping';
+import { legacyChoice } from '../legacyRecovery';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useDroneImagingContext } from '../context/DroneImagingContext';
 import { EventTypes } from '@shared/services/submission/eventTypes';
@@ -26,11 +28,9 @@ interface RadioOption {
   label: string;
 }
 
-const RADIO_OPTIONS: RadioOption[] = [
-  { value: 'A', label: 'A. 8毫米' },
-  { value: 'B', label: 'B. 24毫米' },
-  { value: 'C', label: 'C. 50毫米' },
-];
+const RADIO_OPTIONS: RadioOption[] = Object.entries(QUESTION_OPTIONS_MAP.minGsdFocal).map(
+  ([value, label]) => ({ value, label: value + '. ' + label }),
+);
 
 export default function Page05_FocalAnalysis() {
   const {
@@ -47,7 +47,7 @@ export default function Page05_FocalAnalysis() {
   const pagePrefix = getPagePrefix(5);
 
   // State
-  const [selectedValue, setSelectedValue] = useState(getAnswer(focalQuestionId) || '');
+  const [selectedValue, setSelectedValue] = useState(legacyChoice('minGsdFocal', getAnswer(focalQuestionId)) || '');
   const [error, setError] = useState('');
   const [showFovCone, setShowFovCone] = useState(false);
   const flashTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -223,7 +223,7 @@ export default function Page05_FocalAnalysis() {
           {/* Question box */}
           <div className={styles.questionBox}>
             <p className={styles.questionText}>
-              <strong>问题2：</strong> 根据模拟实验，当飞行高度为100米时，使用何种焦距可以使地面采样距离（GSD）达到最小？
+              <strong>问题2：</strong> {QUESTION_TEXT_MAP.minGsdFocal.slice(4)}
             </p>
           </div>
 

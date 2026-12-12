@@ -1,0 +1,63 @@
+{
+  "generatedBy": {
+    "repo": "cp",
+    "generator": "export-hci-contract-package",
+    "generatorVersion": "1.0.0",
+    "regeneratedByCommand": "npm run export:hci-contract-package"
+  },
+  "moduleId": "g8-mikania-experiment",
+  "declarationVersion": "1.0.0",
+  "schemaVersionLiteral": "hci-common-l2-contract-1.1.0",
+  "fieldRegistryVersion": "g8-mikania-experiment-field-registry-1.0.0",
+  "fieldRegistryHash": "c2274c1d06ba2a68fce5f45d44ad0dd62813a765e94978f5e34a18a56d749fc8",
+  "contentRegistryVersion": "g8-mikania-experiment-content-registry-1.0.0",
+  "contentRegistryHash": "aee2b05cba3cfd011967e0800ae8c6ab4ee5d2ce835b7079efa5016cb7337361",
+  "bundleHash": "9c91a0cfea59bdd2a76f5d690d66d54f7468a1231cf48c6881e144a209c4ed1a",
+  "contractCopies": {
+    "hci_common_l2_contract.v1.1.0.json": "e70b13bb7bb49ca7ebba6ad537b141f76118eb2619c85a6b3aa7b78d15b5ff75"
+  },
+  "pageNumberBindings": [
+    {
+      "pageId": "page_00_notice",
+      "subPageNum": 1,
+      "stepIndex": 0,
+      "pageNumber": "1.01"
+    },
+    {
+      "pageId": "page_01_intro",
+      "subPageNum": 2,
+      "stepIndex": 0,
+      "pageNumber": "1.02"
+    },
+    {
+      "pageId": "page_02_step_q1",
+      "subPageNum": 3,
+      "stepIndex": 0,
+      "pageNumber": "1.03"
+    },
+    {
+      "pageId": "page_03_sim_exp",
+      "subPageNum": 4,
+      "stepIndex": 0,
+      "pageNumber": "1.04"
+    },
+    {
+      "pageId": "page_04_q2_data",
+      "subPageNum": 5,
+      "stepIndex": 0,
+      "pageNumber": "1.05"
+    },
+    {
+      "pageId": "page_05_q3_trend",
+      "subPageNum": 6,
+      "stepIndex": 0,
+      "pageNumber": "1.06"
+    },
+    {
+      "pageId": "page_06_q4_conc",
+      "subPageNum": 7,
+      "stepIndex": 0,
+      "pageNumber": "1.07"
+    }
+  ]
+}

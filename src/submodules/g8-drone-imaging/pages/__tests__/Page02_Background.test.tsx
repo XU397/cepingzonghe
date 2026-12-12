@@ -57,7 +57,7 @@ describe('Page02_Background', () => {
   it('初始渲染应展示航拍背景介绍和阅读计时器（对应说明书 Page 2 基础结构）', () => {
     renderPage();
 
-    expect(screen.getByText('无人机航拍')).toBeInTheDocument();
+    expect(screen.getByText('无人机航拍探究')).toBeInTheDocument();
     expect(screen.getByText('请阅读以下内容')).toBeInTheDocument();
     expect(
       screen.getByText(/无人机航拍技术是一种高效、灵活的遥感探测手段/),

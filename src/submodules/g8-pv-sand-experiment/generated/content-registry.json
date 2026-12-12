@@ -1,0 +1,92 @@
+{
+  "registry_type": "content_registry",
+  "registry_version": "g8-pv-sand-experiment-content-registry-1.0.0",
+  "task_family": "science_inquiry_short",
+  "module_id": "g8-pv-sand-experiment",
+  "declaration_version": "1.0.0",
+  "source": {
+    "repo": "cp",
+    "path": "src/submodules/g8-pv-sand-experiment/declaration.ts"
+  },
+  "pages": {
+    "instructions_cover": {
+      "content_blocks": {
+        "notice": {
+          "instance_id": "notice",
+          "body": "本次作答时间共 {{taskDurationMinutes}} 分钟，当前是第 {{taskNumber}} 个任务，大约需要20分钟完成，请注意时间分配。\n请按顺序回答每页问题，上一页题目未完成作答，将无法点击进入下一页。\n答题时，不要提前点击“下一页”查看后面的内容，否则将无法返回上一页。\n遇到系统故障、死机、死循环等特殊情况时，请举手示意老师。",
+          "materials": [
+            "src/submodules/g8-pv-sand-experiment/assets/images/pv-sand-background.jpg"
+          ]
+        }
+      }
+    },
+    "background_notice": {
+      "content_blocks": {
+        "project": {
+          "instance_id": "project",
+          "body": "2024年11月，中国库布齐沙漠通过“光伏项目”成功使6000多平方公里沙漠变为“能源绿洲”。\n这一成就引发了同学们的思考：光伏板为何能有效减少水分蒸发，以实现保水治沙？他们推测，改变地表风速可能是关键机制。\n为此，同学们设计了一项实地观测研究，以探究光伏板对风速的影响。",
+          "materials": [
+            "src/submodules/g8-pv-sand-experiment/assets/images/pv-sand-background.jpg"
+          ]
+        },
+        "hypothesis": {
+          "instance_id": "hypothesis",
+          "body": "研究假设：光伏板通过改变地表风速，减少水分蒸发，实现保水治沙效果。",
+          "materials": []
+        }
+      }
+    },
+    "experiment_design": {
+      "content_blocks": {
+        "design": {
+          "instance_id": "design",
+          "body": "本实验旨在探究光伏板是否通过影响风速来调节土壤水分蒸发。实验步骤如下：\n① 在光伏治沙基地内选取相邻的两块区域：光伏板正下方和裸露地带。\n② 在每个区域内，分别于20厘米、50厘米和100厘米高度设置风速仪。\n③ 实验开始后，记录各风速仪测得的风速值。\n通过对比两个区域不同高度的风速数据，分析光伏板对风速的影响规律。",
+          "materials": [
+            "src/submodules/g8-pv-sand-experiment/assets/images/experiment-with-panel.png",
+            "src/submodules/g8-pv-sand-experiment/assets/images/experiment-no-panel.png"
+          ]
+        }
+      }
+    },
+    "tutorial_simulation": {
+      "content_blocks": {
+        "tutorial": {
+          "instance_id": "tutorial",
+          "body": "接下来，我们将在计算机上通过模拟实验的方式开展探究。\n① 单击“＋”或“−”，同步调整两台风速仪的观测高度。请选择20、50或100厘米。\n② 单击“开始”，系统自动采集数据，2秒后同时显示两个区域的风速。\n③ 单击“重置”可取消本次采样，重新开始。",
+          "materials": []
+        }
+      }
+    },
+    "experiment_task1": {
+      "content_blocks": {
+        "comparison": {
+          "instance_id": "comparison",
+          "body": "调节风速仪的观测高度，比较同一高度下有板区和无板区的风速。",
+          "materials": []
+        }
+      }
+    },
+    "experiment_task2": {
+      "content_blocks": {
+        "trend": {
+          "instance_id": "trend",
+          "body": "观察不同高度下有板区和无板区的风速变化。",
+          "materials": []
+        }
+      }
+    },
+    "conclusion_analysis": {
+      "content_blocks": {
+        "chart": {
+          "instance_id": "chart",
+          "body": "对照有板区和无板区在三个高度的风速测量数据，作出判断并说明理由。",
+          "materials": [
+            "src/submodules/g8-pv-sand-experiment/WindChart.tsx",
+            "src/submodules/g8-pv-sand-experiment/constants/windSpeedData.ts"
+          ]
+        }
+      }
+    }
+  },
+  "registry_hash": "e7b9b0215f7566d48fc463d6453f0b9bebce11012f8d6af5c6d972c13c089746"
+}

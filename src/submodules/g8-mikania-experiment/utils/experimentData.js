@@ -14,13 +14,6 @@ export const GERMINATION_DATA = {
   7: { 0: 78, 5: 60, 10: 55 },
 };
 
-// 按浓度组织的数据 (用于图表)
-export const GERMINATION_BY_CONCENTRATION = {
-  '0mg/ml': [0, 45, 68, 72, 75, 78, 78],
-  '5mg/ml': [0, 15, 30, 40, 50, 55, 60],
-  '10mg/ml': [0, 10, 22, 35, 45, 50, 55],
-};
-
 // 浓度选项
 export const CONCENTRATION_OPTIONS = [
   { value: 0, label: '0mg/ml' },
@@ -39,7 +32,15 @@ export const DAYS_RANGE = {
 export const TOTAL_SEEDS = 100;
 
 // Valid concentration values
-const VALID_CONCENTRATIONS = [0, 5, 10];
+const VALID_CONCENTRATIONS = CONCENTRATION_OPTIONS.map(({ value }) => value);
+
+// 结论图和模拟实验共用一张按天索引的原始数据表。
+export const GERMINATION_BY_CONCENTRATION = Object.fromEntries(
+  CONCENTRATION_OPTIONS.map(({ value, label }) => [
+    label,
+    Object.values(GERMINATION_DATA).map(day => day[value]),
+  ]),
+);
 
 /**
  * 获取发芽率

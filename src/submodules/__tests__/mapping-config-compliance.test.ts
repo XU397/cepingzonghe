@@ -37,7 +37,10 @@ describe('submodule mapping config compliance', () => {
   });
 
   it('single-choice questions should support option formatting when QUESTION_OPTIONS_MAP exists', () => {
-    expect(g8DroneConfig.formatAnswer?.('priorityFactor', 'A')).toBe('A. 降低飞行高度');
+    expect(g8DroneConfig.formatAnswer?.('gsdTrend', 'A')).toBe('A. 增大');
+    expect(g8DroneConfig.formatAnswer?.('gsdTrend', 'B')).toBe('B. 减小');
+    expect(g8DroneConfig.formatAnswer?.('priorityFactor', 'A')).toBe('A. 是');
+    expect(g8DroneConfig.formatAnswer?.('priorityFactor', 'B')).toBe('B. 否');
     expect(g8PvSandConfig.formatAnswer?.('Q2', 'A')).toBe('A. 有板区');
     expect(g8MikaniaConfig.formatAnswer?.('Q2', 'A')).toBe('A. 0mg/ml');
   });

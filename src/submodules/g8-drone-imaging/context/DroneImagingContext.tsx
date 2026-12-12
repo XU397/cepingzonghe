@@ -12,6 +12,8 @@ import { formatTimestamp } from '@shared/services/submission/createMarkObject.js
 import { PageId, getSubPageNumByPageId } from '../mapping';
 import { Height, FocalLength, lookupGSD, calculateBlurAmount } from '../utils/gsdLookup';
 import { encodeCompositePageNum } from '@shared/utils/pageMapping';
+import { buildQuestionIdMap, getPagePrefix, oldSuffixes, STORAGE_KEYS } from '../legacyRecovery';
+export { buildQuestionIdMap, getPagePrefix } from '../legacyRecovery';
 import {
   type LogOperationParams,
   type Operation as SharedOperation,
@@ -80,13 +82,6 @@ export interface DroneImagingContextValue {
   loadFromStorage: () => void;
 }
 
-// Storage keys
-const STORAGE_KEYS = {
-  ANSWERS: 'module.g8-drone-imaging.answers',
-  EXPERIMENT_HISTORY: 'module.g8-drone-imaging.experimentHistory',
-  LAST_PAGE_ID: 'module.g8-drone-imaging.lastPageId',
-} as const;
-
 // Default experiment state
 const createDefaultExperimentState = (): ExperimentState => {
   // Start at ground level (height = 0), no GSD, no blur
@@ -136,22 +131,6 @@ interface DroneImagingProviderProps {
   options?: SubmoduleProps['options'];
 }
 
-// 生成页面元素前缀
-export const getPagePrefix = (subPageNum: number, stepIndex: number) => {
-  const pageNumber = encodeCompositePageNum(stepIndex + 1, subPageNum);
-  return `P${pageNumber}_`;
-};
-
-export const buildQuestionIdMap = (stepIndex: number) => ({
-  confirmRead: `${getPagePrefix(1, stepIndex)}确认阅读`,
-  controlVariableReason: `${getPagePrefix(3, stepIndex)}控制变量理由`,
-  minGsdFocal: `${getPagePrefix(5, stepIndex)}最小GSD焦距`,
-  gsdTrend: `${getPagePrefix(6, stepIndex)}GSD变化趋势`,
-  priorityFactor: `${getPagePrefix(7, stepIndex)}优先调整因素`,
-  priorityReason: `${getPagePrefix(7, stepIndex)}理由说明`,
-  experimentCaptures: 'experiment_captures',
-});
-
 // Provider component
 export function DroneImagingProvider({ children, initialPageId, stepIndex: stepIndexProp, flowContext, options }: DroneImagingProviderProps) {
   // Track if initial load has been completed
@@ -174,14 +153,7 @@ export function DroneImagingProvider({ children, initialPageId, stepIndex: stepI
         const answerValue = typeof value === 'string' ? value : value?.value ?? '';
         migrated[key] = { value: answerValue };
       });
-      const legacyMap = {
-        confirmRead: 'P1_确认阅读',
-        controlVariableReason: 'P3_控制变量理由',
-        minGsdFocal: 'P5_最小GSD焦距',
-        gsdTrend: 'P6_GSD变化趋势',
-        priorityFactor: 'P7_优先调整因素',
-        priorityReason: 'P7_理由说明',
-      } as const;
+      const legacyMap = oldSuffixes;
 
       (Object.keys(legacyMap) as Array<keyof typeof legacyMap>).forEach((key) => {
         const legacyId = legacyMap[key];

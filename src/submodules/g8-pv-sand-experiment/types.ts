@@ -63,11 +63,8 @@ export interface AnswerDraft {
   };
 }
 
-export type StandardEventType =
-  | 'page_enter' | 'page_exit'
-  | 'click' | 'change'
-  | 'click_blocked'
-  | 'flow_context';
+import type { EventTypes } from '@shared/services/submission/eventTypes.js';
+export type StandardEventType = typeof EventTypes[keyof typeof EventTypes];
 
 export interface OperationLog {
   code: number;

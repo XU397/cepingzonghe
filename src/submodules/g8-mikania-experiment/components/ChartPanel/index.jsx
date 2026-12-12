@@ -9,19 +9,20 @@ import { GERMINATION_BY_CONCENTRATION } from '../../utils/experimentData';
 import styles from '../../styles/ChartPanel.module.css';
 
 // 图表配置
+const dashes = { '5mg/ml': '10 4', '10mg/ml': '3 5' };
 const CHART_CONFIG = {
   width: 500,
   height: 350,
   padding: {
     top: 40,
-    right: 60,
+    right: 32,
     bottom: 50,
-    left: 60,
+    left: 74,
   },
   colors: {
-    '0mg/ml': '#59c1ff',    // 蓝色 - 对照组
-    '5mg/ml': '#ffce6b',    // 黄色
-    '10mg/ml': '#ff8a80',   // 红色
+    '0mg/ml': '#146aa1', // 蓝色 - 对照组
+    '5mg/ml': '#ac6900', // 黄色
+    '10mg/ml': '#b13f49', // 红色
   },
 };
 
@@ -42,11 +43,11 @@ function ChartPanel() {
   const yMax = 100;
 
   // 坐标转换函数
-  const xScale = (day) => padding.left + ((day - xMin) / (xMax - xMin)) * plotWidth;
-  const yScale = (rate) => padding.top + plotHeight - ((rate - yMin) / (yMax - yMin)) * plotHeight;
+  const xScale = day => padding.left + ((day - xMin) / (xMax - xMin)) * plotWidth;
+  const yScale = rate => padding.top + plotHeight - ((rate - yMin) / (yMax - yMin)) * plotHeight;
 
   // 生成路径数据
-  const generatePath = (data) => {
+  const generatePath = data => {
     if (!data || data.length === 0) return '';
 
     return data
@@ -88,7 +89,7 @@ function ChartPanel() {
         y={y}
         textAnchor="end"
         alignmentBaseline="middle"
-        fontSize="12"
+        fontSize="15"
         fill="#666"
       >
         {value}%
@@ -106,7 +107,7 @@ function ChartPanel() {
         x={x}
         y={height - padding.bottom + 20}
         textAnchor="middle"
-        fontSize="12"
+        fontSize="15"
         fill="#666"
       >
         {day}
@@ -119,8 +120,9 @@ function ChartPanel() {
       <h3 className={styles.chartTitle}>薇甘菊种子发芽率趋势图</h3>
 
       <svg
-        width={width}
-        height={height}
+        width="100%"
+        role="img"
+        aria-label="各浓度下第1至第7天的种子发芽率"
         className={styles.chartSvg}
         viewBox={`0 0 ${width} ${height}`}
       >
@@ -152,20 +154,14 @@ function ChartPanel() {
         {xLabels}
 
         {/* 坐标轴标题 */}
-        <text
-          x={width / 2}
-          y={height - 10}
-          textAnchor="middle"
-          fontSize="14"
-          fill="#333"
-        >
+        <text x={width / 2} y={height - 10} textAnchor="middle" fontSize="16" fill="#333">
           天数
         </text>
         <text
           x={15}
           y={height / 2}
           textAnchor="middle"
-          fontSize="14"
+          fontSize="16"
           fill="#333"
           transform={`rotate(-90, 15, ${height / 2})`}
         >
@@ -180,6 +176,7 @@ function ChartPanel() {
               d={generatePath(data)}
               fill="none"
               stroke={colors[concentration]}
+              strokeDasharray={dashes[concentration]}
               strokeWidth="3"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -194,7 +191,11 @@ function ChartPanel() {
                 fill={colors[concentration]}
                 stroke="white"
                 strokeWidth="2"
-              />
+              >
+                <title>
+                  {concentration}，第{index + 1}天，发芽率{rate}%
+                </title>
+              </circle>
             ))}
           </g>
         ))}
@@ -204,10 +205,15 @@ function ChartPanel() {
       <div className={styles.legend}>
         {Object.entries(colors).map(([concentration, color]) => (
           <div key={concentration} className={styles.legendItem}>
-            <span
-              className={styles.legendColor}
-              style={{ backgroundColor: color }}
-            />
+            <svg aria-hidden="true" width="30" height="12">
+              <path
+                d="M1 6H29"
+                stroke={color}
+                strokeWidth="3"
+                strokeDasharray={dashes[concentration]}
+              />
+              <circle cx="15" cy="6" r="4" fill={color} stroke="white" />
+            </svg>
             <span className={styles.legendText}>{concentration}</span>
           </div>
         ))}

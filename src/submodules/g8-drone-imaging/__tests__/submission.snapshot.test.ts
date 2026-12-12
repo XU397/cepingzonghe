@@ -22,7 +22,11 @@ const FLOW_CONTEXT = {
   submoduleId: 'g8-drone-imaging',
   stepIndex: 0,
 };
-const USER_CONTEXT = { examNo: 'exam-001', batchCode: 'batch-001' };
+const USER_CONTEXT = {
+  user: { examNo: 'exam-001', batchCode: 'batch-001', studentName: '学生' },
+  session: { pageNum: '1.01', moduleUrl: '/flow', isAuthenticated: true },
+  helpers: { logOperation: vi.fn(), collectAnswer: vi.fn(), navigateToPage: vi.fn() },
+};
 const isoAt = (seconds: number) => new Date(BASE_TIME.getTime() + seconds * 1000).toISOString();
 const pageSetups: Partial<Record<PageId, PageSetup>> = {};
 
@@ -108,7 +112,7 @@ const toSnapshot = (mark: any) => ({
 const renderAndBuildMark = async (
   pageId: PageId,
   setup: PageSetup,
-  flowContextOverride = FLOW_CONTEXT,
+  flowContextOverride: typeof FLOW_CONTEXT & { moduleName?: unknown } = FLOW_CONTEXT,
 ) => {
   pageSetups[pageId] = setup;
   render(
@@ -149,7 +153,7 @@ describe('g8-drone-imaging submission snapshots', () => {
             value: '保持参数一致',
           });
         },
-        { ...FLOW_CONTEXT, moduleName: 123 as any },
+        { ...FLOW_CONTEXT, moduleName: 123 },
       );
 
       const pageEnterIndex = mark.operationList.findIndex(
@@ -286,13 +290,13 @@ describe('g8-drone-imaging submission snapshots', () => {
         ctx.experimentState.captureHistory.push({
           height: 200,
           focalLength: 24,
-          gsd: 2.13,
+          gsd: 2.01,
           timestamp: '2025-12-12 08:00:02',
         });
         ctx.logOperation({
           targetElement: `${targetPrefix}capture_button`,
           eventType: EventTypes.SIMULATION_OPERATION,
-          value: JSON.stringify({ action: 'capture', height: 200, focal: 24, gsd: 2.13 }),
+          value: JSON.stringify({ action: 'capture', height: 200, focal: 24, gsd: 2.01 }),
           time: isoAt(2),
         });
       });
@@ -321,7 +325,7 @@ describe('g8-drone-imaging submission snapshots', () => {
             {
               "code": 100,
               "targetElement": "P1.04_experiment_captures",
-              "value": "[{"height":200,"focalLength":24,"gsd":2.13,"timestamp":"2025-12-12 08:00:02"}]",
+              "value": "[{"height":200,"focalLength":24,"gsd":2.01,"timestamp":"2025-12-12 08:00:02"}]",
             },
           ],
           "operations": [
@@ -341,7 +345,7 @@ describe('g8-drone-imaging submission snapshots', () => {
               "code": 3,
               "eventType": "simulation_operation",
               "targetElement": "P1.04_capture_button",
-              "value": "{"action":"capture","height":200,"focal":24,"gsd":2.13}",
+              "value": "{"action":"capture","height":200,"focal":24,"gsd":2.01}",
             },
           ],
           "pageDesc": "[flow-drone/g8-drone-imaging/0] 自由实验",
@@ -356,7 +360,7 @@ describe('g8-drone-imaging submission snapshots', () => {
       const mark = await renderAndBuildMark('conclusion', (ctx) => {
         // NOTE: page_enter is now logged automatically by DroneImagingFrame's useLayoutEffect
         const targetPrefix = ctx.getPagePrefix(getSubPageNumByPageId('conclusion'));
-        const reason = '降低高度可以直接减小GSD';
+        const reason = '三条曲线的变化方向相同';
 
         ctx.setAnswer(ctx.questionIds.priorityFactor, 'A. 是');
         ctx.logOperation({
@@ -404,13 +408,13 @@ describe('g8-drone-imaging submission snapshots', () => {
           "answers": [
             {
               "code": 5,
-              "targetElement": "问题4：右图展示了飞行高度、镜头焦距与地面采样距离（GSD）的关系曲线。请问在航拍中，为获取更高精度的影像，应优先考虑降低飞行高度还是调整镜头焦距？",
+              "targetElement": "问题4：图中展示了飞行高度、镜头焦距与地面采样距离（GSD）的关系曲线。请问在不同飞行高度下，镜头焦距与GSD的变化关系是否遵循相同的模式？",
               "value": "A. 是",
             },
             {
               "code": 6,
-              "targetElement": "请说明你的理由：",
-              "value": "降低高度可以直接减小GSD",
+              "targetElement": "请结合图中数据说明理由：",
+              "value": "三条曲线的变化方向相同",
             },
           ],
           "operations": [
@@ -436,7 +440,7 @@ describe('g8-drone-imaging submission snapshots', () => {
               "code": 4,
               "eventType": "input_change",
               "targetElement": "P1.07_理由说明",
-              "value": "{"prev":"","next":"降低高度可以直接减小GSD"}",
+              "value": "{"prev":"","next":"三条曲线的变化方向相同"}",
             },
             {
               "code": 5,

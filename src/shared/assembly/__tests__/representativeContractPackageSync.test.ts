@@ -166,7 +166,7 @@ describe('real export command path (F1/R3-1)', () => {
    * 上验证：逐模块提前写出 → 模块一 dist sentinel 被覆盖即 RED），
    * 且全程不触碰工作树共享文件，无跨文件竞态。
    *
-   * Windows 细节：GNU tar 需 --force-local（"C:" 会被当远程主机）；
+   * Windows 下从临时目录按相对路径解压，避免 GNU tar 误认盘符为远端。
    * 归档限定 scripts + src/shared + 各代表模块路径（仓库其余内容含
    * tracked symlink，tar 无法物化）。注意：本测试锁定的是已提交实现
    * （git archive HEAD），工作树未提交改动不参与。
@@ -183,6 +183,7 @@ describe('real export command path (F1/R3-1)', () => {
           '-o',
           tarPath,
           'HEAD',
+          'package.json',
           'scripts',
           'src/shared',
           'src/submodules/hci-representative',
@@ -193,10 +194,17 @@ describe('real export command path (F1/R3-1)', () => {
           'src/submodules/g7-honey-viscosity-experiment',
           'src/submodules/g7-experiment',
           'src/submodules/g4-experiment',
+          'src/submodules/g8-drone-imaging',
+          'src/submodules/g8-mikania-experiment',
+          'src/submodules/g8-pv-sand-experiment',
+          // The Node exporter consumes declarations only. Avoid materializing
+          // binary assets with non-ASCII names through Windows bsdtar.
+          ':(exclude)src/submodules/*/assets/**',
         ],
         { cwd: REPO_ROOT }
       );
-      execFileSync('tar', ['--force-local', '-C', tmp, '-xf', tarPath]);
+      // Relative input works with both Windows bsdtar and GNU tar (no drive-letter colon).
+      execFileSync('tar', ['-xf', 'head.tar'], { cwd: tmp });
 
       // 副本内对模块二 declaration 注入同版本内容漂移（title 变化、版本不变）
       const declarationPath = path.join(
@@ -238,6 +246,15 @@ describe('real export command path (F1/R3-1)', () => {
         'src/submodules/g4-experiment/generated/field-registry.json',
         'src/submodules/g4-experiment/generated/content-registry.json',
       ].map(rel => path.join(tmp, rel));
+      const shortModules = ['g8-drone-imaging', 'g8-mikania-experiment', 'g8-pv-sand-experiment'];
+      for (const id of shortModules) {
+        const modulePath = path.join(tmp, 'src/submodules', id);
+        // HEAD before the short migration has no declarations for these tasks.
+        if (!existsSync(path.join(modulePath, 'declaration.ts'))) continue;
+        for (const name of ['task-contract-artifacts', 'field-registry', 'content-registry']) {
+          runtimeFiles.push(path.join(modulePath, 'generated', `${name}.json`));
+        }
+      }
       const runtimeOriginals = new Map(
         runtimeFiles.map(filePath => [filePath, readFileSync(filePath, 'utf8')])
       );
@@ -245,6 +262,7 @@ describe('real export command path (F1/R3-1)', () => {
       // 预置全部模块 dist 输出 sentinel（副本内，不被任何测试 import）
       const distSentinels = new Map<string, string>();
       for (const moduleId of [
+        ...shortModules,
         'hci-representative-page',
         'hci-experiment-representative',
         'hci-timeline-representative',

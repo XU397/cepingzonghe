@@ -72,8 +72,8 @@ export const ANSWER_KEY_TO_QUESTION: Record<string, string> = {
 export const QUESTION_TEXT_MAP: Record<string, string> = {
   Q1: '问题1：为什么要在无板区和有板区分别放置两套相同的测量仪器？请写出原因。',
   Q2: '问题2：根据模拟实验，在50厘米高度，哪个区域的风速更低？',
-  Q3: '问题3：根据实验数据，请分析不同高度的风速变化规律。',
-  Q4a: '问题4：右图展示了不同高度的风速测量数据。请问光伏板是否能够有效改变近地表的风速环境？',
+  Q3: '问题3：根据实验模拟，关于风速随高度变化的描述，正确的是？',
+  Q4a: '问题4：图中展示了不同高度的风速测量数据。请问光伏板是否能够有效改变近地表的风速环境？',
   Q4b: '请结合图中数据说明理由。',
 };
 
@@ -86,6 +86,12 @@ export const QUESTION_OPTIONS_MAP: Record<string, Record<string, string>> = {
     B: '无板区',
     withPanel: '有板区',  // 兼容原始值
     noPanel: '无板区',
+  },
+  Q3: {
+    A: '两区域风速均随高度增加而持续增大',
+    B: '两区域风速均随高度增加而持续减小',
+    C: '无板区风速随高度增加而增大;有板区风速随高度增加先增大后减小',
+    D: '无板区风速随高度增加而增大;有板区风速随高度增加而减小',
   },
   Q4a: {
     A: '是',
@@ -182,7 +188,7 @@ export function getPageIdBySubPageNum(subPageNum: number): PageId {
 }
 
 // 根据 pageId 获取 subPageNum
-export function getSubPageNumByPageId(pageId: PageId): number {
+export function getSubPageNumByPageId(pageId: string): number {
   const config = PAGE_CONFIGS.find(c => c.pageId === pageId);
   return config?.subPageNum ?? 1;
 }
@@ -243,18 +249,19 @@ export function formatAnswerValue(questionId: string, rawValue: unknown): string
     return value;
   }
 
-  // 处理原始值映射（如 withPanel -> A. 有板区）
-  if (value === 'withPanel') return 'A. 有板区';
-  if (value === 'noPanel') return 'B. 无板区';
-  if (value === '是') return 'A. 是';
-  if (value === '否') return 'B. 否';
+  const id = resolveOptionId(questionId, value);
+  return id ? `${id}. ${options[id]}` : value;
+}
 
-  // 处理选项标签（如 A -> A. 有板区）
-  if (options[value] && ['A', 'B', 'C', 'D'].includes(value)) {
-    return `${value}. ${options[value]}`;
-  }
-
-  return value;
+/** 旧答案有内部值、字母、原文及带编号的完整标签，编号与标签冲突时不猜测。 */
+export function resolveOptionId(questionId: string, value: string): string | undefined {
+  const options = QUESTION_OPTIONS_MAP[questionId];
+  if (!options) return undefined;
+  const raw = value.trim();
+  if (questionId === 'Q2' && raw === 'withPanel') return 'A';
+  if (questionId === 'Q2' && raw === 'noPanel') return 'B';
+  return Object.keys(options).find(id => /^[A-D]$/.test(id) &&
+    (raw === id || raw === options[id] || raw === `${id}. ${options[id]}`));
 }
 
 export const SUBMODULE_MAPPING_CONFIG: SubmoduleMappingConfig = {

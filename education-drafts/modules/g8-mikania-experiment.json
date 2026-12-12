@@ -1,0 +1,222 @@
+{
+  "moduleId": "g8-mikania-experiment",
+  "moduleTitle": "薇甘菊防治科学探究（八年级）",
+  "source": {
+    "generator": "cp-development",
+    "reference": "八年级短版科学探究重构方案（2026-12-12）及薇甘菊防治实验原题",
+    "basisNote": "逐页依据 src/submodules/g8-mikania-experiment/declaration.ts 的材料、题干和完成规则撰写，待教研审核。"
+  },
+  "pages": {
+    "page_00_notice": {
+      "pageTitle": "注意事项",
+      "basis": "38秒阅读倒计时、顺序作答与故障求助说明、阅读确认勾选框。",
+      "educationalContent": {
+        "taskObjective": "了解按页作答、确认后继续及设备异常时向老师示意的要求。",
+        "curriculumAnchor": "科学探究活动中的规则意识与时间安排。",
+        "expectedStrategies": [
+          "先读完整说明，留意无法返回前页的约定",
+          "估计各环节所需时间，确认后再继续"
+        ],
+        "commonDifficulties": [
+          "误把本页倒计时当作整项任务的剩余时间"
+        ],
+        "possibleBehaviors": [
+          "等待倒计时结束后勾选",
+          "取消勾选后再次确认"
+        ],
+        "alternativeExplanations": [
+          "等待可能是查看操作说明，也可能在等老师提示"
+        ],
+        "forbiddenInferences": [
+          "不能从勾选或停留时间判断阅读理解程度。"
+        ],
+        "observableEvidenceHints": [
+          "勾选与取消的先后顺序",
+          "提交时是否保持确认"
+        ]
+      }
+    },
+    "page_01_intro": {
+      "pageTitle": "任务背景",
+      "basis": "薇甘菊与菟丝子照片及入侵植物覆盖、生物防治、寄生关系的背景文字。",
+      "educationalContent": {
+        "taskObjective": "区分薇甘菊的扩散现象、菟丝子的寄生方式和本实验观察的种子萌发。",
+        "curriculumAnchor": "生物与环境中的种间关系及生物入侵问题。",
+        "expectedStrategies": [
+          "结合照片辨认两种植物",
+          "区分材料中的防治设想和待观察的种子发芽情况"
+        ],
+        "commonDifficulties": [
+          "把成株间的寄生关系与水浸液处理种子的作用混为一谈"
+        ],
+        "possibleBehaviors": [
+          "阅读材料后直接翻页",
+          "在图文页面停留一段时间再继续"
+        ],
+        "alternativeExplanations": [
+          "较快翻页可能与熟悉植物名称有关，也可能是在浏览图片"
+        ],
+        "forbiddenInferences": [
+          "图片出现在页面上不能证明学生已经辨认两种植物。"
+        ],
+        "observableEvidenceHints": [
+          "背景材料呈现与翻页的时间间隔",
+          "本页无须作答，结合后续文字说明核对学生所指的实验对象"
+        ]
+      }
+    },
+    "page_02_step_q1": {
+      "pageTitle": "实验步骤",
+      "basis": "三组各100颗种子，分别经三种浓度处理，其他条件一致。问题要求解释每皿种子数量相同的原因。",
+      "educationalContent": {
+        "taskObjective": "说明设置相同种子数量对三组发芽情况比较的意义。",
+        "curriculumAnchor": "对照实验中的变量控制、取样和可比性。",
+        "expectedStrategies": [
+          "指出三组改变的是水浸液浓度",
+          "结合每皿相同的种子总数，解释如何比较萌发情况"
+        ],
+        "commonDifficulties": [
+          "只复述分成三组的操作步骤",
+          "把种子数与发芽数混淆"
+        ],
+        "possibleBehaviors": [
+          "输入原因后修改表述",
+          "补充对其他条件的描述"
+        ],
+        "alternativeExplanations": [
+          "简短回答可能已概括关键条件，较长回答也可能只是在复述步骤"
+        ],
+        "forbiddenInferences": [
+          "不可仅凭字数或修改次数判断能否正确控制变量。"
+        ],
+        "observableEvidenceHints": [
+          "最终文字中是否提到每皿种子数量相同与组间比较的关系",
+          "文字修订前后是否补充了实验依据"
+        ]
+      }
+    },
+    "page_03_sim_exp": {
+      "pageTitle": "模拟实验",
+      "basis": "浓度与天数设置、培养皿、开始与重置操作、实验结束后显示的发芽率。",
+      "educationalContent": {
+        "taskObjective": "完成一次模拟培养，辨认本次浓度、处理时间及对应的发芽率。",
+        "curriculumAnchor": "科学探究中的模拟操作、观察与数据记录。",
+        "expectedStrategies": [
+          "先检查当前浓度和处理天数，再开始实验",
+          "把每次看到的发芽率与该次处理条件配对记录"
+        ],
+        "commonDifficulties": [
+          "把未显示结果和发芽率为零混淆",
+          "更改参数后沿用上次读数"
+        ],
+        "possibleBehaviors": [
+          "直接以初始参数运行",
+          "改变一个参数后再次实验",
+          "在实验完成后重置"
+        ],
+        "alternativeExplanations": [
+          "使用默认值也可能是为了先观察一组参照数据"
+        ],
+        "forbiddenInferences": [
+          "一次成功操作不能证明已掌握全部实验设计方法。"
+        ],
+        "observableEvidenceHints": [
+          "每次运行的浓度、天数和发芽率",
+          "调节与重置相对于已完成实验的顺序"
+        ]
+      }
+    },
+    "page_04_q2_data": {
+      "pageTitle": "数据分析",
+      "basis": "题干指定第5天，要求在三种水浸液浓度中选择对种子发芽抑制作用最强的一项。",
+      "educationalContent": {
+        "taskObjective": "比较相同处理时间下的发芽率，依据第5天的数据选择浓度。",
+        "curriculumAnchor": "读取实验结果，依据相同时间点的数据作比较。",
+        "expectedStrategies": [
+          "锁定第5天作为比较时间",
+          "整理三种浓度下的发芽率，核对抑制作用与发芽率的对应关系"
+        ],
+        "commonDifficulties": [
+          "把浓度数值和发芽率读数混淆",
+          "比较不同天数下的结果"
+        ],
+        "possibleBehaviors": [
+          "调整到第5天并切换浓度",
+          "利用已有观察直接选择或改选"
+        ],
+        "alternativeExplanations": [
+          "本页没有新实验也可能是使用前页已有的实验记录"
+        ],
+        "forbiddenInferences": [
+          "不能仅凭本页未操作或选项改变推断学生在猜测。"
+        ],
+        "observableEvidenceHints": [
+          "本页实验是否包含第5天以及各次使用的浓度",
+          "选择前后的有效实验和最终选项"
+        ]
+      }
+    },
+    "page_05_q3_trend": {
+      "pageTitle": "趋势分析",
+      "basis": "发芽率随水浸液浓度变化的单选题，提供继续实验的机会。",
+      "educationalContent": {
+        "taskObjective": "从多组数据中辨别发芽率随浓度升高的变化趋势。",
+        "curriculumAnchor": "数据分析中的变量关系与趋势概括。",
+        "expectedStrategies": [
+          "在同一天比较不同浓度的数据",
+          "选取其他时间点复核观察到的趋势"
+        ],
+        "commonDifficulties": [
+          "把同一浓度随时间的变化当作浓度效应",
+          "仅用一个时间点概括全部变化"
+        ],
+        "possibleBehaviors": [
+          "固定天数切换浓度",
+          "更换天数后复查",
+          "直接选答或修改选择"
+        ],
+        "alternativeExplanations": [
+          "重复观察还可能是为核对前次读数，直接选择可能参考了前页记录"
+        ],
+        "forbiddenInferences": [
+          "不得只根据实验次数推断学生的证据质量。"
+        ],
+        "observableEvidenceHints": [
+          "运行之间哪些参数保持一致、哪些改变",
+          "改选与各次实验出现的先后顺序"
+        ]
+      }
+    },
+    "page_06_q4_conc": {
+      "pageTitle": "结论验证",
+      "basis": "三条浓度曲线展示7天发芽率。学生判断引入菟丝子是否能有效抑制薇甘菊生长，并结合图中数据说明理由。",
+      "educationalContent": {
+        "taskObjective": "用图中可核对的数据支持自己的判断，区分观察到的发芽现象和对生长的推断。",
+        "curriculumAnchor": "科学论证中的图表阅读、证据引用与结论适用范围。",
+        "expectedStrategies": [
+          "先核对图例和坐标轴，再比较同一天的不同曲线",
+          "写明所选天数、浓度和对应数值，解释数据与判断的联系"
+        ],
+        "commonDifficulties": [
+          "只写是或否而未引用图中数据",
+          "将种子萌发结果直接推广到所有野外生长条件"
+        ],
+        "possibleBehaviors": [
+          "先作判断再补写理由",
+          "修订数据或改选判断"
+        ],
+        "alternativeExplanations": [
+          "改选可能是在核对曲线图例，也可能是在调整理由与判断的表述"
+        ],
+        "forbiddenInferences": [
+          "不能从作答先后推断论证能力。",
+          "图表中的模拟数据不能单独证明实际生态防治成效。"
+        ],
+        "observableEvidenceHints": [
+          "理由中引用的时间点、浓度和发芽率能否从图中读出",
+          "最终判断与理由是否相互支持"
+        ]
+      }
+    }
+  }
+}

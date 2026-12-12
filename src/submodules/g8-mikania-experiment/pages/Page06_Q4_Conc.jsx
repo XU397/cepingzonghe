@@ -13,6 +13,7 @@
 import { useRef, useState } from 'react';
 import { EventTypes } from '@shared/services/submission/eventTypes';
 import { useMikaniaExperiment } from '../Component';
+import { QUESTION_OPTIONS_MAP, questionBody } from '../mapping';
 import ChartPanel from '../components/ChartPanel';
 import styles from '../styles/Page06_Q4_Conc.module.css';
 
@@ -163,25 +164,18 @@ function Page06Q4Conc() {
         <div className={styles.questionCard}>
           <p className={styles.questionText}>
             <span className={styles.questionLabel}>判断：</span>
-            右图展示了实验数据结果。请问引入菟丝子是否能够有效抑制薇甘菊生长？
+            右图展示了实验数据结果。{questionBody('Q4a')}
           </p>
           <div className={styles.judgmentContainer}>
-            <button
-              className={`${styles.judgmentButton} ${
-                selectedJudgment === '是' ? styles.judgmentSelected : ''
-              }`}
-              onClick={() => handleJudgmentChange('是')}
-            >
-              是
-            </button>
-            <button
-              className={`${styles.judgmentButton} ${
-                selectedJudgment === '否' ? styles.judgmentSelected : ''
-              }`}
-              onClick={() => handleJudgmentChange('否')}
-            >
-              否
-            </button>
+            {Object.values(QUESTION_OPTIONS_MAP.Q4a).map(label => (
+              <button
+                key={label}
+                className={`${styles.judgmentButton} ${selectedJudgment === label ? styles.judgmentSelected : ''}`}
+                onClick={() => handleJudgmentChange(label)}
+              >
+                {label}
+              </button>
+            ))}
           </div>
           {errorQ4a && (
             <div className={styles.errorHint}>
@@ -194,7 +188,7 @@ function Page06Q4Conc() {
         <div className={styles.questionCard}>
           <p className={styles.questionText}>
             <span className={styles.questionLabel}>问答：</span>
-            请结合图中数据说明理由。（至少10个字符）
+            {questionBody('Q4b')}
           </p>
           <div className={styles.inputContainer}>
             <textarea

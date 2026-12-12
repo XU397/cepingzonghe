@@ -1,3 +1,6 @@
+import { QUESTION_TEXT_MAP, QUESTION_OPTIONS_MAP, MIN_CHARS } from '../mapping';
+import { legacyChoice } from '../legacyRecovery';
+import { chartData } from '../model';
 import React, { useEffect, useState, useRef } from 'react';
 import { useDroneImagingContext } from '../context/DroneImagingContext';
 import { EventTypes } from '@shared/services/submission/eventTypes';
@@ -14,32 +17,22 @@ import {
 } from 'recharts';
 import styles from '../styles/Page07_Conclusion.module.css';
 
-const MIN_CHARS = 5;
-
 interface RadioOption {
   value: string;
   label: string;
 }
 
 // Only A and B options (removed C)
-const RADIO_OPTIONS: RadioOption[] = [
-  { value: 'A', label: 'A. 是' },
-  { value: 'B', label: 'B. 否' },
-];
-
-// Chart data based on experiment data table (from gsdLookup.ts)
-const chartData = [
-  { focalLength: 8, '100米': 3.01, '200米': 6.03, '300米': 9.04 },
-  { focalLength: 24, '100米': 1.00, '200米': 2.01, '300米': 3.01 },
-  { focalLength: 50, '100米': 0.48, '200米': 0.96, '300米': 1.45 },
-];
+const RADIO_OPTIONS: RadioOption[] = Object.entries(QUESTION_OPTIONS_MAP.priorityFactor).map(
+  ([value, label]) => ({ value, label: value + '. ' + label }),
+);
 
 export default function Page07_Conclusion() {
   const { logOperation, setAnswer, getAnswer, saveToStorage, questionIds } = useDroneImagingContext();
   const priorityFactorId = questionIds.priorityFactor;
   const priorityReasonId = questionIds.priorityReason;
 
-  const [selectedRadio, setSelectedRadio] = useState(getAnswer(priorityFactorId) || '');
+  const [selectedRadio, setSelectedRadio] = useState(legacyChoice('priorityFactor', getAnswer(priorityFactorId)) || '');
   const [reasonText, setReasonText] = useState(getAnswer(priorityReasonId) || '');
   const [error, setError] = useState('');
   const errorTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -137,14 +130,14 @@ export default function Page07_Conclusion() {
       return;
     }
 
-    if (reasonText.length <= MIN_CHARS) {
+    if (reasonText.trim().length < MIN_CHARS) {
       // Clear any existing error timeout
       if (errorTimeoutRef.current) {
         clearTimeout(errorTimeoutRef.current);
       }
 
       // Set error message with shake animation
-      setError('请输入至少 5 个字符的理由说明');
+      setError('请输入至少 6 个字符的理由说明');
 
       // Auto-clear error after 10 seconds
       errorTimeoutRef.current = setTimeout(() => {
@@ -158,8 +151,8 @@ export default function Page07_Conclusion() {
         value: JSON.stringify({
           reason: 'reason_too_short',
           missing: [priorityReasonId],
-          currentLength: reasonText.length,
-          requiredLength: MIN_CHARS + 1,
+          currentLength: reasonText.trim().length,
+          requiredLength: MIN_CHARS,
         }),
         time: formatTimestamp(new Date()),
       });
@@ -190,9 +183,9 @@ export default function Page07_Conclusion() {
     }
   };
 
-  const charCount = reasonText.length;
+  const charCount = reasonText.trim().length;
   const charCountClass =
-    charCount > MIN_CHARS ? `${styles.charCount} ${styles.valid}` : styles.charCount;
+    charCount >= MIN_CHARS ? `${styles.charCount} ${styles.valid}` : styles.charCount;
 
   return (
     <div className={styles.conclusionContainer} data-testid="page-conclusion">
@@ -263,7 +256,7 @@ export default function Page07_Conclusion() {
           {/* Task box */}
           <div className={styles.taskBox}>
             <p className={styles.taskText}>
-              <strong>问题4：</strong> 右图展示了飞行高度、镜头焦距与地面采样距离(GSD)的关系曲线。请问在不同飞行高度下，镜头焦距与GSD的变化关系是否遵循相同的模式？
+              <strong>问题4：</strong> {QUESTION_TEXT_MAP.priorityFactor.slice(4)}
             </p>
           </div>
 
@@ -294,7 +287,7 @@ export default function Page07_Conclusion() {
 
           {/* Textarea section */}
           <div className={styles.textareaSection}>
-            <p className={styles.sectionLabel}>请结合图中数据说明理由：</p>
+            <p className={styles.sectionLabel}>{QUESTION_TEXT_MAP.priorityReason}</p>
             <textarea
               value={reasonText}
               onChange={handleTextareaChange}
@@ -302,7 +295,7 @@ export default function Page07_Conclusion() {
               onBlur={handleTextareaBlur}
               placeholder="请写下你的理由..."
               className={`${styles.textarea} ${
-                error && reasonText.length <= MIN_CHARS ? styles.error : ''
+                error && reasonText.trim().length < MIN_CHARS ? styles.error : ''
               }`}
               data-testid="conclusion-textarea"
             />

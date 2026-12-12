@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { EventTypes } from '@shared/services/submission/eventTypes';
 import { isReservedElement } from '@shared/services/submission/submoduleAdapter';
 import { useMikaniaExperiment } from '../Component';
+import { QUESTION_OPTIONS_MAP, questionBody } from '../mapping';
 import ExperimentPanel from '../components/ExperimentPanel';
 import styles from '../styles/Page05_Q3_Trend.module.css';
 
@@ -95,11 +96,7 @@ function Page05Q3Trend() {
     }
   };
 
-  const options = [
-    { value: 'A', label: '逐渐升高' },
-    { value: 'B', label: '逐渐降低' },
-    { value: 'C', label: '保持不变' },
-  ];
+  const options = Object.entries(QUESTION_OPTIONS_MAP.Q3).map(([value, label]) => ({ value, label }));
 
   return (
     <div className={styles.container}>
@@ -118,7 +115,7 @@ function Page05Q3Trend() {
         <h2 className={styles.panelTitle}>问题 3</h2>
         <div className={styles.questionCard}>
           <p className={styles.questionText}>
-          根据模拟实验，薇甘菊种子的发芽率随菟丝子水浸液浓度升高如何变化？
+          {questionBody('Q3')}
           </p>
           <div className={styles.optionsContainer}>
             {options.map((option) => (

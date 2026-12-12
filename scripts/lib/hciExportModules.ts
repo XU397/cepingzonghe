@@ -12,6 +12,9 @@ import { G8_BANANA_TASK_DECLARATION, BANANA_DECLARATION_PAGE_CONFIGS } from '../
 import { G7_HONEY_TASK_DECLARATION, HONEY_DECLARATION_PAGE_CONFIGS } from '../../src/submodules/g7-honey-viscosity-experiment/declaration.ts';
 import { G7_BUN_TASK_DECLARATION, G7_BUN_DECLARATION_PAGE_CONFIGS } from '../../src/submodules/g7-experiment/declaration.ts';
 import { G4_TASK_DECLARATION, G4_DECLARATION_PAGE_CONFIGS } from '../../src/submodules/g4-experiment/declaration.ts';
+import * as drone from '../../src/submodules/g8-drone-imaging/declaration.ts';
+import * as mikania from '../../src/submodules/g8-mikania-experiment/declaration.ts';
+import * as pvSand from '../../src/submodules/g8-pv-sand-experiment/declaration.ts';
 
 /**
  * HCI 合同包导出模块清单（export/release 两命令共享；修复轮 F1 抽取）。
@@ -89,5 +92,11 @@ export function buildHciExportModules(repoRoot: string): HciExportModuleConfig[]
       moduleDir: 'g4-experiment',
       runtimeArtifactsPath: runtimePath('g4-experiment'),
     },
+    ...[drone, mikania, pvSand].map(({ TASK_DECLARATION: task, DECLARATION_PAGE_CONFIGS: pageConfigs }) => ({
+      task,
+      pageConfigs,
+      moduleDir: task.moduleId,
+      runtimeArtifactsPath: runtimePath(task.moduleId),
+    })),
   ];
 }

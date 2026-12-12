@@ -81,6 +81,7 @@ const renderAndBuildMark = async (pageId: PageId, assertReady?: (mark: any) => v
   render(
     React.createElement(MikaniaExperiment, {
       initialPageId: pageId,
+      options: {},
       flowContext: FLOW_CONTEXT,
       userContext: USER_CONTEXT,
     }),
@@ -137,7 +138,7 @@ describe('g8-mikania submission snapshots', () => {
           "answers": [
             {
               "code": 1,
-              "targetElement": "问题1：为什么在每组实验中，都要确保其他条件一致？",
+              "targetElement": "问题1：为什么在每个培养皿中放置相同的100颗薇甘菊种子？请写出原因。",
               "value": "保持对照实验，排除其他变量干扰",
             },
           ],

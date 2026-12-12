@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { useAssemblyPage } from '@shared/assembly/runtime/AssemblyPageProvider';
 import type { InstanceDeclaration } from '@shared/assembly/types';
 import styles from './declarative.module.css';
@@ -13,8 +13,10 @@ import styles from './declarative.module.css';
 export default function DeclarativeContent({
   instance,
   classNames = {},
+  renderBody,
 }: {
   instance: InstanceDeclaration;
+  renderBody?: (text: string) => ReactNode;
   classNames?: { root?: string; title?: string; body?: string };
 }) {
   const { traceLogger } = useAssemblyPage();
@@ -52,7 +54,9 @@ export default function DeclarativeContent({
       {content.title && (
         <h3 className={classNames.title ?? styles.contentTitle}>{content.title}</h3>
       )}
-      <p className={classNames.body ?? styles.contentBody}>{content.body}</p>
+      {renderBody ? renderBody(content.body) : (
+        <p className={classNames.body ?? styles.contentBody}>{content.body}</p>
+      )}
       {content.materials && content.materials.length > 0 && (
         <div className={styles.materialRow}>
           {content.materials.map(material => (

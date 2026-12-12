@@ -1,0 +1,269 @@
+{
+  "registry_type": "field_registry",
+  "registry_version": "g8-drone-imaging-field-registry-1.0.0",
+  "task_family": "science_inquiry_short",
+  "module_id": "g8-drone-imaging",
+  "declaration_version": "1.0.0",
+  "source": {
+    "repo": "cp",
+    "path": "src/submodules/g8-drone-imaging/declaration.ts"
+  },
+  "pages": {
+    "cover": {
+      "page_index": 1,
+      "page_type": "DRONE_COVER",
+      "title": "无人机航拍科学探究",
+      "required_fields": [
+        "confirmRead"
+      ],
+      "fields": {
+        "notice": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "notice",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "rules": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "rules",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "confirmRead": {
+          "field_role": "checkbox_group",
+          "required": true,
+          "instance_id": "confirmRead",
+          "component_id": "hci.choice.multi",
+          "component_version": "1.0.0",
+          "question_text": "我已阅读并理解以上注意事项",
+          "options": {
+            "read": {
+              "option_index": 1,
+              "label": "我已阅读并理解以上注意事项"
+            }
+          }
+        }
+      }
+    },
+    "background": {
+      "page_index": 2,
+      "page_type": "DRONE_BACKGROUND",
+      "title": "无人机航拍探究",
+      "required_fields": [],
+      "fields": {
+        "imaging": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "imaging",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "aim": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "aim",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        }
+      }
+    },
+    "hypothesis": {
+      "page_index": 3,
+      "page_type": "DRONE_HYPOTHESIS",
+      "title": "实验设计",
+      "required_fields": [
+        "controlVariableReason"
+      ],
+      "fields": {
+        "field": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "field",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "procedure": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "procedure",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "controlVariableReason": {
+          "field_role": "text_input",
+          "required": true,
+          "instance_id": "controlVariableReason",
+          "component_id": "hci.text.input",
+          "component_version": "1.0.0",
+          "question_text": "问题1：为什么在每次航拍时，都需要确保相机分辨率和天气条件等一致？请写出原因。"
+        }
+      }
+    },
+    "experiment_free": {
+      "page_index": 4,
+      "page_type": "DRONE_EXPERIMENT_FREE",
+      "title": "自由探索实验",
+      "required_fields": [
+        "freeCapture"
+      ],
+      "fields": {
+        "instructions": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "instructions",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "freeCapture": {
+          "field_role": "experiment_simulation",
+          "required": true,
+          "instance_id": "freeCapture",
+          "component_id": "hci.experiment.simulation",
+          "component_version": "1.0.0",
+          "question_text": "无人机航拍实验记录"
+        }
+      }
+    },
+    "focal_analysis": {
+      "page_index": 5,
+      "page_type": "DRONE_FOCAL_ANALYSIS",
+      "title": "焦距分析",
+      "required_fields": [
+        "minGsdFocal"
+      ],
+      "fields": {
+        "focalGuide": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "focalGuide",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "focalCapture": {
+          "field_role": "experiment_simulation",
+          "required": false,
+          "instance_id": "focalCapture",
+          "component_id": "hci.experiment.simulation",
+          "component_version": "1.0.0",
+          "question_text": "无人机航拍实验记录"
+        },
+        "minGsdFocal": {
+          "field_role": "radio_group",
+          "required": true,
+          "instance_id": "minGsdFocal",
+          "component_id": "hci.choice.single",
+          "component_version": "1.0.0",
+          "question_text": "问题2：根据模拟实验，当飞行高度为100米时，使用何种焦距可以使地面采样距离（GSD）达到最小？",
+          "options": {
+            "A": {
+              "option_index": 1,
+              "label": "8毫米"
+            },
+            "B": {
+              "option_index": 2,
+              "label": "24毫米"
+            },
+            "C": {
+              "option_index": 3,
+              "label": "50毫米"
+            }
+          }
+        }
+      }
+    },
+    "height_analysis": {
+      "page_index": 6,
+      "page_type": "DRONE_HEIGHT_ANALYSIS",
+      "title": "高度分析",
+      "required_fields": [
+        "gsdTrend"
+      ],
+      "fields": {
+        "heightGuide": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "heightGuide",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "heightCapture": {
+          "field_role": "experiment_simulation",
+          "required": false,
+          "instance_id": "heightCapture",
+          "component_id": "hci.experiment.simulation",
+          "component_version": "1.0.0",
+          "question_text": "无人机航拍实验记录"
+        },
+        "gsdTrend": {
+          "field_role": "radio_group",
+          "required": true,
+          "instance_id": "gsdTrend",
+          "component_id": "hci.choice.single",
+          "component_version": "1.0.0",
+          "question_text": "问题3：根据模拟实验，随着飞行高度的增加，地面采样距离（GSD）呈现出怎样的变化趋势？",
+          "options": {
+            "A": {
+              "option_index": 1,
+              "label": "增大"
+            },
+            "B": {
+              "option_index": 2,
+              "label": "减小"
+            },
+            "C": {
+              "option_index": 3,
+              "label": "不变"
+            }
+          }
+        }
+      }
+    },
+    "conclusion": {
+      "page_index": 7,
+      "page_type": "DRONE_CONCLUSION",
+      "title": "总结结论",
+      "required_fields": [
+        "samePattern",
+        "patternReason"
+      ],
+      "fields": {
+        "referenceGraph": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "referenceGraph",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "samePattern": {
+          "field_role": "radio_group",
+          "required": true,
+          "instance_id": "samePattern",
+          "component_id": "hci.choice.single",
+          "component_version": "1.0.0",
+          "question_text": "问题4：图中展示了飞行高度、镜头焦距与地面采样距离（GSD）的关系曲线。请问在不同飞行高度下，镜头焦距与GSD的变化关系是否遵循相同的模式？",
+          "options": {
+            "A": {
+              "option_index": 1,
+              "label": "是"
+            },
+            "B": {
+              "option_index": 2,
+              "label": "否"
+            }
+          }
+        },
+        "patternReason": {
+          "field_role": "text_input",
+          "required": true,
+          "instance_id": "patternReason",
+          "component_id": "hci.text.input",
+          "component_version": "1.0.0",
+          "question_text": "请结合图中数据说明理由："
+        }
+      }
+    }
+  },
+  "registry_hash": "34da436eca509ba9703f4b8808b7345104862391fbe03419f33c369834956f5d"
+}

@@ -14,7 +14,7 @@ import { checkEducationalTextField } from './draftContentRules.ts';
 /**
  * education-drafts 材料库（HCI-CP-11 AC02）。
  *
- * 职责：加载四模块人工撰写的八字段教育草稿（education-drafts/modules/*.json），
+ * 职责：加载各模块人工撰写的八字段教育草稿（education-drafts/modules/*.json），
  * 与声明页集合、generated 发布身份做同源校验，产出可直接进入 BE-07 C05
  * 导入接口的请求体（含按 §6 配方计算的 contentHash）。
  *
@@ -28,7 +28,7 @@ import { checkEducationalTextField } from './draftContentRules.ts';
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const DRAFTS_DIR = resolve(REPO_ROOT, 'education-drafts/modules');
 
-/** 四模块（顺序与 MODULE_EXPORTS 中真实模块段一致）。 */
+/** 顺序与合同包导出清单中真实模块段一致。 */
 export const EDUCATION_DRAFT_MODULES = [
   {
     moduleId: 'g8-banana-browning-experiment',
@@ -50,6 +50,11 @@ export const EDUCATION_DRAFT_MODULES = [
     declarationImport: '../../src/submodules/g4-experiment/declaration.ts',
     declarationExport: 'G4_TASK_DECLARATION',
   },
+  ...['g8-drone-imaging', 'g8-mikania-experiment', 'g8-pv-sand-experiment'].map(moduleId => ({
+    moduleId,
+    declarationImport: `../../src/submodules/${moduleId}/declaration.ts`,
+    declarationExport: 'TASK_DECLARATION',
+  })),
 ] as const;
 
 const LIST_FIELDS: EducationalFieldName[] = [

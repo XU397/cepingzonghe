@@ -22,6 +22,7 @@ export interface PageConfig {
   stepIndex: number;
 }
 
+export const MIN_CHARS = 6;
 export const HISTORY_CODE_BASE = 100;
 
 export const PAGE_DESC_MAP: Record<PageId, string> = {
@@ -61,8 +62,8 @@ export const QUESTION_TEXT_MAP: Record<string, string> = {
     '问题2：根据模拟实验，当飞行高度为100米时，使用何种焦距可以使地面采样距离（GSD）达到最小？',
   gsdTrend: '问题3：根据模拟实验，随着飞行高度的增加，地面采样距离（GSD）呈现出怎样的变化趋势？',
   priorityFactor:
-    '问题4：右图展示了飞行高度、镜头焦距与地面采样距离（GSD）的关系曲线。请问在航拍中，为获取更高精度的影像，应优先考虑降低飞行高度还是调整镜头焦距？',
-  priorityReason: '请说明你的理由：',
+    '问题4：图中展示了飞行高度、镜头焦距与地面采样距离（GSD）的关系曲线。请问在不同飞行高度下，镜头焦距与GSD的变化关系是否遵循相同的模式？',
+  priorityReason: '请结合图中数据说明理由：',
 };
 
 export const ANSWER_KEY_TO_QUESTION: Record<string, string> = {
@@ -81,13 +82,13 @@ export const QUESTION_OPTIONS_MAP: Record<string, Record<string, string>> = {
     C: '50毫米',
   },
   gsdTrend: {
-    A: '逐渐变小',
-    B: '逐渐变大',
-    C: '保持不变',
+    A: '增大',
+    B: '减小',
+    C: '不变',
   },
   priorityFactor: {
-    A: '降低飞行高度',
-    B: '调整镜头焦距',
+    A: '是',
+    B: '否',
   },
 };
 

@@ -1,3 +1,4 @@
+import { HEIGHT_LEVELS, WIND_SPEED_DATA, ANIMATION_DURATION } from '../constants/windSpeedData';
 import React, { useState, useEffect, useRef } from 'react';
 import { usePvSandContext } from '../context/PvSandContext';
 import EventTypes from '@shared/services/submission/eventTypes.js';
@@ -21,12 +22,10 @@ const Page05Tutorial: React.FC = () => {
   const [showError, setShowError] = useState(false);
   const pageInitializedRef = useRef(false);
 
-  // 实验数据: [0cm, 20cm, 50cm, 100cm]
-  const heightOptions = [0, 20, 50, 100];
-  const withPanelData = [0, 2.09, 2.25, 1.66];
-  const withoutPanelData = [0, 2.37, 2.62, 2.77];
-
+  const heightOptions = [0, ...HEIGHT_LEVELS];
   const currentHeight = heightOptions[heightIndex];
+  const sample = useRef<ReturnType<typeof setTimeout> | undefined>();
+  useEffect(() => () => clearTimeout(sample.current), []);
 
   // Listen for validation errors from frame
   useEffect(() => {
@@ -63,6 +62,9 @@ const Page05Tutorial: React.FC = () => {
   }, [setPageStartTime]);
 
   const handleHeightChange = (delta: number) => {
+    if (isRunning) return;
+    setWithPanelSpeed(0);
+    setWithoutPanelSpeed(0);
     const newIndex = Math.max(0, Math.min(3, heightIndex + delta));
     setHeightIndex(newIndex);
 
@@ -79,8 +81,9 @@ const Page05Tutorial: React.FC = () => {
   };
 
   const handleStart = () => {
-    if (isRunning) return;
-
+    if (sample.current !== undefined || !currentHeight) return;
+    setWithPanelSpeed(0);
+    setWithoutPanelSpeed(0);
     setIsRunning(true);
     const time = new Date().toISOString();
     logOperation({
@@ -93,9 +96,10 @@ const Page05Tutorial: React.FC = () => {
       time,
     });
 
-    setTimeout(() => {
-      setWithPanelSpeed(withPanelData[heightIndex]);
-      setWithoutPanelSpeed(withoutPanelData[heightIndex]);
+    sample.current = setTimeout(() => {
+      sample.current = undefined;
+      setWithPanelSpeed(WIND_SPEED_DATA[currentHeight].withPanel);
+      setWithoutPanelSpeed(WIND_SPEED_DATA[currentHeight].noPanel);
       setIsRunning(false);
 
       logOperation({
@@ -103,8 +107,8 @@ const Page05Tutorial: React.FC = () => {
         eventType: EventTypes.SIMULATION_RUN_RESULT,
         value: {
           height: currentHeight,
-          withPanelSpeed: withPanelData[heightIndex],
-          withoutPanelSpeed: withoutPanelData[heightIndex],
+          withPanelSpeed: WIND_SPEED_DATA[currentHeight].withPanel,
+          withoutPanelSpeed: WIND_SPEED_DATA[currentHeight].noPanel,
         },
         time: new Date().toISOString(),
       });
@@ -115,10 +119,13 @@ const Page05Tutorial: React.FC = () => {
         value: 'true'
       });
 
-    }, 2000);
+    }, ANIMATION_DURATION);
   };
 
   const handleReset = () => {
+    clearTimeout(sample.current);
+    sample.current = undefined;
+    setIsRunning(false);
     setWithPanelSpeed(0);
     setWithoutPanelSpeed(0);
     setHeightIndex(0); // 重置为0cm
@@ -145,7 +152,7 @@ const Page05Tutorial: React.FC = () => {
               单击下方 <span className={styles.arrowBtnPlus}>+</span>/<span className={styles.arrowBtnMinus}>−</span> 按钮，可调整风速仪的观测高度；
             </li>
             <li className={styles.stepItem}>
-              单击<span className={styles.sampleStart}>开始</span>按钮，系统将自动采集数据，并在<span className={styles.sampleDisplay}>0m/s</span>内显示该位点的风速值；
+              单击<span className={styles.sampleStart}>开始</span>按钮，系统将自动采集数据，并在<span className={styles.sampleDisplay}>2秒</span>后显示两区的风速值；
             </li>
             <li className={styles.stepItem}>
               单击<span className={styles.sampleReset}>重置</span>按钮，可重新开始。
@@ -239,7 +246,7 @@ const Page05Tutorial: React.FC = () => {
                 {/* 风速仪 (左侧有板) */}
                 <WindSpeedometer
                   x={150}
-                  speed={(isRunning && currentHeight > 0) ? withPanelData[heightIndex] : 0}
+                  speed={(isRunning && currentHeight > 0) ? WIND_SPEED_DATA[currentHeight].withPanel : 0}
                   isSpinning={isRunning && currentHeight > 0}
                   heightPercent={currentHeight}
                   showPanel={true}
@@ -248,7 +255,7 @@ const Page05Tutorial: React.FC = () => {
                 {/* 风速仪 (右侧无板) */}
                 <WindSpeedometer
                   x={450}
-                  speed={(isRunning && currentHeight > 0) ? withoutPanelData[heightIndex] : 0}
+                  speed={(isRunning && currentHeight > 0) ? WIND_SPEED_DATA[currentHeight].noPanel : 0}
                   isSpinning={isRunning && currentHeight > 0}
                   heightPercent={currentHeight}
                   showPanel={false}
@@ -266,7 +273,7 @@ const Page05Tutorial: React.FC = () => {
                 <g transform="translate(150, 318)">
                   <rect x="-40" y="0" width="80" height="32" fill="#c8e6c9" stroke="#81c784" strokeWidth="2" rx="4" />
                   <text x="0" y="21" textAnchor="middle" fill="#333" fontSize="15" fontWeight="600">
-                    {withPanelSpeed > 0 ? `${withPanelSpeed}m/s` : '0'}
+                    {withPanelSpeed > 0 ? `${withPanelSpeed}m/s` : '未测量'}
                   </text>
                 </g>
 
@@ -274,7 +281,7 @@ const Page05Tutorial: React.FC = () => {
                 <g transform="translate(450, 318)">
                   <rect x="-40" y="0" width="80" height="32" fill="#c8e6c9" stroke="#81c784" strokeWidth="2" rx="4" />
                   <text x="0" y="21" textAnchor="middle" fill="#333" fontSize="15" fontWeight="600">
-                    {withoutPanelSpeed > 0 ? `${withoutPanelSpeed}m/s` : '0'}
+                    {withoutPanelSpeed > 0 ? `${withoutPanelSpeed}m/s` : '未测量'}
                   </text>
                 </g>
 
@@ -308,10 +315,10 @@ const Page05Tutorial: React.FC = () => {
 
                   {/* 开始按钮（右侧）*/}
                   <g onClick={handleStart}
-                     opacity={isRunning ? 0.6 : 1}
-                     style={{ cursor: isRunning ? 'not-allowed' : 'pointer', pointerEvents: isRunning ? 'none' : 'auto' }}>
+                     opacity={isRunning || !currentHeight ? 0.6 : 1}
+                     style={{ cursor: isRunning || !currentHeight ? 'not-allowed' : 'pointer', pointerEvents: isRunning || !currentHeight ? 'none' : 'auto' }}>
                     <rect x="90" y="-12" width="60" height="28"
-                          fill={isRunning ? '#999' : 'url(#startGradient)'} rx="5" />
+                          fill={isRunning || !currentHeight ? '#999' : 'url(#startGradient)'} rx="5" />
                     <text x="120" y="7" textAnchor="middle" fill="white" fontSize="13" fontWeight="500">开始</text>
                   </g>
                 </g>
@@ -322,7 +329,7 @@ const Page05Tutorial: React.FC = () => {
           {/* Error message for validation - placed below experiment area */}
           {showError && (
             <div className={styles.errorMessage}>
-              请先完成模拟教程（至少点击一次"开始"按钮）
+              请先完成模拟教程（请选择有效高度并完成一次测量）
             </div>
           )}
         </div>

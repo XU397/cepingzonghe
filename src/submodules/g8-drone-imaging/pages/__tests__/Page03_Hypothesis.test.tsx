@@ -56,12 +56,12 @@ describe('Page03_Hypothesis', () => {
     expect(
       screen.getByText(/本实验旨在探究飞行高度与镜头焦距对无人机地面采样距离/),
     ).toBeInTheDocument();
-    expect(screen.getByText('问题1：', { selector: 'strong' })).toBeInTheDocument();
+    expect(screen.getByText(/为什么在每次航拍时，都需要确保相机分辨率和天气条件等一致/)).toBeInTheDocument();
     expect(screen.getByPlaceholderText('请写下你的假设...')).toBeInTheDocument();
     expect(screen.getByTestId('next-button')).toBeInTheDocument();
   });
 
-  it('输入少于或等于 5 个字符时点击“开始实验”应提示错误并停留在当前页（对应 Page 3 校验失败：“请输入至少5个字符的思考内容”）', async () => {
+  it('输入少于或等于 5 个字符时点击“开始实验”应提示错误并停留在当前页（对应 Page 3 校验失败：“请输入至少6个字符的思考内容”）', async () => {
     renderPage();
 
     const textarea = screen.getByPlaceholderText('请写下你的假设...');
@@ -70,11 +70,11 @@ describe('Page03_Hypothesis', () => {
 
     expect(currentPage).toHaveTextContent('hypothesis');
 
-    fireEvent.change(textarea, { target: { value: '测试' } });
+    fireEvent.change(textarea, { target: { value: '  一二三四五 ' } });
     fireEvent.click(nextButton);
 
     await waitFor(() => {
-      expect(screen.getByText('请输入至少5个字符的思考内容')).toBeInTheDocument();
+      expect(screen.getByText('请输入至少6个字符的思考内容')).toBeInTheDocument();
     });
     expect(screen.getByTestId('current-page-id')).toHaveTextContent('hypothesis');
   });
@@ -85,7 +85,7 @@ describe('Page03_Hypothesis', () => {
     const textarea = screen.getByPlaceholderText('请写下你的假设...');
     const nextButton = screen.getByTestId('next-button');
 
-    fireEvent.change(textarea, { target: { value: '这是一个超过五个字的假设内容' } });
+    fireEvent.change(textarea, { target: { value: '排除其他干扰' } });
     fireEvent.click(nextButton);
 
     await waitFor(() => {

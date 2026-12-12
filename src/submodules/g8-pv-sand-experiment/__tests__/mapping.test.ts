@@ -176,10 +176,12 @@ describe('g8-pv-sand-experiment mapping', () => {
       ] as const;
 
       SUBMODULE_MAPPING_CONFIG.PAGE_CONFIGS.forEach((config, index) => {
+        // The shared mapping interface omits the module's extra page metadata.
+        const fields: Record<string, unknown> = { ...config };
         requiredFields.forEach((field) => {
           expect(config).toHaveProperty(field);
           // 验证字段不为 undefined
-          expect((config as Record<string, unknown>)[field]).not.toBeUndefined();
+          expect(fields[field]).not.toBeUndefined();
         });
 
         // 验证字段类型
@@ -189,15 +191,14 @@ describe('g8-pv-sand-experiment mapping', () => {
         expect(Array.isArray(config.questionKeys)).toBe(true);
 
         // 验证扩展字段类型（规范 §3.1 要求）
-        const extConfig = config as Record<string, unknown>;
-        expect(['notice', 'experiment']).toContain(extConfig.type);
-        expect(['hidden', 'experiment', 'questionnaire']).toContain(extConfig.navigationMode);
-        expect(typeof extConfig.stepIndex).toBe('number');
-        expect(typeof extConfig.pageDesc).toBe('string');
+        expect(['notice', 'experiment']).toContain(fields.type);
+        expect(['hidden', 'experiment', 'questionnaire']).toContain(fields.navigationMode);
+        expect(typeof fields.stepIndex).toBe('number');
+        expect(typeof fields.pageDesc).toBe('string');
 
         // 验证 title 与 pageDesc 非空
         expect(config.title.length).toBeGreaterThan(0);
-        expect((extConfig.pageDesc as string).length).toBeGreaterThan(0);
+        expect((fields.pageDesc as string).length).toBeGreaterThan(0);
 
         // 验证 subPageNum 与索引对应
         expect(config.subPageNum).toBe(index + 1);

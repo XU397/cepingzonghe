@@ -123,22 +123,19 @@ export default function Page02_Background() {
       <div className={styles.content}>
         <h1 className={styles.title}>无人机航拍探究</h1>
 
-        {/* Reading timer display - hidden when complete */}
-        {!isReadingComplete && (
-          <div className={styles.timerDisplay} data-testid="reading-timer">
-            <span className={styles.timerIcon}>&#128337;</span>
-            {readingTimer > 0 ? (
-              <>
-                <span className={styles.timerText}>请阅读以下内容</span>
-                <span className={styles.timerCount} data-testid="timer-count">{readingTimer}秒</span>
-              </>
-            ) : (
-              <span className={`${styles.timerText} ${styles.timerComplete}`} data-testid="timer-complete">
-                阅读完成，可以继续
-              </span>
-            )}
-          </div>
-        )}
+        <div className={styles.timerDisplay} data-testid="reading-timer">
+          <span className={styles.timerIcon}>&#128337;</span>
+          {!isReadingComplete ? (
+            <>
+              <span className={styles.timerText}>请阅读以下内容</span>
+              <span className={styles.timerCount} data-testid="timer-count">{readingTimer}秒</span>
+            </>
+          ) : (
+            <span className={`${styles.timerText} ${styles.timerComplete}`} data-testid="timer-complete">
+              阅读完成，可以继续
+            </span>
+          )}
+        </div>
 
         {/* Error message for validation */}
         {error && (

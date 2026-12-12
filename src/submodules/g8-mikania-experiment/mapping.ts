@@ -59,12 +59,17 @@ export const QUESTION_CODE_MAP: Record<string, number> = {
 
 // 问题文本映射
 export const QUESTION_TEXT_MAP: Record<string, string> = {
-  Q1: '问题1：为什么在每组实验中，都要确保其他条件一致？',
-  Q2: '问题2：根据实验结果，哪种浓度的菟丝子提取液对薇甘菊种子萌发抑制作用最强？',
-  Q3: '问题3：随着菟丝子提取液浓度的增加，薇甘菊种子发芽率呈现出怎样的变化趋势？',
-  Q4a: '问题4a：菟丝子能否有效防治薇甘菊？',
-  Q4b: '问题4b：请说明你的理由',
+  Q1: '问题1：为什么在每个培养皿中放置相同的100颗薇甘菊种子？请写出原因。',
+  Q2: '问题2：根据模拟实验，在第5天时，哪种浓度的菟丝子水浸液对薇甘菊种子发芽的抑制作用最强？',
+  Q3: '问题3：根据模拟实验，薇甘菊种子的发芽率随菟丝子水浸液浓度升高如何变化？',
+  Q4a: '问题4a：请问引入菟丝子是否能够有效抑制薇甘菊生长？',
+  Q4b: '问题4b：请结合图中数据说明理由。（至少10个字符）',
 };
+
+// 旧页的题号另行排版，正文始终从提交题干取得。
+export function questionBody(questionId: string) {
+  return QUESTION_TEXT_MAP[questionId].replace(/^问题\d+[ab]?：/, '');
+}
 
 // 问题选项映射
 export const QUESTION_OPTIONS_MAP: Record<string, Record<string, string>> = {
@@ -210,7 +215,7 @@ export function resolvePageNum(
     return DEFAULT_PAGE_ID;
   }
 
-  if (typeof subPageNum === 'string' && subPageNum.startsWith('page_')) {
+  if (typeof subPageNum === 'string' && PAGE_ORDER.includes(subPageNum as PageId)) {
     return subPageNum as PageId;
   }
 
@@ -235,7 +240,7 @@ export function getInitialPage(subPageNum?: string | number | PageId | null): Pa
     return DEFAULT_PAGE_ID;
   }
 
-  if (typeof subPageNum === 'string' && subPageNum.startsWith('page_')) {
+  if (typeof subPageNum === 'string' && PAGE_ORDER.includes(subPageNum as PageId)) {
     return subPageNum as PageId;
   }
 
@@ -278,7 +283,7 @@ export const SUBMODULE_MAPPING_CONFIG: SubmoduleMappingConfig = {
   QUESTION_TEXT_MAP,
   ANSWER_KEY_TO_QUESTION,
   QUESTION_OPTIONS_MAP,
-  getSubPageNumByPageId,
+  getSubPageNumByPageId: (pageId) => getSubPageNumByPageId(pageId as PageId),
   getPageConfig: (pageId: string) => getPageConfig(pageId as PageId),
   HISTORY_CODE_BASE,
   formatAnswer: formatAnswerValue,

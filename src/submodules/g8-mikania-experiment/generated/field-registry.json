@@ -1,0 +1,255 @@
+{
+  "registry_type": "field_registry",
+  "registry_version": "g8-mikania-experiment-field-registry-1.0.0",
+  "task_family": "science_inquiry_short",
+  "module_id": "g8-mikania-experiment",
+  "declaration_version": "1.0.0",
+  "source": {
+    "repo": "cp",
+    "path": "src/submodules/g8-mikania-experiment/declaration.ts"
+  },
+  "pages": {
+    "page_00_notice": {
+      "page_index": 1,
+      "page_type": "MIKANIA_NOTICE",
+      "title": "注意事项",
+      "required_fields": [
+        "notice_confirm"
+      ],
+      "fields": {
+        "notice": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_notice",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "notice_confirm": {
+          "field_role": "checkbox_group",
+          "required": true,
+          "instance_id": "inst_notice_confirm",
+          "component_id": "hci.choice.multi",
+          "component_version": "1.0.0",
+          "question_text": "注意事项确认",
+          "options": {
+            "read": {
+              "option_index": 1,
+              "label": "我已阅读并理解上述注意事项"
+            }
+          }
+        }
+      }
+    },
+    "page_01_intro": {
+      "page_index": 2,
+      "page_type": "MIKANIA_BACKGROUND",
+      "title": "任务背景",
+      "required_fields": [],
+      "fields": {
+        "invasion": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_invasion",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "biocontrol": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_biocontrol",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        }
+      }
+    },
+    "page_02_step_q1": {
+      "page_index": 3,
+      "page_type": "MIKANIA_DESIGN",
+      "title": "实验步骤",
+      "required_fields": [
+        "seed_number"
+      ],
+      "fields": {
+        "procedure": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_procedure",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "seed_number": {
+          "field_role": "text_input",
+          "required": true,
+          "instance_id": "inst_seed_number",
+          "component_id": "hci.text.input",
+          "component_version": "1.0.0",
+          "question_text": "问题1：为什么在每个培养皿中放置相同的100颗薇甘菊种子？请写出原因。"
+        }
+      }
+    },
+    "page_03_sim_exp": {
+      "page_index": 4,
+      "page_type": "MIKANIA_SIMULATION",
+      "title": "模拟实验",
+      "required_fields": [
+        "practice"
+      ],
+      "fields": {
+        "instructions": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_instructions",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "practice": {
+          "field_role": "experiment_simulation",
+          "required": true,
+          "instance_id": "inst_practice",
+          "component_id": "hci.experiment.simulation",
+          "component_version": "1.0.0",
+          "question_text": "实验历史"
+        }
+      }
+    },
+    "page_04_q2_data": {
+      "page_index": 5,
+      "page_type": "MIKANIA_DATA",
+      "title": "数据分析",
+      "required_fields": [
+        "inhibition"
+      ],
+      "fields": {
+        "comparison": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_comparison",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "comparison_experiment": {
+          "field_role": "experiment_simulation",
+          "required": false,
+          "instance_id": "inst_comparison_experiment",
+          "component_id": "hci.experiment.simulation",
+          "component_version": "1.0.0",
+          "question_text": "实验历史"
+        },
+        "inhibition": {
+          "field_role": "radio_group",
+          "required": true,
+          "instance_id": "inst_inhibition",
+          "component_id": "hci.choice.single",
+          "component_version": "1.0.0",
+          "question_text": "问题2：根据模拟实验，在第5天时，哪种浓度的菟丝子水浸液对薇甘菊种子发芽的抑制作用最强？",
+          "options": {
+            "A": {
+              "option_index": 1,
+              "label": "0mg/ml"
+            },
+            "B": {
+              "option_index": 2,
+              "label": "5mg/ml"
+            },
+            "C": {
+              "option_index": 3,
+              "label": "10mg/ml"
+            }
+          }
+        }
+      }
+    },
+    "page_05_q3_trend": {
+      "page_index": 6,
+      "page_type": "MIKANIA_TREND",
+      "title": "趋势分析",
+      "required_fields": [
+        "rate_change"
+      ],
+      "fields": {
+        "trend": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_trend",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "trend_experiment": {
+          "field_role": "experiment_simulation",
+          "required": false,
+          "instance_id": "inst_trend_experiment",
+          "component_id": "hci.experiment.simulation",
+          "component_version": "1.0.0",
+          "question_text": "实验历史"
+        },
+        "rate_change": {
+          "field_role": "radio_group",
+          "required": true,
+          "instance_id": "inst_rate_change",
+          "component_id": "hci.choice.single",
+          "component_version": "1.0.0",
+          "question_text": "问题3：根据模拟实验，薇甘菊种子的发芽率随菟丝子水浸液浓度升高如何变化？",
+          "options": {
+            "A": {
+              "option_index": 1,
+              "label": "逐渐升高"
+            },
+            "B": {
+              "option_index": 2,
+              "label": "逐渐降低"
+            },
+            "C": {
+              "option_index": 3,
+              "label": "保持不变"
+            }
+          }
+        }
+      }
+    },
+    "page_06_q4_conc": {
+      "page_index": 7,
+      "page_type": "MIKANIA_CONCLUSION",
+      "title": "结论验证",
+      "required_fields": [
+        "judgment",
+        "reason"
+      ],
+      "fields": {
+        "chart": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "inst_chart",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "judgment": {
+          "field_role": "radio_group",
+          "required": true,
+          "instance_id": "inst_judgment",
+          "component_id": "hci.choice.single",
+          "component_version": "1.0.0",
+          "question_text": "问题4a：请问引入菟丝子是否能够有效抑制薇甘菊生长？",
+          "options": {
+            "A": {
+              "option_index": 1,
+              "label": "是"
+            },
+            "B": {
+              "option_index": 2,
+              "label": "否"
+            }
+          }
+        },
+        "reason": {
+          "field_role": "text_input",
+          "required": true,
+          "instance_id": "inst_reason",
+          "component_id": "hci.text.input",
+          "component_version": "1.0.0",
+          "question_text": "问题4b：请结合图中数据说明理由。（至少10个字符）"
+        }
+      }
+    }
+  },
+  "registry_hash": "c2274c1d06ba2a68fce5f45d44ad0dd62813a765e94978f5e34a18a56d749fc8"
+}

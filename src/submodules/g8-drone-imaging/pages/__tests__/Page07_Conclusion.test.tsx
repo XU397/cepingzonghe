@@ -31,7 +31,7 @@ function renderPage(initialPageId: PageId = 'conclusion') {
 
 const STEP_INDEX = 0;
 const CONCLUSION_PREFIX = `P${encodeCompositePageNum(STEP_INDEX + 1, 7)}_`;
-const PRIORITY_FACTOR_ID = `${CONCLUSION_PREFIX}优先调整因素`;
+const PRIORITY_FACTOR_ID = `${CONCLUSION_PREFIX}是非判断`;
 const PRIORITY_REASON_ID = `${CONCLUSION_PREFIX}理由说明`;
 
 describe('Page07_Conclusion', () => {
@@ -48,16 +48,16 @@ describe('Page07_Conclusion', () => {
 
     expect(screen.getByText('总结结论')).toBeInTheDocument();
     expect(screen.getByText('问题4：', { selector: 'strong' })).toBeInTheDocument();
-    expect(screen.getByText(/应优先考虑降低飞行高度还是调整镜头焦距/)).toBeInTheDocument();
-    expect(screen.getByText('请说明你的理由：')).toBeInTheDocument();
+    expect(screen.getByText(/镜头焦距与GSD的变化关系是否遵循相同的模式/)).toBeInTheDocument();
+    expect(screen.getByText('请结合图中数据说明理由：')).toBeInTheDocument();
 
-    expect(screen.getByLabelText('A. 飞行高度')).toBeInTheDocument();
-    expect(screen.getByLabelText('B. 镜头焦距')).toBeInTheDocument();
+    expect(screen.getByLabelText('A. 是')).toBeInTheDocument();
+    expect(screen.getByLabelText('B. 否')).toBeInTheDocument();
 
     expect(screen.getByTestId('next-button')).toBeInTheDocument();
   });
 
-  it(`未选择优先调整因素时点击“完成实验”应提示错误并停留在本页（对应 Page 7 校验失败：缺少 ${PRIORITY_FACTOR_ID}）`, async () => {
+  it(`未选择是非判断时点击“完成实验”应提示错误并停留在本页（对应 Page 7 校验失败：缺少 ${PRIORITY_FACTOR_ID}）`, async () => {
     renderPage();
 
     const submitButton = screen.getByTestId('next-button');
@@ -74,40 +74,40 @@ describe('Page07_Conclusion', () => {
     expect(screen.getByTestId('current-page-id')).toHaveTextContent('conclusion');
   });
 
-  it('选择优先调整因素但理由不足 5 个字符时应提示长度错误（对应 Page 7 校验失败：“请输入至少5个字符的理由说明”）', async () => {
+  it('选择是非判断但理由不足 6 个字符时应提示长度错误（对应 Page 7 校验失败：“请输入至少5个字符的理由说明”）', async () => {
     renderPage();
 
-    const optionA = screen.getByLabelText('A. 飞行高度');
+    const optionA = screen.getByLabelText('A. 是');
     const textarea = screen.getByPlaceholderText('请写下你的理由...');
     const submitButton = screen.getByTestId('next-button');
 
     fireEvent.click(optionA);
     expect(optionA).toBeChecked();
 
-    fireEvent.change(textarea, { target: { value: '理由' } });
+    fireEvent.change(textarea, { target: { value: ' 一二三四五 ' } });
     fireEvent.click(submitButton);
 
     await waitFor(() => {
-      expect(screen.getByText('请输入至少 5 个字符的理由说明')).toBeInTheDocument();
+      expect(screen.getByText('请输入至少 6 个字符的理由说明')).toBeInTheDocument();
     });
   });
 
-  it(`选择优先调整因素且理由超过 5 个字符时应通过校验且不再显示错误（对应 Page 7 校验通过：${PRIORITY_FACTOR_ID} & ${PRIORITY_REASON_ID} 满足条件）`, async () => {
+  it(`选择是非判断且理由超过 5 个字符时应通过校验且不再显示错误（对应 Page 7 校验通过：${PRIORITY_FACTOR_ID} & ${PRIORITY_REASON_ID} 满足条件）`, async () => {
     renderPage();
 
-    const optionB = screen.getByLabelText('B. 镜头焦距');
+    const optionB = screen.getByLabelText('B. 否');
     const textarea = screen.getByPlaceholderText('请写下你的理由...');
     const submitButton = screen.getByTestId('next-button');
 
     fireEvent.click(optionB);
     expect(optionB).toBeChecked();
 
-    fireEvent.change(textarea, { target: { value: '这是一个足够长的理由说明' } });
+    fireEvent.change(textarea, { target: { value: '曲线形态不同' } });
     fireEvent.click(submitButton);
 
     await waitFor(() => {
       expect(screen.queryByText('请选择一个答案')).not.toBeInTheDocument();
-      expect(screen.queryByText('请输入至少 5 个字符的理由说明')).not.toBeInTheDocument();
+      expect(screen.queryByText('请输入至少 6 个字符的理由说明')).not.toBeInTheDocument();
     });
   });
 });

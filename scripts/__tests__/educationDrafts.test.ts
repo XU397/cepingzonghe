@@ -88,7 +88,7 @@ describe('C05 import content hash recipe (HCI-CP-11 AC02)', () => {
   });
 });
 
-describe('education drafts across four modules (HCI-CP-11 AC02)', () => {
+describe('education drafts across all student modules', () => {
   it('covers every logical page and binds identities to exported packages', async () => {
     const bundles = await buildEducationDraftBundles();
     expect(bundles.map(bundle => bundle.moduleId)).toEqual([
@@ -96,8 +96,11 @@ describe('education drafts across four modules (HCI-CP-11 AC02)', () => {
       'g7-honey-viscosity-experiment',
       'g7-experiment',
       'g4-experiment',
+      'g8-drone-imaging',
+      'g8-mikania-experiment',
+      'g8-pv-sand-experiment',
     ]);
-    expect(bundles.map(bundle => bundle.pages.length)).toEqual([14, 14, 13, 12]);
+    expect(bundles.map(bundle => bundle.pages.length)).toEqual([14, 14, 13, 12, 7, 7, 7]);
     for (const bundle of bundles) {
       expect(bundle.declarationVersion).toMatch(/^\d+\.\d+\.\d+$/);
       expect(bundle.bundleHash).toMatch(/^[0-9a-f]{64}$/);

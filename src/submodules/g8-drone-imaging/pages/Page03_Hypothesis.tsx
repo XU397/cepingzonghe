@@ -1,3 +1,4 @@
+import { QUESTION_TEXT_MAP, MIN_CHARS } from '../mapping';
 import React, { useState } from 'react';
 import { useDroneImagingContext } from '../context/DroneImagingContext';
 import { EventTypes } from '@shared/services/submission/eventTypes';
@@ -7,16 +8,14 @@ import styles from '../styles/Page03_Hypothesis.module.css';
 /**
  * Page03_Hypothesis - Hypothesis Formation Page
  *
- * FR-004: Students form their hypothesis about the relationship between
- * height, focal length, and GSD before the experiment.
+ * FR-004: Students explain how controlling other conditions supports comparison.
  * - Textarea input
  * - Validation: text length > 5 characters
  * - Character count indicator
- * - Error message: '请输入至少5个字符的思考内容'
+ * - Error message: '请输入至少6个字符的思考内容'
  * - targetElement: P<pageNumber>_控制变量理由（随 stepIndex 动态生成）
  * - INPUT_CHANGE event logging
  */
-const MIN_CHARS = 5;
 
 export default function Page03_Hypothesis() {
   const { logOperation, setAnswer, getAnswer, questionIds } = useDroneImagingContext();
@@ -64,8 +63,8 @@ export default function Page03_Hypothesis() {
   // Handle next button click
   const handleNext = () => {
     // Validate input length
-    if (inputValue.length <= MIN_CHARS) {
-      setError('请输入至少5个字符的思考内容');
+    if (inputValue.trim().length < MIN_CHARS) {
+      setError('请输入至少6个字符的思考内容');
 
       // Log CLICK_BLOCKED event
       logOperation({
@@ -74,8 +73,8 @@ export default function Page03_Hypothesis() {
         value: JSON.stringify({
           reason: 'input_too_short',
           missing: [hypothesisQuestionId],
-          currentLength: inputValue.length,
-          requiredLength: MIN_CHARS + 1,
+          currentLength: inputValue.trim().length,
+          requiredLength: MIN_CHARS,
         }),
         time: formatTimestamp(new Date()),
       });
@@ -98,8 +97,8 @@ export default function Page03_Hypothesis() {
   };
 
   // Character count styling
-  const charCount = inputValue.length;
-  const charCountClass = charCount > MIN_CHARS
+  const charCount = inputValue.trim().length;
+  const charCountClass = charCount >= MIN_CHARS
     ? `${styles.charCount} ${styles.valid}`
     : charCount > 0
       ? `${styles.charCount} ${styles.warning}`
@@ -178,7 +177,7 @@ export default function Page03_Hypothesis() {
           <div className={styles.questionSection}>
             <div className={styles.questionBadge}>💡 问题 1</div>
             <div className={styles.questionContent}>
-              <strong>为什么在每次航拍时，都需要确保相机分辨率和天气条件等一致？</strong>请写出原因。
+              <strong>{QUESTION_TEXT_MAP.controlVariableReason.slice(4)}</strong>
             </div>
           </div>
 

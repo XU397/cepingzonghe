@@ -1,495 +1,349 @@
-/**
- * @file ExperimentPanel.test.tsx
- * @description 实验面板组件RTL测试
- * @author Claude (Test Infrastructure)
- * @created 2025-11-19
- * 
- * 测试覆盖:
- * - 实验控制面板交互
- * - 数据显示和可视化
- * - 状态管理集成
- * - 错误处理和降级
- * - 用户体验流程
- */
-
-import { render, screen, waitFor } from '@testing-library/react';
+import React from 'react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
 import ExperimentPanel from '../ExperimentPanel';
-import { 
-  renderWithPvSandContext,
-  setupPage06Scenario,
-  expectOperationLogged,
-  expectExperimentStateUpdate
+import { task } from '../../task';
+import {
+  draftFor,
+  events,
+  higher,
+  mark,
+  next,
+  nextButton,
+  openLab,
+  panel,
+  reset,
+  send,
+  start,
+  tick,
 } from '../../__tests__/testUtils.jsx';
 
-// Mock子组件
-vi.mock('../WindSpeedSimulator', () => ({
-  default: ({ height, isAnimating, animationProgress, windData }: any) => (
-    <div data-testid="wind-speed-simulator">
-      <span>Height: {height}cm</span>
-      <span>Animating: {isAnimating ? 'yes' : 'no'}</span>
-      <span>Progress: {Math.round(animationProgress * 100)}%</span>
-      <span>WindSpeed: {windData.withPanel} / {windData.noPanel}</span>
-    </div>
-  )
-}));
+const button = (name: string) => screen.getByRole('button', { name });
+const increase = () => button('增加观测高度');
+const run = () => button('开始');
+const scene = () => within(panel()).getByRole('img');
+const readout = () => panel().querySelector<HTMLElement>('[data-experiment-result]')!;
+const progress = () => run().querySelector('i');
 
-vi.mock('../HeightController', () => ({
-  default: ({ currentHeight, onHeightChange, disabled }: any) => (
-    <div data-testid="height-controller">
-      <span>Current: {currentHeight}cm</span>
-      <button 
-        onClick={() => onHeightChange(70)} 
-        disabled={disabled}
-        data-testid="height-button"
-      >
-        Change Height
-      </button>
-    </div>
-  )
-}));
+beforeEach(() => {
+  vi.useFakeTimers();
+});
 
-const defaultProps = {
-  experimentType: 'experiment1' as const,
-  onComplete: vi.fn()
-};
-
-describe('ExperimentPanel 组件测试', () => {
-
-  beforeEach(() => {
-    vi.clearAllMocks();
+it('双区实验台包含完整画面、同一组调高和运行控件', async () => {
+  await openLab();
+  expect(scene()).toHaveAccessibleName(/有板区与无板区/);
+  expect(within(panel()).getByRole('group', { name: '观测高度' })).toBeVisible();
+  expect(run()).toBeVisible();
+  expect(button('重置')).toBeVisible();
+});
+it('不同探究页显示各自题意与实验标题', async () => {
+  const first = await openLab(5);
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('实验探究一');
+  expect(screen.getAllByRole('radio')).toHaveLength(2);
+  first.unmount();
+  await openLab(6);
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('实验探究二');
+  expect(screen.getAllByRole('radio')).toHaveLength(4);
+});
+it('初始不能启动，调到第一有效高度后才可运行', async () => {
+  await openLab();
+  expect(run()).toBeDisabled();
+  expect(readout()).toHaveTextContent('未测量');
+  higher();
+  expect(run()).toBeEnabled();
+  expect(increase()).toBeEnabled();
+});
+it('点击开始立即锁住本轮，重复点击仍只完成一次', async () => {
+  await openLab();
+  higher();
+  start();
+  start();
+  expect(panel()).toHaveAttribute('data-busy', 'true');
+  expect(run()).toBeDisabled();
+  tick(2000);
+  await next();
+  expect(events('EXECUTE_EXP')).toHaveLength(1);
+});
+it('采样期间锁定调高和重复启动，同时保留取消能力', async () => {
+  await openLab();
+  higher();
+  higher();
+  start();
+  for (const name of ['增加观测高度', '减少观测高度', '开始']) expect(button(name)).toBeDisabled();
+  expect(button('重置')).toBeEnabled();
+  expect(readout()).toHaveTextContent('采样中');
+});
+it('完成后结果可见并能前进，读数区不提示正确选项', async () => {
+  await openLab();
+  higher();
+  start();
+  tick(2000);
+  expect(readout()).toHaveTextContent('2.09 米/秒');
+  expect(readout()).toHaveTextContent('2.37 米/秒');
+  expect(readout()).not.toHaveTextContent(/更低|更高|正确|效果更佳/);
+  expect(nextButton()).toBeEnabled();
+  await next();
+  expect(mark().pageNumber).toBe('3.04');
+});
+it('运行时重置取消本次结果，已完成次数和重置前高度可追溯', async () => {
+  await openLab();
+  higher();
+  start();
+  tick(2000);
+  higher();
+  start();
+  tick(800);
+  reset();
+  tick(2400);
+  expect(run()).toBeDisabled();
+  expect(readout()).toHaveTextContent('未测量');
+  expect(panel()).toHaveAttribute('data-run-count', '1');
+  await next();
+  expect(events('EXECUTE_EXP')).toHaveLength(1);
+  expect(events('RESET_EXP')[0].value.metadata).toMatchObject({
+    reset_count: 1,
+    param_snapshot_before_reset: { height: 50 },
   });
-
-  describe('基础渲染和布局', () => {
-    it('应该渲染实验控制界面', () => {
-      const contextValue = setupPage06Scenario();
-      
-      renderWithPvSandContext(
-        <ExperimentPanel {...defaultProps} />, 
-        { contextValue }
-      );
-
-      expect(screen.getByRole('main')).toHaveAccessibleName('实验操作面板');
-      expect(screen.getByTestId('wind-speed-simulator')).toBeInTheDocument();
-      expect(screen.getByTestId('height-controller')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: '开始实验' })).toBeInTheDocument();
-    });
-
-    it('应该显示实验类型标题', () => {
-      const contextValue = setupPage06Scenario();
-      
-      renderWithPvSandContext(
-        <ExperimentPanel {...defaultProps} experimentType="experiment2" />, 
-        { contextValue }
-      );
-
-      expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('实验2：多高度对比');
-    });
-
-    it('应该根据实验状态显示正确的控制组件', () => {
-      const contextValue = setupPage06Scenario();
-      contextValue.experimentState.experiment1.isComplete = false;
-      
-      renderWithPvSandContext(
-        <ExperimentPanel {...defaultProps} />, 
-        { contextValue }
-      );
-
-      expect(screen.getByRole('button', { name: '开始实验' })).not.toBeDisabled();
-      expect(screen.getByTestId('height-controller')).toHaveTextContent('Current: 50cm');
-    });
+});
+it('恢复当前页高度时重建控制状态，不记新调参', async () => {
+  const first = await openLab();
+  higher();
+  higher();
+  first.unmount();
+  await openLab();
+  expect(screen.getByText('50 厘米')).toBeInTheDocument();
+  start();
+  tick(2000);
+  await next();
+  expect(events('SET_EXP_PARAM')).toHaveLength(2);
+});
+it('切换高度清空当前读数，保留上次有效实验高度', async () => {
+  await openLab(5);
+  higher();
+  start();
+  tick(2000);
+  higher();
+  expect(readout()).toHaveTextContent('未测量');
+  expect(readout()).not.toHaveTextContent('2.09');
+  fireEvent.click(screen.getByLabelText('A. 有板区'));
+  await next();
+  expect(JSON.parse(mark().answerList[1].value).heightLevel).toBe(20);
+  expect(events('SET_EXP_PARAM')[1].value).toMatchObject({ value_before: 20, value_after: 50 });
+});
+it('实验中点击加减不改变冻结的测量参数或生成日志', async () => {
+  await openLab();
+  higher();
+  higher();
+  start();
+  higher();
+  fireEvent.click(button('减少观测高度'));
+  tick(2000);
+  await next();
+  expect(events('SET_EXP_PARAM')).toHaveLength(2);
+  expect(events('EXECUTE_EXP')[0].value.metadata.param_snapshot).toEqual({ height: 50 });
+});
+it('两区可视读数与实验事件使用相同参数、结果和实例', async () => {
+  await openLab();
+  higher();
+  higher();
+  start();
+  tick(2000);
+  expect(readout()).toHaveTextContent('2.25');
+  expect(readout()).toHaveTextContent('2.62');
+  await next();
+  expect(events('EXECUTE_EXP')[0].value.metadata).toMatchObject({
+    source_instance_id: 'tutorialWind',
+    run_seq: 1,
+    param_snapshot: { height: 50 },
+    result_snapshot: { withPanel: 2.25, noPanel: 2.62 },
   });
-
-  describe('实验控制流程', () => {
-    it('点击开始应该启动实验', async () => {
-      const user = userEvent.setup();
-      const contextValue = setupPage06Scenario();
-      contextValue.experimentState.experiment1.isComplete = false;
-      contextValue.updateExperimentState = vi.fn();
-      
-      renderWithPvSandContext(
-        <ExperimentPanel {...defaultProps} />, 
-        { contextValue }
-      );
-
-      const startButton = screen.getByRole('button', { name: '开始实验' });
-      await user.click(startButton);
-
-      expectExperimentStateUpdate(contextValue.updateExperimentState, {
-        'experiment1.height50cm.isSimulating': true
-      });
-
-      expectOperationLogged(contextValue.logOperation, {
-        targetElement: '开始实验按钮',
-        eventType: 'click',
-        value: '启动实验1_50cm高度'
-      });
-    });
-
-    it('实验进行时应该禁用控制元素', () => {
-      const contextValue = setupPage06Scenario();
-      contextValue.experimentState.experiment1.height50cm.isSimulating = true;
-      
-      renderWithPvSandContext(
-        <ExperimentPanel {...defaultProps} />, 
-        { contextValue }
-      );
-
-      expect(screen.getByRole('button', { name: '停止实验' })).toBeInTheDocument();
-      expect(screen.getByTestId('height-controller')).toHaveTextContent('disabled');
-      expect(screen.getByText('实验进行中，请稍候...')).toBeInTheDocument();
-    });
-
-    it('实验完成后应该显示结果和下一步按钮', async () => {
-      const contextValue = setupPage06Scenario();
-      contextValue.experimentState.experiment1.isComplete = true;
-      
-      renderWithPvSandContext(
-        <ExperimentPanel {...defaultProps} />, 
-        { contextValue }
-      );
-
-      expect(screen.getByRole('button', { name: '重新实验' })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: '继续下一步' })).toBeInTheDocument();
-      expect(screen.getByText('实验完成！')).toBeInTheDocument();
-      
-      // 验证结果显示
-      expect(screen.getByText(/50cm高度.+效果更佳/)).toBeInTheDocument();
-    });
-
-    it('应该支持实验重置功能', async () => {
-      const user = userEvent.setup();
-      const contextValue = setupPage06Scenario();
-      contextValue.resetExperiment = vi.fn();
-      
-      renderWithPvSandContext(
-        <ExperimentPanel {...defaultProps} />, 
-        { contextValue }
-      );
-
-      const resetButton = screen.getByRole('button', { name: '重新实验' });
-      await user.click(resetButton);
-
-      expect(contextValue.resetExperiment).toHaveBeenCalledWith('experiment1');
-      
-      expectOperationLogged(contextValue.logOperation, {
-        targetElement: '重置按钮',
-        eventType: 'click',
-        value: '重置实验1'
-      });
-    });
+});
+it('动画60%时仍在采样且两个区域均不提前显示结果', async () => {
+  await openLab();
+  higher();
+  start();
+  tick(1200);
+  expect(progress()).toHaveStyle({ transform: 'scaleX(0.6)' });
+  expect(within(readout()).getAllByText('采样中')).toHaveLength(2);
+  expect(readout()).not.toHaveTextContent(/2\.09|2\.37/);
+});
+it('历史面板呈现实际高度、双区读数和绝对差值', () => {
+  render(
+    <ExperimentPanel
+      isRunning={false}
+      isCompleted
+      onStart={vi.fn()}
+      onReset={vi.fn()}
+      collectedData={{
+        heightLevel: 100,
+        withPanelSpeed: 1.66,
+        noPanelSpeed: 2.77,
+        timestamp: '2026-12-01T10:22:33',
+      }}
+    />
+  );
+  for (const text of ['实验已完成', '100cm', '1.66 m/s', '2.77 m/s', '1.11 m/s'])
+    expect(screen.getByText(text)).toBeVisible();
+});
+it('进度指示与时钟一致，完成后撤掉动画只显示次数', async () => {
+  await openLab();
+  higher();
+  start();
+  tick(1400);
+  expect(progress()).toHaveStyle({ transform: 'scaleX(0.7)' });
+  tick(600);
+  expect(progress()).toBeNull();
+  expect(panel()).toHaveAttribute('data-run-count', '1');
+});
+it('操作前说明档位和重置方式，设置高度后解除提示', async () => {
+  await openLab();
+  const steps = screen.getByText(/20、50或100厘米/).closest('ol')!;
+  expect(steps).toHaveTextContent('20、50或100厘米');
+  expect(steps).toHaveTextContent('单击重置可取消本次采样');
+  expect(steps.querySelector('[data-example=run]')).toHaveTextContent('开始');
+  expect(steps.querySelector('button')).toBeNull();
+  expect(panel()).toHaveTextContent('请先设置观测高度');
+  higher();
+  expect(panel()).not.toHaveTextContent('请先设置观测高度');
+});
+it('采样用时2秒，截止前一毫秒无结果，截止时同步出现', async () => {
+  await openLab();
+  expect(screen.getByText(/系统自动采集数据/)).toHaveTextContent('2秒后');
+  higher();
+  start();
+  tick(1999);
+  expect(panel()).toHaveAttribute('data-run-count', '0');
+  tick(1);
+  expect(panel()).toHaveAttribute('data-run-count', '1');
+  expect(readout()).toHaveTextContent(/2\.09.*2\.37/);
+});
+it('键盘可从调高移到开始并启动采样', async () => {
+  vi.useRealTimers();
+  const user = userEvent.setup();
+  await openLab();
+  increase().focus();
+  await user.keyboard('{Enter}');
+  await user.tab();
+  expect(run()).toHaveFocus();
+  await user.keyboard(' ');
+  expect(panel()).toHaveAttribute('data-busy', 'true');
+});
+it('非实验页不能挂载实验控件，只有三张声明的实验页有实验入口', async () => {
+  await openLab(7);
+  expect(screen.queryByRole('button', { name: '开始' })).toBeNull();
+  expect(
+    task.declaration.pages
+      .filter((page) => page.instances.some((i) => i.componentId === 'hci.experiment.simulation'))
+      .map((page) => page.pageId)
+  ).toEqual(['tutorial_simulation', 'experiment_task1', 'experiment_task2']);
+});
+it('恢复异常运行状态时清除忙碌与无效读数，不允许伪造完成', async () => {
+  const bad = {
+    params: { height: 0 },
+    result: { withPanel: 0, noPanel: 0 },
+    expRunId: 'old',
+    timestamp: 't',
+  };
+  draftFor(4).save(
+    { tutorialWind: { params: { height: 0 }, current: bad, runs: [bad], busy: true } },
+    []
+  );
+  await openLab();
+  expect(panel()).toHaveAttribute('data-busy', 'false');
+  expect(panel()).toHaveAttribute('data-run-count', '0');
+  expect(readout()).toHaveTextContent('未测量');
+  await next();
+  expect(send).not.toHaveBeenCalled();
+  expect(screen.getByRole('alert')).toHaveTextContent('完成一次实验操作');
+});
+it('网络失败保留测量结果和运行编号，再次提交不重做实验', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+  const { flow } = await openLab();
+  higher();
+  start();
+  tick(2000);
+  send.mockRejectedValue(new Error('offline'));
+  await act(async () => {
+    fireEvent.click(nextButton());
+    await vi.advanceTimersByTimeAsync(3200);
   });
-
-  describe('高度控制集成', () => {
-    it('应该正确传递高度控制属性', () => {
-      const contextValue = setupPage06Scenario();
-      contextValue.experimentState.experiment1.height50cm.currentSpeed = 2;
-      
-      renderWithPvSandContext(
-        <ExperimentPanel {...defaultProps} />, 
-        { contextValue }
-      );
-
-      const heightController = screen.getByTestId('height-controller');
-      expect(heightController).toHaveTextContent('Current: 50cm');
-    });
-
-    it('高度变更应该更新实验状态', async () => {
-      const user = userEvent.setup();
-      const contextValue = setupPage06Scenario();
-      contextValue.updateExperimentState = vi.fn();
-      
-      renderWithPvSandContext(
-        <ExperimentPanel {...defaultProps} />, 
-        { contextValue }
-      );
-
-      const changeHeightButton = screen.getByTestId('height-button');
-      await user.click(changeHeightButton);
-
-      expectExperimentStateUpdate(contextValue.updateExperimentState, {
-        'experiment1.currentHeight': 70
-      });
-    });
-
-    it('实验进行时应该锁定高度调节', () => {
-      const contextValue = setupPage06Scenario();
-      contextValue.experimentState.experiment1.height50cm.isSimulating = true;
-      
-      renderWithPvSandContext(
-        <ExperimentPanel {...defaultProps} />, 
-        { contextValue }
-      );
-
-      const heightController = screen.getByTestId('height-controller');
-      expect(heightController).toHaveTextContent('disabled');
-    });
-  });
-
-  describe('数据可视化集成', () => {
-    it('应该正确传递风速数据给可视化组件', () => {
-      const contextValue = setupPage06Scenario();
-      
-      renderWithPvSandContext(
-        <ExperimentPanel {...defaultProps} />, 
-        { contextValue }
-      );
-
-      const simulator = screen.getByTestId('wind-speed-simulator');
-      expect(simulator).toHaveTextContent('Height: 50cm');
-      expect(simulator).toHaveTextContent('WindSpeed: 45 / 88'); // 根据mock数据
-    });
-
-    it('应该反映动画状态', () => {
-      const contextValue = setupPage06Scenario();
-      contextValue.experimentState.experiment1.height50cm.isSimulating = true;
-      contextValue.experimentState.experiment1.height50cm.simulationProgress = 0.6;
-      
-      renderWithPvSandContext(
-        <ExperimentPanel {...defaultProps} />, 
-        { contextValue }
-      );
-
-      const simulator = screen.getByTestId('wind-speed-simulator');
-      expect(simulator).toHaveTextContent('Animating: yes');
-      expect(simulator).toHaveTextContent('Progress: 60%');
-    });
-
-    it('实验完成时应该显示最终数据', () => {
-      const contextValue = setupPage06Scenario();
-      
-      renderWithPvSandContext(
-        <ExperimentPanel {...defaultProps} />, 
-        { contextValue }
-      );
-
-      expect(screen.getByText('实验数据汇总')).toBeInTheDocument();
-      expect(screen.getByText(/50cm高度.*沙尘飞散.*45.*kg/)).toBeInTheDocument();
-      expect(screen.getByText(/地面高度.*沙尘飞散.*88.*kg/)).toBeInTheDocument();
-    });
-  });
-
-  describe('用户体验优化', () => {
-    it('应该显示实验进度指示', () => {
-      const contextValue = setupPage06Scenario();
-      contextValue.experimentState.experiment1.height50cm.isSimulating = true;
-      contextValue.experimentState.experiment1.height50cm.simulationProgress = 0.7;
-      
-      renderWithPvSandContext(
-        <ExperimentPanel {...defaultProps} />, 
-        { contextValue }
-      );
-
-      expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '70');
-      expect(screen.getByText('实验进度: 70%')).toBeInTheDocument();
-    });
-
-    it('应该提供操作提示', () => {
-      const contextValue = setupPage06Scenario();
-      
-      renderWithPvSandContext(
-        <ExperimentPanel {...defaultProps} />, 
-        { contextValue }
-      );
-
-      expect(screen.getByText('请选择测量高度并开始实验')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: '查看操作指引' })).toBeInTheDocument();
-    });
-
-    it('应该显示实验耗时信息', async () => {
-      const contextValue = setupPage06Scenario();
-      
-      renderWithPvSandContext(
-        <ExperimentPanel {...defaultProps} />, 
-        { contextValue }
-      );
-
-      expect(screen.getByText(/实验用时.*5.*分钟/)).toBeInTheDocument();
-    });
-
-    it('应该支持键盘导航', async () => {
-      const user = userEvent.setup();
-      const contextValue = setupPage06Scenario();
-      
-      renderWithPvSandContext(
-        <ExperimentPanel {...defaultProps} />, 
-        { contextValue }
-      );
-
-      // Tab导航到开始按钮
-      await user.tab();
-      expect(document.activeElement).toHave.attribute('data-testid', 'start-button');
-
-      // 按Space启动
-      await user.keyboard(' ');
-      
-      expectOperationLogged(contextValue.logOperation, {
-        targetElement: '开始实验按钮',
-        eventType: 'keydown',
-        value: '键盘启动实验'
-      });
-    });
-  });
-
-  describe('错误处理和边界情况', () => {
-    it('应该处理无效的实验类型', () => {
-      const contextValue = setupPage06Scenario();
-      const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-      
-      renderWithPvSandContext(
-        <ExperimentPanel {...defaultProps} experimentType={'invalid' as any} />, 
-        { contextValue }
-      );
-
-      expect(screen.getByText('不支持的实验类型')).toBeInTheDocument();
-      expect(consoleWarnSpy).toHaveBeenCalledWith(
-        expect.stringContaining('Invalid experiment type: invalid')
-      );
-
-      consoleWarnSpy.mockRestore();
-    });
-
-    it('应该处理实验状态不一致', () => {
-      const contextValue = setupPage06Scenario();
-      // 设置不一致的状态
-      contextValue.experimentState.experiment1.isComplete = true;
-      contextValue.experimentState.experiment1.height50cm.isSimulating = true;
-      
-      renderWithPvSandContext(
-        <ExperimentPanel {...defaultProps} />, 
-        { contextValue }
-      );
-
-      expect(screen.getByRole('alert')).toHaveTextContent('实验状态异常，请重新开始');
-      expect(screen.getByRole('button', { name: '重置实验' })).toBeInTheDocument();
-    });
-
-    it('应该处理网络连接问题', async () => {
-      const user = userEvent.setup();
-      const contextValue = setupPage06Scenario();
-      
-      // Mock网络错误
-      contextValue.updateExperimentState = vi.fn().mockRejectedValue(
-        new Error('Network error')
-      );
-      
-      renderWithPvSandContext(
-        <ExperimentPanel {...defaultProps} />, 
-        { contextValue }
-      );
-
-      const startButton = screen.getByRole('button', { name: '开始实验' });
-      await user.click(startButton);
-
-      await waitFor(() => {
-        expect(screen.getByRole('alert')).toHaveTextContent(
-          '网络连接问题，请检查网络后重试'
-        );
-      });
-    });
-
-    it('应该优雅处理组件卸载', () => {
-      const contextValue = setupPage06Scenario();
-      contextValue.experimentState.experiment1.height50cm.isSimulating = true;
-      
-      const { unmount } = renderWithPvSandContext(
-        <ExperimentPanel {...defaultProps} />, 
-        { contextValue }
-      );
-
-      expect(() => unmount()).not.toThrow();
-    });
-  });
-
-  describe('可访问性(a11y)', () => {
-    it('应该具有适当的ARIA标签和角色', () => {
-      const contextValue = setupPage06Scenario();
-      
-      renderWithPvSandContext(
-        <ExperimentPanel {...defaultProps} />, 
-        { contextValue }
-      );
-
-      expect(screen.getByRole('main')).toHaveAccessibleName('实验操作面板');
-      expect(screen.getByRole('region', { name: '实验控制' })).toBeInTheDocument();
-      expect(screen.getByRole('region', { name: '实验数据' })).toBeInTheDocument();
-    });
-
-    it('应该为屏幕阅读器提供状态公告', () => {
-      const contextValue = setupPage06Scenario();
-      contextValue.experimentState.experiment1.height50cm.isSimulating = true;
-      
-      renderWithPvSandContext(
-        <ExperimentPanel {...defaultProps} />, 
-        { contextValue }
-      );
-
-      expect(screen.getByRole('status')).toHaveTextContent('实验正在进行中');
-    });
-
-    it('应该支持高对比度模式', () => {
-      const contextValue = setupPage06Scenario();
-      
-      // Mock高对比度媒体查询
-      Object.defineProperty(window, 'matchMedia', {
-        writable: true,
-        value: vi.fn().mockImplementation(query => ({
-          matches: query === '(prefers-contrast: high)',
-          media: query,
-          addEventListener: vi.fn(),
-          removeEventListener: vi.fn(),
-        })),
-      });
-      
-      renderWithPvSandContext(
-        <ExperimentPanel {...defaultProps} />, 
-        { contextValue }
-      );
-
-      const mainPanel = screen.getByRole('main');
-      expect(mainPanel).toHaveAttribute('data-high-contrast', 'true');
-    });
-  });
-
-  describe('性能优化', () => {
-    it('应该避免不必要的重新渲染', () => {
-      const contextValue = setupPage06Scenario();
-      const renderSpy = vi.fn();
-      
-      const TestPanel = (props: any) => {
-        renderSpy();
-        return <ExperimentPanel {...props} />;
-      };
-
-      const { rerender } = renderWithPvSandContext(
-        <TestPanel {...defaultProps} />, 
-        { contextValue }
-      );
-
-      // 使用相同的props重新渲染
-      rerender(<TestPanel {...defaultProps} />);
-
-      expect(renderSpy).toHaveBeenCalledTimes(2); // 初次 + 1次重渲染
-    });
-
-    it('应该正确清理定时器和事件监听器', () => {
-      const clearIntervalSpy = vi.spyOn(global, 'clearInterval');
-      const removeEventListenerSpy = vi.spyOn(document, 'removeEventListener');
-      
-      const contextValue = setupPage06Scenario();
-      const { unmount } = renderWithPvSandContext(
-        <ExperimentPanel {...defaultProps} />, 
-        { contextValue }
-      );
-
-      unmount();
-
-      expect(clearIntervalSpy).toHaveBeenCalled();
-      expect(removeEventListenerSpy).toHaveBeenCalled();
-
-      clearIntervalSpy.mockRestore();
-      removeEventListenerSpy.mockRestore();
-    });
-  });
+  expect(send).toHaveBeenCalledTimes(3);
+  expect(readout()).toHaveTextContent('2.37');
+  expect(flow.updateModuleProgress).toHaveBeenCalledOnce();
+  send.mockResolvedValue({ code: 200 });
+  await next();
+  expect(events('EXECUTE_EXP', 3)).toEqual(events('EXECUTE_EXP', 0));
+  expect(flow.updateModuleProgress).toHaveBeenLastCalledWith('5');
+});
+it('采样中卸载，不向重新打开的页面追加旧结果', async () => {
+  const first = await openLab();
+  higher();
+  start();
+  tick(1000);
+  first.unmount();
+  await openLab();
+  tick(2000);
+  expect(panel()).toHaveAttribute('data-run-count', '0');
+  expect(readout()).toHaveTextContent('未测量');
+  expect(run()).toBeEnabled();
+  expect(send).not.toHaveBeenCalled();
+});
+it('实验区域与读数提供语义标签，双区状态作为完整消息公布', async () => {
+  await openLab();
+  expect(panel()).toHaveAccessibleName('有板区和无板区的风速测量');
+  expect(readout()).toHaveAttribute('role', 'status');
+  expect(readout()).toHaveAttribute('aria-atomic', 'true');
+  expect(scene()).toHaveAccessibleName(/两台相同的风速仪/);
+});
+it('读数区以文字通告未测、采样和结果，不依赖动画', async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  await openLab();
+  expect(readout()).toHaveTextContent('未测量');
+  higher();
+  start();
+  expect(progress()).toBeNull();
+  expect(readout()).toHaveTextContent('采样中');
+  tick(2000);
+  expect(readout()).toHaveTextContent(/有板区.*2\.09.*无板区.*2\.37/);
+});
+it('强制颜色下不依赖色彩识别区域、锁定状态和单位', async () => {
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: /forced-colors/.test(query) }));
+  await openLab();
+  higher();
+  start();
+  expect(increase()).toBeDisabled();
+  expect(screen.getByText('实验进行中', { exact: false })).toBeVisible();
+  tick(2000);
+  expect(readout()).toHaveTextContent(/有板区.*米\/秒.*无板区.*米\/秒/);
+});
+it('多次更新进度复用原场景和按钮，单次操作不重复发布结果', async () => {
+  const compute = vi.spyOn(task.experiment, 'compute');
+  await openLab();
+  const picture = scene();
+  const control = run();
+  higher();
+  start();
+  tick(800);
+  tick(1200);
+  expect(scene()).toBe(picture);
+  expect(run()).toBe(control);
+  expect(compute).toHaveBeenCalledOnce();
+});
+it('卸载清理采样时钟和可见性监听，迟到回调不会提交', async () => {
+  const view = await openLab();
+  const add = vi.spyOn(document, 'addEventListener');
+  const remove = vi.spyOn(document, 'removeEventListener');
+  const baseline = vi.getTimerCount();
+  higher();
+  start();
+  const listener = add.mock.calls.find(([name]) => name === 'visibilitychange')?.[1];
+  expect(listener).toBeDefined();
+  expect(vi.getTimerCount()).toBeGreaterThan(baseline);
+  view.unmount();
+  expect(remove).toHaveBeenCalledWith('visibilitychange', listener);
+  expect(vi.getTimerCount()).toBeLessThanOrEqual(baseline);
+  tick(2000);
+  expect(send).not.toHaveBeenCalled();
 });

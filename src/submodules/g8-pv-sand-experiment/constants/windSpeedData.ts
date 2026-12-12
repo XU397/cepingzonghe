@@ -1,4 +1,4 @@
-import { WindSpeedData, HeightLevel } from '../types';
+import type { WindSpeedData, HeightLevel } from '../types.ts';
 
 export const WIND_SPEED_DATA: WindSpeedData = {
   20: { withPanel: 2.09, noPanel: 2.37 },

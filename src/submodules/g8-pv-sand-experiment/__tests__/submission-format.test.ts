@@ -34,10 +34,13 @@ const PAGE_DESC_PREFIX = new RegExp(`^\\[${FLOW_ID}/${SUBMODULE_ID}/${STEP_INDEX
 const baseTime = Date.parse('2025-11-22T10:00:00Z');
 const isoTime = (offsetSeconds: number) => new Date(baseTime + offsetSeconds * 1000).toISOString();
 
+type OperationDraft = Omit<Operation, 'code'>;
+type AnswerDraft = Omit<Answer, 'code'>;
+
 const withCodes = <T extends object>(items: T[]): Array<T & { code: number }> =>
   items.map((item, index) => ({ ...item, code: index + 1 }));
 
-const flowContextOp = (pageId: string, timeOffset: number): Operation => ({
+const flowContextOp = (pageId: string, timeOffset: number): OperationDraft => ({
   targetElement: 'flow_context',
   eventType: EventTypes.FLOW_CONTEXT,
   value: JSON.stringify({
@@ -50,7 +53,7 @@ const flowContextOp = (pageId: string, timeOffset: number): Operation => ({
   time: isoTime(timeOffset),
 });
 
-const submitSuccessOp = (pageNumber: string, timeOffset: number): Operation => ({
+const submitSuccessOp = (pageNumber: string, timeOffset: number): OperationDraft => ({
   targetElement: `P${pageNumber}_submit`,
   eventType: EventTypes.PAGE_SUBMIT_SUCCESS,
   value: { duration: timeOffset, channel: 'usePageSubmission' },
@@ -67,8 +70,8 @@ const createMark = (config: {
   pageNumber: string;
   pageId: string;
   pageDesc: string;
-  operations: Operation[];
-  answers: Answer[];
+  operations: OperationDraft[];
+  answers: AnswerDraft[];
   beginOffset: number;
   endOffset: number;
   expectedAnswerLabels: string[];
@@ -692,7 +695,7 @@ describe('g8-pv-sand-experiment submission format', () => {
   it('only emits allowed event types and sequential codes', () => {
     marks.forEach((mark) => {
       mark.operationList.forEach((op, index) => {
-        expect(ALLOWED_EVENT_TYPES.includes(op.eventType)).toBe(true);
+        expect(ALLOWED_EVENT_TYPES).toContain(op.eventType);
         expect(op.code).toBe(index + 1);
       });
       mark.answerList.forEach((answer, index) => {

@@ -1,0 +1,93 @@
+{
+  "registry_type": "content_registry",
+  "registry_version": "g8-mikania-experiment-content-registry-1.0.0",
+  "task_family": "science_inquiry_short",
+  "module_id": "g8-mikania-experiment",
+  "declaration_version": "1.0.0",
+  "source": {
+    "repo": "cp",
+    "path": "src/submodules/g8-mikania-experiment/declaration.ts"
+  },
+  "pages": {
+    "page_00_notice": {
+      "content_blocks": {
+        "notice": {
+          "instance_id": "inst_notice",
+          "title": "薇甘菊防治科学探究",
+          "body": "本次任务作答时间为{{taskDurationMinutes}}分钟，当前是第{{taskNumber}}个任务，请注意时间分配。请按顺序回答每页问题，上一页题目未完成作答，将无法点击进入下一页。答题时，不要提前点击“下一页”查看后面的内容，否则将无法返回上一页。遇到系统故障、死机、死循环等特殊情况时，请举手示意老师。",
+          "materials": []
+        }
+      }
+    },
+    "page_01_intro": {
+      "content_blocks": {
+        "invasion": {
+          "instance_id": "inst_invasion",
+          "title": "实验背景",
+          "body": "薇甘菊是一种侵略性极强的喜光藤本植物，原产于南美洲，现已在我国华南地区广泛蔓延。它能通过种子和茎节快速繁殖，攀附在其他植物上形成厚密的覆盖层，阻挡阳光，导致被覆盖植物因无法进行光合作用而死亡，严重威胁本地生态系统的平衡。",
+          "materials": [
+            "薇甘菊.jpg"
+          ]
+        },
+        "biocontrol": {
+          "instance_id": "inst_biocontrol",
+          "title": "防治方案",
+          "body": "在研究其生物防治方法时，科学家们发现可以引入菟丝子（读音：tù sī zǐ，一种寄生植物）来抑制薇甘菊的生长。菟丝子会寄生在薇甘菊上，吸取其养分，从而达到控制薇甘菊蔓延的目的。让我们通过实验来探究菟丝子对薇甘菊种子萌发的影响。",
+          "materials": [
+            "菟丝子.jpg"
+          ]
+        }
+      }
+    },
+    "page_02_step_q1": {
+      "content_blocks": {
+        "procedure": {
+          "instance_id": "inst_procedure",
+          "body": "本实验旨在探究菟丝子（tù sī zǐ）水浸液对薇甘菊种子发芽的抑制作用，并分析其浓度效应。实验步骤如下：\n1）准备300颗健康且大小一致的薇甘菊种子，平均分成3组；\n2）分别用浓度为0mg/ml，5mg/ml，10mg/ml的菟丝子水浸液对三组种子进行浸泡处理；\n3）准备三个装有相同类型和质量土壤的培养皿，将处理后的三组种子分别播种于对应的培养皿中，每皿100颗；\n4）除水浸液浓度外，确保其他条件（如温度、光照）完全相同。连续观察7天，每日定时记录各组种子的发芽率。",
+          "materials": [
+            "培养皿.jpg"
+          ]
+        }
+      }
+    },
+    "page_03_sim_exp": {
+      "content_blocks": {
+        "instructions": {
+          "instance_id": "inst_instructions",
+          "body": "接下来，我们将在计算机上通过模拟实验的方式开展探究。选择0mg/ml、5mg/ml或10mg/ml设置菟丝子水浸液浓度，调整处理时间。单击“开始”，观察培养皿中种子的生长。实验结束后查看种子发芽率。单击“重置”，可重新开始。",
+          "materials": []
+        }
+      }
+    },
+    "page_04_q2_data": {
+      "content_blocks": {
+        "comparison": {
+          "instance_id": "inst_comparison",
+          "body": "你可以继续进行模拟实验，观察不同浓度下薇甘菊种子的发芽情况。",
+          "materials": []
+        }
+      }
+    },
+    "page_05_q3_trend": {
+      "content_blocks": {
+        "trend": {
+          "instance_id": "inst_trend",
+          "body": "你可以继续进行模拟实验，分析浓度与发芽率的关系。",
+          "materials": []
+        }
+      }
+    },
+    "page_06_q4_conc": {
+      "content_blocks": {
+        "chart": {
+          "instance_id": "inst_chart",
+          "body": "图中展示了三种浓度下薇甘菊种子连续7天的发芽率。",
+          "materials": [
+            "薇甘菊种子发芽率趋势图"
+          ]
+        }
+      }
+    }
+  },
+  "registry_hash": "aee2b05cba3cfd011967e0800ae8c6ab4ee5d2ce835b7079efa5016cb7337361"
+}

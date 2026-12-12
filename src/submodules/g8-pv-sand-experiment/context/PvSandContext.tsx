@@ -23,9 +23,9 @@ import { formatTimestamp } from '@shared/services/submission/createMarkObject';
 import { EventTypes } from '@shared/services/submission/eventTypes';
 
 interface FlowContextData {
-  flowId?: string;
-  submoduleId?: string;
-  stepIndex?: number;
+  flowId: string;
+  submoduleId: string;
+  stepIndex: number;
 }
 
 interface PvSandContextState {
@@ -69,6 +69,10 @@ interface PvSandContextValue extends PvSandContextState {
   operations: OperationLog[];
   answers: Record<string, string | number | boolean | null>;
   taskDurationMinutes: number;
+}
+
+function toAdapterOperation(operation: OperationLog) {
+  return { ...operation, value: typeof operation.value === 'string' ? operation.value : JSON.stringify(operation.value) };
 }
 
 const initialExperimentState: ExperimentState = {
@@ -118,7 +122,7 @@ const initialState: PvSandContextState = {
 function pvSandReducer(state: PvSandContextState, action: PvSandAction): PvSandContextState {
   switch (action.type) {
     case 'SET_CURRENT_PAGE':
-      return { ...state, currentPageId: action.payload };
+      return { ...state, currentPageId: action.payload, experimentState: initialExperimentState };
 
     case 'UPDATE_EXPERIMENT_STATE':
       return {
@@ -132,6 +136,7 @@ function pvSandReducer(state: PvSandContextState, action: PvSandAction): PvSandC
         ...action.payload,
         metadata: {
           ...state.answerDraft.metadata,
+          ...action.payload.metadata,
           lastSavedAt: new Date().toISOString()
         }
       };
@@ -276,7 +281,7 @@ export const PvSandProvider: React.FC<PvSandProviderProps> = ({
       isPageEnter &&
       currentFlowContext &&
       !flowContextInjectedRef.current &&
-      shouldInjectFlowContext(operationsRef.current, currentFlowContext)
+      shouldInjectFlowContext(operationsRef.current.map(toAdapterOperation), currentFlowContext)
     ) {
       // 使用共享 injectFlowContext 注入，它会使用 formatTimestamp 格式化时间
       const flowContextPayload = {
@@ -288,7 +293,7 @@ export const PvSandProvider: React.FC<PvSandProviderProps> = ({
       };
 
       // 构建临时操作列表用于注入（包含刚添加的 page_enter）
-      const tempOperations = [...operationsRef.current, operationWithCode];
+      const tempOperations = [...operationsRef.current, operationWithCode].map(toAdapterOperation);
       const injectedOperations = injectFlowContext(
         tempOperations,
         flowContextPayload,

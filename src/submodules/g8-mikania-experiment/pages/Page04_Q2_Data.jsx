@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { EventTypes } from '@shared/services/submission/eventTypes';
 import { isReservedElement } from '@shared/services/submission/submoduleAdapter';
 import { useMikaniaExperiment } from '../Component';
+import { QUESTION_OPTIONS_MAP, questionBody } from '../mapping';
 import ExperimentPanel from '../components/ExperimentPanel';
 import styles from '../styles/Page04_Q2_Data.module.css';
 
@@ -95,11 +96,7 @@ function Page04Q2Data() {
     }
   };
 
-  const options = [
-    { value: 'A', label: '0mg/ml' },
-    { value: 'B', label: '5mg/ml' },
-    { value: 'C', label: '10mg/ml' },
-  ];
+  const options = Object.entries(QUESTION_OPTIONS_MAP.Q2).map(([value, label]) => ({ value, label }));
 
   return (
     <div className={styles.container}>
@@ -118,7 +115,7 @@ function Page04Q2Data() {
         <h2 className={styles.panelTitle}>问题 2</h2>
         <div className={styles.questionCard}>
           <p className={styles.questionText}>
-          根据模拟实验，在第5天时，哪种浓度的菟丝子水浸液对薇甘菊种子发芽的抑制作用最强？
+          {questionBody('Q2')}
           </p>
           <div className={styles.optionsContainer}>
             {options.map((option) => (

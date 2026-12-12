@@ -4,7 +4,7 @@ import { getPageIdBySubPageNum, getPageConfig, PAGE_CONFIGS } from './mapping';
 import type { PageId } from './mapping';
 
 // Lazy load the main component
-const Component = lazy(() => import('./Component'));
+const Component = lazy(() => import('./Assessment'));
 
 /**
  * G8 Drone Imaging Submodule Definition
@@ -43,18 +43,6 @@ export const G8DroneImagingSubmodule: SubmoduleDefinition = {
   getDefaultTimers: () => ({
     task: 1200, // 20 minutes total
   }),
-
-  // Optional: initialization hook
-  onInitialize: () => {
-    console.log('[G8DroneImagingSubmodule] Initialized');
-  },
-
-  // Optional: cleanup hook
-  onDestroy: () => {
-    console.log('[G8DroneImagingSubmodule] Destroyed');
-    // Clear module-specific localStorage if needed
-    // Note: Be careful not to clear data that might be needed for submission
-  },
 
   // Resolve pageId to subPageNum
   resolvePageNum: (pageId: string | null | undefined): string | null => {

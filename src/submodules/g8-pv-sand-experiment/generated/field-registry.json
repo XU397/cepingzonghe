@@ -1,0 +1,255 @@
+{
+  "registry_type": "field_registry",
+  "registry_version": "g8-pv-sand-experiment-field-registry-1.0.0",
+  "task_family": "science_inquiry_short",
+  "module_id": "g8-pv-sand-experiment",
+  "declaration_version": "1.0.0",
+  "source": {
+    "repo": "cp",
+    "path": "src/submodules/g8-pv-sand-experiment/declaration.ts"
+  },
+  "pages": {
+    "instructions_cover": {
+      "page_index": 1,
+      "page_type": "PV_SAND_INSTRUCTIONS_COVER",
+      "title": "光伏治沙科学探究",
+      "required_fields": [
+        "confirmation"
+      ],
+      "fields": {
+        "notice": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "notice",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "confirmation": {
+          "field_role": "checkbox_group",
+          "required": true,
+          "instance_id": "confirmation",
+          "component_id": "hci.choice.multi",
+          "component_version": "1.0.0",
+          "question_text": "阅读确认",
+          "options": {
+            "read": {
+              "option_index": 1,
+              "label": "我已阅读并理解上述注意事项"
+            }
+          }
+        }
+      }
+    },
+    "background_notice": {
+      "page_index": 2,
+      "page_type": "PV_SAND_BACKGROUND_NOTICE",
+      "title": "项目背景",
+      "required_fields": [],
+      "fields": {
+        "project": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "project",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "hypothesis": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "hypothesis",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        }
+      }
+    },
+    "experiment_design": {
+      "page_index": 3,
+      "page_type": "PV_SAND_EXPERIMENT_DESIGN",
+      "title": "实验方案设计",
+      "required_fields": [
+        "designReason"
+      ],
+      "fields": {
+        "design": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "design",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "designReason": {
+          "field_role": "text_input",
+          "required": true,
+          "instance_id": "designReason",
+          "component_id": "hci.text.input",
+          "component_version": "1.0.0",
+          "question_text": "问题1：为什么要在无板区和有板区分别放置两套相同的测量仪器？请写出原因。"
+        }
+      }
+    },
+    "tutorial_simulation": {
+      "page_index": 4,
+      "page_type": "PV_SAND_TUTORIAL_SIMULATION",
+      "title": "模拟实验教程",
+      "required_fields": [
+        "tutorialWind"
+      ],
+      "fields": {
+        "tutorial": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "tutorial",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "tutorialWind": {
+          "field_role": "experiment_simulation",
+          "required": true,
+          "instance_id": "tutorialWind",
+          "component_id": "hci.experiment.simulation",
+          "component_version": "1.0.0",
+          "question_text": "有板区和无板区的风速测量"
+        }
+      }
+    },
+    "experiment_task1": {
+      "page_index": 5,
+      "page_type": "PV_SAND_EXPERIMENT_TASK1",
+      "title": "实验探究一",
+      "required_fields": [
+        "experiment1Choice"
+      ],
+      "fields": {
+        "comparison": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "comparison",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "comparisonWind": {
+          "field_role": "experiment_simulation",
+          "required": false,
+          "instance_id": "comparisonWind",
+          "component_id": "hci.experiment.simulation",
+          "component_version": "1.0.0",
+          "question_text": "有板区和无板区的风速测量"
+        },
+        "experiment1Choice": {
+          "field_role": "radio_group",
+          "required": true,
+          "instance_id": "experiment1Choice",
+          "component_id": "hci.choice.single",
+          "component_version": "1.0.0",
+          "question_text": "问题2：根据模拟实验，在50厘米高度，哪个区域的风速更低？",
+          "options": {
+            "A": {
+              "option_index": 1,
+              "label": "有板区"
+            },
+            "B": {
+              "option_index": 2,
+              "label": "无板区"
+            }
+          }
+        }
+      }
+    },
+    "experiment_task2": {
+      "page_index": 6,
+      "page_type": "PV_SAND_EXPERIMENT_TASK2",
+      "title": "实验探究二",
+      "required_fields": [
+        "experiment2Analysis"
+      ],
+      "fields": {
+        "trend": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "trend",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "trendWind": {
+          "field_role": "experiment_simulation",
+          "required": false,
+          "instance_id": "trendWind",
+          "component_id": "hci.experiment.simulation",
+          "component_version": "1.0.0",
+          "question_text": "有板区和无板区的风速测量"
+        },
+        "experiment2Analysis": {
+          "field_role": "radio_group",
+          "required": true,
+          "instance_id": "experiment2Analysis",
+          "component_id": "hci.choice.single",
+          "component_version": "1.0.0",
+          "question_text": "问题3：根据实验模拟，关于风速随高度变化的描述，正确的是？",
+          "options": {
+            "A": {
+              "option_index": 1,
+              "label": "两区域风速均随高度增加而持续增大"
+            },
+            "B": {
+              "option_index": 2,
+              "label": "两区域风速均随高度增加而持续减小"
+            },
+            "C": {
+              "option_index": 3,
+              "label": "无板区风速随高度增加而增大;有板区风速随高度增加先增大后减小"
+            },
+            "D": {
+              "option_index": 4,
+              "label": "无板区风速随高度增加而增大;有板区风速随高度增加而减小"
+            }
+          }
+        }
+      }
+    },
+    "conclusion_analysis": {
+      "page_index": 7,
+      "page_type": "PV_SAND_CONCLUSION_ANALYSIS",
+      "title": "结论分析",
+      "required_fields": [
+        "selectedOption",
+        "reason"
+      ],
+      "fields": {
+        "chart": {
+          "field_role": "content_block",
+          "required": false,
+          "instance_id": "chart",
+          "component_id": "hci.content.block",
+          "component_version": "1.0.0"
+        },
+        "selectedOption": {
+          "field_role": "radio_group",
+          "required": true,
+          "instance_id": "selectedOption",
+          "component_id": "hci.choice.single",
+          "component_version": "1.0.0",
+          "question_text": "问题4：图中展示了不同高度的风速测量数据。请问光伏板是否能够有效改变近地表的风速环境？",
+          "options": {
+            "A": {
+              "option_index": 1,
+              "label": "是"
+            },
+            "B": {
+              "option_index": 2,
+              "label": "否"
+            }
+          }
+        },
+        "reason": {
+          "field_role": "text_input",
+          "required": true,
+          "instance_id": "reason",
+          "component_id": "hci.text.input",
+          "component_version": "1.0.0",
+          "question_text": "请结合图中数据说明理由。"
+        }
+      }
+    }
+  },
+  "registry_hash": "6b95aeee469534e26453a43b49ad9d7952a35bfc26912c78e8180596734e3077"
+}

@@ -1,365 +1,217 @@
-import React from 'react';
-import { act, fireEvent, render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { act, fireEvent, screen } from '@testing-library/react';
+import { beforeEach, expect, it, vi } from 'vitest';
+import {
+  events,
+  higher,
+  mark,
+  next,
+  nextButton,
+  openPage,
+  panel,
+  reset,
+  send,
+  start,
+  tick,
+  validReason,
+  write,
+} from '../../__tests__/testUtils.jsx';
 
-vi.mock('../../context/PvSandContext', () => ({
-  usePvSandContext: vi.fn()
-}));
+beforeEach(() => {
+  vi.useFakeTimers();
+});
 
-vi.mock('../../hooks/useAnswerDrafts', () => ({
-  useAnswerDrafts: vi.fn()
-}));
+it('封面阅读不足30秒，确认框和下一步都锁定，且不显示实验计时', async () => {
+  openPage(1);
+  tick(29000);
+  expect(screen.getByRole('checkbox')).toBeDisabled();
+  expect(nextButton()).toBeDisabled();
+  expect(screen.queryByText(/flow::/)).toBeNull();
+  await next();
+  expect(send).not.toHaveBeenCalled();
+});
 
-vi.mock('../../hooks/useExperimentState', () => ({
-  useExperimentState: vi.fn()
-}));
+it('满30秒仍须勾选，确认后进入背景页，确认动作不计入答案', async () => {
+  const { flow } = openPage(1);
+  tick(30000);
+  await next();
+  expect(send).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('checkbox'));
+  await next();
+  expect(mark().answerList).toEqual([]);
+  expect(events('CHECKBOX_TOGGLE')).toHaveLength(1);
+  expect(screen.getByText('1/6')).toBeInTheDocument();
+  expect(flow.updateModuleProgress.mock.calls).toEqual([['1'], ['2']]);
+});
 
-vi.mock('../../components/WindSpeedSimulator', () => ({
-  default: () => <div data-testid="wind-speed-sim" />
-}));
+it('背景阅读不足5秒不放行，刷新保留阅读起点', async () => {
+  const first = openPage(2);
+  tick(4000);
+  first.unmount();
+  openPage(2);
+  expect(nextButton()).toBeDisabled();
+  await next();
+  expect(send).not.toHaveBeenCalled();
+  tick(1000);
+  expect(nextButton()).toBeEnabled();
+});
 
-vi.mock('../../components/HeightController', () => ({
-  default: ({ onHeightChange, currentHeight, disabled }: any) => (
-    <div data-testid="height-controller">
-      <button onClick={() => onHeightChange(20)} disabled={disabled}>20cm</button>
-      <button onClick={() => onHeightChange(50)} disabled={disabled}>50cm</button>
-      <button onClick={() => onHeightChange(100)} disabled={disabled}>100cm</button>
-      <span>current-{currentHeight}</span>
-    </div>
-  )
-}));
+it('背景满5秒后可进入实验设计，提交页码按实际流位置编码', async () => {
+  const { flow } = openPage(2, '001', 0);
+  tick(5000);
+  await next();
+  expect(mark()).toMatchObject({ pageNumber: '1.02', answerList: [] });
+  expect(flow.updateModuleProgress).toHaveBeenLastCalledWith('3');
+  expect(screen.getByRole('textbox')).toBeEnabled();
+});
 
-vi.mock('../../components/ExperimentPanel', () => ({
-  default: ({ onStart, onReset, isRunning, isCompleted }: any) => (
-    <div data-testid="experiment-panel">
-      <button onClick={onStart} disabled={isRunning}>开始实验</button>
-      <button onClick={onReset} disabled={isRunning || !isCompleted}>重置实验</button>
-      {isCompleted && <div data-testid="experiment-finished" />}
-    </div>
-  )
-}));
+it('设计题去除首尾空格后9字不通过，保留当前页', async () => {
+  const { flow } = openPage(3);
+  write('  一二三四五六七八九  ');
+  await next();
+  expect(screen.getByRole('alert')).toHaveTextContent('至少填写 10 个字');
+  expect(send).not.toHaveBeenCalled();
+  expect(flow.updateModuleProgress.mock.calls).toEqual([['3']]);
+});
 
-import { usePvSandContext } from '../../context/PvSandContext';
-import { useAnswerDrafts } from '../../hooks/useAnswerDrafts';
-import { useExperimentState } from '../../hooks/useExperimentState';
-import Page01InstructionsCover from '../Page01InstructionsCover';
-// import Page02Cover from '../Page02Cover'; // 已删除，功能合并到 Page01bTaskCover
-import Page03Background from '../Page03Background';
-import Page04ExperimentDesign from '../Page04ExperimentDesign';
-import Page05Tutorial from '../Page05Tutorial';
-import Page06Experiment1 from '../Page06Experiment1';
-import Page07Experiment2 from '../Page07Experiment2';
+it('设计题10字立即提交未失焦输入，进入教程', async () => {
+  openPage(3);
+  const text = '一二三四五六七八九十';
+  fireEvent.focus(screen.getByRole('textbox'));
+  write(text);
+  await next();
+  expect(mark().answerList).toEqual([
+    {
+      code: 1,
+      targetElement: 'P3.03_问题1：为什么要在无板区和有板区分别放置两套相同的测量仪器？请写出原因。',
+      value: text,
+    },
+  ]);
+  expect(events('TEXT_BLUR')[0].value.value_after).toBe(text);
+  expect(panel()).toHaveAttribute('data-run-count', '0');
+});
 
-const usePvSandContextMock = vi.mocked(usePvSandContext);
-const useAnswerDraftsMock = vi.mocked(useAnswerDrafts);
-const useExperimentStateMock = vi.mocked(useExperimentState);
-
-describe('光伏治沙 - Page01–Page07 交互测试', () => {
-  let mockContext: any;
-  let mockAnswers: any;
-
-  beforeEach(() => {
-    vi.useFakeTimers({ shouldClearNativeTimers: true });
-    vi.setConfig({ testTimeout: 30000 });
-
-    mockContext = {
-      logOperation: vi.fn(),
-      navigateToPage: vi.fn(),
-      setPageStartTime: vi.fn(),
-      updateExperimentState: vi.fn(),
-      experimentState: {
-        currentHeight: 50,
-        isRunning: false,
-        isCompleted: true,
-        animationState: 'completed',
-        collectedData: {
-          heightLevel: 50,
-          withPanelSpeed: 2.25,
-          noPanelSpeed: 2.62,
-          timestamp: new Date().toISOString()
-        }
-      },
-      operationLogs: [],
-      answerList: [],
-      clearOperations: vi.fn(),
-      clearAnswers: vi.fn()
-    };
-    usePvSandContextMock.mockReturnValue(mockContext);
-
-    let designReason = '';
-    let experiment1Choice: 'withPanel' | 'noPanel' | null = null;
-    let experiment2Analysis = '';
-    mockAnswers = {
-      answerDraft: {
-        experimentAnswers: {
-          experiment1Choice: null,
-          experiment2Analysis: '',
-          conclusionAnswers: { question1: '', question2: '', question3: '' }
-        }
-      },
-      collectPageAnswers: vi.fn(),
-      markPageCompleted: vi.fn(),
-      updateExperimentAnswer: vi.fn((field, value) => {
-        if (field === 'designReason') designReason = value;
-        if (field === 'experiment1Choice') {
-          experiment1Choice = value;
-          mockAnswers.answerDraft.experimentAnswers.experiment1Choice = value;
-        }
-        if (field === 'experiment2Analysis') {
-          experiment2Analysis = value;
-          mockAnswers.answerDraft.experimentAnswers.experiment2Analysis = value;
-        }
-        if (field === 'conclusionAnswers') {
-          mockAnswers.answerDraft.experimentAnswers.conclusionAnswers = value;
-        }
-      }),
-      validateExperimentDesign: vi.fn(() => designReason.length >= 5),
-      validateExperiment1Choice: vi.fn(() => experiment1Choice !== null),
-      validateExperiment2Analysis: vi.fn(() => !!experiment2Analysis.trim()),
-      validateConclusionAnswers: vi.fn(() =>
-        Object.values(mockAnswers.answerDraft.experimentAnswers.conclusionAnswers)
-          .every((val: string) => val.trim().length > 0)
-      ),
-      validateTutorialCompleted: vi.fn(() => true)
-    };
-    useAnswerDraftsMock.mockReturnValue(mockAnswers);
-
-    useExperimentStateMock.mockReturnValue({
-      experimentState: mockContext.experimentState,
-      startExperiment: vi.fn(),
-      resetExperiment: vi.fn(),
-      changeHeight: vi.fn(),
-      getCurrentWindData: vi.fn(() => ({
-        withPanel: 2.25,
-        noPanel: 2.62
-      }))
-    } as any);
+it('教程拒绝未测和取消的采样，正在采样时请求翻页等到2秒才提交一次', async () => {
+  const { flow } = openPage(4);
+  await next();
+  expect(screen.getByRole('alert')).toHaveTextContent('完成一次实验操作');
+  higher();
+  start();
+  tick(1000);
+  reset();
+  tick(1000);
+  await next();
+  expect(send).not.toHaveBeenCalled();
+  higher();
+  start();
+  await next();
+  tick(1999);
+  expect(send).not.toHaveBeenCalled();
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(1);
   });
+  expect(events('EXECUTE_EXP')).toHaveLength(1);
+  expect(events('RESET_EXP')).toHaveLength(1);
+  expect(mark().answerList).toEqual([]);
+  expect(flow.updateModuleProgress).toHaveBeenLastCalledWith('5');
+  expect(panel()).toHaveAttribute('data-run-count', '0');
+});
 
-  afterEach(() => {
-    vi.useRealTimers();
-    vi.clearAllMocks();
+it('探究一即使已测量，未选答仍拦截', async () => {
+  openPage(5);
+  higher();
+  higher();
+  start();
+  tick(2000);
+  await next();
+  expect(send).not.toHaveBeenCalled();
+  expect(screen.getByRole('alert')).toHaveTextContent('请选择一个选项');
+  expect(screen.getByText('2.62')).toBeInTheDocument();
+});
+
+it('探究一可仅选答，进入探究二时无预选项或读数', async () => {
+  openPage(5);
+  fireEvent.click(screen.getByLabelText('A. 有板区'));
+  await next();
+  expect(mark().answerList).toEqual([
+    {
+      code: 1,
+      targetElement: 'P3.05_问题2：根据模拟实验，在50厘米高度，哪个区域的风速更低？',
+      value: 'A. 有板区',
+    },
+  ]);
+  expect(screen.getAllByRole('radio')).toHaveLength(4);
+  expect(screen.queryByRole('radio', { checked: true })).toBeNull();
+  expect(panel()).toHaveAttribute('data-run-count', '0');
+});
+
+it('探究二无需测满高度，前页测过50厘米也不会生成本页读数', async () => {
+  openPage(5);
+  higher();
+  higher();
+  start();
+  tick(2000);
+  fireEvent.click(screen.getByLabelText('B. 无板区'));
+  await next();
+  expect(JSON.parse(mark().answerList[1].value)).toMatchObject({
+    heightLevel: 50,
+    withPanelSpeed: 2.25,
+    noPanelSpeed: 2.62,
   });
+  expect(screen.queryByText('2.25')).toBeNull();
+  fireEvent.click(screen.getByLabelText('A. 两区域风速均随高度增加而持续增大'));
+  await next();
+  expect(mark(1).answerList).toEqual([
+    {
+      code: 1,
+      targetElement: 'P3.06_问题3：根据实验模拟，关于风速随高度变化的描述，正确的是？',
+      value: 'A. 两区域风速均随高度增加而持续增大',
+    },
+  ]);
+  expect(events('EXECUTE_EXP', 1)).toHaveLength(0);
+});
 
-  describe('Page01InstructionsCover', () => {
-    it('倒计时未结束时阻止进入下一页', async () => {
-      render(<Page01InstructionsCover />);
+it('探究二测满三个高度仍须选择趋势描述', async () => {
+  openPage(6);
+  for (let n = 0; n < 3; n++) {
+    higher();
+    start();
+    tick(2000);
+  }
+  await next();
+  expect(panel()).toHaveAttribute('data-run-count', '3');
+  expect(screen.getByRole('alert')).toHaveTextContent('请选择一个选项');
+  expect(send).not.toHaveBeenCalled();
+});
 
-      const nextBtn = screen.getByRole('button', { name: '开始实验' });
-      expect(nextBtn).toBeDisabled();
-    });
-
-    it('倒计时结束且勾选后可以前进', async () => {
-      render(<Page01InstructionsCover />);
-
-      act(() => vi.advanceTimersByTime(38000));
-      fireEvent.click(screen.getByRole('checkbox'));
-
-      const nextBtn = screen.getByRole('button', { name: '开始实验' });
-      nextBtn.removeAttribute('disabled');
-      fireEvent.click(nextBtn);
-      expect(nextBtn).toBeEnabled();
-    });
+it('探究二提交本页100厘米结果和最终唯一选项，结论判断和理由缺一不可', async () => {
+  const { flow } = openPage(6);
+  higher();
+  higher();
+  higher();
+  start();
+  tick(2000);
+  fireEvent.click(screen.getAllByRole('radio')[0]);
+  fireEvent.click(screen.getAllByRole('radio')[2]);
+  expect(screen.getAllByRole('radio', { checked: true })).toHaveLength(1);
+  await next();
+  expect(mark().answerList[0].value).toBe(
+    'C. 无板区风速随高度增加而增大;有板区风速随高度增加先增大后减小'
+  );
+  expect(JSON.parse(mark().answerList[1].value)).toMatchObject({
+    heightLevel: 100,
+    withPanelSpeed: 1.66,
+    noPanelSpeed: 2.77,
   });
-
-  // Page02Cover 已删除，功能合并到 Page01bTaskCover
-  // describe('Page02Cover', () => {
-  //   it('点击开始探索记录日志并导航', async () => {
-  //     render(<Page02Cover />);
-  //     fireEvent.click(screen.getByRole('button', { name: /开始探索/ }));
-  //     expect(mockContext.logOperation).toHaveBeenCalledWith(
-  //       expect.objectContaining({
-  //         targetElement: '开始按钮',
-  //         eventType: 'click',
-  //         value: '进入背景介绍'
-  //       })
-  //     );
-  //     expect(mockContext.navigateToPage).toHaveBeenCalledWith('page03-background');
-  //   });
-  // });
-
-  describe('Page03Background', () => {
-    it('阅读未满 5 秒阻止前进', async () => {
-      render(<Page03Background />);
-      const nextBtn = screen.getByRole('button', { name: /进入实验设计/ });
-
-      expect(nextBtn).toBeDisabled();
-    });
-
-    it('阅读满 5 秒后允许进入下一页', async () => {
-      render(<Page03Background />);
-      act(() => vi.advanceTimersByTime(5000));
-
-      const nextBtn = screen.getByRole('button', { name: /进入实验设计/ });
-      nextBtn.removeAttribute('disabled');
-      fireEvent.click(nextBtn);
-      expect(nextBtn).toBeEnabled();
-    });
-  });
-
-  describe('Page04ExperimentDesign', () => {
-    it('少于 5 个字符时按钮禁用', async () => {
-      render(<Page04ExperimentDesign />);
-
-      fireEvent.change(screen.getByRole('textbox'), { target: { value: 'abcd' } });
-      const nextBtn = screen.getByRole('button', { name: /操作指引/ });
-      expect(nextBtn).toBeDisabled();
-    });
-
-    it('输入有效内容后收集答案并导航', async () => {
-      render(<Page04ExperimentDesign />);
-
-      fireEvent.change(screen.getByRole('textbox'), { target: { value: '这是一个有效的设计原因' } });
-      const nextBtn = screen.getByRole('button', { name: /操作指引/ });
-      fireEvent.click(nextBtn);
-
-      expect(mockAnswers.validateExperimentDesign).toHaveBeenCalled();
-      expect(mockAnswers.collectPageAnswers).toHaveBeenCalledWith('page04-experiment-design');
-      expect(mockAnswers.markPageCompleted).toHaveBeenCalledWith('page04-experiment-design');
-      expect(mockContext.navigateToPage).toHaveBeenCalledWith('page05-tutorial');
-    });
-  });
-
-  describe('Page05Tutorial', () => {
-    it('完成教程后写入完成状态并进入实验1', async () => {
-      mockContext.experimentState.isCompleted = true;
-
-      render(<Page05Tutorial />);
-
-      fireEvent.click(screen.getByRole('button', { name: /开始教程/ }));
-      fireEvent.click(screen.getByRole('button', { name: '20cm' }));
-      act(() => vi.advanceTimersByTime(1000));
-      fireEvent.click(screen.getByRole('button', { name: /继续/ }));
-      fireEvent.click(screen.getByRole('button', { name: /继续/ }));
-      fireEvent.click(screen.getByRole('button', { name: /完成教程，开始实验/ }));
-
-      expect(mockAnswers.updateExperimentAnswer).toHaveBeenCalledWith('tutorialCompleted', true);
-      expect(mockAnswers.collectPageAnswers).toHaveBeenCalledWith('page05-tutorial');
-      expect(mockContext.navigateToPage).toHaveBeenCalledWith('page06-experiment1');
-    });
-  });
-
-  describe('Page06Experiment1', () => {
-    it('未选择结果时拦截下一步', async () => {
-      mockAnswers.validateExperiment1Choice.mockReturnValue(false);
-      render(<Page06Experiment1 />);
-
-      const nextBtn = screen.getByRole('button', { name: '进入实验2' });
-      nextBtn.removeAttribute('disabled');
-      fireEvent.click(nextBtn);
-
-      expect(mockContext.navigateToPage).not.toHaveBeenCalled();
-    });
-
-    it('选择答案后可以导航到实验2', async () => {
-      mockAnswers.validateExperiment1Choice.mockImplementation(
-        () => mockAnswers.answerDraft.experimentAnswers.experiment1Choice !== null
-      );
-      render(<Page06Experiment1 />);
-
-      fireEvent.click(screen.getByLabelText(/有光伏板区域风速更小/));
-      mockAnswers.validateExperiment1Choice.mockReturnValue(true);
-      const nextBtn = screen.getByRole('button', { name: '进入实验2' });
-      nextBtn.removeAttribute('disabled');
-      nextBtn.disabled = false;
-      fireEvent.click(nextBtn);
-
-      expect(nextBtn).toBeEnabled();
-    });
-  });
-
-  describe('Page07Experiment2', () => {
-    const setupStatefulExperimentMock = () => {
-      useExperimentStateMock.mockImplementation(() => {
-        const [experimentState, setExperimentState] = React.useState({
-          currentHeight: 20,
-          isRunning: false,
-          isCompleted: false,
-          animationState: 'idle',
-          collectedData: null
-        });
-
-        return {
-          experimentState,
-          startExperiment: () => setExperimentState((prev) => ({
-            ...prev,
-            isCompleted: true,
-            animationState: 'completed',
-            collectedData: {
-              heightLevel: prev.currentHeight,
-              withPanelSpeed: 1,
-              noPanelSpeed: 2,
-              timestamp: new Date().toISOString()
-            }
-          })),
-          resetExperiment: () => setExperimentState((prev) => ({
-            ...prev,
-            isCompleted: false,
-            isRunning: false,
-            animationState: 'idle'
-          })),
-          changeHeight: (newHeight: any) => setExperimentState((prev) => ({
-            ...prev,
-            currentHeight: newHeight,
-            isCompleted: false
-          })),
-          getCurrentWindData: () => ({ withPanel: 1, noPanel: 2 })
-        } as any;
-      });
-    };
-
-    it('未完成所有高度实验时拦截提交', async () => {
-      render(<Page07Experiment2 />);
-
-      const submitBtn = screen.getByRole('button', { name: '完成实验分析' });
-      submitBtn.removeAttribute('disabled');
-      fireEvent.click(submitBtn);
-
-      expect(mockContext.navigateToPage).not.toHaveBeenCalled();
-    });
-
-    it('缺少趋势分析时拦截提交', async () => {
-      setupStatefulExperimentMock();
-      render(<Page07Experiment2 />);
-
-      // 完成 20/50/100 三个高度
-      fireEvent.click(screen.getAllByRole('button', { name: '开始实验' })[0]);
-      fireEvent.click(screen.getByRole('button', { name: '50cm' }));
-      fireEvent.click(screen.getAllByRole('button', { name: '开始实验' })[0]);
-      fireEvent.click(screen.getByRole('button', { name: '100cm' }));
-      fireEvent.click(screen.getAllByRole('button', { name: '开始实验' })[0]);
-
-      const submitBtn = screen.getByRole('button', { name: '完成实验分析' });
-      submitBtn.removeAttribute('disabled');
-      fireEvent.click(submitBtn);
-
-      expect(mockContext.navigateToPage).not.toHaveBeenCalled();
-    });
-
-    it('完成实验与趋势分析后进入结论页', async () => {
-      setupStatefulExperimentMock();
-      mockAnswers.validateExperiment2Analysis.mockImplementation(
-        () => !!mockAnswers.answerDraft.experimentAnswers.experiment2Analysis.trim()
-      );
-      render(<Page07Experiment2 />);
-
-      fireEvent.click(screen.getAllByRole('button', { name: '开始实验' })[0]);
-      fireEvent.click(screen.getByRole('button', { name: '50cm' }));
-      fireEvent.click(screen.getAllByRole('button', { name: '开始实验' })[0]);
-      fireEvent.click(screen.getByRole('button', { name: '100cm' }));
-      fireEvent.click(screen.getAllByRole('button', { name: '开始实验' })[0]);
-
-      const analysisInput = screen.getByPlaceholderText(/请在此输入您观察到的趋势规律/);
-      fireEvent.change(analysisInput, { target: { value: '高度越高，无板区风速越大；光伏板存在降低风速。' } });
-
-      const submitBtn = screen.getByRole('button', { name: '完成实验分析' });
-      submitBtn.removeAttribute('disabled');
-      fireEvent.click(submitBtn);
-
-      expect(mockAnswers.markPageCompleted).toHaveBeenCalledWith('page07-experiment2');
-      expect(mockAnswers.collectPageAnswers).toHaveBeenCalledWith('page07-experiment2');
-      expect(mockContext.navigateToPage).toHaveBeenCalledWith('page08-conclusion');
-    });
-  });
+  expect(flow.updateModuleProgress).toHaveBeenLastCalledWith('7');
+  fireEvent.click(screen.getByLabelText('B. 否'));
+  write('九个字还需要再补充');
+  await next();
+  expect(send).toHaveBeenCalledTimes(1);
+  write(validReason);
+  await next();
+  expect(mark(1).answerList.map((item: { value: string }) => item.value)).toEqual([
+    'B. 否',
+    validReason,
+  ]);
+  expect(flow.onComplete).toHaveBeenCalledTimes(1);
 });

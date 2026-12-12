@@ -1,0 +1,234 @@
+{
+  "moduleId": "g8-drone-imaging",
+  "moduleTitle": "无人机航拍科学探究（八年级）",
+  "source": {
+    "generator": "cp-drone-imaging",
+    "reference": "依据 src/submodules/g8-drone-imaging/declaration.ts 的七页材料、题干、限制及反馈编写，供教研复核。"
+  },
+  "pages": {
+    "cover": {
+      "pageTitle": "无人机航拍科学探究",
+      "basis": "注意事项、40秒阅读计时及勾选确认",
+      "educationalContent": {
+        "taskObjective": "了解航拍任务的时间安排、按序作答及设备异常时的求助方式。",
+        "curriculumAnchor": "科学实践中的任务准备和过程管理。",
+        "expectedStrategies": [
+          "先读清操作要求再勾选",
+          "留意单向作答规则，预留检查时间"
+        ],
+        "commonDifficulties": [
+          "忽略进入下一页后无法返回的约定",
+          "把阅读计时当作整套任务的时限"
+        ],
+        "possibleBehaviors": [
+          "阅读结束后勾选",
+          "取消勾选后再次确认"
+        ],
+        "alternativeExplanations": [
+          "停留时间包含系统规定的等待时间",
+          "快速确认可能与熟悉操作说明有关"
+        ],
+        "forbiddenInferences": [
+          "不得据勾选推断学生理解了全部规则",
+          "不得用等待时间评价学习态度"
+        ],
+        "observableEvidenceHints": [
+          "勾选和取消的顺序",
+          "推进时是否保留确认状态"
+        ]
+      }
+    },
+    "background": {
+      "pageTitle": "无人机航拍探究",
+      "basis": "航拍应用、原有成像示意图与地面采样距离的含义",
+      "educationalContent": {
+        "taskObjective": "结合航拍情境，辨认飞行高度、镜头焦距和地面采样距离三个量。",
+        "curriculumAnchor": "从技术应用中提取可探究的问题，辨认测量指标及其含义。",
+        "expectedStrategies": [
+          "联系航拍照片的清晰程度理解地面采样距离",
+          "区分可以调整的参数和拍照后获得的读数"
+        ],
+        "commonDifficulties": [
+          "把地面采样距离误当成飞机离地高度",
+          "忽略图像清晰度与数值大小之间的对应关系"
+        ],
+        "possibleBehaviors": [
+          "阅读计时结束后继续",
+          "停留更长时间后继续"
+        ],
+        "alternativeExplanations": [
+          "学生可能已经熟悉摄影知识",
+          "长时间停留也可能在等待设备响应"
+        ],
+        "forbiddenInferences": [
+          "材料呈现不证明学生逐字阅读或看过图中某一部位",
+          "本页无作答字段，不能把无答案解释成漏答"
+        ],
+        "observableEvidenceHints": [
+          "背景材料呈现和页面推进记录",
+          "系统开放继续操作与实际继续之间的间隔"
+        ]
+      }
+    },
+    "hypothesis": {
+      "pageTitle": "实验设计",
+      "basis": "开阔场地、三种飞行高度和焦距，以及分辨率与天气一致的实验要求",
+      "educationalContent": {
+        "taskObjective": "说明为什么每次航拍都要保持相机分辨率和天气条件等一致。",
+        "curriculumAnchor": "控制变量法与实验设计中的公平比较。",
+        "expectedStrategies": [
+          "区分主动改变的量和需要保持一致的量",
+          "设想天气不同的两次航拍能否直接比较"
+        ],
+        "commonDifficulties": [
+          "只抄写操作步骤，没有解释保持一致的目的",
+          "把镜头焦距与相机分辨率混为一谈"
+        ],
+        "possibleBehaviors": [
+          "写下控制条件后补充比较理由",
+          "修改表述后再次提交"
+        ],
+        "alternativeExplanations": [
+          "短句也可能清楚表达控制变量思想",
+          "反复修改可能是在调整语言表达"
+        ],
+        "forbiddenInferences": [
+          "字数达到要求不等于理由充分",
+          "不得据修改次数判断学生是否掌握实验设计"
+        ],
+        "observableEvidenceHints": [
+          "最终文本是否提到可比较条件",
+          "输入修订与未达字数时的再次作答"
+        ]
+      }
+    },
+    "experiment_free": {
+      "pageTitle": "自由探索实验",
+      "basis": "三档高度、三档焦距、航拍照片和带单位的读数",
+      "educationalContent": {
+        "taskObjective": "选择飞行高度和镜头焦距，完成至少一次拍照并观察照片和地面采样距离。",
+        "curriculumAnchor": "在模拟实验中设置参数、观察现象与读取测量结果。",
+        "expectedStrategies": [
+          "先按默认焦距拍摄，再改变一个参数比较",
+          "用相同参数重复拍摄，核对读数"
+        ],
+        "commonDifficulties": [
+          "地面状态下无法拍照",
+          "换档后仍把上次读数当作当前结果"
+        ],
+        "possibleBehaviors": [
+          "选择高度并拍照",
+          "调焦后再次拍摄或重置后继续"
+        ],
+        "alternativeExplanations": [
+          "重复拍摄可能在核对读数，也可能在熟悉按钮",
+          "重置可能用于重新安排实验顺序"
+        ],
+        "forbiddenInferences": [
+          "不得把展示模式切换视为一次实验",
+          "不能由单次拍照推断学生已掌握变量关系"
+        ],
+        "observableEvidenceHints": [
+          "每次有效拍照的高度、焦距与地面采样距离",
+          "调参、拍照和重置的先后关系"
+        ]
+      }
+    },
+    "focal_analysis": {
+      "pageTitle": "焦距分析",
+      "basis": "限定100米高度的最小地面采样距离问题及三个焦距选项",
+      "educationalContent": {
+        "taskObjective": "在飞行高度为100米的条件下，选择地面采样距离最小的镜头焦距。",
+        "curriculumAnchor": "固定一个变量，比较不同处理条件下的数值。",
+        "expectedStrategies": [
+          "核对当前高度后比较三种焦距的读数",
+          "根据前面已经得到的同高度观测作答"
+        ],
+        "commonDifficulties": [
+          "忽略题目限定的100米",
+          "把最小读数与最小焦距混淆"
+        ],
+        "possibleBehaviors": [
+          "固定高度换焦拍摄",
+          "沿用前页观察直接选择或改选"
+        ],
+        "alternativeExplanations": [
+          "未在本页拍照也可能已在自由实验中完成比较",
+          "再次拍照可能是为了核对单位或读数"
+        ],
+        "forbiddenInferences": [
+          "不得据本页未拍照认定学生没有进行探究",
+          "不得将上页延续的照片计为本页新增实验"
+        ],
+        "observableEvidenceHints": [
+          "选择及改选的焦距选项",
+          "本页各次拍照的高度是否相同及对应读数"
+        ]
+      }
+    },
+    "height_analysis": {
+      "pageTitle": "高度分析",
+      "basis": "飞行高度增加时地面采样距离的变化趋势及三项选择",
+      "educationalContent": {
+        "taskObjective": "依据模拟实验，在增大、减小和不变三种趋势中作出选择。",
+        "curriculumAnchor": "在其他条件相同的情况下识别两个量的变化关系。",
+        "expectedStrategies": [
+          "选定同一焦距，按高度顺序比较读数",
+          "从此前实验中选取焦距一致的拍照结果"
+        ],
+        "commonDifficulties": [
+          "同时改变焦距和高度，混入其他变化",
+          "把清晰程度的变化方向当作地面采样距离的变化方向"
+        ],
+        "possibleBehaviors": [
+          "固定焦距依次升高拍摄",
+          "根据已有结果直接作答或补拍后改选"
+        ],
+        "alternativeExplanations": [
+          "拍摄顺序也可能从高到低，随后按题目顺序比较",
+          "改选可能来自重新核对选项文字"
+        ],
+        "forbiddenInferences": [
+          "不可由最终选项单独推出具体实验策略",
+          "不可把前页拍摄次数累计到本页"
+        ],
+        "observableEvidenceHints": [
+          "本页拍照时的焦距与高度序列",
+          "读数出现与选择增大、减小、不变之间的顺序"
+        ]
+      }
+    },
+    "conclusion": {
+      "pageTitle": "总结结论",
+      "basis": "三种飞行高度的完整模型曲线、是非判断和理由说明",
+      "educationalContent": {
+        "taskObjective": "根据三条曲线判断不同高度下焦距与地面采样距离的变化是否遵循相同模式，并用数据说明理由。",
+        "curriculumAnchor": "读图比较多组数据，用观测证据支持判断。",
+        "expectedStrategies": [
+          "沿横轴依次比较每条曲线的数值变化",
+          "选取两种以上高度的对应数据，区分变化模式与数值大小"
+        ],
+        "commonDifficulties": [
+          "把模式相同理解为各点数值相等",
+          "混淆表示高度的图例和表示焦距的横轴"
+        ],
+        "possibleBehaviors": [
+          "先作是非选择再写理由",
+          "补充图中数值后调整原先的选择"
+        ],
+        "alternativeExplanations": [
+          "先写理由可能在整理图表信息",
+          "没有列出全部数值也可能通过曲线方向进行比较"
+        ],
+        "forbiddenInferences": [
+          "参考曲线中的九个点不代表学生完成了九次实验",
+          "不得只凭选择或理由长度推断论证质量"
+        ],
+        "observableEvidenceHints": [
+          "最终是非选择与完整理由是否对应",
+          "文本是否引用图中高度、焦距及读数，选择与修改的先后"
+        ]
+      }
+    }
+  }
+}

@@ -62,7 +62,7 @@ const WindSpeedSimulator: React.FC<WindSpeedSimulatorProps> = ({
     const offsetX = region === 'withPanel' ? 40 : 260;
     
     return Array.from({ length: count }, (_, i) => ({
-      id: i,
+      id: region === 'withPanel' ? i : count + i,
       x: offsetX + Math.random() * regionWidth,
       y: 50 + Math.random() * 200,
       speed: region === 'withPanel' ? windData.withPanel : windData.noPanel,

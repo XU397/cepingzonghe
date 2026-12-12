@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EventTypes } from '@shared/services/submission/eventTypes';
 import { encodeCompositePageNum } from '@shared/utils/pageMapping';
@@ -20,7 +20,11 @@ const FLOW_CONTEXT = {
   submoduleId: 'g8-pv-sand-experiment',
   stepIndex: 0,
 };
-const USER_CONTEXT = { examNo: 'exam-001', batchCode: 'batch-001' };
+const USER_CONTEXT = {
+  user: { studentName: '测试', examNo: 'exam-001', batchCode: 'batch-001' },
+  session: { isAuthenticated: true, moduleUrl: '/flow/flow-pv', pageNum: '1.01' },
+  helpers: { logOperation: vi.fn(), collectAnswer: vi.fn(), navigateToPage: vi.fn() },
+};
 const isoAt = (seconds: number) => new Date(BASE_TIME.getTime() + seconds * 1000).toISOString();
 const pageSetups: Partial<Record<PageId, PageSetup>> = {};
 
@@ -196,6 +200,24 @@ describe('g8-pv-sand submission snapshots', () => {
         }
       `);
     });
+  });
+
+  it('探究二不测量只提交一条完整的四选一答案', async () => {
+    render(React.createElement(G8PvSandExperiment, {
+      initialPageId: 'experiment_task2', flowContext: FLOW_CONTEXT, userContext: USER_CONTEXT,
+    }));
+    fireEvent.click(await screen.findByText('两区域风速均随高度增加而持续减小'));
+    const mark = latestSubmission.buildMark();
+    expect(mark.pageNumber).toBe('1.06');
+    expect(mark.answerList).toMatchInlineSnapshot(`
+      [
+        {
+          "code": 3,
+          "targetElement": "问题3：根据实验模拟，关于风速随高度变化的描述，正确的是？",
+          "value": "B. 两区域风速均随高度增加而持续减小",
+        },
+      ]
+    `);
   });
 
   describe('experiment_task1 page', () => {

@@ -1,546 +1,269 @@
-/**
- * @file Page04ExperimentDesign.test.tsx
- * @description 实验设计页面组件测试
- * @author Claude (Test Infrastructure)
- * @created 2025-11-19
- * 
- * 测试覆盖:
- * - 页面渲染和交互
- * - 表单验证逻辑
- * - 答案收集和保存
- * - 页面导航流程
- * - 可访问性支持
- * - 错误处理
- */
-
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
-import Page04ExperimentDesign from '../Page04ExperimentDesign';
-import { 
-  renderWithPvSandContext,
-  setupPage04Scenario,
-  expectOperationLogged,
-  expectAnswerCollected,
-  expectPageNavigation
+import { expect, it, vi } from 'vitest';
+import {
+  draftFor,
+  events,
+  input,
+  mark,
+  next,
+  nextButton,
+  openPage,
+  send,
+  validReason,
+  write,
 } from '../../__tests__/testUtils.jsx';
 
-// Mock子组件
-vi.mock('../../components/ExperimentPanel', () => ({
-  default: ({ onComplete }: any) => (
-    <div data-testid="experiment-panel">
-      <button onClick={onComplete} data-testid="experiment-complete">
-        Complete Experiment
-      </button>
-    </div>
-  )
-}));
-
-describe('Page04ExperimentDesign 页面测试', () => {
-
-  beforeEach(() => {
-    vi.clearAllMocks();
+it('实验方案设计在第三页显示标题和题干', () => {
+  openPage(3);
+  expect(screen.getByRole('article')).toHaveAttribute('data-page-id', 'experiment_design');
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('实验方案设计');
+  expect(screen.getByText(/为什么要在无板区和有板区分别放置两套相同的测量仪器/)).toBeInTheDocument();
+});
+it('实验背景呈现目的、相邻区域及两幅真实布置图', () => {
+  openPage(3);
+  expect(screen.getByText(/光伏板是否通过影响风速来调节土壤水分蒸发/).closest('section')).toHaveTextContent(
+    '相邻的两块区域'
+  );
+  for (const region of ['有板区', '无板区']) {
+    expect(screen.getByRole('img', { name: region + '风速仪布置示意图' })).toHaveAttribute(
+      'src',
+      expect.stringContaining('experiment-')
+    );
+  }
+});
+it('正式测评表单包含一个多行输入框和统一下一页按钮', () => {
+  openPage(3);
+  expect(screen.getAllByRole('textbox')).toHaveLength(1);
+  expect(input().tagName).toBe('TEXTAREA');
+  expect(nextButton()).toHaveTextContent('下一步');
+});
+it('可键入、换行和删除，保留最后全文', async () => {
+  const user = userEvent.setup();
+  openPage(3);
+  await user.type(input(), '控制{Enter}条件。{Backspace}');
+  expect(input()).toHaveValue('控制\n条件');
+});
+it('实时计数不计首尾空白', () => {
+  openPage(3);
+  write('  实验设计题  ');
+  expect(screen.getByText('5 字')).toBeInTheDocument();
+  write('  设计 ');
+  expect(screen.getByText('2 字')).toBeInTheDocument();
+});
+it('去首尾空白不足十字拦截并显示缺失提示', async () => {
+  openPage(3);
+  write('  一二三四五六七八九  ');
+  await next();
+  expect(screen.getByRole('alert')).toHaveTextContent('请至少填写 10 个字');
+  expect(send).not.toHaveBeenCalled();
+  expect(input()).toBeEnabled();
+});
+it('当前未设200字上限，201字原文必须完整显示并提交', async () => {
+  const text = '观'.repeat(200) + '测';
+  openPage(3);
+  expect(input()).not.toHaveAttribute('maxlength');
+  write(text);
+  expect(screen.getByText('201 字')).toBeInTheDocument();
+  await next();
+  expect(mark().answerList[0].value).toBe(text);
+});
+it('补足十字后解除校验提示并允许提交', async () => {
+  openPage(3);
+  write('短');
+  await next();
+  expect(screen.getByRole('alert')).toBeInTheDocument();
+  write('一二三四五六七八九十');
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(nextButton()).toBeEnabled();
+  await next();
+  expect(send).toHaveBeenCalledOnce();
+});
+it('每次输入同步写入本页草稿', () => {
+  openPage(3);
+  write('部分');
+  expect(draftFor(3).initial.values).toEqual({ designReason: '部分' });
+  write(validReason);
+  expect(draftFor(3).initial.values).toEqual({ designReason: validReason });
+});
+it('旧草稿只恢复经核对的原考生原文，不冒充新输入', async () => {
+  localStorage.setItem('examNo', '001');
+  localStorage.setItem('batchCode', 'pv-test');
+  localStorage.setItem('module.g8-pv-sand-experiment.shortInquiry.legacyOwner', JSON.stringify({
+    moduleId: 'g8-pv-sand-experiment', batchCode: 'pv-test', examNo: '001',
+    flowId: 'science', stepIndex: 2,
+  }));
+  localStorage.setItem(
+    'module.g8-pv-sand-experiment.answers',
+    JSON.stringify({ experimentAnswers: { designReason: validReason } })
+  );
+  openPage(3);
+  expect(input()).toHaveValue(validReason);
+  await next();
+  expect(mark().answerList[0].value).toBe(validReason);
+  expect(events('TEXT_CHANGE')).toHaveLength(0);
+});
+it('页面隐藏时刷新尚未失焦的输入记录，卸载重开后保留', async () => {
+  const first = openPage(3);
+  fireEvent.focus(input());
+  write('先写一段');
+  fireEvent(window, new Event('pagehide'));
+  first.unmount();
+  openPage(3);
+  expect(input()).toHaveValue('先写一段');
+  write(validReason);
+  await next();
+  expect(events('TEXT_CHANGE')[0].value.metadata.char_count_after).toBe(4);
+  expect(events('TEXT_BLUR')[0].value.value_after).toBe('先写一段');
+});
+it('成功提交后进入教程并清理旧草稿', async () => {
+  const { flow } = openPage(3);
+  write(validReason);
+  await next();
+  expect(flow.updateModuleProgress.mock.calls).toEqual([['3'], ['4']]);
+  expect(draftFor(3).initial.values).toEqual({});
+});
+it('正式测评只向前，不提供返回上一页的操作', () => {
+  const { flow } = openPage(3);
+  expect(screen.queryByRole('button', { name: /上一步|上一页|返回/ })).toBeNull();
+  expect(screen.queryByRole('link')).toBeNull();
+  expect(flow.updateModuleProgress.mock.calls).toEqual([['3']]);
+});
+it('存在未提交修改时保持本页，等请求成功才清除并推进', async () => {
+  let done!: () => void;
+  send.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        done = () => resolve({ code: 200 });
+      })
+  );
+  const { flow } = openPage(3);
+  write(validReason);
+  await next();
+  expect(input()).toBeDisabled();
+  expect(flow.updateModuleProgress.mock.calls).toEqual([['3']]);
+  expect(draftFor(3).initial.values.designReason).toBe(validReason);
+  await act(async () => {
+    done();
   });
-
-  describe('基础页面渲染', () => {
-    it('应该正确渲染页面结构', () => {
-      const contextValue = setupPage04Scenario();
-      
-      renderWithPvSandContext(
-        <Page04ExperimentDesign />, 
-        { contextValue }
-      );
-
-      expect(screen.getByRole('main')).toHaveAccessibleName('实验方案设计');
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('实验方案设计');
-      expect(screen.getByText(/请设计实验方案/)).toBeInTheDocument();
-    });
-
-    it('应该显示实验背景信息', () => {
-      const contextValue = setupPage04Scenario();
-      
-      renderWithPvSandContext(
-        <Page04ExperimentDesign />, 
-        { contextValue }
-      );
-
-      expect(screen.getByRole('region', { name: '实验背景' })).toBeInTheDocument();
-      expect(screen.getByText(/光伏治沙是一种新兴的生态修复技术/)).toBeInTheDocument();
-      expect(screen.getByText(/不同高度的光伏板对风沙的影响/)).toBeInTheDocument();
-    });
-
-    it('应该显示实验设计表单', () => {
-      const contextValue = setupPage04Scenario();
-      
-      renderWithPvSandContext(
-        <Page04ExperimentDesign />, 
-        { contextValue }
-      );
-
-      expect(screen.getByRole('form', { name: '实验设计表单' })).toBeInTheDocument();
-      expect(screen.getByRole('textbox', { name: /设计原因/ })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: '提交设计方案' })).toBeInTheDocument();
-    });
+  expect(flow.updateModuleProgress).toHaveBeenLastCalledWith('4');
+});
+it('完整问题作为可访问名称，表单标签关联文本框', () => {
+  openPage(3);
+  expect(input()).toHaveAccessibleName(
+    /问题1：为什么要在无板区和有板区分别放置两套相同的测量仪器？请写出原因。/
+  );
+  expect(screen.getByLabelText(/请写出原因/)).toBe(input());
+});
+it('键盘可从输入框移动到提交按钮并回到输入框', async () => {
+  const user = userEvent.setup();
+  openPage(3);
+  await user.click(input());
+  await user.tab();
+  expect(nextButton()).toHaveFocus();
+  await user.tab({ shift: true });
+  expect(input()).toHaveFocus();
+});
+it('未达字数时提供计数与可播报的校验警示', async () => {
+  openPage(3);
+  write('试试看');
+  await next();
+  expect(screen.getByText('3 字')).toBeInTheDocument();
+  expect(screen.getByRole('alert')).toHaveTextContent('10 个字');
+});
+it('强制颜色偏好下保留文字必填提示和错误提示，无需辨认颜色', async () => {
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: /contrast|forced-colors/.test(query) }));
+  openPage(3);
+  await next();
+  expect(input()).toHaveAccessibleName(/\*/);
+  expect(screen.getByRole('alert')).toHaveTextContent('至少');
+  expect(screen.getByText('至少 10 个字')).toBeVisible();
+});
+it('断网重试耗尽保留原文和进度，再次提交仅成功推进一次', async () => {
+  vi.useFakeTimers();
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  send.mockRejectedValue(new Error('offline'));
+  const { flow } = openPage(3);
+  write(validReason);
+  await act(async () => {
+    fireEvent.click(nextButton());
+    await vi.advanceTimersByTimeAsync(3200);
   });
-
-  describe('表单交互和验证', () => {
-    it('应该支持输入实验设计原因', async () => {
-      const user = userEvent.setup();
-      const contextValue = setupPage04Scenario();
-      
-      renderWithPvSandContext(
-        <Page04ExperimentDesign />, 
-        { contextValue }
-      );
-
-      const textarea = screen.getByRole('textbox', { name: /设计原因/ });
-      const testInput = '测试不同高度光伏板对风沙流动的影响效果';
-      
-      await user.type(textarea, testInput);
-
-      expect(textarea).toHaveValue(testInput);
-      
-      expectOperationLogged(contextValue.logOperation, {
-        targetElement: '实验设计原因输入框',
-        eventType: 'change',
-        value: expect.stringContaining(testInput)
-      });
-    });
-
-    it('应该实时显示字符计数', async () => {
-      const user = userEvent.setup();
-      const contextValue = setupPage04Scenario();
-      
-      renderWithPvSandContext(
-        <Page04ExperimentDesign />, 
-        { contextValue }
-      );
-
-      const textarea = screen.getByRole('textbox', { name: /设计原因/ });
-      await user.type(textarea, 'hello');
-
-      expect(screen.getByText('5/200 字符')).toBeInTheDocument();
-    });
-
-    it('应该验证最小字符数要求', async () => {
-      const user = userEvent.setup();
-      const contextValue = setupPage04Scenario();
-      
-      renderWithPvSandContext(
-        <Page04ExperimentDesign />, 
-        { contextValue }
-      );
-
-      const textarea = screen.getByRole('textbox', { name: /设计原因/ });
-      const submitButton = screen.getByRole('button', { name: '提交设计方案' });
-
-      // 输入不足5个字符
-      await user.type(textarea, 'abc');
-      await user.click(submitButton);
-
-      expect(screen.getByRole('alert')).toHaveTextContent(
-        '设计原因至少需要5个字符'
-      );
-      expect(submitButton).toBeDisabled();
-    });
-
-    it('应该验证最大字符数限制', async () => {
-      const user = userEvent.setup();
-      const contextValue = setupPage04Scenario();
-      
-      renderWithPvSandContext(
-        <Page04ExperimentDesign />, 
-        { contextValue }
-      );
-
-      const textarea = screen.getByRole('textbox', { name: /设计原因/ });
-      const longText = 'a'.repeat(201); // 超过200字符限制
-
-      await user.type(textarea, longText);
-
-      expect(screen.getByRole('alert')).toHaveTextContent(
-        '设计原因不能超过200个字符'
-      );
-      expect(screen.getByText('201/200 字符')).toHaveClass('text-error');
-    });
-
-    it('应该在有效输入时启用提交按钮', async () => {
-      const user = userEvent.setup();
-      const contextValue = setupPage04Scenario();
-      
-      renderWithPvSandContext(
-        <Page04ExperimentDesign />, 
-        { contextValue }
-      );
-
-      const textarea = screen.getByRole('textbox', { name: /设计原因/ });
-      const submitButton = screen.getByRole('button', { name: '提交设计方案' });
-
-      expect(submitButton).toBeDisabled();
-
-      await user.type(textarea, '测试光伏板高度对风沙流动的影响');
-
-      expect(submitButton).not.toBeDisabled();
-    });
-  });
-
-  describe('数据保存和恢复', () => {
-    it('应该保存输入内容到答案草稿', async () => {
-      const user = userEvent.setup();
-      const contextValue = setupPage04Scenario();
-      
-      renderWithPvSandContext(
-        <Page04ExperimentDesign />, 
-        { contextValue }
-      );
-
-      const textarea = screen.getByRole('textbox', { name: /设计原因/ });
-      await user.type(textarea, '测试实验设计原因');
-
-      // 验证updateAnswerDraft被调用
-      expect(contextValue.updateAnswerDraft).toHaveBeenCalledWith(
-        expect.objectContaining({
-          experimentAnswers: expect.objectContaining({
-            designReason: expect.stringContaining('测试实验设计原因')
-          })
-        })
-      );
-    });
-
-    it('应该从答案草稿恢复之前的输入', () => {
-      const contextValue = setupPage04Scenario();
-      contextValue.answerDraft.experimentAnswers.designReason = '之前保存的设计原因';
-      
-      renderWithPvSandContext(
-        <Page04ExperimentDesign />, 
-        { contextValue }
-      );
-
-      const textarea = screen.getByRole('textbox', { name: /设计原因/ });
-      expect(textarea).toHaveValue('之前保存的设计原因');
-    });
-
-    it('应该在页面卸载时自动保存', () => {
-      const contextValue = setupPage04Scenario();
-      
-      const { unmount } = renderWithPvSandContext(
-        <Page04ExperimentDesign />, 
-        { contextValue }
-      );
-
-      unmount();
-
-      expectOperationLogged(contextValue.logOperation, {
-        targetElement: '页面',
-        eventType: 'page_exit',
-        value: 'Page_04_ExperimentDesign'
-      });
-    });
-  });
-
-  describe('页面导航', () => {
-    it('成功提交后应该导航到下一页', async () => {
-      const user = userEvent.setup();
-      const contextValue = setupPage04Scenario();
-      
-      renderWithPvSandContext(
-        <Page04ExperimentDesign />, 
-        { contextValue }
-      );
-
-      const textarea = screen.getByRole('textbox', { name: /设计原因/ });
-      const submitButton = screen.getByRole('button', { name: '提交设计方案' });
-
-      await user.type(textarea, '完整的实验设计原因描述');
-      await user.click(submitButton);
-
-      await waitFor(() => {
-        expectPageNavigation(contextValue.navigateToPage, 'page05-tutorial');
-      });
-
-      expectAnswerCollected(contextValue.collectAnswer, {
-        targetElement: 'P4_实验设计问题1',
-        value: expect.stringContaining('完整的实验设计原因描述')
-      });
-    });
-
-    it('应该支持返回上一页', async () => {
-      const user = userEvent.setup();
-      const contextValue = setupPage04Scenario();
-      
-      renderWithPvSandContext(
-        <Page04ExperimentDesign />, 
-        { contextValue }
-      );
-
-      const backButton = screen.getByRole('button', { name: '返回上一页' });
-      await user.click(backButton);
-
-      expectPageNavigation(contextValue.navigateToPage, 'page03-background');
-    });
-
-    it('应该在导航前确认未保存的更改', async () => {
-      const user = userEvent.setup();
-      const contextValue = setupPage04Scenario();
-      
-      renderWithPvSandContext(
-        <Page04ExperimentDesign />, 
-        { contextValue }
-      );
-
-      const textarea = screen.getByRole('textbox', { name: /设计原因/ });
-      await user.type(textarea, '未保存的内容');
-
-      const backButton = screen.getByRole('button', { name: '返回上一页' });
-      await user.click(backButton);
-
-      expect(screen.getByRole('dialog')).toBeInTheDocument();
-      expect(screen.getByText('您有未保存的更改')).toBeInTheDocument();
-    });
-  });
-
-  describe('可访问性支持', () => {
-    it('应该具有适当的ARIA标签', () => {
-      const contextValue = setupPage04Scenario();
-      
-      renderWithPvSandContext(
-        <Page04ExperimentDesign />, 
-        { contextValue }
-      );
-
-      const main = screen.getByRole('main');
-      expect(main).toHaveAccessibleName('实验方案设计');
-      
-      const form = screen.getByRole('form');
-      expect(form).toHaveAccessibleName('实验设计表单');
-      
-      const textarea = screen.getByRole('textbox', { name: /设计原因/ });
-      expect(textarea).toHaveAccessibleDescription();
-    });
-
-    it('应该支持键盘导航', async () => {
-      const user = userEvent.setup();
-      const contextValue = setupPage04Scenario();
-      
-      renderWithPvSandContext(
-        <Page04ExperimentDesign />, 
-        { contextValue }
-      );
-
-      // Tab导航
-      await user.tab();
-      expect(document.activeElement).toBe(screen.getByRole('textbox', { name: /设计原因/ }));
-
-      await user.tab();
-      expect(document.activeElement).toBe(screen.getByRole('button', { name: '提交设计方案' }));
-    });
-
-    it('应该为屏幕阅读器提供状态更新', async () => {
-      const user = userEvent.setup();
-      const contextValue = setupPage04Scenario();
-      
-      renderWithPvSandContext(
-        <Page04ExperimentDesign />, 
-        { contextValue }
-      );
-
-      const textarea = screen.getByRole('textbox', { name: /设计原因/ });
-      await user.type(textarea, 'abc');
-
-      const status = screen.getByRole('status');
-      expect(status).toHaveTextContent('当前输入3个字符，需要至少5个字符');
-    });
-
-    it('应该支持高对比度模式', () => {
-      Object.defineProperty(window, 'matchMedia', {
-        writable: true,
-        value: vi.fn().mockImplementation(query => ({
-          matches: query === '(prefers-contrast: high)',
-          media: query,
-          addEventListener: vi.fn(),
-          removeEventListener: vi.fn(),
-        })),
-      });
-
-      const contextValue = setupPage04Scenario();
-      
-      renderWithPvSandContext(
-        <Page04ExperimentDesign />, 
-        { contextValue }
-      );
-
-      const main = screen.getByRole('main');
-      expect(main).toHaveAttribute('data-high-contrast', 'true');
-    });
-  });
-
-  describe('错误处理', () => {
-    it('应该处理网络错误', async () => {
-      const user = userEvent.setup();
-      const contextValue = setupPage04Scenario();
-      contextValue.collectAnswer = vi.fn().mockRejectedValue(new Error('Network error'));
-      
-      renderWithPvSandContext(
-        <Page04ExperimentDesign />, 
-        { contextValue }
-      );
-
-      const textarea = screen.getByRole('textbox', { name: /设计原因/ });
-      const submitButton = screen.getByRole('button', { name: '提交设计方案' });
-
-      await user.type(textarea, '有效的设计原因');
-      await user.click(submitButton);
-
-      await waitFor(() => {
-        expect(screen.getByRole('alert')).toHaveTextContent(
-          '保存失败，请检查网络连接后重试'
-        );
-      });
-    });
-
-    it('应该处理无效的上下文状态', () => {
-      const invalidContextValue = setupPage04Scenario();
-      invalidContextValue.answerDraft = null as any;
-      
-      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-      
-      renderWithPvSandContext(
-        <Page04ExperimentDesign />, 
-        { contextValue: invalidContextValue }
-      );
-
-      expect(screen.getByRole('alert')).toHaveTextContent('页面加载错误，请刷新重试');
-      expect(consoleErrorSpy).toHaveBeenCalled();
-
-      consoleErrorSpy.mockRestore();
-    });
-
-    it('应该处理表单验证错误', async () => {
-      const user = userEvent.setup();
-      const contextValue = setupPage04Scenario();
-      
-      renderWithPvSandContext(
-        <Page04ExperimentDesign />, 
-        { contextValue }
-      );
-
-      const textarea = screen.getByRole('textbox', { name: /设计原因/ });
-      
-      // 输入特殊字符和HTML标签
-      await user.type(textarea, '<script>alert("xss")</script>');
-
-      expect(screen.getByRole('alert')).toHaveTextContent(
-        '输入内容包含不允许的字符'
-      );
-    });
-  });
-
-  describe('用户体验优化', () => {
-    it('应该提供输入提示和建议', () => {
-      const contextValue = setupPage04Scenario();
-      
-      renderWithPvSandContext(
-        <Page04ExperimentDesign />, 
-        { contextValue }
-      );
-
-      expect(screen.getByText(/可以从以下角度思考/)).toBeInTheDocument();
-      expect(screen.getByText(/风速对沙尘的影响/)).toBeInTheDocument();
-      expect(screen.getByText(/光伏板高度的作用/)).toBeInTheDocument();
-    });
-
-    it('应该显示进度指示器', () => {
-      const contextValue = setupPage04Scenario();
-      
-      renderWithPvSandContext(
-        <Page04ExperimentDesign />, 
-        { contextValue }
-      );
-
-      expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '4');
-      expect(screen.getByText('第4步，共8步')).toBeInTheDocument();
-    });
-
-    it('应该自动保存草稿', async () => {
-      const user = userEvent.setup();
-      const contextValue = setupPage04Scenario();
-      
-      renderWithPvSandContext(
-        <Page04ExperimentDesign />, 
-        { contextValue }
-      );
-
-      const textarea = screen.getByRole('textbox', { name: /设计原因/ });
-      await user.type(textarea, '自动保存测试');
-
-      // 等待自动保存
-      await waitFor(() => {
-        expect(screen.getByText('已自动保存')).toBeInTheDocument();
-      }, { timeout: 3000 });
-    });
-
-    it('应该支持撤销和重做', async () => {
-      const user = userEvent.setup();
-      const contextValue = setupPage04Scenario();
-      
-      renderWithPvSandContext(
-        <Page04ExperimentDesign />, 
-        { contextValue }
-      );
-
-      const textarea = screen.getByRole('textbox', { name: /设计原因/ });
-      
-      await user.type(textarea, '原始内容');
-      await user.clear(textarea);
-      await user.type(textarea, '修改后内容');
-
-      // Ctrl+Z撤销
-      await user.keyboard('{Control>}z{/Control}');
-      expect(textarea).toHaveValue('原始内容');
-
-      // Ctrl+Y重做
-      await user.keyboard('{Control>}y{/Control}');
-      expect(textarea).toHaveValue('修改后内容');
-    });
-  });
-
-  describe('性能测试', () => {
-    it('应该防抖输入处理', async () => {
-      const user = userEvent.setup();
-      const contextValue = setupPage04Scenario();
-      
-      renderWithPvSandContext(
-        <Page04ExperimentDesign />, 
-        { contextValue }
-      );
-
-      const textarea = screen.getByRole('textbox', { name: /设计原因/ });
-      
-      // 快速输入
-      await user.type(textarea, 'abcdefg', { delay: 10 });
-
-      // updateAnswerDraft应该被防抖，不会每个字符都调用
-      expect(contextValue.updateAnswerDraft.mock.calls.length).toBeLessThan(7);
-    });
-
-    it('应该优化重新渲染', () => {
-      const renderSpy = vi.fn();
-      
-      const TestPage = () => {
-        renderSpy();
-        return <Page04ExperimentDesign />;
-      };
-
-      const contextValue = setupPage04Scenario();
-      const { rerender } = renderWithPvSandContext(
-        <TestPage />, 
-        { contextValue }
-      );
-
-      // 相同props的重新渲染
-      rerender(<TestPage />);
-
-      expect(renderSpy).toHaveBeenCalledTimes(2);
-    });
-  });
+  expect(send).toHaveBeenCalledTimes(3);
+  expect(input()).toHaveValue(validReason);
+  expect(input()).toBeEnabled();
+  expect(flow.updateModuleProgress.mock.calls).toEqual([['3']]);
+  send.mockResolvedValue({ code: 200 });
+  await next();
+  expect(mark(3).answerList).toEqual(mark().answerList);
+  expect(flow.updateModuleProgress.mock.calls).toEqual([['3'], ['4']]);
+});
+it('无法确认旧上下文归属时不显示其他学生的草稿', () => {
+  localStorage.setItem(
+    'module.g8-pv-sand-experiment.answers',
+    JSON.stringify({ experimentAnswers: { designReason: validReason } })
+  );
+  openPage(3);
+  expect(input()).toHaveValue('');
+  expect(draftFor(3).initial.values).toEqual({});
+});
+it('校验失败记录缺失字段，补答后连同原拦截证据提交', async () => {
+  openPage(3);
+  await next();
+  write(validReason);
+  await next();
+  expect(events('SUBMIT_ATTEMPT')).toHaveLength(2);
+  expect(events('SUBMIT_ATTEMPT')[0].value.metadata.missing_fields).toEqual(['designReason']);
+});
+it('输入提示给出最低字数，材料说明测量高度和实验步骤', () => {
+  openPage(3);
+  expect(input()).toHaveAttribute('placeholder', '请写出你的理由（至少10字）');
+  expect(screen.getByText(/20厘米、50厘米和100厘米/).closest('section')).toHaveTextContent('记录各风速仪测得的风速值');
+});
+it('第三页对应可见步骤2/6，进度与页号分开', () => {
+  const { flow } = openPage(3);
+  expect(screen.getByText('2/6')).toBeInTheDocument();
+  expect(flow.updateModuleProgress).toHaveBeenCalledWith('3');
+});
+it('草稿自动保存不触发远端提交，换流程步骤不相互覆盖', () => {
+  const first = openPage(3, '001', 0);
+  write(validReason);
+  first.unmount();
+  openPage(3, '001', 1);
+  expect(input()).toHaveValue('');
+  expect(draftFor(3, '001', 0).initial.values.designReason).toBe(validReason);
+  expect(send).not.toHaveBeenCalled();
+});
+it('撤销和重做输入事件更新页面及草稿中的最终内容', () => {
+  openPage(3);
+  write('原始内容');
+  write('修改后内容');
+  fireEvent.input(input(), { target: { value: '原始内容' }, inputType: 'historyUndo' });
+  expect(input()).toHaveValue('原始内容');
+  expect(draftFor(3).initial.values.designReason).toBe('原始内容');
+  fireEvent.input(input(), { target: { value: '修改后内容' }, inputType: 'historyRedo' });
+  expect(input()).toHaveValue('修改后内容');
+  expect(draftFor(3).initial.values.designReason).toBe('修改后内容');
+});
+it('连输七次，合并文字事件且失焦后不重复记录', async () => {
+  openPage(3);
+  fireEvent.focus(input());
+  for (let n = 1; n <= 7; n++) write(validReason.slice(0, n));
+  fireEvent.blur(input());
+  write(validReason);
+  await next();
+  expect(events('TEXT_CHANGE')).toHaveLength(2);
+  expect(events('TEXT_CHANGE')[0].value.metadata.char_count_after).toBe(7);
+  expect(events('TEXT_BLUR')[0].value.value_after).toBe(validReason.slice(0, 7));
+});
+it('连续编辑不重挂页面、不重复上报进入与材料曝光', async () => {
+  const { flow } = openPage(3);
+  const node = input();
+  write('编辑');
+  write(validReason);
+  expect(input()).toBe(node);
+  expect(flow.updateModuleProgress).toHaveBeenCalledOnce();
+  await next();
+  expect(events('START_PAGE')).toHaveLength(1);
+  expect(events('CONTENT_EXPOSE')).toHaveLength(1);
 });

@@ -1,3 +1,5 @@
+import { QUESTION_OPTIONS_MAP, QUESTION_TEXT_MAP, resolveOptionId } from '../mapping';
+import { HEIGHT_LEVELS, WIND_SPEED_DATA, ANIMATION_DURATION } from '../constants/windSpeedData';
 import React, { useState, useEffect, useRef } from 'react';
 import { usePvSandContext } from '../context/PvSandContext';
 import EventTypes from '@shared/services/submission/eventTypes.js';
@@ -9,6 +11,7 @@ const Page07Experiment2: React.FC = () => {
     logOperation,
     setPageStartTime,
     collectAnswer,
+    updateExperimentState,
     answers,
     getPagePrefix
   } = usePvSandContext();
@@ -24,25 +27,19 @@ const Page07Experiment2: React.FC = () => {
   const [showError, setShowError] = useState(false);
   const pageInitializedRef = useRef(false);
 
-  // 实验数据: [0cm, 20cm, 50cm, 100cm]
-  const heightOptions = [0, 20, 50, 100];
-  const withPanelData = [0, 2.09, 2.25, 1.66];
-  const withoutPanelData = [0, 2.37, 2.62, 2.77];
-
+  const heightOptions = [0, ...HEIGHT_LEVELS];
   const currentHeight = heightOptions[heightIndex];
+  const sample = useRef<ReturnType<typeof setTimeout> | undefined>();
+  useEffect(() => () => clearTimeout(sample.current), []);
 
-  const options = [
-    '两区域风速均随高度增加而持续增大',
-    '两区域风速均随高度增加而持续减小',
-    '无板区风速随高度增加而增大;有板区风速随高度增加先增大后减小',
-    '无板区风速随高度增加而增大;有板区风速随高度增加而减小'
-  ];
+  const options = Object.values(QUESTION_OPTIONS_MAP.Q3);
 
   // Initialize from saved answers
   useEffect(() => {
     const savedAnalysis = answers['experiment2Analysis'];
     if (savedAnalysis && typeof savedAnalysis === 'string') {
-      setSelectedOption(savedAnalysis);
+      const id = resolveOptionId('Q3', savedAnalysis);
+      if (id) setSelectedOption(QUESTION_OPTIONS_MAP.Q3[id]);
     }
   }, []);
 
@@ -102,6 +99,9 @@ const Page07Experiment2: React.FC = () => {
   };
 
   const handleHeightChange = (delta: number) => {
+    if (isRunning) return;
+    setWithPanelSpeed(0);
+    setWithoutPanelSpeed(0);
     const newIndex = Math.max(0, Math.min(3, heightIndex + delta));
     setHeightIndex(newIndex);
 
@@ -117,6 +117,9 @@ const Page07Experiment2: React.FC = () => {
   };
 
   const handleReset = () => {
+    clearTimeout(sample.current);
+    sample.current = undefined;
+    setIsRunning(false);
     setWithPanelSpeed(0);
     setWithoutPanelSpeed(0);
     setHeightIndex(0); // 重置为0cm
@@ -130,8 +133,9 @@ const Page07Experiment2: React.FC = () => {
   };
 
   const handleStart = () => {
-    if (isRunning) return;
-
+    if (sample.current !== undefined || !currentHeight) return;
+    setWithPanelSpeed(0);
+    setWithoutPanelSpeed(0);
     setIsRunning(true);
     logOperation({
       targetElement: `${targetPrefix}开始按钮`,
@@ -143,22 +147,29 @@ const Page07Experiment2: React.FC = () => {
       time: new Date().toISOString()
     });
 
-    setTimeout(() => {
-      setWithPanelSpeed(withPanelData[heightIndex]);
-      setWithoutPanelSpeed(withoutPanelData[heightIndex]);
+    sample.current = setTimeout(() => {
+      sample.current = undefined;
+      setWithPanelSpeed(WIND_SPEED_DATA[currentHeight].withPanel);
+      setWithoutPanelSpeed(WIND_SPEED_DATA[currentHeight].noPanel);
       setIsRunning(false);
+      updateExperimentState({ collectedData: {
+        heightLevel: currentHeight,
+        withPanelSpeed: WIND_SPEED_DATA[currentHeight].withPanel,
+        noPanelSpeed: WIND_SPEED_DATA[currentHeight].noPanel,
+        timestamp: new Date().toISOString(),
+      } });
 
       logOperation({
         targetElement: `${targetPrefix}模拟结果`,
         eventType: EventTypes.SIMULATION_RUN_RESULT,
         value: {
           height: currentHeight,
-          withPanelSpeed: withPanelData[heightIndex],
-          withoutPanelSpeed: withoutPanelData[heightIndex],
+          withPanelSpeed: WIND_SPEED_DATA[currentHeight].withPanel,
+          withoutPanelSpeed: WIND_SPEED_DATA[currentHeight].noPanel,
         },
         time: new Date().toISOString(),
       });
-    }, 2000);
+    }, ANIMATION_DURATION);
   };
 
   return (
@@ -252,7 +263,7 @@ const Page07Experiment2: React.FC = () => {
                 {/* 风速仪 (左侧有板) */}
                 <WindSpeedometer
                   x={150}
-                  speed={(isRunning && currentHeight > 0) ? withPanelData[heightIndex] : 0}
+                  speed={(isRunning && currentHeight > 0) ? WIND_SPEED_DATA[currentHeight].withPanel : 0}
                   isSpinning={isRunning && currentHeight > 0}
                   heightPercent={currentHeight}
                   showPanel={true}
@@ -261,7 +272,7 @@ const Page07Experiment2: React.FC = () => {
                 {/* 风速仪 (右侧无板) */}
                 <WindSpeedometer
                   x={450}
-                  speed={(isRunning && currentHeight > 0) ? withoutPanelData[heightIndex] : 0}
+                  speed={(isRunning && currentHeight > 0) ? WIND_SPEED_DATA[currentHeight].noPanel : 0}
                   isSpinning={isRunning && currentHeight > 0}
                   heightPercent={currentHeight}
                   showPanel={false}
@@ -279,7 +290,7 @@ const Page07Experiment2: React.FC = () => {
                 <g transform="translate(150, 318)">
                   <rect x="-40" y="0" width="80" height="32" fill="#c8e6c9" stroke="#81c784" strokeWidth="2" rx="4" />
                   <text x="0" y="21" textAnchor="middle" fill="#333" fontSize="15" fontWeight="600">
-                    {withPanelSpeed > 0 ? `${withPanelSpeed}m/s` : '0'}
+                    {withPanelSpeed > 0 ? `${withPanelSpeed}m/s` : '未测量'}
                   </text>
                 </g>
 
@@ -287,7 +298,7 @@ const Page07Experiment2: React.FC = () => {
                 <g transform="translate(450, 318)">
                   <rect x="-40" y="0" width="80" height="32" fill="#c8e6c9" stroke="#81c784" strokeWidth="2" rx="4" />
                   <text x="0" y="21" textAnchor="middle" fill="#333" fontSize="15" fontWeight="600">
-                    {withoutPanelSpeed > 0 ? `${withoutPanelSpeed}m/s` : '0'}
+                    {withoutPanelSpeed > 0 ? `${withoutPanelSpeed}m/s` : '未测量'}
                   </text>
                 </g>
 
@@ -321,10 +332,10 @@ const Page07Experiment2: React.FC = () => {
 
                   {/* 开始按钮（右侧）*/}
                   <g onClick={handleStart}
-                    opacity={isRunning ? 0.6 : 1}
-                    style={{ cursor: isRunning ? 'not-allowed' : 'pointer', pointerEvents: isRunning ? 'none' : 'auto' }}>
+                    opacity={isRunning || !currentHeight ? 0.6 : 1}
+                    style={{ cursor: isRunning || !currentHeight ? 'not-allowed' : 'pointer', pointerEvents: isRunning || !currentHeight ? 'none' : 'auto' }}>
                     <rect x="90" y="-12" width="60" height="28"
-                      fill={isRunning ? '#999' : 'url(#startGradient)'} rx="5" />
+                      fill={isRunning || !currentHeight ? '#999' : 'url(#startGradient)'} rx="5" />
                     <text x="120" y="7" textAnchor="middle" fill="white" fontSize="13" fontWeight="500">开始</text>
                   </g>
                 </g>
@@ -339,7 +350,7 @@ const Page07Experiment2: React.FC = () => {
         <h2 className={styles.panelTitle}>问题 3</h2>
         <div className={styles.questionCard}>
           <p className={styles.questionText}>
-            根据实验模拟，关于风速随高度变化的描述，正确的是？
+            {QUESTION_TEXT_MAP.Q3.replace('问题3：', '')}
           </p>
           <div className={styles.optionsContainer}>
             {options.map((option, index) => (

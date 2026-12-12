@@ -1,3 +1,5 @@
+import { QUESTION_TEXT_MAP, QUESTION_OPTIONS_MAP } from '../mapping';
+import { legacyChoice } from '../legacyRecovery';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useDroneImagingContext } from '../context/DroneImagingContext';
 import { EventTypes } from '@shared/services/submission/eventTypes';
@@ -26,11 +28,9 @@ interface RadioOption {
   label: string;
 }
 
-const RADIO_OPTIONS: RadioOption[] = [
-  { value: 'A', label: 'A. 增大' },
-  { value: 'B', label: 'B. 减小' },
-  { value: 'C', label: 'C. 不变' },
-];
+const RADIO_OPTIONS: RadioOption[] = Object.entries(QUESTION_OPTIONS_MAP.gsdTrend).map(
+  ([value, label]) => ({ value, label: value + '. ' + label }),
+);
 
 export default function Page06_HeightAnalysis() {
   const {
@@ -47,7 +47,7 @@ export default function Page06_HeightAnalysis() {
   const pagePrefix = getPagePrefix(6);
 
   // State
-  const [selectedValue, setSelectedValue] = useState(getAnswer(gsdTrendQuestionId) || '');
+  const [selectedValue, setSelectedValue] = useState(legacyChoice('gsdTrend', getAnswer(gsdTrendQuestionId)) || '');
   const [error, setError] = useState('');
   const [showFovCone, setShowFovCone] = useState(false);
   const flashTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -223,7 +223,7 @@ export default function Page06_HeightAnalysis() {
           {/* Question box */}
           <div className={styles.questionBox}>
             <p className={styles.questionText}>
-              <strong>问题3：</strong> 根据模拟实验，随着飞行高度的增加，地面采样距离（GSD）呈现出怎样的变化趋势？
+              <strong>问题3：</strong> {QUESTION_TEXT_MAP.gsdTrend.slice(4)}
             </p>
           </div>
 

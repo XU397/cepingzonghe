@@ -1,0 +1,63 @@
+{
+  "generatedBy": {
+    "repo": "cp",
+    "generator": "export-hci-contract-package",
+    "generatorVersion": "1.0.0",
+    "regeneratedByCommand": "npm run export:hci-contract-package"
+  },
+  "moduleId": "g8-drone-imaging",
+  "declarationVersion": "1.0.0",
+  "schemaVersionLiteral": "hci-common-l2-contract-1.1.0",
+  "fieldRegistryVersion": "g8-drone-imaging-field-registry-1.0.0",
+  "fieldRegistryHash": "34da436eca509ba9703f4b8808b7345104862391fbe03419f33c369834956f5d",
+  "contentRegistryVersion": "g8-drone-imaging-content-registry-1.0.0",
+  "contentRegistryHash": "28a0de584d9b424e44df3ea7c413f82481a439468f7286b16f5bad801073b7c2",
+  "bundleHash": "28459d58a4d36af1fe785e5de2b4a44a86abcc80946100458fa34fe4370d848e",
+  "contractCopies": {
+    "hci_common_l2_contract.v1.1.0.json": "e70b13bb7bb49ca7ebba6ad537b141f76118eb2619c85a6b3aa7b78d15b5ff75"
+  },
+  "pageNumberBindings": [
+    {
+      "pageId": "cover",
+      "subPageNum": 1,
+      "stepIndex": 0,
+      "pageNumber": "1.01"
+    },
+    {
+      "pageId": "background",
+      "subPageNum": 2,
+      "stepIndex": 0,
+      "pageNumber": "1.02"
+    },
+    {
+      "pageId": "hypothesis",
+      "subPageNum": 3,
+      "stepIndex": 0,
+      "pageNumber": "1.03"
+    },
+    {
+      "pageId": "experiment_free",
+      "subPageNum": 4,
+      "stepIndex": 0,
+      "pageNumber": "1.04"
+    },
+    {
+      "pageId": "focal_analysis",
+      "subPageNum": 5,
+      "stepIndex": 0,
+      "pageNumber": "1.05"
+    },
+    {
+      "pageId": "height_analysis",
+      "subPageNum": 6,
+      "stepIndex": 0,
+      "pageNumber": "1.06"
+    },
+    {
+      "pageId": "conclusion",
+      "subPageNum": 7,
+      "stepIndex": 0,
+      "pageNumber": "1.07"
+    }
+  ]
+}

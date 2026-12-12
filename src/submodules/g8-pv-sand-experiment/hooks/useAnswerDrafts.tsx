@@ -1,3 +1,4 @@
+import { PAGE_CONFIGS } from '../mapping';
 import { useCallback, useEffect } from 'react';
 import { usePvSandContext } from '../context/PvSandContext';
 import { AnswerDraft } from '../types';
@@ -134,10 +135,13 @@ export const useAnswerDrafts = () => {
     const pageAnswers = answerDraft.pageAnswers[pageId];
     const { experimentAnswers } = answerDraft;
 
-    if (pageAnswers) {
+    // 开发入口仍可传入 page04-experiment-design 一类的旧页名。
+    const legacyNumber = /^page(\d+)(?:[a-z])?(?:-|$)/i.exec(pageId)?.[1];
+    const pageNumber = PAGE_CONFIGS.find(page => page.pageId === pageId)?.subPageNum ?? Number(legacyNumber);
+    if (pageAnswers && pageNumber > 0) {
       Object.entries(pageAnswers).forEach(([questionId, answer]) => {
         collectAnswer({
-          targetElement: `P${pageId.slice(-1)}_${questionId}`,
+          targetElement: `P${pageNumber}_${questionId}`,
           value: String(answer.value)
         });
       });

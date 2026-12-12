@@ -30,6 +30,8 @@ import {
   HISTORY_CODE_BASE,
 } from './mapping';
 
+import { STORAGE_KEYS } from './legacy';
+
 // Page Components
 import Page00Notice from './pages/Page00_Notice';
 import Page01Intro from './pages/Page01_Intro';
@@ -44,12 +46,6 @@ import Page06Q4Conc from './pages/Page06_Q4_Conc';
 // ========================================
 
 const DISPLAY_NAME = '薇甘菊防治实验';
-
-const STORAGE_KEYS = {
-  answers: 'module.g8-mikania-experiment.answers',
-  experimentState: 'module.g8-mikania-experiment.experimentState',
-  noticeConfirmed: 'module.g8-mikania-experiment.noticeConfirmed',
-};
 
 const DEFAULT_EXPERIMENT_STATE = {
   concentration: '0mg/ml',
@@ -208,14 +204,7 @@ export function getValidationErrors(pageId, state) {
   return errors;
 }
 
-export function clearModuleStorage() {
-  try {
-    Object.values(STORAGE_KEYS).forEach(key => localStorage.removeItem(key));
-    console.log('[g8-mikania-experiment] Cleared localStorage');
-  } catch (e) {
-    console.warn('[g8-mikania-experiment] Failed to clear localStorage:', e);
-  }
-}
+export { clearModuleStorage } from './legacy';
 
 // ========================================
 // Reducer

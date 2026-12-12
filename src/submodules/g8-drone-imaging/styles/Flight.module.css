@@ -1,0 +1,83 @@
+.original,
+.graph {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  height: auto;
+  max-height: min(58vh, 480px);
+  object-fit: contain;
+}
+
+.original {
+  border-radius: 12px;
+}
+
+.flight {
+  position: relative;
+  display: grid;
+  grid-template-columns: 60% 40%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(168deg, #9ad8f2, #e6f6fa 65%, #f5f4de);
+  overflow: hidden;
+  isolation: isolate;
+  container-type: inline-size;
+}
+
+.view {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.view > svg,
+.view > canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.monitor {
+  align-self: center;
+  margin: 0 5% 0 1%;
+  padding: 3.6%;
+  border: 1px solid #41596b;
+  border-radius: 3cqw;
+  color: #f5fffe;
+  background: linear-gradient(140deg, #304d5f, #142d3e);
+  box-shadow:
+    0 6px 14px #1c46552b,
+    inset 0 1px 0 #ffffff6e;
+  font-size: clamp(11px, 2.15cqw, 16px);
+}
+
+.monitor > svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 1.4cqw;
+  background: #142735;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 0.52em;
+  margin: 0 0 0.55em 0.25em;
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+.status::before {
+  content: '';
+  width: 0.6em;
+  height: 0.6em;
+  background: #a8bdc6;
+  border-radius: 50%;
+}
+
+.captured::before {
+  background: #7bebb4;
+}

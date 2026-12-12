@@ -12,7 +12,7 @@
  * - 粒子系统功能
  */
 
-import { render, screen, cleanup } from '@testing-library/react';
+import { act, render, screen, cleanup } from '@testing-library/react';
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import WindSpeedSimulator from '../WindSpeedSimulator';
 
@@ -62,7 +62,7 @@ Object.defineProperty(window, 'performance', {
 });
 
 // Mock requestAnimationFrame and cancelAnimationFrame
-global.requestAnimationFrame = vi.fn((cb) => setTimeout(cb, 16));
+global.requestAnimationFrame = vi.fn((cb: FrameRequestCallback) => window.setTimeout(() => cb(performance.now()), 16));
 global.cancelAnimationFrame = vi.fn((id) => clearTimeout(id));
 
 const defaultProps = {
@@ -238,7 +238,7 @@ describe('WindSpeedSimulator 组件测试', () => {
       );
 
       // 触发动画初始化
-      vi.advanceTimersByTime(100);
+      act(() => { vi.advanceTimersByTime(100); });
 
       // 应该有粒子circles在SVG中
       const particles = container.querySelectorAll('circle[fill="#60a5fa"]');
@@ -327,7 +327,7 @@ describe('WindSpeedSimulator 组件测试', () => {
       expect(screen.getByText('实验进行中...')).toBeInTheDocument();
 
       // 快速前进时间
-      vi.advanceTimersByTime(100);
+      act(() => { vi.advanceTimersByTime(100); });
 
       // 组件应该仍然显示动画状态
       expect(screen.getByText('实验进行中...')).toBeInTheDocument();

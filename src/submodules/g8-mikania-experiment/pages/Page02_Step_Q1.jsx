@@ -9,6 +9,7 @@ import { EventTypes } from '@shared/services/submission/eventTypes';
 import { isReservedElement } from '@shared/services/submission/submoduleAdapter';
 import { useMikaniaExperiment } from '../Component';
 import styles from '../styles/Page02_Step_Q1.module.css';
+import { questionBody } from '../mapping';
 import petriDishImage from '../assets/images/培养皿.jpg';
 
 function Page02StepQ1() {
@@ -199,7 +200,7 @@ function Page02StepQ1() {
           <div className={styles.questionCard}>
             <p className={styles.questionTitle}>
               <span className={styles.questionLabel}>问题1：</span>
-              为什么在每个培养皿中放置相同的100颗薇甘菊种子？请写出原因。
+              {questionBody('Q1')}
             </p>
             <div className={styles.inputContainer}>
               <textarea

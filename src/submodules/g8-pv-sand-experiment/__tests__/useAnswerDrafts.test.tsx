@@ -1,673 +1,262 @@
-/**
- * @file useAnswerDrafts.test.tsx
- * @description useAnswerDrafts Hook校验规则和状态管理测试
- * @author Claude (Test Infrastructure)  
- * @created 2025-11-19
- * 
- * 测试覆盖:
- * - 答案草稿状态管理
- * - 校验规则逻辑验证
- * - localStorage持久化
- * - 页面答案收集与验证
- * - 实验答案更新流程
- * - Edge cases处理
- */
-
-import { renderHook, act } from '@testing-library/react';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
+import { act, renderHook } from '@testing-library/react';
+import { expect, it, vi } from 'vitest';
+import { readPageSubmission } from '@shared/shortInquiry/pageSubmission';
+import { PvSandProvider, usePvSandContext } from '../context/PvSandContext';
 import { useAnswerDrafts } from '../hooks/useAnswerDrafts';
-import { 
-  createMockPvSandProvider,
-  createMockAnswerDraft,
-  createMockContextValue,
-  setupTestLocalStorage,
-  expectLocalStorageCall,
-  expectOperationLogged,
-  expectAnswerCollected
-} from './testUtils.jsx';
+import { task } from '../task';
+import { validReason } from './testUtils.jsx';
 
-// Mock usePvSandContext hook
-vi.mock('../context/PvSandContext', () => ({
-  usePvSandContext: vi.fn()
-}));
-
-import { usePvSandContext } from '../context/PvSandContext';
-
-// Mock PvSandContext
-const mockContextValue = createMockContextValue();
-
-const TestWrapper = createMockPvSandProvider(mockContextValue);
-
-describe('useAnswerDrafts Hook 测试', () => {
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-    localStorage.clear();
-    // 重置mock context值
-    Object.assign(mockContextValue, createMockContextValue());
-    // 设置mock hook返回值
-    vi.mocked(usePvSandContext).mockReturnValue(mockContextValue);
+const key = 'module.g8-pv-sand-experiment.answers';
+const design = 'experiment_design';
+const read = (page: number, values: Record<string, unknown>) =>
+  readPageSubmission(task, task.declaration.pages[page - 1], page, values);
+function mount() {
+  const { result } = renderHook(() => ({ ...useAnswerDrafts(), ctx: usePvSandContext() }), {
+    wrapper: PvSandProvider,
   });
+  return {
+    get api() {
+      return result.current;
+    },
+    get draft() {
+      return result.current.answerDraft;
+    },
+    set: (field: keyof typeof result.current.answerDraft.experimentAnswers, value: unknown) =>
+      act(() => result.current.updateExperimentAnswer(field, value)),
+    complete: (page: string) => act(() => result.current.markPageCompleted(page)),
+  };
+}
 
-  describe('初始化和localStorage持久化', () => {
-    it('应该正确初始化默认答案草稿', () => {
-      const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapper });
-      
-      expect(result.current.answerDraft).toEqual(
-        expect.objectContaining({
-          pageAnswers: {},
-          experimentAnswers: expect.objectContaining({
-            designReason: '',
-            tutorialCompleted: false,
-            experiment1Choice: null,
-            experiment2Analysis: '',
-            conclusionAnswers: expect.objectContaining({
-              question1: '',
-              question2: '',
-              question3: ''
-            })
-          }),
-          metadata: expect.objectContaining({
-            submoduleId: 'g8-pv-sand-experiment',
-            totalPages: 5,
-            completedPages: []
-          })
-        })
-      );
-    });
-
-    it('应该从localStorage恢复答案草稿', () => {
-      const savedDraft = createMockAnswerDraft({
-        experimentAnswers: {
-          designReason: '测试光伏板高度影响',
-          tutorialCompleted: true,
-          experiment1Choice: 'height50cm',
-          experiment2Analysis: '',
-          conclusionAnswers: {
-            question1: '',
-            question2: '',
-            question3: ''
-          }
-        }
-      });
-
-      setupTestLocalStorage({
-        'module.g8-pv-sand-experiment.answers': JSON.stringify(savedDraft)
-      });
-
-      const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapper });
-      
-      expect(result.current.answerDraft.experimentAnswers.designReason)
-        .toBe('测试光伏板高度影响');
-      expect(result.current.answerDraft.experimentAnswers.tutorialCompleted)
-        .toBe(true);
-      expect(result.current.answerDraft.experimentAnswers.experiment1Choice)
-        .toBe('height50cm');
-    });
-
-    it('应该处理localStorage读取失败', () => {
-      // Mock localStorage.getItem抛出异常
-      const originalGetItem = localStorage.getItem;
-      localStorage.getItem = vi.fn().mockImplementation(() => {
-        throw new Error('Storage not available');
-      });
-
-      const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapper });
-      
-      // 应该fallback到默认值
-      expect(result.current.answerDraft.experimentAnswers.designReason).toBe('');
-      
-      // 恢复原方法
-      localStorage.getItem = originalGetItem;
-    });
-
-    it('应该自动保存答案变更到localStorage', () => {
-      const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapper });
-
-      act(() => {
-        result.current.updateExperimentAnswer('designReason', '新的设计原因');
-      });
-
-      expectLocalStorageCall('setItem', 
-        'module.g8-pv-sand-experiment.answers',
-        expect.stringContaining('新的设计原因')
-      );
-    });
+it('旧草稿初始化为空，结论按判断和理由保存，正式模块共七页', () => {
+  const h = mount();
+  expect(h.draft).toMatchObject({
+    pageAnswers: {},
+    experimentAnswers: {
+      designReason: '',
+      tutorialCompleted: false,
+      experiment1Choice: null,
+      experiment2Analysis: '',
+      conclusionAnswers: { selectedOption: '', reason: '' },
+    },
+    metadata: { submoduleId: 'g8-pv-sand-experiment', completedPages: [] },
   });
-
-  describe('页面答案更新和验证', () => {
-    it('应该正确更新页面答案', () => {
-      const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapper });
-
-      act(() => {
-        result.current.updatePageAnswer(
-          'page04-experiment-design',
-          'question1',
-          '因为高度会影响风速流动',
-          true
-        );
-      });
-
-      expect(mockContextValue.updateAnswerDraft).toHaveBeenCalledWith({
-        pageAnswers: {
-          'page04-experiment-design': {
-            'question1': {
-              value: '因为高度会影响风速流动',
-              lastModified: expect.any(String),
-              isValid: true,
-              validationMessage: undefined
-            }
-          }
-        }
-      });
-
-      expectOperationLogged(mockContextValue.logOperation, {
-        targetElement: 'page04-experiment-design_question1',
-        eventType: 'change',
-        value: '因为高度会影响风速流动'
-      });
-    });
-
-    it('应该处理验证失败的答案', () => {
-      const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapper });
-
-      act(() => {
-        result.current.updatePageAnswer(
-          'page04-experiment-design',
-          'question1',
-          'ab', // 太短
-          false,
-          '答案长度至少5个字符'
-        );
-      });
-
-      expect(mockContextValue.updateAnswerDraft).toHaveBeenCalledWith({
-        pageAnswers: {
-          'page04-experiment-design': {
-            'question1': {
-              value: 'ab',
-              lastModified: expect.any(String),
-              isValid: false,
-              validationMessage: '答案长度至少5个字符'
-            }
-          }
-        }
-      });
-    });
-
-    it('validatePageAnswers应该正确验证页面答案', () => {
-      // 设置带有有效答案的context
-      const contextWithAnswers = createMockContextValue({
-        answerDraft: createMockAnswerDraft({
-          pageAnswers: {
-            'page04-experiment-design': {
-              'question1': { 
-                value: '有效答案', 
-                isValid: true, 
-                lastModified: '2025-11-19T10:00:00Z' 
-              },
-              'question2': { 
-                value: '另一个有效答案', 
-                isValid: true, 
-                lastModified: '2025-11-19T10:01:00Z' 
-              }
-            }
-          }
-        })
-      });
-
-      const TestWrapperWithAnswers = createMockPvSandProvider(contextWithAnswers);
-      const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapperWithAnswers });
-
-      expect(result.current.validatePageAnswers('page04-experiment-design')).toBe(true);
-      expect(result.current.validatePageAnswers('page05-tutorial')).toBe(false); // 无答案
-    });
+  expect(task.mapping).toHaveLength(7);
+});
+it('旧草稿恢复设计原因、教程标志和第一题选择', () => {
+  const h = mount();
+  h.set('designReason', validReason);
+  h.set('tutorialCompleted', true);
+  h.set('experiment1Choice', 'withPanel');
+  expect(mount().draft.experimentAnswers).toMatchObject({
+    designReason: validReason,
+    tutorialCompleted: true,
+    experiment1Choice: 'withPanel',
   });
-
-  describe('实验答案更新', () => {
-    it('应该正确更新实验设计原因', () => {
-      const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapper });
-
-      act(() => {
-        result.current.updateExperimentAnswer('designReason', '测试不同高度对风沙治理的影响');
-      });
-
-      expect(mockContextValue.updateAnswerDraft).toHaveBeenCalledWith({
-        experimentAnswers: {
-          designReason: '测试不同高度对风沙治理的影响',
-          tutorialCompleted: false,
-          experiment1Choice: null,
-          experiment2Analysis: '',
-          conclusionAnswers: {
-            question1: '',
-            question2: '',
-            question3: ''
-          }
-        }
-      });
-
-      expectOperationLogged(mockContextValue.logOperation, {
-        targetElement: '实验答案_designReason',
-        eventType: 'change',
-        value: '测试不同高度对风沙治理的影响'
-      });
-    });
-
-    it('应该正确更新教程完成状态', () => {
-      const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapper });
-
-      act(() => {
-        result.current.updateExperimentAnswer('tutorialCompleted', true);
-      });
-
-      expect(mockContextValue.updateAnswerDraft).toHaveBeenCalledWith({
-        experimentAnswers: expect.objectContaining({
-          tutorialCompleted: true
-        })
-      });
-    });
-
-    it('应该正确更新实验1选择', () => {
-      const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapper });
-
-      act(() => {
-        result.current.updateExperimentAnswer('experiment1Choice', 'height50cm');
-      });
-
-      expect(mockContextValue.updateAnswerDraft).toHaveBeenCalledWith({
-        experimentAnswers: expect.objectContaining({
-          experiment1Choice: 'height50cm'
-        })
-      });
-    });
+});
+it('旧存储读取异常回到默认草稿', () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  vi.mocked(localStorage.getItem).mockImplementationOnce(() => {
+    throw new Error('denied');
   });
-
-  describe('校验规则测试', () => {
-    describe('validateExperimentDesign', () => {
-      it('设计原因长度 >= 5 应该返回true', () => {
-        const contextWithValidDesign = createMockContextValue({
-          answerDraft: createMockAnswerDraft({
-            experimentAnswers: {
-              designReason: '测试光伏板高度对风沙的影响',
-              tutorialCompleted: false,
-              experiment1Choice: null,
-              experiment2Analysis: '',
-              conclusionAnswers: { question1: '', question2: '', question3: '' }
-            }
-          })
-        });
-
-        const TestWrapperWithValidDesign = createMockPvSandProvider(contextWithValidDesign);
-        const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapperWithValidDesign });
-
-        expect(result.current.validateExperimentDesign()).toBe(true);
-      });
-
-      it('设计原因长度 < 5 应该返回false', () => {
-        const contextWithInvalidDesign = createMockContextValue({
-          answerDraft: createMockAnswerDraft({
-            experimentAnswers: {
-              designReason: 'abc', // 只有3个字符
-              tutorialCompleted: false,
-              experiment1Choice: null,
-              experiment2Analysis: '',
-              conclusionAnswers: { question1: '', question2: '', question3: '' }
-            }
-          })
-        });
-
-        const TestWrapperWithInvalidDesign = createMockPvSandProvider(contextWithInvalidDesign);
-        const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapperWithInvalidDesign });
-
-        expect(result.current.validateExperimentDesign()).toBe(false);
-      });
-    });
-
-    describe('validateExperiment1Choice', () => {
-      it('有实验1选择时应该返回true', () => {
-        const contextWithChoice = createMockContextValue({
-          answerDraft: createMockAnswerDraft({
-            experimentAnswers: {
-              designReason: '',
-              tutorialCompleted: false,
-              experiment1Choice: 'height50cm',
-              experiment2Analysis: '',
-              conclusionAnswers: { question1: '', question2: '', question3: '' }
-            }
-          })
-        });
-
-        const TestWrapperWithChoice = createMockPvSandProvider(contextWithChoice);
-        const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapperWithChoice });
-
-        expect(result.current.validateExperiment1Choice()).toBe(true);
-      });
-
-      it('没有实验1选择时应该返回false', () => {
-        const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapper });
-        
-        expect(result.current.validateExperiment1Choice()).toBe(false);
-      });
-    });
-
-    describe('validateExperiment2Analysis', () => {
-      it('有非空分析内容时应该返回true', () => {
-        const contextWithAnalysis = createMockContextValue({
-          answerDraft: createMockAnswerDraft({
-            experimentAnswers: {
-              designReason: '',
-              tutorialCompleted: false,
-              experiment1Choice: null,
-              experiment2Analysis: '随着高度增加，发电效率提升',
-              conclusionAnswers: { question1: '', question2: '', question3: '' }
-            }
-          })
-        });
-
-        const TestWrapperWithAnalysis = createMockPvSandProvider(contextWithAnalysis);
-        const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapperWithAnalysis });
-
-        expect(result.current.validateExperiment2Analysis()).toBe(true);
-      });
-
-      it('空或只有空格的分析应该返回false', () => {
-        const contextWithEmptyAnalysis = createMockContextValue({
-          answerDraft: createMockAnswerDraft({
-            experimentAnswers: {
-              designReason: '',
-              tutorialCompleted: false,
-              experiment1Choice: null,
-              experiment2Analysis: '   ', // 只有空格
-              conclusionAnswers: { question1: '', question2: '', question3: '' }
-            }
-          })
-        });
-
-        const TestWrapperWithEmptyAnalysis = createMockPvSandProvider(contextWithEmptyAnalysis);
-        const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapperWithEmptyAnalysis });
-
-        expect(result.current.validateExperiment2Analysis()).toBe(false);
-      });
-    });
-
-    describe('validateConclusionAnswers', () => {
-      it('所有结论问题都有答案时应该返回true', () => {
-        const contextWithConclusions = createMockContextValue({
-          answerDraft: createMockAnswerDraft({
-            experimentAnswers: {
-              designReason: '',
-              tutorialCompleted: false,
-              experiment1Choice: null,
-              experiment2Analysis: '',
-              conclusionAnswers: {
-                question1: '光伏板高度确实影响风沙治理效果',
-                question2: '50cm高度效果最佳',
-                question3: '应该根据实际环境调整高度'
-              }
-            }
-          })
-        });
-
-        const TestWrapperWithConclusions = createMockPvSandProvider(contextWithConclusions);
-        const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapperWithConclusions });
-
-        expect(result.current.validateConclusionAnswers()).toBe(true);
-      });
-
-      it('任意结论问题为空时应该返回false', () => {
-        const contextWithIncompleteConclusions = createMockContextValue({
-          answerDraft: createMockAnswerDraft({
-            experimentAnswers: {
-              designReason: '',
-              tutorialCompleted: false,
-              experiment1Choice: null,
-              experiment2Analysis: '',
-              conclusionAnswers: {
-                question1: '有答案',
-                question2: '', // 空答案
-                question3: '有答案'
-              }
-            }
-          })
-        });
-
-        const TestWrapperWithIncompleteConclusions = createMockPvSandProvider(contextWithIncompleteConclusions);
-        const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapperWithIncompleteConclusions });
-
-        expect(result.current.validateConclusionAnswers()).toBe(false);
-      });
-    });
-
-    describe('validateTutorialCompleted', () => {
-      it('教程完成时应该返回true', () => {
-        const contextWithTutorial = createMockContextValue({
-          answerDraft: createMockAnswerDraft({
-            experimentAnswers: {
-              designReason: '',
-              tutorialCompleted: true,
-              experiment1Choice: null,
-              experiment2Analysis: '',
-              conclusionAnswers: { question1: '', question2: '', question3: '' }
-            }
-          })
-        });
-
-        const TestWrapperWithTutorial = createMockPvSandProvider(contextWithTutorial);
-        const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapperWithTutorial });
-
-        expect(result.current.validateTutorialCompleted()).toBe(true);
-      });
-
-      it('教程未完成时应该返回false', () => {
-        const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapper });
-        
-        expect(result.current.validateTutorialCompleted()).toBe(false);
-      });
-    });
+  expect(mount().draft.experimentAnswers.designReason).toBe('');
+  expect(warn).toHaveBeenCalledOnce();
+});
+it('答案更新自动保存到原键', () => {
+  const h = mount();
+  h.set('designReason', validReason);
+  expect(JSON.parse(localStorage.getItem(key)!)).toEqual(h.draft);
+});
+it('逐页答案保存值、时间、有效性及操作日志', () => {
+  const h = mount();
+  act(() => h.api.updatePageAnswer(design, 'designReason', validReason));
+  expect(h.draft.pageAnswers[design].designReason).toMatchObject({
+    value: validReason,
+    lastModified: expect.any(String),
+    isValid: true,
   });
-
-  describe('页面完成状态管理', () => {
-    it('应该正确标记页面为完成', () => {
-      const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapper });
-
-      act(() => {
-        result.current.markPageCompleted('page04-experiment-design');
-      });
-
-      expect(mockContextValue.updateAnswerDraft).toHaveBeenCalledWith({
-        metadata: expect.objectContaining({
-          completedPages: ['page04-experiment-design']
-        })
-      });
-    });
-
-    it('不应该重复添加已完成的页面', () => {
-      const contextWithCompletedPage = createMockContextValue({
-        answerDraft: createMockAnswerDraft({
-          metadata: {
-            submoduleId: 'g8-pv-sand-experiment',
-            version: '1.0.0',
-            createdAt: '2025-11-19T00:00:00Z',
-            lastSavedAt: '2025-11-19T00:00:00Z',
-            totalPages: 5,
-            completedPages: ['page04-experiment-design']
-          }
-        })
-      });
-
-      const TestWrapperWithCompleted = createMockPvSandProvider(contextWithCompletedPage);
-      const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapperWithCompleted });
-
-      act(() => {
-        result.current.markPageCompleted('page04-experiment-design'); // 重复标记
-      });
-
-      // 不应该更新，因为页面已经在完成列表中
-      expect(mockContextValue.updateAnswerDraft).not.toHaveBeenCalled();
-    });
-
-    it('getCompletionStatus应该返回正确的完成统计', () => {
-      const contextWithProgress = createMockContextValue({
-        answerDraft: createMockAnswerDraft({
-          metadata: {
-            submoduleId: 'g8-pv-sand-experiment',
-            version: '1.0.0',
-            createdAt: '2025-11-19T00:00:00Z',
-            lastSavedAt: '2025-11-19T00:00:00Z',
-            totalPages: 5,
-            completedPages: ['page04-experiment-design', 'page05-tutorial', 'page06-experiment1']
-          }
-        })
-      });
-
-      const TestWrapperWithProgress = createMockPvSandProvider(contextWithProgress);
-      const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapperWithProgress });
-
-      const status = result.current.getCompletionStatus();
-      
-      expect(status).toEqual({
-        completed: 3,
-        total: 5,
-        percentage: 60
-      });
-    });
+  expect(h.api.ctx.operationLogs[0]).toMatchObject({
+    targetElement: 'experiment_design_designReason',
+    eventType: 'change',
+    value: validReason,
+    time: expect.any(String),
   });
-
-  describe('答案收集功能', () => {
-    it('应该正确收集页面答案', () => {
-      const contextWithAnswers = createMockContextValue({
-        answerDraft: createMockAnswerDraft({
-          pageAnswers: {
-            'page04-experiment-design': {
-              'question1': { 
-                value: '测试光伏板高度影响',
-                isValid: true,
-                lastModified: '2025-11-19T10:00:00Z'
-              }
-            }
-          },
-          experimentAnswers: {
-            designReason: '详细的设计原因',
-            tutorialCompleted: false,
-            experiment1Choice: null,
-            experiment2Analysis: '',
-            conclusionAnswers: { question1: '', question2: '', question3: '' }
-          }
-        })
-      });
-
-      const TestWrapperWithAnswers = createMockPvSandProvider(contextWithAnswers);
-      const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapperWithAnswers });
-
-      act(() => {
-        result.current.collectPageAnswers('page04-experiment-design');
-      });
-
-      expectAnswerCollected(mockContextValue.collectAnswer, {
-        targetElement: 'P4_question1',
-        value: '测试光伏板高度影响'
-      });
-
-      expectAnswerCollected(mockContextValue.collectAnswer, {
-        targetElement: 'P4_实验设计问题1',
-        value: '详细的设计原因'
-      });
-    });
-
-    it('应该收集教程完成状态', () => {
-      const contextWithTutorial = createMockContextValue({
-        answerDraft: createMockAnswerDraft({
-          experimentAnswers: {
-            designReason: '',
-            tutorialCompleted: true,
-            experiment1Choice: null,
-            experiment2Analysis: '',
-            conclusionAnswers: { question1: '', question2: '', question3: '' }
-          }
-        })
-      });
-
-      const TestWrapperWithTutorial = createMockPvSandProvider(contextWithTutorial);
-      const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapperWithTutorial });
-
-      act(() => {
-        result.current.collectPageAnswers('page05-tutorial');
-      });
-
-      expectAnswerCollected(mockContextValue.collectAnswer, {
-        targetElement: 'P5_教程完成标记',
-        value: '已完成操作指引教程'
-      });
-    });
+});
+it('未通过校验的答案保留原内容和提示', () => {
+  const h = mount();
+  act(() => h.api.updatePageAnswer(design, 'designReason', '短', false, '至少10字'));
+  expect(h.draft.pageAnswers[design].designReason).toMatchObject({
+    value: '短',
+    isValid: false,
+    validationMessage: '至少10字',
   });
-
-  describe('数据清理功能', () => {
-    it('clearAnswerDraft应该重置所有数据', () => {
-      const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapper });
-
-      act(() => {
-        result.current.clearAnswerDraft();
-      });
-
-      expectLocalStorageCall('removeItem', 'module.g8-pv-sand-experiment.answers', undefined);
-      
-      expect(mockContextValue.updateAnswerDraft).toHaveBeenCalledWith(
-        expect.objectContaining({
-          pageAnswers: {},
-          experimentAnswers: expect.objectContaining({
-            designReason: '',
-            tutorialCompleted: false,
-            experiment1Choice: null,
-            experiment2Analysis: '',
-            conclusionAnswers: {
-              question1: '',
-              question2: '',
-              question3: ''
-            }
-          }),
-          metadata: expect.objectContaining({
-            completedPages: []
-          })
-        })
-      );
-    });
+  expect(h.api.validatePageAnswers(design)).toBe(false);
+});
+it('多字段需全部有效，其他页仍为空', () => {
+  const h = mount();
+  act(() => h.api.updatePageAnswer('conclusion_analysis', 'selectedOption', 'B'));
+  act(() => h.api.updatePageAnswer('conclusion_analysis', 'reason', validReason));
+  expect(h.api.validatePageAnswers('conclusion_analysis')).toBe(true);
+  expect(h.api.validatePageAnswers(design)).toBe(false);
+});
+it('更新设计原因并记录填写行为', () => {
+  const h = mount();
+  h.set('designReason', validReason);
+  expect(h.draft.experimentAnswers.designReason).toBe(validReason);
+  expect(h.api.ctx.operations[0]).toMatchObject({
+    targetElement: '实验答案_designReason',
+    value: validReason,
+    eventType: 'change',
   });
-
-  describe('错误处理和边界情况', () => {
-    it('应该处理localStorage写入失败', () => {
-      const originalSetItem = localStorage.setItem;
-      localStorage.setItem = vi.fn().mockImplementation(() => {
-        throw new Error('Storage quota exceeded');
-      });
-
-      const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapper });
-
-      // 不应该抛出异常
-      expect(() => {
-        act(() => {
-          result.current.updateExperimentAnswer('designReason', '新答案');
-        });
-      }).not.toThrow();
-
-      // 恢复原方法
-      localStorage.setItem = originalSetItem;
-    });
-
-    it('应该处理无效的JSON数据', () => {
-      setupTestLocalStorage({
-        'module.g8-pv-sand-experiment.answers': '{ invalid json'
-      });
-
-      const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapper });
-      
-      // 应该fallback到默认值
-      expect(result.current.answerDraft.experimentAnswers.designReason).toBe('');
-    });
-
-    it('应该处理undefined页面答案验证', () => {
-      const { result } = renderHook(() => useAnswerDrafts(), { wrapper: TestWrapper });
-      
-      expect(result.current.validatePageAnswers('non-existent-page')).toBe(false);
-    });
+});
+it('教程完成标记以布尔值暂存', () => {
+  const h = mount();
+  h.set('tutorialCompleted', true);
+  expect(h.draft.experimentAnswers.tutorialCompleted).toBe(true);
+  expect(h.api.ctx.operations[0].value).toBe('true');
+});
+it('第一题原始区域值恢复为当前选项', () => {
+  const h = mount();
+  h.set('experiment1Choice', 'noPanel');
+  expect(h.draft.experimentAnswers.experiment1Choice).toBe('noPanel');
+  expect(task.restoreLegacy!('experiment_task1', 0)).toEqual({ experiment1Choice: 'B' });
+});
+it('设计题正式校验接受去首尾空白后十字并保留原文', () => {
+  const value = ' 一二三四五六七八九十 ';
+  const answer = read(3, { designReason: value });
+  expect(answer.missingFields).toEqual([]);
+  expect(answer.answers[0].value).toBe(value);
+});
+it('旧五字校验已由十字生产门槛替代，九字也不可过页', () => {
+  for (const text of ['一二三四', '一二三四五', ' 一二三四五六七八九 ']) {
+    expect(read(3, { designReason: text }).missingFields).toEqual(['designReason']);
+  }
+});
+it('有区域选择时回答有效', () => {
+  const h = mount();
+  h.set('experiment1Choice', 'noPanel');
+  expect(h.api.validateExperiment1Choice()).toBe(true);
+  expect(read(5, { experiment1Choice: 'B' }).missingFields).toEqual([]);
+});
+it('未选择区域时保留必填缺失', () => {
+  expect(mount().api.validateExperiment1Choice()).toBe(false);
+  expect(read(5, {}).missingFields).toEqual(['experiment1Choice']);
+});
+it('已有完整趋势标签可恢复为四选一并提交', () => {
+  const h = mount();
+  h.set('experiment2Analysis', 'D. 无板区风速随高度增加而增大;有板区风速随高度增加而减小');
+  expect(h.api.validateExperiment2Analysis()).toBe(true);
+  const values = task.restoreLegacy!('experiment_task2', 0);
+  expect(values).toEqual({ experiment2Analysis: 'D' });
+  expect(read(6, values).missingFields).toEqual([]);
+});
+it('空白、自由文本和多选值不能代替单选', () => {
+  const h = mount();
+  h.set('experiment2Analysis', '  ');
+  expect(h.api.validateExperiment2Analysis()).toBe(false);
+  for (const value of [' ', '', '风速变化', ['A', 'B']]) {
+    expect(read(6, { experiment2Analysis: value }).missingFields).toEqual(['experiment2Analysis']);
+  }
+});
+it('有判断和十字以上理由才满足正式结论要求', () => {
+  const h = mount();
+  h.set('conclusionAnswers', { selectedOption: '是', reason: validReason });
+  expect(h.api.validateConclusionAnswers()).toBe(true);
+  expect(read(7, task.restoreLegacy!('conclusion_analysis', 0)).answers.map((a) => a.value)).toEqual([
+    'A. 是',
+    validReason,
+  ]);
+});
+it('缺判断、缺理由或理由不足时分别指向对应字段', () => {
+  expect(mount().api.validateConclusionAnswers()).toBe(false);
+  expect(read(7, { reason: validReason }).missingFields).toEqual(['selectedOption']);
+  expect(read(7, { selectedOption: 'A', reason: '  过短  ' }).missingFields).toEqual(['reason']);
+});
+it('旧教程完成标志可读，但新教程必须有有效测量', () => {
+  const h = mount();
+  h.set('tutorialCompleted', true);
+  expect(h.api.validateTutorialCompleted()).toBe(true);
+  expect(read(4, task.restoreLegacy!('tutorial_simulation', 0)).missingFields).toEqual([
+    'tutorialWind',
+  ]);
+});
+it('未完成教程时校验不通过', () => {
+  expect(mount().api.validateTutorialCompleted()).toBe(false);
+  expect(read(4, { tutorialWind: { runs: [] } }).missingFields).toEqual(['tutorialWind']);
+});
+it('完成页新增后刷新仍保留已完成清单', () => {
+  const h = mount();
+  h.complete(design);
+  expect(h.draft.metadata.completedPages).toEqual([design]);
+  expect(mount().draft.metadata.completedPages).toEqual([design]);
+});
+it('重复标记不新增记录或重复写入', () => {
+  const h = mount();
+  h.complete(design);
+  const saved = h.draft;
+  vi.mocked(localStorage.setItem).mockClear();
+  h.complete(design);
+  expect(h.draft).toBe(saved);
+  expect(h.api.getCompletionStatus().completed).toBe(1);
+  expect(localStorage.setItem).not.toHaveBeenCalled();
+});
+it('历史草稿按自身总页数统计完成比例', () => {
+  const h = mount();
+  h.complete(design);
+  h.complete('background_notice');
+  expect(h.api.getCompletionStatus()).toEqual({ completed: 2, total: 8, percentage: 25 });
+});
+it('收集旧实验设计页面答案和设计原因', () => {
+  const h = mount();
+  h.set('designReason', validReason);
+  act(() => h.api.updatePageAnswer('page04-experiment-design', 'question1', '原因'));
+  act(() => h.api.collectPageAnswers('page04-experiment-design'));
+  expect(h.api.ctx.answerList).toMatchObject([
+    { targetElement: 'P4_question1', value: '原因' },
+    { targetElement: 'P4_实验设计问题1', value: validReason },
+  ]);
+});
+it('收集旧教程完成记录', () => {
+  const h = mount();
+  h.set('tutorialCompleted', true);
+  act(() => h.api.collectPageAnswers('page05-tutorial'));
+  expect(h.api.ctx.answerList).toMatchObject([
+    { targetElement: 'P5_教程完成标记', value: '已完成操作指引教程' },
+  ]);
+});
+it('清理草稿后内存和重新挂载均无先前输入', () => {
+  const h = mount();
+  h.set('designReason', validReason);
+  h.complete(design);
+  act(() => h.api.clearAnswerDraft());
+  expect(localStorage.removeItem).toHaveBeenCalledWith(key);
+  expect(h.draft.experimentAnswers.designReason).toBe('');
+  expect(mount().draft.metadata.completedPages).toEqual([]);
+});
+it('存储写入失败时保留内存答案', () => {
+  const h = mount();
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  vi.mocked(localStorage.setItem).mockImplementationOnce(() => {
+    throw new Error('quota');
   });
+  h.set('designReason', validReason);
+  expect(h.draft.experimentAnswers.designReason).toBe(validReason);
+  expect(warn).toHaveBeenCalledOnce();
+});
+it('损坏的JSON不阻断新草稿', () => {
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+  localStorage.setItem(key, '{');
+  const h = mount();
+  expect(h.draft.experimentAnswers.designReason).toBe('');
+  expect(JSON.parse(localStorage.getItem(key)!)).toEqual(h.draft);
+});
+it('不存在的页不能判为有效', () => {
+  expect(mount().api.validatePageAnswers('non-existent-page')).toBe(false);
+});
+it('实际逻辑页通过mapping生成子页号，历史双位页号不再截取末字符', () => {
+  const h = mount();
+  for (const page of [design, 'page10-extension']) {
+    act(() => h.api.updatePageAnswer(page, 'draft', '正文'));
+    act(() => h.api.collectPageAnswers(page));
+  }
+  expect(h.api.ctx.answerList.map((a) => a.targetElement)).toEqual(['P3_draft', 'P10_draft']);
 });

@@ -1,0 +1,192 @@
+{
+  "moduleId": "g8-pv-sand-experiment",
+  "moduleTitle": "光伏治沙科学探究（八年级）",
+  "source": {
+    "generator": "cp-g8-short-inquiry",
+    "reference": "八年级短版科学探究重构方案（2026-12-12）及光伏治沙任务声明"
+  },
+  "pages": {
+    "instructions_cover": {
+      "pageTitle": "光伏治沙科学探究",
+      "basis": "阅读作答时间、顺序和故障处理说明，倒计时后勾选。",
+      "educationalContent": {
+        "taskObjective": "明确作答顺序、可用时间及遇到设备故障时的求助方式。",
+        "curriculumAnchor": "科学探究活动的准备与时间安排。",
+        "expectedStrategies": [
+          "阅读各条说明，确认清楚翻页规则后勾选。"
+        ],
+        "commonDifficulties": [
+          "将阅读倒计时误当作任务剩余时间。"
+        ],
+        "possibleBehaviors": [
+          "倒计时结束后勾选确认，也可能取消后重新勾选。"
+        ],
+        "alternativeExplanations": [
+          "较晚勾选可能在听教师说明或等待设备响应。"
+        ],
+        "forbiddenInferences": [
+          "仅凭勾选和停留时长不能认定已理解全部说明。"
+        ],
+        "observableEvidenceHints": [
+          "核对阅读确认的选择状态与提交先后。"
+        ]
+      }
+    },
+    "background_notice": {
+      "pageTitle": "项目背景",
+      "basis": "库布齐光伏项目现场图及风速、水分蒸发的研究假设。",
+      "educationalContent": {
+        "taskObjective": "从保水治沙情境中提取可以观测的风速问题。",
+        "curriculumAnchor": "从自然现象提出可检验的假设。",
+        "expectedStrategies": [
+          "区分项目背景、同学们的推测和将要测量的物理量。"
+        ],
+        "commonDifficulties": [
+          "把保水效果与本次风速测量直接等同。"
+        ],
+        "possibleBehaviors": [
+          "在材料页停留，阅读时限结束后进入实验设计。"
+        ],
+        "alternativeExplanations": [
+          "很快翻页可能是学生已经了解光伏项目。"
+        ],
+        "forbiddenInferences": [
+          "不能用到达背景页证明学生已认同或理解假设。"
+        ],
+        "observableEvidenceHints": [
+          "结合进入、离开背景页的记录与后续设计回答，分别描述接触机会和实际表达。"
+        ]
+      }
+    },
+    "experiment_design": {
+      "pageTitle": "实验方案设计",
+      "basis": "相邻两区的测量场景与相同风速仪设置。",
+      "educationalContent": {
+        "taskObjective": "说明为何在光伏板下方和裸露区域分别放置相同的测量仪器。",
+        "curriculumAnchor": "对照实验中测量条件的可比性。",
+        "expectedStrategies": [
+          "列出两区不同的条件，思考仪器差异是否会干扰读数比较。"
+        ],
+        "commonDifficulties": [
+          "只描述测量步骤，漏掉使用相同仪器的理由。"
+        ],
+        "possibleBehaviors": [
+          "填写理由，检查长度后补充或改写。"
+        ],
+        "alternativeExplanations": [
+          "修改文本也可能为了整理表达或更正输入。"
+        ],
+        "forbiddenInferences": [
+          "不能依据字数或修改次数判断控制变量知识是否掌握。"
+        ],
+        "observableEvidenceHints": [
+          "结合最终理由和文字修订过程，查看是否提到测量条件与比较。"
+        ]
+      }
+    },
+    "tutorial_simulation": {
+      "pageTitle": "模拟实验教程",
+      "basis": "同步调节两台仪器，从三个有效高度中选择并完成一次双区采样。",
+      "educationalContent": {
+        "taskObjective": "学会设置观测高度、启动采样、核对两区读数和重置。",
+        "curriculumAnchor": "模拟实验中的仪器操作和测量记录。",
+        "expectedStrategies": [
+          "先调高度，再启动测量，等两组风速同时显示后核对单位。"
+        ],
+        "commonDifficulties": [
+          "将未设置高度视为已经完成一次测量。"
+        ],
+        "possibleBehaviors": [
+          "调高观测位置后完成采样，或在采样中重置再操作。"
+        ],
+        "alternativeExplanations": [
+          "重置可能是在熟悉按钮功能。"
+        ],
+        "forbiddenInferences": [
+          "不能把调参或重置计为完成测量，不能用完成次数判断结论质量。"
+        ],
+        "observableEvidenceHints": [
+          "核对调节前后高度、已完成测量的双区读数和重置顺序。"
+        ]
+      }
+    },
+    "experiment_task1": {
+      "pageTitle": "实验探究一",
+      "basis": "在五十厘米处比较两区风速并单选，可继续实验。",
+      "educationalContent": {
+        "taskObjective": "在相同观测高度下比较两个区域的风速。",
+        "curriculumAnchor": "控制观测位置并比较成对数据。",
+        "expectedStrategies": [
+          "选择五十厘米，等两区同时显示读数，核对区域名称后作答。"
+        ],
+        "commonDifficulties": [
+          "对比不同高度的读数或看反两区。"
+        ],
+        "possibleBehaviors": [
+          "完成指定高度的测量再选择，也可以直接选择。"
+        ],
+        "alternativeExplanations": [
+          "本页未测量可能沿用了教程中的观察记忆。"
+        ],
+        "forbiddenInferences": [
+          "不能从未操作直接推断猜答，不能把前页读数当成本页实验。"
+        ],
+        "observableEvidenceHints": [
+          "核对本页高度、成对读数和选择记录的先后，区分未测量与未选择。"
+        ]
+      }
+    },
+    "experiment_task2": {
+      "pageTitle": "实验探究二",
+      "basis": "比较有板区和无板区随高度变化的规律，四个描述中选择一个。",
+      "educationalContent": {
+        "taskObjective": "分别追踪两个区域在不同高度的风速变化并比较描述。",
+        "curriculumAnchor": "有序数据中的变化趋势与转折。",
+        "expectedStrategies": [
+          "按高度整理各区内的读数，再逐项核对两条变化规律。"
+        ],
+        "commonDifficulties": [
+          "只比较两端高度，忽略中间测量值。"
+        ],
+        "possibleBehaviors": [
+          "切换高度后多次测量或修改选择，也可能不测量就作答。"
+        ],
+        "alternativeExplanations": [
+          "再次测量可能为了确认先前的读数。"
+        ],
+        "forbiddenInferences": [
+          "不能用是否测满三个高度代替题目评分。"
+        ],
+        "observableEvidenceHints": [
+          "检查本页实际完成的高度组合、相应读数与单选值，不混入上一题的测量。"
+        ]
+      }
+    },
+    "conclusion_analysis": {
+      "pageTitle": "结论分析",
+      "basis": "完整双区风速曲线、是否改变近地表风速的判断及理由。",
+      "educationalContent": {
+        "taskObjective": "根据两条曲线判断光伏板对近地表风速环境的影响并用数据支持判断。",
+        "curriculumAnchor": "从图表提取证据并说明证据与观点的联系。",
+        "expectedStrategies": [
+          "对照图例，比较同高度的两组数据，写出判断依据和适用范围。"
+        ],
+        "commonDifficulties": [
+          "只复述判断或将风速数据直接当作蒸发量记录。"
+        ],
+        "possibleBehaviors": [
+          "选定结论后补充数据，也可能先写理由再调整选择。"
+        ],
+        "alternativeExplanations": [
+          "反复编辑可能是在核对图上的数值和单位。"
+        ],
+        "forbiddenInferences": [
+          "不能把图中的全部参考读数当成学生个人测量，不能从文字长度推断论证水平。"
+        ],
+        "observableEvidenceHints": [
+          "对照最终判断和理由中引用的高度、读数与单位，分开查看选答和文字证据。"
+        ]
+      }
+    }
+  }
+}
