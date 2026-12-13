@@ -1,3 +1,14 @@
+.cover {
+  --cover-image: url('../assets/images/p00.jpg');
+}
+
+/* Keep the aircraft below the notice on classroom displays. */
+@media (min-width: 971px) and (min-height: 681px) {
+  .cover {
+    --cover-framing: 68% top / max(100%, min(185vh, 1640px)) auto;
+  }
+}
+
 .original,
 .graph {
   display: block;

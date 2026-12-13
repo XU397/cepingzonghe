@@ -77,6 +77,12 @@ export async function checkLayouts(page, { renderer, onMeasure, sizes = screens 
 }
 
 
+const covers = {
+  drone: { title: '无人机航拍科学探究', image: 'p00' },
+  mikania: { title: '薇甘菊防治科学探究', image: '薇甘菊背景图 (2)' },
+  pv: { title: '光伏治沙科学探究', image: 'pv-sand-background' },
+};
+
 // The cover, reading, design and conclusion pages share the same fixed footer.
 export async function checkReadingLayouts(page, { onMeasure, sizes = screens } = {}) {
   const results = [];
@@ -84,10 +90,35 @@ export async function checkReadingLayouts(page, { onMeasure, sizes = screens } =
     for (const n of [1, 2, 3, 7]) {
       await openShortFlow(page, { order: [name], page: n });
       await page.waitForSelector('[data-sub-page="' + n + '"]', { timeout: 12000 });
-      await page.evaluate(async () => {
+      await page.evaluate(async cover => {
         await document.fonts.ready;
         await Promise.all([...document.querySelectorAll('article img')].map(img => img.decode()));
-      });
+        if (cover) {
+          const notice = document.querySelector('article');
+          const area = notice.closest('section');
+          const frame = area.closest('[data-nav-mode]');
+          const style = getComputedStyle(area);
+          const url = style.backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
+          if (!url || area.clientWidth !== frame.clientWidth || area.clientHeight !== frame.clientHeight) {
+            throw new Error(cover.title + '提示页没有使用整框背景图');
+          }
+          const file = decodeURIComponent(new URL(url).pathname.split('/').pop());
+          const samePhoto = file === cover.image + '.jpg'
+            || (file.startsWith(cover.image + '-') && file.endsWith('.jpg'));
+          if (!samePhoto || notice.querySelector('img')) {
+            throw new Error(cover.title + '提示页背景图片不匹配或重复显示');
+          }
+          if (notice.querySelector('h1').textContent !== cover.title || notice.querySelector('h2, h3')) {
+            throw new Error(cover.title + '提示页应只展示一个任务标题');
+          }
+          if (getComputedStyle(notice).borderRadius !== getComputedStyle(frame).borderRadius) {
+            throw new Error(cover.title + '提示页白底圆角与框架不一致');
+          }
+          const photo = new Image();
+          photo.src = url;
+          await photo.decode();
+        }
+      }, n === 1 ? covers[name] : null);
       for (const [w, h] of sizes) {
         await resize(page, w, h);
         const result = await page.evaluate(() => {

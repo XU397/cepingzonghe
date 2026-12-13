@@ -335,7 +335,11 @@ function ExamFrame(
           if (submitted.current && !sending) finishAutomatic();
         }}
         bodyClassName={styles.body}
-        className={styles.frame}
+        className={
+          notice && task.coverClassName
+            ? `${styles.frame} ${styles.cover} ${task.coverClassName}`
+            : styles.frame
+        }
         footerSlot={
           error && (
             <div className={styles.error} role="alert">

@@ -50,6 +50,7 @@ export const task: ShortTask = {
   trimForLength: false,
   submitNotice: false,
   accent: '#116e58',
+  coverClassName: styles.cover,
   restoreLegacy,
   media: { 2: Plants, 3: Dishes, 7: ChartPanel },
   experiment: {

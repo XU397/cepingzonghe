@@ -1,3 +1,7 @@
+.cover {
+  --cover-image: url('../assets/images/薇甘菊背景图 (2).jpg');
+}
+
 .gallery {
   display: flex;
   gap: clamp(8px, 1.5vw, 20px);

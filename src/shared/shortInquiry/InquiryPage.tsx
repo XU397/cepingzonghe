@@ -43,6 +43,8 @@ export default function InquiryPage({
   const Media = task.media?.[subPageNum];
   const experiment = page.instances.find(i => i.componentId === 'hci.experiment.simulation');
   const material = page.instances.filter(i => i.componentId === 'hci.content.block');
+  // Some declarations put the task title on the first notice block.
+  const coverTitle = subPageNum === 1 ? material[0]?.content?.title : undefined;
   const questions = page.instances.filter(i => !material.includes(i) && i !== experiment);
   const expand = (text: string) =>
     text
@@ -135,6 +137,7 @@ export default function InquiryPage({
                   ...instance,
                   content: {
                     ...instance.content,
+                    ...(coverTitle && instance === material[0] && { title: undefined }),
                     body: expand(instance.content.body),
                     materials: undefined,
                   },
@@ -157,7 +160,7 @@ export default function InquiryPage({
   );
   const heading = (
     <header className={styles.header}>
-      <h1 className={styles.title}>{page.title}</h1>
+      <h1 className={styles.title}>{coverTitle || page.title}</h1>
     </header>
   );
   if (experiment) {

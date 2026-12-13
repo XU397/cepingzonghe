@@ -299,6 +299,47 @@
 .shell[data-sub-page='1'] .questions {
   margin-top: 10px;
 }
+
+.cover {
+  --page-frame-content-area-bg: #b5d4e8 var(--cover-image) var(--cover-framing, center / cover) no-repeat;
+}
+
+.cover .body {
+  scrollbar-gutter: auto;
+}
+
+.cover .shell[data-sub-page='1'] {
+  --field-gap: clamp(8px, 1.4vh, 16px);
+  width: 90%;
+  max-width: 1020px;
+  min-height: 0;
+  margin: clamp(18px, 3vh, 36px) auto 80px;
+  padding: clamp(16px, 2.4vh, 28px) clamp(26px, 3vw, 48px);
+  gap: clamp(12px, 1.8vh, 20px);
+  background: rgb(255 255 255 / 72%);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgb(255 255 255 / 72%);
+  border-radius: var(--frame-border-radius, 20px);
+}
+
+.cover .shell[data-sub-page='1'] .title {
+  font-size: clamp(26px, 2.5vw, 38px);
+  text-align: center;
+}
+
+.cover .reading {
+  gap: var(--field-gap);
+}
+
+@media (max-width: 970px) {
+  .cover .shell[data-sub-page='1'] {
+    width: 100%;
+    margin: 12px auto;
+    padding: 20px 16px;
+    background: rgb(255 255 255 / 82%);
+  }
+}
+
 .rules {
   display: grid;
   gap: var(--field-gap);

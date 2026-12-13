@@ -27,7 +27,8 @@ export const task: ShortTask = {
   noticeSeconds: NOTICE_SECONDS, backgroundSeconds: BACKGROUND_SECONDS,
   minChars: { design: MIN_CHARS, reason: MIN_CHARS }, trimForLength: true,
   submitNotice: false, accent: '#14697a',
-  media: { 1: SitePhoto, 2: SitePhoto, 3: SitePair, 7: WindChart },
+  coverClassName: styles.cover,
+  media: { 2: SitePhoto, 3: SitePair, 7: WindChart },
   restoreLegacy,
   experiment: {
     ...windModel, Svg: WindDiagram,

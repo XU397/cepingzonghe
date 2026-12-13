@@ -1,3 +1,7 @@
+.cover {
+  --cover-image: url('../assets/images/pv-sand-background.jpg');
+}
+
 .photo, .pair img {
   display: block;
   max-width: 100%;

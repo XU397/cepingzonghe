@@ -76,6 +76,7 @@ export interface ShortTask {
   /** Preserve the original answer wire value, or log confirmation without a scored answer. */
   submitNotice: string | false;
   accent: string;
+  coverClassName?: string;
   /** Original illustrations and the task's reference chart, keyed by subpage. */
   media?: Partial<Record<number, ComponentType>>;
   restoreLegacy?: (pageId: string, stepIndex: number) => Record<string, unknown>;
