@@ -1,0 +1,1158 @@
+[
+  {
+    "pageNumber": "1.01",
+    "pageDesc": "[g4-campus-flow-001/g4-campus-experiment/0] 任务封面",
+    "operationList": [
+      {
+        "code": 1,
+        "targetElement": "page",
+        "eventType": "page_enter",
+        "value": "[g4-campus-flow-001/g4-campus-experiment/0] 任务封面",
+        "time": "2026-11-18 09:35:00",
+        "pageId": "cover"
+      },
+      {
+        "code": 2,
+        "targetElement": "flow_context",
+        "eventType": "flow_context",
+        "value": {
+          "flowId": "g4-campus-flow-001",
+          "submoduleId": "g4-campus-experiment",
+          "stepIndex": 0,
+          "moduleName": null,
+          "pageId": "cover"
+        },
+        "time": "2026-11-18 09:35:01",
+        "pageId": "cover"
+      },
+      {
+        "code": 3,
+        "targetElement": "P1.01_next_button",
+        "eventType": "next_click",
+        "value": "下一页",
+        "time": "2026-11-18 09:35:29",
+        "pageId": "cover"
+      },
+      {
+        "code": 4,
+        "targetElement": "page",
+        "eventType": "page_exit",
+        "value": "navigate_next",
+        "time": "2026-11-18 09:35:30",
+        "pageId": "cover"
+      }
+    ],
+    "answerList": [],
+    "beginTime": "2026-11-18 09:35:00",
+    "endTime": "2026-11-18 09:35:30",
+    "imgList": []
+  },
+  {
+    "pageNumber": "1.02",
+    "pageDesc": "[g4-campus-flow-001/g4-campus-experiment/0] 场景1：校门口三人会合",
+    "operationList": [
+      {
+        "code": 1,
+        "targetElement": "page",
+        "eventType": "page_enter",
+        "value": "[g4-campus-flow-001/g4-campus-experiment/0] 场景1：校门口三人会合",
+        "time": "2026-11-18 09:35:30",
+        "pageId": "scene-01"
+      },
+      {
+        "code": 2,
+        "targetElement": "flow_context",
+        "eventType": "flow_context",
+        "value": {
+          "flowId": "g4-campus-flow-001",
+          "submoduleId": "g4-campus-experiment",
+          "stepIndex": 0,
+          "moduleName": null,
+          "pageId": "scene-01"
+        },
+        "time": "2026-11-18 09:35:31",
+        "pageId": "scene-01"
+      },
+      {
+        "code": 3,
+        "targetElement": "P1.02_scene1_captain_action",
+        "eventType": "radio_select",
+        "value": "ask_and_pool_materials",
+        "time": "2026-11-18 09:35:35",
+        "pageId": "scene-01"
+      },
+      {
+        "code": 4,
+        "targetElement": "P1.02_next_button",
+        "eventType": "next_click",
+        "value": "下一页",
+        "time": "2026-11-18 09:37:59",
+        "pageId": "scene-01"
+      },
+      {
+        "code": 5,
+        "targetElement": "page",
+        "eventType": "page_exit",
+        "value": "navigate_next",
+        "time": "2026-11-18 09:38:00",
+        "pageId": "scene-01"
+      }
+    ],
+    "answerList": [
+      {
+        "code": 1,
+        "targetElement": "P1.02_问题1：选择队长接下来要怎么做",
+        "value": "B. 先询问小明和小丽手里的资料，汇总后再决定"
+      }
+    ],
+    "beginTime": "2026-11-18 09:35:30",
+    "endTime": "2026-11-18 09:38:00",
+    "imgList": []
+  },
+  {
+    "pageNumber": "1.03",
+    "pageDesc": "[g4-campus-flow-001/g4-campus-experiment/0] 场景2：两张资料卡",
+    "operationList": [
+      {
+        "code": 1,
+        "targetElement": "page",
+        "eventType": "page_enter",
+        "value": "[g4-campus-flow-001/g4-campus-experiment/0] 场景2：两张资料卡",
+        "time": "2026-11-18 09:38:00",
+        "pageId": "scene-02"
+      },
+      {
+        "code": 2,
+        "targetElement": "flow_context",
+        "eventType": "flow_context",
+        "value": {
+          "flowId": "g4-campus-flow-001",
+          "submoduleId": "g4-campus-experiment",
+          "stepIndex": 0,
+          "moduleName": null,
+          "pageId": "scene-02"
+        },
+        "time": "2026-11-18 09:38:01",
+        "pageId": "scene-02"
+      },
+      {
+        "code": 3,
+        "targetElement": "P1.03_scene2_dialogue_next",
+        "eventType": "dialogue_play",
+        "value": "opening_ask_and_pool_materials",
+        "time": "2026-11-18 09:38:05",
+        "pageId": "scene-02"
+      },
+      {
+        "code": 4,
+        "targetElement": "P1.03_scene2_dialogue_next",
+        "eventType": "dialogue_play",
+        "value": "opening_read_both",
+        "time": "2026-11-18 09:38:47",
+        "pageId": "scene-02"
+      },
+      {
+        "code": 5,
+        "targetElement": "P1.03_scene2_material_xiaoming_materials",
+        "eventType": "view_material",
+        "value": "xiaoming_materials",
+        "time": "2026-11-18 09:39:29",
+        "pageId": "scene-02"
+      },
+      {
+        "code": 6,
+        "targetElement": "P1.03_scene2_material_xiaoli_materials",
+        "eventType": "view_material",
+        "value": "xiaoli_materials",
+        "time": "2026-11-18 09:40:11",
+        "pageId": "scene-02"
+      },
+      {
+        "code": 7,
+        "targetElement": "P1.03_scene2_team_response",
+        "eventType": "radio_select",
+        "value": "organize_information",
+        "time": "2026-11-18 09:40:53",
+        "pageId": "scene-02"
+      },
+      {
+        "code": 8,
+        "targetElement": "P1.03_next_button",
+        "eventType": "next_click",
+        "value": "下一页",
+        "time": "2026-11-18 09:40:59",
+        "pageId": "scene-02"
+      },
+      {
+        "code": 9,
+        "targetElement": "page",
+        "eventType": "page_exit",
+        "value": "navigate_next",
+        "time": "2026-11-18 09:41:00",
+        "pageId": "scene-02"
+      }
+    ],
+    "answerList": [
+      {
+        "code": 1,
+        "targetElement": "P1.03_问题2：看到队友的资料后，你会怎么说？",
+        "value": "B. 信息有点乱，咱们先把信息分分类。"
+      }
+    ],
+    "beginTime": "2026-11-18 09:38:00",
+    "endTime": "2026-11-18 09:41:00",
+    "imgList": []
+  },
+  {
+    "pageNumber": "1.04",
+    "pageDesc": "[g4-campus-flow-001/g4-campus-experiment/0] 场景3：一起整理资料",
+    "operationList": [
+      {
+        "code": 1,
+        "targetElement": "page",
+        "eventType": "page_enter",
+        "value": "[g4-campus-flow-001/g4-campus-experiment/0] 场景3：一起整理资料",
+        "time": "2026-11-18 09:41:00",
+        "pageId": "scene-03"
+      },
+      {
+        "code": 2,
+        "targetElement": "flow_context",
+        "eventType": "flow_context",
+        "value": {
+          "flowId": "g4-campus-flow-001",
+          "submoduleId": "g4-campus-experiment",
+          "stepIndex": 0,
+          "moduleName": null,
+          "pageId": "scene-03"
+        },
+        "time": "2026-11-18 09:41:01",
+        "pageId": "scene-03"
+      },
+      {
+        "code": 3,
+        "targetElement": "P1.04_scene3_card_exclude_sports",
+        "eventType": "task_drop",
+        "value": "letter_clues",
+        "time": "2026-11-18 09:41:05",
+        "pageId": "scene-03"
+      },
+      {
+        "code": 4,
+        "targetElement": "P1.04_scene3_card_start_gate",
+        "eventType": "task_drop",
+        "value": "route_planning",
+        "time": "2026-11-18 09:41:26",
+        "pageId": "scene-03"
+      },
+      {
+        "code": 5,
+        "targetElement": "P1.04_scene3_card_exclude_classrooms",
+        "eventType": "task_drop",
+        "value": "letter_clues",
+        "time": "2026-11-18 09:41:47",
+        "pageId": "scene-03"
+      },
+      {
+        "code": 6,
+        "targetElement": "P1.04_scene3_card_time_and_speed",
+        "eventType": "task_drop",
+        "value": "letter_clues",
+        "time": "2026-11-18 09:42:08",
+        "pageId": "scene-03"
+      },
+      {
+        "code": 7,
+        "targetElement": "P1.04_scene3_card_time_and_speed",
+        "eventType": "task_drop",
+        "value": "route_planning",
+        "time": "2026-11-18 09:42:29",
+        "pageId": "scene-03"
+      },
+      {
+        "code": 8,
+        "targetElement": "P1.04_scene3_card_teaching_checkin",
+        "eventType": "task_drop",
+        "value": "route_planning",
+        "time": "2026-11-18 09:42:50",
+        "pageId": "scene-03"
+      },
+      {
+        "code": 9,
+        "targetElement": "P1.04_scene3_card_direct_from_cafeteria",
+        "eventType": "task_drop",
+        "value": "letter_clues",
+        "time": "2026-11-18 09:43:11",
+        "pageId": "scene-03"
+      },
+      {
+        "code": 10,
+        "targetElement": "P1.04_scene3_card_minimum_checkpoints",
+        "eventType": "task_drop",
+        "value": "route_planning",
+        "time": "2026-11-18 09:43:32",
+        "pageId": "scene-03"
+      },
+      {
+        "code": 11,
+        "targetElement": "P1.04_scene3_card_team_consent",
+        "eventType": "task_drop",
+        "value": "route_planning",
+        "time": "2026-11-18 09:43:53",
+        "pageId": "scene-03"
+      },
+      {
+        "code": 12,
+        "targetElement": "P1.04_next_button",
+        "eventType": "next_click",
+        "value": "下一页",
+        "time": "2026-11-18 09:43:59",
+        "pageId": "scene-03"
+      },
+      {
+        "code": 13,
+        "targetElement": "page",
+        "eventType": "page_exit",
+        "value": "navigate_next",
+        "time": "2026-11-18 09:44:00",
+        "pageId": "scene-03"
+      }
+    ],
+    "answerList": [
+      {
+        "code": 1,
+        "targetElement": "P1.04_问题3a：归入“信件线索”的信息卡",
+        "value": "1. 信件不在操场和体育馆, 3. 信件不在上课的地方, 6. 信件所在地从食堂能直接到达"
+      },
+      {
+        "code": 2,
+        "targetElement": "P1.04_问题3b：归入“路线规划”的信息卡",
+        "value": "2. 从校门口出发寻找信件, 4. 寻信限时30分（步行50米/分钟）, 5. 寻信时需经教学楼签到, 7. 寻信路线至少经过2个打卡点, 8. 寻信路线须经所有队员同意才能提交"
+      }
+    ],
+    "beginTime": "2026-11-18 09:41:00",
+    "endTime": "2026-11-18 09:44:00",
+    "imgList": []
+  },
+  {
+    "pageNumber": "1.05",
+    "pageDesc": "[g4-campus-flow-001/g4-campus-experiment/0] 场景4：大家的理解不一样",
+    "operationList": [
+      {
+        "code": 1,
+        "targetElement": "page",
+        "eventType": "page_enter",
+        "value": "[g4-campus-flow-001/g4-campus-experiment/0] 场景4：大家的理解不一样",
+        "time": "2026-11-18 09:44:00",
+        "pageId": "scene-04"
+      },
+      {
+        "code": 2,
+        "targetElement": "flow_context",
+        "eventType": "flow_context",
+        "value": {
+          "flowId": "g4-campus-flow-001",
+          "submoduleId": "g4-campus-experiment",
+          "stepIndex": 0,
+          "moduleName": null,
+          "pageId": "scene-04"
+        },
+        "time": "2026-11-18 09:44:01",
+        "pageId": "scene-04"
+      },
+      {
+        "code": 3,
+        "targetElement": "P1.05_scene4_understanding_choice",
+        "eventType": "radio_select",
+        "value": "check_map_together",
+        "time": "2026-11-18 09:44:05",
+        "pageId": "scene-04"
+      },
+      {
+        "code": 4,
+        "targetElement": "P1.05_next_button",
+        "eventType": "next_click",
+        "value": "下一页",
+        "time": "2026-11-18 09:44:59",
+        "pageId": "scene-04"
+      },
+      {
+        "code": 5,
+        "targetElement": "page",
+        "eventType": "page_exit",
+        "value": "navigate_next",
+        "time": "2026-11-18 09:45:00",
+        "pageId": "scene-04"
+      }
+    ],
+    "answerList": [
+      {
+        "code": 1,
+        "targetElement": "P1.05_问题4：小明和小丽的理解不一样，你觉得该怎么办？",
+        "value": "C. 打开地图对照一下，看路是怎么画的。"
+      }
+    ],
+    "beginTime": "2026-11-18 09:44:00",
+    "endTime": "2026-11-18 09:45:00",
+    "imgList": []
+  },
+  {
+    "pageNumber": "1.06",
+    "pageDesc": "[g4-campus-flow-001/g4-campus-experiment/0] 场景5：对照地图回应小明",
+    "operationList": [
+      {
+        "code": 1,
+        "targetElement": "page",
+        "eventType": "page_enter",
+        "value": "[g4-campus-flow-001/g4-campus-experiment/0] 场景5：对照地图回应小明",
+        "time": "2026-11-18 09:45:00",
+        "pageId": "scene-05"
+      },
+      {
+        "code": 2,
+        "targetElement": "flow_context",
+        "eventType": "flow_context",
+        "value": {
+          "flowId": "g4-campus-flow-001",
+          "submoduleId": "g4-campus-experiment",
+          "stepIndex": 0,
+          "moduleName": null,
+          "pageId": "scene-05"
+        },
+        "time": "2026-11-18 09:45:01",
+        "pageId": "scene-05"
+      },
+      {
+        "code": 3,
+        "targetElement": "P1.06_scene5_reply_xiaoming",
+        "eventType": "input_change",
+        "value": "小明",
+        "time": "2026-11-18 09:45:05",
+        "pageId": "scene-05"
+      },
+      {
+        "code": 4,
+        "targetElement": "P1.06_scene5_reply_xiaoming",
+        "eventType": "input_change",
+        "value": "小明，",
+        "time": "2026-11-18 09:45:27",
+        "pageId": "scene-05"
+      },
+      {
+        "code": 5,
+        "targetElement": "P1.06_scene5_reply_xiaoming",
+        "eventType": "input_change",
+        "value": "小明，我们看地图",
+        "time": "2026-11-18 09:45:49",
+        "pageId": "scene-05"
+      },
+      {
+        "code": 6,
+        "targetElement": "P1.06_scene5_reply_xiaoming",
+        "eventType": "input_change",
+        "value": "小明，我们看地图核对",
+        "time": "2026-11-18 09:46:11",
+        "pageId": "scene-05"
+      },
+      {
+        "code": 7,
+        "targetElement": "P1.06_scene5_reply_xiaoming",
+        "eventType": "input_change",
+        "value": "小明，我们看地图核对，从食堂不拐弯直接能到的只有图书馆",
+        "time": "2026-11-18 09:46:33",
+        "pageId": "scene-05"
+      },
+      {
+        "code": 8,
+        "targetElement": "P1.06_scene5_reply_xiaoming",
+        "eventType": "input_change",
+        "value": "小明，我们看地图核对，从食堂不拐弯直接能到的只有图书馆，我们去图书馆找吧",
+        "time": "2026-11-18 09:46:55",
+        "pageId": "scene-05"
+      },
+      {
+        "code": 9,
+        "targetElement": "P1.06_next_button",
+        "eventType": "next_click",
+        "value": "下一页",
+        "time": "2026-11-18 09:46:59",
+        "pageId": "scene-05"
+      },
+      {
+        "code": 10,
+        "targetElement": "page",
+        "eventType": "page_exit",
+        "value": "navigate_next",
+        "time": "2026-11-18 09:47:00",
+        "pageId": "scene-05"
+      }
+    ],
+    "answerList": [
+      {
+        "code": 1,
+        "targetElement": "P1.06_问题5：你会怎么跟小明说，让他明白自己的理解可能不对？",
+        "value": "小明，我们看地图核对，从食堂不拐弯直接能到的只有图书馆，我们去图书馆找吧"
+      }
+    ],
+    "beginTime": "2026-11-18 09:45:00",
+    "endTime": "2026-11-18 09:47:00",
+    "imgList": []
+  },
+  {
+    "pageNumber": "1.07",
+    "pageDesc": "[g4-campus-flow-001/g4-campus-experiment/0] 场景6：推理信件的位置",
+    "operationList": [
+      {
+        "code": 1,
+        "targetElement": "page",
+        "eventType": "page_enter",
+        "value": "[g4-campus-flow-001/g4-campus-experiment/0] 场景6：推理信件的位置",
+        "time": "2026-11-18 09:47:00",
+        "pageId": "scene-06"
+      },
+      {
+        "code": 2,
+        "targetElement": "flow_context",
+        "eventType": "flow_context",
+        "value": {
+          "flowId": "g4-campus-flow-001",
+          "submoduleId": "g4-campus-experiment",
+          "stepIndex": 0,
+          "moduleName": null,
+          "pageId": "scene-06"
+        },
+        "time": "2026-11-18 09:47:01",
+        "pageId": "scene-06"
+      },
+      {
+        "code": 3,
+        "targetElement": "P1.07_scene6_inferred_place",
+        "eventType": "radio_select",
+        "value": "library",
+        "time": "2026-11-18 09:47:05",
+        "pageId": "scene-06"
+      },
+      {
+        "code": 4,
+        "targetElement": "P1.07_scene6_inferred_reason",
+        "eventType": "input_change",
+        "value": "信不在操场体育馆",
+        "time": "2026-11-18 09:47:51",
+        "pageId": "scene-06"
+      },
+      {
+        "code": 5,
+        "targetElement": "P1.07_scene6_inferred_reason",
+        "eventType": "input_change",
+        "value": "信不在操场体育馆，也不在上课的地方",
+        "time": "2026-11-18 09:48:37",
+        "pageId": "scene-06"
+      },
+      {
+        "code": 6,
+        "targetElement": "P1.07_scene6_inferred_reason",
+        "eventType": "input_change",
+        "value": "信不在操场体育馆，也不在上课的地方，食堂直接能到的是图书馆",
+        "time": "2026-11-18 09:49:23",
+        "pageId": "scene-06"
+      },
+      {
+        "code": 7,
+        "targetElement": "P1.07_next_button",
+        "eventType": "next_click",
+        "value": "下一页",
+        "time": "2026-11-18 09:49:29",
+        "pageId": "scene-06"
+      },
+      {
+        "code": 8,
+        "targetElement": "page",
+        "eventType": "page_exit",
+        "value": "navigate_next",
+        "time": "2026-11-18 09:49:30",
+        "pageId": "scene-06"
+      }
+    ],
+    "answerList": [
+      {
+        "code": 1,
+        "targetElement": "P1.07_问题6a：你认为信件最可能在哪？",
+        "value": "B. 图书馆"
+      },
+      {
+        "code": 2,
+        "targetElement": "P1.07_问题6b：请写出你认为信件在该位置的理由。",
+        "value": "信不在操场体育馆，也不在上课的地方，食堂直接能到的是图书馆"
+      }
+    ],
+    "beginTime": "2026-11-18 09:47:00",
+    "endTime": "2026-11-18 09:49:30",
+    "imgList": []
+  },
+  {
+    "pageNumber": "1.08",
+    "pageDesc": "[g4-campus-flow-001/g4-campus-experiment/0] 场景7：比较寻信路线",
+    "operationList": [
+      {
+        "code": 1,
+        "targetElement": "page",
+        "eventType": "page_enter",
+        "value": "[g4-campus-flow-001/g4-campus-experiment/0] 场景7：比较寻信路线",
+        "time": "2026-11-18 09:49:30",
+        "pageId": "scene-07"
+      },
+      {
+        "code": 2,
+        "targetElement": "flow_context",
+        "eventType": "flow_context",
+        "value": {
+          "flowId": "g4-campus-flow-001",
+          "submoduleId": "g4-campus-experiment",
+          "stepIndex": 0,
+          "moduleName": null,
+          "pageId": "scene-07"
+        },
+        "time": "2026-11-18 09:49:31",
+        "pageId": "scene-07"
+      },
+      {
+        "code": 3,
+        "targetElement": "P1.08_scene7_judge_route1",
+        "eventType": "radio_select",
+        "value": "unfit",
+        "time": "2026-11-18 09:49:35",
+        "pageId": "scene-07"
+      },
+      {
+        "code": 4,
+        "targetElement": "P1.08_scene7_judge_route2",
+        "eventType": "radio_select",
+        "value": "fit",
+        "time": "2026-11-18 09:50:00",
+        "pageId": "scene-07"
+      },
+      {
+        "code": 5,
+        "targetElement": "P1.08_scene7_judge_route3",
+        "eventType": "radio_select",
+        "value": "unfit",
+        "time": "2026-11-18 09:50:25",
+        "pageId": "scene-07"
+      },
+      {
+        "code": 6,
+        "targetElement": "P1.08_scene7_judge_route3",
+        "eventType": "radio_select",
+        "value": "fit",
+        "time": "2026-11-18 09:50:50",
+        "pageId": "scene-07"
+      },
+      {
+        "code": 7,
+        "targetElement": "P1.08_scene7_judge_route4",
+        "eventType": "radio_select",
+        "value": "unfit",
+        "time": "2026-11-18 09:51:15",
+        "pageId": "scene-07"
+      },
+      {
+        "code": 8,
+        "targetElement": "P1.08_scene7_judge_route5",
+        "eventType": "radio_select",
+        "value": "unfit",
+        "time": "2026-11-18 09:51:40",
+        "pageId": "scene-07"
+      },
+      {
+        "code": 9,
+        "targetElement": "P1.08_scene7_best_route",
+        "eventType": "radio_select",
+        "value": "route2",
+        "time": "2026-11-18 09:52:05",
+        "pageId": "scene-07"
+      },
+      {
+        "code": 10,
+        "targetElement": "P1.08_scene7_best_route_reason",
+        "eventType": "input_change",
+        "value": "路线2经过教学楼签到",
+        "time": "2026-11-18 09:52:30",
+        "pageId": "scene-07"
+      },
+      {
+        "code": 11,
+        "targetElement": "P1.08_scene7_best_route_reason",
+        "eventType": "input_change",
+        "value": "路线2经过教学楼签到，还有食堂和图书馆两个打卡点",
+        "time": "2026-11-18 09:52:55",
+        "pageId": "scene-07"
+      },
+      {
+        "code": 12,
+        "targetElement": "P1.08_scene7_best_route_reason",
+        "eventType": "input_change",
+        "value": "路线2经过教学楼签到，还有食堂和图书馆两个打卡点，符合规则，时间也没有超",
+        "time": "2026-11-18 09:53:20",
+        "pageId": "scene-07"
+      },
+      {
+        "code": 13,
+        "targetElement": "P1.08_next_button",
+        "eventType": "next_click",
+        "value": "下一页",
+        "time": "2026-11-18 09:53:29",
+        "pageId": "scene-07"
+      },
+      {
+        "code": 14,
+        "targetElement": "page",
+        "eventType": "page_exit",
+        "value": "navigate_next",
+        "time": "2026-11-18 09:53:30",
+        "pageId": "scene-07"
+      }
+    ],
+    "answerList": [
+      {
+        "code": 1,
+        "targetElement": "P1.08_问题7a：五条寻信路线的规则符合性判断",
+        "value": "路线1: 不符合, 路线2: 符合, 路线3: 符合, 路线4: 不符合, 路线5: 不符合"
+      },
+      {
+        "code": 2,
+        "targetElement": "P1.08_问题7b：你认为哪条路线最好？",
+        "value": "B. 路线2"
+      },
+      {
+        "code": 3,
+        "targetElement": "P1.08_问题7c：说说你选择该路线的理由。",
+        "value": "路线2经过教学楼签到，还有食堂和图书馆两个打卡点，符合规则，时间也没有超"
+      }
+    ],
+    "beginTime": "2026-11-18 09:49:30",
+    "endTime": "2026-11-18 09:53:30",
+    "imgList": []
+  },
+  {
+    "pageNumber": "1.09",
+    "pageDesc": "[g4-campus-flow-001/g4-campus-experiment/0] 场景8：一起商量路线",
+    "operationList": [
+      {
+        "code": 1,
+        "targetElement": "page",
+        "eventType": "page_enter",
+        "value": "[g4-campus-flow-001/g4-campus-experiment/0] 场景8：一起商量路线",
+        "time": "2026-11-18 09:53:30",
+        "pageId": "scene-08"
+      },
+      {
+        "code": 2,
+        "targetElement": "flow_context",
+        "eventType": "flow_context",
+        "value": {
+          "flowId": "g4-campus-flow-001",
+          "submoduleId": "g4-campus-experiment",
+          "stepIndex": 0,
+          "moduleName": null,
+          "pageId": "scene-08"
+        },
+        "time": "2026-11-18 09:53:31",
+        "pageId": "scene-08"
+      },
+      {
+        "code": 3,
+        "targetElement": "P1.09_scene8_discussion_reply",
+        "eventType": "input_change",
+        "value": "先陪小明去食堂拿水",
+        "time": "2026-11-18 09:53:35",
+        "pageId": "scene-08"
+      },
+      {
+        "code": 4,
+        "targetElement": "P1.09_scene8_discussion_reply",
+        "eventType": "input_change",
+        "value": "先陪小明去食堂拿水，出来的时候顺路看展览",
+        "time": "2026-11-18 09:54:15",
+        "pageId": "scene-08"
+      },
+      {
+        "code": 5,
+        "targetElement": "P1.09_scene8_discussion_reply",
+        "eventType": "input_change",
+        "value": "先陪小明去食堂拿水，出来的时候顺路看展览，这样两个人的想法都能照顾到",
+        "time": "2026-11-18 09:54:55",
+        "pageId": "scene-08"
+      },
+      {
+        "code": 6,
+        "targetElement": "P1.09_next_button",
+        "eventType": "next_click",
+        "value": "下一页",
+        "time": "2026-11-18 09:54:59",
+        "pageId": "scene-08"
+      },
+      {
+        "code": 7,
+        "targetElement": "page",
+        "eventType": "page_exit",
+        "value": "navigate_next",
+        "time": "2026-11-18 09:55:00",
+        "pageId": "scene-08"
+      }
+    ],
+    "answerList": [
+      {
+        "code": 1,
+        "targetElement": "P1.09_问题8：小明想走路线2拿水，小丽想走路线3看展览。你会怎么说？",
+        "value": "先陪小明去食堂拿水，出来的时候顺路看展览，这样两个人的想法都能照顾到"
+      }
+    ],
+    "beginTime": "2026-11-18 09:53:30",
+    "endTime": "2026-11-18 09:55:00",
+    "imgList": []
+  },
+  {
+    "pageNumber": "1.10",
+    "pageDesc": "[g4-campus-flow-001/g4-campus-experiment/0] 场景9：提前想好怎么办",
+    "operationList": [
+      {
+        "code": 1,
+        "targetElement": "page",
+        "eventType": "page_enter",
+        "value": "[g4-campus-flow-001/g4-campus-experiment/0] 场景9：提前想好怎么办",
+        "time": "2026-11-18 09:55:00",
+        "pageId": "scene-09"
+      },
+      {
+        "code": 2,
+        "targetElement": "flow_context",
+        "eventType": "flow_context",
+        "value": {
+          "flowId": "g4-campus-flow-001",
+          "submoduleId": "g4-campus-experiment",
+          "stepIndex": 0,
+          "moduleName": null,
+          "pageId": "scene-09"
+        },
+        "time": "2026-11-18 09:55:01",
+        "pageId": "scene-09"
+      },
+      {
+        "code": 3,
+        "targetElement": "P1.10_scene9_contingency_choice",
+        "eventType": "radio_select",
+        "value": "option3",
+        "time": "2026-11-18 09:55:05",
+        "pageId": "scene-09"
+      },
+      {
+        "code": 4,
+        "targetElement": "P1.10_next_button",
+        "eventType": "next_click",
+        "value": "下一页",
+        "time": "2026-11-18 09:55:59",
+        "pageId": "scene-09"
+      },
+      {
+        "code": 5,
+        "targetElement": "page",
+        "eventType": "page_exit",
+        "value": "navigate_next",
+        "time": "2026-11-18 09:56:00",
+        "pageId": "scene-09"
+      }
+    ],
+    "answerList": [
+      {
+        "code": 1,
+        "targetElement": "P1.10_问题9：如果当天食堂人太多挤不进去打卡，你会如何回应小丽？",
+        "value": "C. 建议提前定好备选方案：路线2走不通就走路线3。"
+      }
+    ],
+    "beginTime": "2026-11-18 09:55:00",
+    "endTime": "2026-11-18 09:56:00",
+    "imgList": []
+  },
+  {
+    "pageNumber": "1.11",
+    "pageDesc": "[g4-campus-flow-001/g4-campus-experiment/0] 场景10：面对新的路线建议",
+    "operationList": [
+      {
+        "code": 1,
+        "targetElement": "page",
+        "eventType": "page_enter",
+        "value": "[g4-campus-flow-001/g4-campus-experiment/0] 场景10：面对新的路线建议",
+        "time": "2026-11-18 09:56:00",
+        "pageId": "scene-10"
+      },
+      {
+        "code": 2,
+        "targetElement": "flow_context",
+        "eventType": "flow_context",
+        "value": {
+          "flowId": "g4-campus-flow-001",
+          "submoduleId": "g4-campus-experiment",
+          "stepIndex": 0,
+          "moduleName": null,
+          "pageId": "scene-10"
+        },
+        "time": "2026-11-18 09:56:01",
+        "pageId": "scene-10"
+      },
+      {
+        "code": 3,
+        "targetElement": "P1.11_scene10_route1_proposal_reply",
+        "eventType": "radio_select",
+        "value": "option4",
+        "time": "2026-11-18 09:56:05",
+        "pageId": "scene-10"
+      },
+      {
+        "code": 4,
+        "targetElement": "P1.11_next_button",
+        "eventType": "next_click",
+        "value": "下一页",
+        "time": "2026-11-18 09:56:59",
+        "pageId": "scene-10"
+      },
+      {
+        "code": 5,
+        "targetElement": "page",
+        "eventType": "page_exit",
+        "value": "navigate_next",
+        "time": "2026-11-18 09:57:00",
+        "pageId": "scene-10"
+      }
+    ],
+    "answerList": [
+      {
+        "code": 1,
+        "targetElement": "P1.11_问题10：小明想改走路线1，你怎么说？",
+        "value": "D. 不行，路线1违规，路线2虽然远，但合规没超时。"
+      }
+    ],
+    "beginTime": "2026-11-18 09:56:00",
+    "endTime": "2026-11-18 09:57:00",
+    "imgList": []
+  },
+  {
+    "pageNumber": "1.12",
+    "pageDesc": "[g4-campus-flow-001/g4-campus-experiment/0] 场景11：审核路线备忘录",
+    "operationList": [
+      {
+        "code": 1,
+        "targetElement": "page",
+        "eventType": "page_enter",
+        "value": "[g4-campus-flow-001/g4-campus-experiment/0] 场景11：审核路线备忘录",
+        "time": "2026-11-18 09:57:00",
+        "pageId": "scene-11"
+      },
+      {
+        "code": 2,
+        "targetElement": "flow_context",
+        "eventType": "flow_context",
+        "value": {
+          "flowId": "g4-campus-flow-001",
+          "submoduleId": "g4-campus-experiment",
+          "stepIndex": 0,
+          "moduleName": null,
+          "pageId": "scene-11"
+        },
+        "time": "2026-11-18 09:57:01",
+        "pageId": "scene-11"
+      },
+      {
+        "code": 3,
+        "targetElement": "P1.12_scene11_option_option1",
+        "eventType": "checkbox_check",
+        "value": "option1",
+        "time": "2026-11-18 09:57:05",
+        "pageId": "scene-11"
+      },
+      {
+        "code": 4,
+        "targetElement": "P1.12_scene11_option_option3",
+        "eventType": "checkbox_check",
+        "value": "option3",
+        "time": "2026-11-18 09:57:41",
+        "pageId": "scene-11"
+      },
+      {
+        "code": 5,
+        "targetElement": "P1.12_scene11_option_option4",
+        "eventType": "checkbox_check",
+        "value": "option4",
+        "time": "2026-11-18 09:58:17",
+        "pageId": "scene-11"
+      },
+      {
+        "code": 6,
+        "targetElement": "P1.12_scene11_option_option4",
+        "eventType": "checkbox_uncheck",
+        "value": "option4",
+        "time": "2026-11-18 09:58:53",
+        "pageId": "scene-11"
+      },
+      {
+        "code": 7,
+        "targetElement": "P1.12_next_button",
+        "eventType": "next_click",
+        "value": "下一页",
+        "time": "2026-11-18 09:58:59",
+        "pageId": "scene-11"
+      },
+      {
+        "code": 8,
+        "targetElement": "page",
+        "eventType": "page_exit",
+        "value": "navigate_next",
+        "time": "2026-11-18 09:59:00",
+        "pageId": "scene-11"
+      }
+    ],
+    "answerList": [
+      {
+        "code": 1,
+        "targetElement": "P1.12_问题11：小丽的路线2备忘录中，哪些说法是错误的？（可多选）",
+        "value": "A. 路线2经过了3个打卡点（教学楼、食堂、图书馆）。, C. 时间还剩余8.8分钟，我们可以去操场玩一圈再去食堂。"
+      }
+    ],
+    "beginTime": "2026-11-18 09:57:00",
+    "endTime": "2026-11-18 09:59:00",
+    "imgList": []
+  },
+  {
+    "pageNumber": "1.13",
+    "pageDesc": "[g4-campus-flow-001/g4-campus-experiment/0] 场景12：出发前分好工",
+    "operationList": [
+      {
+        "code": 1,
+        "targetElement": "page",
+        "eventType": "page_enter",
+        "value": "[g4-campus-flow-001/g4-campus-experiment/0] 场景12：出发前分好工",
+        "time": "2026-11-18 09:59:00",
+        "pageId": "scene-12"
+      },
+      {
+        "code": 2,
+        "targetElement": "flow_context",
+        "eventType": "flow_context",
+        "value": {
+          "flowId": "g4-campus-flow-001",
+          "submoduleId": "g4-campus-experiment",
+          "stepIndex": 0,
+          "moduleName": null,
+          "pageId": "scene-12"
+        },
+        "time": "2026-11-18 09:59:01",
+        "pageId": "scene-12"
+      },
+      {
+        "code": 3,
+        "targetElement": "P1.13_scene12_task_task_a",
+        "eventType": "task_drop",
+        "value": "xiaoming",
+        "time": "2026-11-18 09:59:05",
+        "pageId": "scene-12"
+      },
+      {
+        "code": 4,
+        "targetElement": "P1.13_scene12_task_task_b",
+        "eventType": "task_drop",
+        "value": "xiaoming",
+        "time": "2026-11-18 09:59:31",
+        "pageId": "scene-12"
+      },
+      {
+        "code": 5,
+        "targetElement": "P1.13_scene12_task_task_b",
+        "eventType": "task_drop",
+        "value": "xiaoli",
+        "time": "2026-11-18 09:59:57",
+        "pageId": "scene-12"
+      },
+      {
+        "code": 6,
+        "targetElement": "P1.13_scene12_task_task_c",
+        "eventType": "task_drop",
+        "value": "captain",
+        "time": "2026-11-18 10:00:23",
+        "pageId": "scene-12"
+      },
+      {
+        "code": 7,
+        "targetElement": "P1.13_next_button",
+        "eventType": "next_click",
+        "value": "下一页",
+        "time": "2026-11-18 10:00:29",
+        "pageId": "scene-12"
+      },
+      {
+        "code": 8,
+        "targetElement": "page",
+        "eventType": "page_exit",
+        "value": "navigate_next",
+        "time": "2026-11-18 10:00:30",
+        "pageId": "scene-12"
+      }
+    ],
+    "answerList": [
+      {
+        "code": 1,
+        "targetElement": "P1.13_问题12：请将三项任务分配给最适合的队员。",
+        "value": "任务A: 小明, 任务B: 小丽, 任务C: 你·队长"
+      }
+    ],
+    "beginTime": "2026-11-18 09:59:00",
+    "endTime": "2026-11-18 10:00:30",
+    "imgList": []
+  },
+  {
+    "pageNumber": "1.14",
+    "pageDesc": "[g4-campus-flow-001/g4-campus-experiment/0] 尾声：时光里的来信",
+    "operationList": [
+      {
+        "code": 1,
+        "targetElement": "page",
+        "eventType": "page_enter",
+        "value": "[g4-campus-flow-001/g4-campus-experiment/0] 尾声：时光里的来信",
+        "time": "2026-11-18 10:00:30",
+        "pageId": "scene-14-ending"
+      },
+      {
+        "code": 2,
+        "targetElement": "flow_context",
+        "eventType": "flow_context",
+        "value": {
+          "flowId": "g4-campus-flow-001",
+          "submoduleId": "g4-campus-experiment",
+          "stepIndex": 0,
+          "moduleName": null,
+          "pageId": "scene-14-ending"
+        },
+        "time": "2026-11-18 10:00:31",
+        "pageId": "scene-14-ending"
+      },
+      {
+        "code": 3,
+        "targetElement": "P1.14_next_button",
+        "eventType": "next_click",
+        "value": "下一页",
+        "time": "2026-11-18 10:02:29",
+        "pageId": "scene-14-ending"
+      },
+      {
+        "code": 4,
+        "targetElement": "page",
+        "eventType": "page_exit",
+        "value": "navigate_next",
+        "time": "2026-11-18 10:02:30",
+        "pageId": "scene-14-ending"
+      }
+    ],
+    "answerList": [],
+    "beginTime": "2026-11-18 10:00:30",
+    "endTime": "2026-11-18 10:02:30",
+    "imgList": []
+  }
+]
